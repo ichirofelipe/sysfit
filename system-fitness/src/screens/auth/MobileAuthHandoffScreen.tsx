@@ -22,8 +22,10 @@ function buildAndroidIntentUrl(appUrl: string): string {
 export function MobileAuthHandoffScreen() {
   const location = useLocation();
 
-  const { appUrl, intentUrl } = useMemo(() => {
+  const { appUrl, intentUrl, authError, authErrorDescription } = useMemo(() => {
     const params = new URLSearchParams(location.search);
+    const error = params.get('error') ?? params.get('error_code');
+    const errorDescription = params.get('error_description');
     const target = getSafeTargetPath(params.get('target'));
     const next = getSafeAuthNextPath(params.get('next'));
 
@@ -39,12 +41,15 @@ export function MobileAuthHandoffScreen() {
     return {
       appUrl: nextAppUrl,
       intentUrl: buildAndroidIntentUrl(nextAppUrl),
+      authError: error,
+      authErrorDescription: errorDescription,
     };
   }, [location.hash, location.search]);
 
   useEffect(() => {
+    if (authError) return;
     window.location.href = intentUrl;
-  }, [intentUrl]);
+  }, [authError, intentUrl]);
 
   return (
     <div
@@ -69,43 +74,59 @@ export function MobileAuthHandoffScreen() {
             marginBottom: 8,
           }}
         >
-          // Opening SysFit
+          {authError ? '// Confirmation blocked' : '// Opening SysFit'}
         </p>
-        <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.6 }}>
-          Your email is confirmed. If the app does not open automatically, tap the button below.
-        </p>
-        <a
-          href={intentUrl}
-          style={{
-            display: 'inline-block',
-            padding: '12px 18px',
-            borderRadius: 8,
-            border: '1px solid var(--color-accent)',
-            color: 'var(--color-accent)',
-            textDecoration: 'none',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-          }}
-        >
-          Open SysFit App
-        </a>
-        <p style={{ margin: '14px 0 0', fontSize: 11, lineHeight: 1.5, color: 'var(--color-text-muted)' }}>
-          If nothing happens, make sure the latest SysFit Android build is installed on this device.
-        </p>
-        <a
-          href={appUrl}
-          style={{
-            display: 'inline-block',
-            marginTop: 12,
-            color: 'var(--color-text-muted)',
-            fontSize: 11,
-            textDecoration: 'underline',
-          }}
-        >
-          Try direct app link
-        </a>
+        {authError ? (
+          <>
+            <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.6, color: '#ff6b8a' }}>
+              Supabase rejected this confirmation link.
+            </p>
+            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+              {authErrorDescription || authError}
+            </p>
+            <p style={{ margin: '14px 0 0', fontSize: 11, lineHeight: 1.5, color: 'var(--color-text-muted)' }}>
+              Generate a fresh verification email from the signup screen. Confirmation links can expire or fail after they are used once.
+            </p>
+          </>
+        ) : (
+          <>
+            <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.6 }}>
+              Your email is confirmed. If the app does not open automatically, tap the button below.
+            </p>
+            <a
+              href={intentUrl}
+              style={{
+                display: 'inline-block',
+                padding: '12px 18px',
+                borderRadius: 8,
+                border: '1px solid var(--color-accent)',
+                color: 'var(--color-accent)',
+                textDecoration: 'none',
+                fontFamily: 'var(--font-mono)',
+                fontSize: 11,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Open SysFit App
+            </a>
+            <p style={{ margin: '14px 0 0', fontSize: 11, lineHeight: 1.5, color: 'var(--color-text-muted)' }}>
+              If nothing happens, make sure the latest SysFit Android build is installed on this device.
+            </p>
+            <a
+              href={appUrl}
+              style={{
+                display: 'inline-block',
+                marginTop: 12,
+                color: 'var(--color-text-muted)',
+                fontSize: 11,
+                textDecoration: 'underline',
+              }}
+            >
+              Try direct app link
+            </a>
+          </>
+        )}
       </div>
     </div>
   );
