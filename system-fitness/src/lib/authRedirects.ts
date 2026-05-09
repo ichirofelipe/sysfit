@@ -23,8 +23,16 @@ function readConfiguredOrigin(): string {
 function readEmailRedirectOrigin(): string {
   return (
     cleanOrigin(import.meta.env.VITE_AUTH_EMAIL_REDIRECT_ORIGIN)
-    || cleanOrigin(import.meta.env.VITE_AUTH_NATIVE_REDIRECT_ORIGIN)
+    || cleanOrigin(import.meta.env.VITE_AUTH_WEB_REDIRECT_ORIGIN)
     || cleanOrigin(import.meta.env.VITE_AUTH_REDIRECT_ORIGIN)
+    || window.location.origin
+  );
+}
+
+function readAppRedirectOrigin(): string {
+  return (
+    cleanOrigin(import.meta.env.VITE_AUTH_APP_REDIRECT_ORIGIN)
+    || cleanOrigin(import.meta.env.VITE_AUTH_NATIVE_REDIRECT_ORIGIN)
     || DEFAULT_NATIVE_REDIRECT_ORIGIN
   );
 }
@@ -35,6 +43,16 @@ export function buildAuthRedirectUrl(path: string): string {
 
 export function buildEmailAuthRedirectUrl(path: string): string {
   return new URL(path, readEmailRedirectOrigin()).toString();
+}
+
+export function buildEmailAuthHandoffUrl(targetPath: string, nextPath?: string): string {
+  const params = new URLSearchParams({ target: targetPath });
+  if (nextPath) params.set('next', nextPath);
+  return buildEmailAuthRedirectUrl(`/auth/mobile-callback?${params.toString()}`);
+}
+
+export function buildAppAuthUrl(targetPath: string, search = '', hash = ''): string {
+  return new URL(`${targetPath}${search}${hash}`, readAppRedirectOrigin()).toString();
 }
 
 export function getSafeAuthNextPath(value: string | null): string {

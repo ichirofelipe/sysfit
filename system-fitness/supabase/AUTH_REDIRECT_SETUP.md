@@ -11,6 +11,7 @@ https://YOUR_DOMAIN
 ## Redirect URLs
 
 - Web callback: `https://YOUR_DOMAIN/auth/callback`
+- Mobile app handoff: `https://YOUR_DOMAIN/auth/mobile-callback`
 - Web password reset: `https://YOUR_DOMAIN/auth/reset-password`
 - Android app callback: `com.sysfit.app://auth/auth/callback`
 - Android app password reset: `com.sysfit.app://auth/auth/reset-password`
@@ -19,22 +20,34 @@ https://YOUR_DOMAIN
 
 ## Environment Variables
 
-Use `.env.local` for local development:
+Use these values in Render and `.env.local`:
 
 ```bash
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY
-VITE_AUTH_EMAIL_REDIRECT_ORIGIN=com.sysfit.app://auth
+VITE_AUTH_EMAIL_REDIRECT_ORIGIN=https://YOUR_DOMAIN
+VITE_AUTH_APP_REDIRECT_ORIGIN=com.sysfit.app://auth
 VITE_AUTH_WEB_REDIRECT_ORIGIN=https://YOUR_DOMAIN
 VITE_AUTH_NATIVE_REDIRECT_ORIGIN=com.sysfit.app://auth
 ```
 
-Email verification and password reset use `VITE_AUTH_EMAIL_REDIRECT_ORIGIN`, so they can open the installed app even when signup is tested from a local browser.
-If `VITE_AUTH_EMAIL_REDIRECT_ORIGIN` is not set, email links default to the native app origin.
+For Render specifically:
+
+```bash
+VITE_AUTH_EMAIL_REDIRECT_ORIGIN=https://YOUR_RENDER_URL
+VITE_AUTH_APP_REDIRECT_ORIGIN=com.sysfit.app://auth
+VITE_AUTH_WEB_REDIRECT_ORIGIN=https://YOUR_RENDER_URL
+VITE_AUTH_NATIVE_REDIRECT_ORIGIN=com.sysfit.app://auth
+```
+
+Email verification uses the Render URL first, then `/auth/mobile-callback` opens the installed app through `VITE_AUTH_APP_REDIRECT_ORIGIN`.
+
+Email verification and password reset use `VITE_AUTH_EMAIL_REDIRECT_ORIGIN` for the HTTPS handoff page.
+If `VITE_AUTH_EMAIL_REDIRECT_ORIGIN` is not set, email links fall back to the current browser origin.
 If `VITE_AUTH_WEB_REDIRECT_ORIGIN` is not set, web OAuth redirects fall back to the current browser origin.
 If `VITE_AUTH_NATIVE_REDIRECT_ORIGIN` is not set, installed Android builds use `com.sysfit.app://auth`.
 
-If verification links still point to localhost, the `com.sysfit.app://auth/auth/callback` redirect is probably missing from the Supabase allowlist, or Supabase Site URL/email template is still set to a localhost URL.
+If verification links still point to localhost, `/auth/mobile-callback` for the Render URL is probably missing from the Supabase allowlist, or Supabase Site URL/email template is still set to a localhost URL.
 
 ## Google Provider Checklist
 

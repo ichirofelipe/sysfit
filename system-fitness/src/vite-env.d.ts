@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_AUTH_WEB_REDIRECT_ORIGIN?: string;
   readonly VITE_AUTH_NATIVE_REDIRECT_ORIGIN?: string;
   readonly VITE_AUTH_EMAIL_REDIRECT_ORIGIN?: string;
+  readonly VITE_AUTH_APP_REDIRECT_ORIGIN?: string;
   readonly VITE_SYSFIT_DEMO_FEED?: string;
 }
 

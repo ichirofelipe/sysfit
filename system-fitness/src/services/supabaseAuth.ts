@@ -3,7 +3,7 @@ import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import type { AuthGateway } from '../domain/contracts';
 import type { UserProfile } from '../domain/types';
-import { buildAuthRedirectUrl, buildEmailAuthRedirectUrl } from '../lib/authRedirects';
+import { buildAuthRedirectUrl, buildEmailAuthHandoffUrl } from '../lib/authRedirects';
 import { getSupabaseBrowserClient } from '../lib/supabase';
 import { resetLocalCompatibilityState } from './sessionPersistence';
 import {
@@ -53,7 +53,7 @@ export const supabaseAuthGateway: AuthGateway = {
       email,
       password,
       options: {
-        emailRedirectTo: buildEmailAuthRedirectUrl('/auth/callback?next=/auth/login'),
+        emailRedirectTo: buildEmailAuthHandoffUrl('/auth/callback', '/auth/login'),
         data: {
           full_name: name.trim(),
           onboarding_complete: false,
@@ -72,7 +72,7 @@ export const supabaseAuthGateway: AuthGateway = {
       type: 'signup',
       email,
       options: {
-        emailRedirectTo: buildEmailAuthRedirectUrl('/auth/callback?next=/auth/login'),
+        emailRedirectTo: buildEmailAuthHandoffUrl('/auth/callback', '/auth/login'),
       },
     });
 
@@ -187,7 +187,7 @@ export const supabaseAuthGateway: AuthGateway = {
   async requestPasswordReset(email: string): Promise<void> {
     const supabase = getSupabaseBrowserClient();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: buildEmailAuthRedirectUrl('/auth/reset-password'),
+      redirectTo: buildEmailAuthHandoffUrl('/auth/reset-password'),
     });
 
     if (error) {

@@ -7,6 +7,7 @@ import { LoginScreen } from '../screens/auth/LoginScreen';
 import { ForgotPasswordScreen } from '../screens/auth/ForgotPasswordScreen';
 import { ResetPasswordScreen } from '../screens/auth/ResetPasswordScreen';
 import { AuthCallbackScreen } from '../screens/auth/AuthCallbackScreen';
+import { MobileAuthHandoffScreen } from '../screens/auth/MobileAuthHandoffScreen';
 import { ProfileSetupScreen } from '../screens/onboarding/ProfileSetupScreen';
 import { TrainingHistoryScreen } from '../screens/onboarding/TrainingHistoryScreen';
 import { EquipmentSelectScreen } from '../screens/onboarding/EquipmentSelectScreen';
@@ -147,6 +148,7 @@ function RequireCompletedOnboardingGate() {
 export const router = createBrowserRouter([
   { path: '/', element: <SplashScreen /> },
   { path: '/auth/callback', element: <AuthCallbackScreen /> },
+  { path: '/auth/mobile-callback', element: <MobileAuthHandoffScreen /> },
   {
     element: <PublicOnlyGate />,
     children: [
