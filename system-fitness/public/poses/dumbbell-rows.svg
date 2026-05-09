@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <rect width="200" height="160" fill="#07070F"/>
+  <ellipse cx="100" cy="150" rx="50" ry="7" fill="#2244AA" opacity="0.2"/>
+  <!-- Dumbbell row: hinged forward, one hand on bench/knee, pulling dumbbell -->
+  <!-- Head (looking down-forward) -->
+  <circle cx="148" cy="38" r="10" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Torso angled ~45° horizontal -->
+  <line x1="140" y1="44" x2="78" y2="76" stroke="#3A5ACC" strokeWidth="7" strokeLinecap="round"/>
+  <!-- Support arm (left) going down to support surface -->
+  <line x1="118" y1="56" x2="106" y2="84" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="106" y1="84" x2="90" y2="90" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Pulling arm (right) — elbow at hip height, pulling dumbbell UP -->
+  <line x1="138" y1="60" x2="130" y2="86" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Dumbbell in pulling hand -->
+  <rect x="124" y="86" width="20" height="8" rx="3" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.5"/>
+  <!-- Hips -->
+  <line x1="78" y1="76" x2="66" y2="82" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <line x1="78" y1="76" x2="88" y2="84" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <!-- Standing leg (right) — slight bend -->
+  <line x1="88" y1="84" x2="90" y2="124" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="90" y1="124" x2="88" y2="150" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Support leg (left) -->
+  <line x1="66" y1="82" x2="64" y2="124" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="64" y1="124" x2="60" y2="150" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Feet -->
+  <line x1="88" y1="150" x2="105" y2="150" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="60" y1="150" x2="44" y2="150" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <ellipse cx="100" cy="95" rx="70" ry="50" stroke="#2244AA" strokeWidth="0.8" opacity="0.15"/>
+</svg>

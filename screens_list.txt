@@ -1,0 +1,86 @@
+App Screen Inventory
+Auth & Onboarding
+
+Splash / Loading screen
+Welcome screen (hype — show Rank S before signup)
+Sign up
+Log in
+Forgot password
+Profile setup (age, sex, height, weight, goal, experience)
+Calibration intro ("The system will now assess you")
+Calibration test — Strength (pushup counter)
+Calibration test — Lower body (squat counter)
+Calibration test — Stamina (walk/run timer)
+Calibration test — Core (plank timer)
+Calibration results (stats appearing one by one, animated)
+Rank assignment screen ("Rank E — Unranked Hunter")
+First mission assigned (tutorial handoff)
+
+
+Home / Dashboard
+
+Home screen (rank badge, fatigue state, active missions summary, daily streak)
+System alert / notification center (in-lore push messages)
+
+
+Mission Board
+
+Mission board (weekly + daily, unified view)
+Mission detail (description, requirements, progress, reward preview)
+Active mission / workout session screen (timer, rep counter, live stat)
+Session summary (XP gained, stat changes, mission progress update)
+Rank-up exam intro screen ("The exam is ready")
+Rank-up exam active screen (same as workout session but dramatized)
+Rank-up exam result — Pass (cinematic rank-up animation)
+Rank-up exam result — Fail (system message, retry cooldown timer)
+
+
+Stats & Progression
+
+Stats screen (Strength, Speed, Stamina, Discipline — with history graphs)
+Level & XP screen (current level, XP bar, skill slot unlocks, next reward preview)
+Skill tree screen (all paths, locked/unlocked/??? hidden slots)
+Skill detail screen (skill name, how it was earned, effect, evolution path)
+
+
+Profile & Identity
+
+Hunter profile / card (rank, level, title, body profile, equipped skills, stats summary)
+Title & emote collection (owned vs. locked)
+Settings (account, notifications, units, privacy)
+Edit profile (name, avatar, display preferences)
+
+
+Fatigue & Recovery
+
+Fatigue detail screen (current state, breakdown of what's driving it, recovery tips)
+Log rest day screen (passive rest vs. active recovery selection)
+Return Protocol screen (shown after 4+ day absence — recalibration mission assigned)
+Injury mode screen (select injury type, affected tests paused, adjusted mission pool)
+
+
+Social
+
+Clan browser (search / discover clans)
+Clan profile (members, weekly goal progress, rank distribution)
+Clan creation screen (premium — name, description, requirements)
+Clan management screen (leader only — members, goals, settings)
+Leaderboard (weekly / all-time / by rank tier tabs)
+Friend profile view (their hunter card, rank, recent activity)
+Rank-up share card (auto-generated graphic for social export)
+
+
+Premium / Store
+
+Premium screen (what's included, upgrade CTA)
+Cosmetics store (rank effects, UI themes, titles, emotes)
+Purchase confirmation screen
+
+
+Notifications & Misc
+
+Onboarding permissions screen (motion sensors, GPS, notifications — explained in-lore)
+Achievement / hidden skill unlock pop-up (overlay, shown over any screen)
+Empty states (no missions yet, no clan, no friends — each needs a designed state)
+Error / offline screen
+

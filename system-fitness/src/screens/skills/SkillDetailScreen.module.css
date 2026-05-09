@@ -1,0 +1,230 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #070710;
+  padding: 0 16px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: max(env(safe-area-inset-top, 0px), 14px);
+  padding-bottom: 12px;
+}
+
+.back {
+  font-size: 12px;
+  color: #00b8ff;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  padding: 0;
+}
+
+.sysTag {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+}
+
+/* Hero card */
+.heroCard {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-top-width: 2px;
+  border-radius: 10px;
+  padding: 14px 14px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.heroInfo {
+  flex: 1;
+}
+
+.pathLabel {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  margin-bottom: 4px;
+}
+
+.skillName {
+  font-size: 18px;
+  font-weight: 700;
+  color: #7ec8e8;
+  margin: 0;
+}
+
+.skillDesc {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+/* 2×2 stats */
+.statsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.statBox {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.statKey {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.statVal {
+  font-size: 12px;
+  color: #7ec8e8;
+  line-height: 1.4;
+}
+
+/* Evolution path */
+.section {
+  margin-bottom: 16px;
+}
+
+.sectionLabel {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+}
+
+.evoTrack {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.evoNode {
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  border: 0.5px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+}
+
+.evoLine {
+  flex: 1;
+  height: 1px;
+}
+
+.progressTrack {
+  height: 3px;
+  background: #020509;
+  border-radius: 1px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 1px;
+}
+
+.progressNote {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+/* How to earn */
+.infoCard {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.infoText {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* Action buttons */
+@keyframes shimmer { 0% { left: -60% } 100% { left: 160% } }
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.equipBtn {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.equipBtnShimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: rgba(255,255,255,0.1);
+  transform: skewX(-20deg);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.unequipBtn {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  border: 0.5px solid;
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.treeBtn {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0.5px solid #0d2a46;
+  color: #0d2a46;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}

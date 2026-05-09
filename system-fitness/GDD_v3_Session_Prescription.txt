@@ -1,0 +1,473 @@
+════════════════════════════════════════════════════════════════
+SYSTEM FITNESS — Game Design Document · v3.0
+Session-Based Training Prescription System
+════════════════════════════════════════════════════════════════
+
+This document extends and revises the System Fitness GDD v2.0
+with a session-based training prescription model. It replaces
+simple exercise missions with structured, adaptive training
+sessions prescribed by the system.
+
+This is a core launch-system revision, not a roadmap item.
+
+────────────────────────────────────────────────────────────────
+V3-01  DESIGN INTENT
+────────────────────────────────────────────────────────────────
+
+The system should never feel like a plain workout tracker.
+It should feel like an intelligent entity assigning training.
+
+Old model:  "Do 30 pushups."
+New model:  "Upper Body session prescribed. 5 blocks. 30min.
+             The system has assessed you for Builder tier."
+
+Pushups, squats, planks, and run/walk tests remain in the
+product as:
+  ► Calibration inputs (onboarding)
+  ► Individual exercise blocks inside larger sessions
+  ► NOT as the primary long-term mission architecture
+
+Missions now ask the player to complete prescribed workout
+sessions, not isolated movements.
+
+SESSION MISSION EXAMPLES:
+  ► Complete 3 strength sessions this week
+  ► Complete 2 cardio sessions
+  ► Finish 1 recovery session
+  ► Accumulate 120 minutes of training
+
+The app is bodyweight-first in spirit, but equipment-aware
+from onboarding onward.
+
+────────────────────────────────────────────────────────────────
+V3-02  WORKOUT SESSION ARCHETYPES
+────────────────────────────────────────────────────────────────
+
+Six session archetypes form the workout catalog:
+
+┌──────────────────────┬──────────────────────────────────────┐
+│ Archetype            │ Focus                                │
+├──────────────────────┼──────────────────────────────────────┤
+│ Upper Body           │ Chest, shoulders, back, arms         │
+│ Lower Body           │ Quads, hamstrings, glutes, calves    │
+│ Full Body            │ Compound movements, all major groups │
+│ Core Stability       │ Anti-rotation, bracing, stabilization│
+│ Cardio / Endurance   │ Sustained effort, interval training  │
+│ Mobility / Recovery  │ Stretch, breathe, reset              │
+└──────────────────────┴──────────────────────────────────────┘
+
+Each archetype supports equipment variants:
+
+  ► Bodyweight only (always available)
+  ► Resistance bands
+  ► Dumbbells
+  ► Full gym (barbells, machines, cables)
+
+The system swaps exercise blocks to match available equipment
+without changing mission intent. A "Full Body session" stays
+Full Body whether the player has a barbell or just their body.
+
+SYSTEM MESSAGE
+"Session prescribed: Upper Body · Builder tier · 5 blocks ·
+ 35 min estimate. Equipment detected: Dumbbells."
+
+────────────────────────────────────────────────────────────────
+V3-03  REVISED ONBOARDING FLOW
+────────────────────────────────────────────────────────────────
+
+The onboarding goal remains: minimize time-to-value. The player
+must see their rank, stats, AND first prescribed session within
+the first sitting.
+
+STEP 1 — PROFILE BASICS (unchanged from v2)
+  Collect: Age, Sex, Height, Weight, Primary Goal
+  No self-declared experience level. Removed.
+
+STEP 2 — TRAINING HISTORY (new)
+  ► When did you last train?
+      this week / 1–2 weeks / 3–4 weeks / 1–3 months /
+      3–6 months / 6+ months / never
+
+  ► How often have you trained in the last 8 weeks?
+      0 days / 1–2 / 3–4 / 5–6 / 7+
+
+  ► How long are your usual sessions?
+      <15 min / 15–30 / 30–45 / 45–60 / 60+
+
+  ► Any current injury or movement restriction?
+      Toggle → Upper body / Lower body / Core-back /
+      General fatigue (multi-select)
+
+  SYSTEM MESSAGE
+  "The system is recording your training state. This data
+   calibrates your initial session intensity. Be accurate."
+
+STEP 3 — EQUIPMENT INVENTORY (new)
+  ► What equipment do you have access to?
+      Bodyweight (always selected)
+      Resistance bands
+      Dumbbells
+      Full gym
+
+  Note: Equipment can be updated later in Settings.
+  The system adapts session blocks accordingly.
+
+STEP 4 — CALIBRATION TESTS (unchanged from v2)
+  Four short tests: Pushups, Squats, Walk/Run, Plank
+  Each maps to a core stat.
+
+STEP 5 — STATS + RANK REVEALED (unchanged from v2)
+  Animate stats. Show body profile. Assign starting rank.
+  Additionally: system computes Prescription Score and
+  derived Experience Tier.
+
+  SYSTEM MESSAGE
+  "Assessment complete. Tier assigned: Starter. Your first
+   training session is being generated."
+
+STEP 6 — FIRST SESSION PRESCRIBED (revised from v2)
+  Old: "30 pushups — form check" + "Run 5km this week"
+  New: System presents:
+    ► 1 primary recommended session
+    ► 1–2 valid alternative sessions
+  Each card shows: workout type, estimated duration, block
+  count, tier badge, and description.
+
+  The player selects which session to begin. All options are
+  valid for their current profile.
+
+DERIVED EXPERIENCE LABEL:
+  The self-declared "Beginner / Intermediate / Advanced" is
+  replaced by a computed Experience Tier derived from:
+    • Age, height, weight (anthropometric)
+    • Training recency, frequency, session length (history)
+    • Calibration performance (stats)
+    • Equipment access
+
+  Tier labels: Foundation / Starter / Builder / Challenger /
+  Performance
+
+  Players never pick their own tier. The system assigns it.
+  This prevents sandbagging and impostor syndrome.
+
+────────────────────────────────────────────────────────────────
+V3-04  PRESCRIPTION FORMULA
+────────────────────────────────────────────────────────────────
+
+CORE PRINCIPLE:
+Weight, height, and age should influence starting volume,
+leverage, and recovery — not act as blunt proxies for talent.
+Calibration stats remain the strongest signal.
+The formula drives workout prescription first, not XP rewards.
+Anthropometric factors must NEVER reduce long-term rank
+potential or make progression rewards worse.
+
+Sex is retained in profile for future health/context use but
+is NOT used as a dominant training-difficulty factor.
+
+── INPUTS ──
+
+From profile:        Age, HeightCm, WeightKg, Goal
+From training hx:    LastTrainingRecency, WeeklyFrequency,
+                     AverageSessionLength
+From equipment:      EquipmentInventory (items[])
+From injuries:       MovementRestriction[]
+From calibration:    Strength, Speed, Stamina, Recovery (hidden)
+
+── DERIVED SCORES ──
+
+BMI = WeightKg / (HeightCm / 100)²
+
+TrainingHistoryScore (0–100):
+  = 0.40 × RecencyScore + 0.35 × FrequencyScore
+    + 0.25 × SessionLengthScore
+
+  RecencyScore map:
+    this-week → 100    1–2 weeks → 85     3–4 weeks → 65
+    1–3 months → 45    3–6 months → 25    6+ months → 10
+    never → 0
+
+  FrequencyScore map:
+    0 → 0     1–2 → 30     3–4 → 60     5–6 → 85     7+ → 100
+
+  SessionLengthScore map:
+    <15 → 15   15–30 → 35   30–45 → 60   45–60 → 80   60+ → 100
+
+AnthroModifier (0–100):
+  = AgeComponent + BMIComponent + LeverageComponent
+
+  AgeComponent (0–40):
+    18–30 = 40 (peak window)
+    31–45 = 40 − (age − 30) × 0.8
+    46+   = 28 − (age − 45) × 0.5
+    <18   = 30
+
+  BMIComponent (0–35):
+    18.5–25 = 35 (healthy range peak)
+    25–30   = 35 − (bmi − 25) × 2
+    30+     = 25 − (bmi − 30) × 1.5
+    <18.5   = 20
+
+  LeverageComponent (0–25):
+    ≤180cm = 25
+    >180cm = 25 − (height − 180) × 0.3
+    <160cm = 20
+    Slightly reduced for very tall users on bodyweight exercises.
+
+CalibrationComposite (varies by workout type):
+  Strength session:  0.45 STR + 0.20 STA + 0.20 REC + 0.15 SPD
+  Cardio session:    0.45 STA + 0.20 REC + 0.20 SPD + 0.15 STR
+  Full body session: 0.30 STR + 0.30 STA + 0.20 REC + 0.20 SPD
+  Core / recovery:   0.35 REC + 0.25 STA + 0.20 STR + 0.20 SPD
+
+── INITIAL PRESCRIPTION SCORE (onboarding) ──
+
+InitialPrescriptionScore =
+    0.60 × CalibrationComposite
+  + 0.25 × TrainingHistoryScore
+  + 0.15 × AnthroModifier
+
+Movement restrictions apply a conservative penalty:
+  −5 per restriction area (max −15)
+
+── LIVE PRESCRIPTION SCORE (post-onboarding) ──
+
+After onboarding, the system uses:
+
+LivePrescriptionScore =
+    0.45 × CurrentStatComposite
+  + 0.20 × RecentCompletionScore
+  + 0.15 × FatigueModifier
+  + 0.10 × TrainingHistoryScore
+  + 0.10 × AnthroModifier
+
+FatigueModifier:
+  Fresh (≤25)       → 100
+  Active (26–50)    → 75
+  Strained (51–75)  → 50
+  Overloaded (76+)  → 20
+
+RecentCompletionScore (0–100):
+  Based on the ratio of completed sessions to prescribed
+  sessions over the last 14 days.
+
+── TIER MAPPING ──
+
+┌─────────┬────────────────┬──────────────────────────────────┐
+│ Score   │ Tier           │ Description                      │
+├─────────┼────────────────┼──────────────────────────────────┤
+│  0 – 39 │ Foundation     │ Start here. Build the habit.     │
+│ 40 – 54 │ Starter        │ Establishing consistency.        │
+│ 55 – 69 │ Builder        │ Growing volume and intensity.    │
+│ 70 – 84 │ Challenger     │ Pushing performance boundaries.  │
+│ 85 –100 │ Performance    │ Peak protocol. Max output.       │
+└─────────┴────────────────┴──────────────────────────────────┘
+
+────────────────────────────────────────────────────────────────
+V3-05  SESSION OUTPUT RULES BY TIER
+────────────────────────────────────────────────────────────────
+
+┌──────────────┬──────────┬────────┬───────┬─────────┬─────────┐
+│ Tier         │ Duration │ Blocks │ Sets  │ RPE     │ Impact  │
+├──────────────┼──────────┼────────┼───────┼─────────┼─────────┤
+│ Foundation   │ 20–25min │ 4      │ 2     │ 5–6     │ Low     │
+│ Starter      │ 25–35min │ 4–5    │ 2–3   │ 6       │ Moderate│
+│ Builder      │ 30–40min │ 5      │ 3     │ 6–7     │ Mod-Hi  │
+│ Challenger   │ 35–50min │ 5–6    │ 3–4   │ 7–8     │ High    │
+│ Performance  │ 45–60min │ 6      │ 4     │ 8       │ Peak    │
+└──────────────┴──────────┴────────┴───────┴─────────┴─────────┘
+
+Safety rules:
+  ► System starts slightly conservative, then ramps up when
+    the user completes sessions consistently.
+  ► Foundation tier uses low-impact exercises only.
+  ► All tiers respect movement restrictions by swapping
+    affected exercise blocks for safe alternatives.
+
+ANTHROPOMETRIC ADJUSTMENT RULES:
+  ► Age mostly affects recovery and initial conservatism.
+  ► BMI affects starting bodyweight volume only mildly.
+  ► Taller/heavier users get slightly reduced initial rep
+    targets for leverage-heavy bodyweight movements.
+  ► These modifiers NEVER reduce long-term rank potential
+    or make progression rewards worse.
+
+────────────────────────────────────────────────────────────────
+V3-06  SCREEN / FLOW IMPACT
+────────────────────────────────────────────────────────────────
+
+ONBOARDING PROFILE/SETUP:
+  ► Experience level selector removed
+  ► Routed to Training History screen, then Equipment screen
+  ► Step dots updated: 5 steps (Profile → History → Equipment
+    → Calibration → Rank)
+
+CALIBRATION HANDOFF:
+  ► No change to the four calibration tests themselves
+  ► After calibration, system also computes PrescriptionScore
+    and derived ExperienceTier
+  ► CalibrationResultsScreen additionally shows tier badge
+
+FIRST MISSION ASSIGNED:
+  ► Old: "30 pushups" / "Run 5km this week"
+  ► New: "Your first training session is ready"
+  ► Shows 1 recommended session + 2 valid alternatives
+  ► Each card shows: workout type, duration, blocks, tier
+
+MISSION BOARD:
+  ► Weekly missions become session-based:
+    "Complete 3 strength sessions" instead of "Do X pushups"
+  ► Daily missions become session blocks:
+    "1 Upper Body session today" instead of "20 min strength"
+  ► Mission cards show workout type icon and tier badge
+
+MISSION DETAIL:
+  ► Shows the full session template: exercise list, sets,
+    reps, rest periods, estimated duration
+  ► Shows prescription reasoning: why the system picked this
+  ► Session log tracks block-by-block completion
+
+ACTIVE SESSION:
+  ► SessionState extended with blocks, currentBlockIndex,
+    workoutType, and tier
+  ► UI can progress through blocks sequentially
+  ► Each block shows: exercise name, target sets × reps,
+    rest timer, completion checkbox
+  ► Mission progress bar advances per completed block
+
+SESSION SUMMARY:
+  ► Shows total blocks completed out of prescribed
+  ► Shows workout type and tier
+  ► Stat changes weighted by session archetype
+
+FATIGUE DETAIL:
+  ► No structural change — fatigue still tracks load vs capacity
+  ► Session-based volume contributes to fatigue accumulation
+  ► Fatigue state feeds into LivePrescriptionScore
+
+RETURN PROTOCOL:
+  ► Return Protocol users receive a reduced-intensity re-entry
+    session based on current stats and inactivity duration
+  ► The system drops the tier by 1 level for the return session
+  ► XP bonus still applies as comeback incentive
+
+────────────────────────────────────────────────────────────────
+V3-07  PUBLIC INTERFACES / TYPES
+────────────────────────────────────────────────────────────────
+
+NEW TYPES:
+  TrainingRecency       7 values: this-week → never
+  WeeklyFrequency       5 values: 0 → 7+
+  SessionLength         5 values: under-15 → 60-plus
+  WorkoutGoal           strength | endurance | weight-loss | general
+  TrainingHistoryInput  { lastTrainedRecency, weeklyFrequency,
+                          averageSessionLength }
+  EquipmentInventory    { items: EquipmentItem[] }
+  SessionBlock          { exerciseName, sets, reps, restSeconds,
+                          notes? }
+  SessionTemplate       { id, workoutType, label, description,
+                          estimatedMinutes, blocks, equipment,
+                          tier, rpeRange }
+  WorkoutPrescription   { primary, alternatives, prescriptionScore,
+                          tier, reasoning }
+  PrescriptionScore     { calibrationComposite, trainingHistoryScore,
+                          anthroModifier, fatigueModifier,
+                          recentCompletionScore, total, tier }
+  SessionBlockState     { blockIndex, exerciseName, targetSets,
+                          targetReps, completedSets, completedReps,
+                          restSeconds, done }
+  SessionStateV3        extends SessionState with workoutType,
+                        tier, blocks[], currentBlockIndex,
+                        totalBlocks
+  SessionMissionSummary extends MissionSummary with workoutType,
+                        sessionCount, sessionsCompleted
+  SessionMissionDetail  extends MissionDetail with workoutType,
+                        sessionTemplate, prescriptionScore, tier
+
+UPDATED TYPES:
+  MissionSummary / MissionDetail — can now represent session-
+    based requirements via extended subtypes
+  SessionState — original remains for backward compat; V3
+    extends it with block tracking
+  UserProfile — experienceLevel field deprecated; tier is
+    computed automatically
+
+NEW CONTRACT:
+  PrescriptionEngine
+    computeInitialScore(profile, goal, history, equipment,
+                        stats, restrictions) → PrescriptionScore
+    computeLiveScore(userId, goal, equipment, restrictions)
+                                             → PrescriptionScore
+    prescribeSession(score, goal, equipment, restrictions)
+                                         → WorkoutPrescription
+
+────────────────────────────────────────────────────────────────
+V3-08  TEST PLAN
+────────────────────────────────────────────────────────────────
+
+1. A brand-new inactive user with no equipment receives a
+   Foundation or Starter bodyweight session, not an overly
+   hard strength prescription.
+
+2. A recently active user training 4–5 times per week receives
+   a higher starting tier after calibration.
+
+3. A heavier or taller beginner gets safer initial bodyweight
+   volume without slower long-term progression.
+
+4. Equipment inventory correctly swaps session blocks while
+   preserving the same mission intent.
+
+5. Return Protocol users receive a reduced-intensity re-entry
+   session based on current stats and inactivity.
+
+6. Weekly missions count session completions correctly across
+   workout types.
+
+7. The derived experience label matches the detailed answers
+   and is not user-self-declared.
+
+8. Movement restrictions exclude affected exercise blocks
+   and reduce initial prescription score conservatively.
+
+9. LivePrescriptionScore correctly reflects fatigue state:
+   strained/overloaded users get lower-intensity prescriptions.
+
+10. Tier boundaries are respected: a score of 39 → Foundation,
+    40 → Starter, etc.
+
+────────────────────────────────────────────────────────────────
+V3-09  ASSUMPTIONS
+────────────────────────────────────────────────────────────────
+
+► The app is bodyweight-first but equipment-aware from
+  onboarding onward.
+► The formula is for session prescription first, not for
+  heavily modifying XP rewards.
+► Pushups remain important as calibration content and as
+  exercise blocks, but not as the primary mission format.
+► Sex is retained in profile for future health/context use
+  but not used as a dominant training-difficulty factor.
+► Equipment can be updated at any time in Settings.
+► The system is safety-first but adaptive: conservative
+  starts, fast ramp-up when consistency is demonstrated.
+► The recommendation model gives controlled choice: users
+  don't start with a fully open catalog; the system guides
+  them but allows selecting from valid alternatives.
+
+────────────────────────────────────────────────────────────────
+V3-10  DESIGN CONSTRAINTS
+────────────────────────────────────────────────────────────────
+
+► Mobile-first design. All screens must work at 390×844.
+► Consistent with the System Fitness fantasy language.
+► System messages frame prescriptions as system assignments,
+  not personal trainer suggestions.
+► Non-pay-to-win: premium features are cosmetic only.
+  Session prescription is NEVER gated by payment.
+► Fair progression: anthropometric factors adjust starting
+  intensity for safety, never limit ceiling.
+
+════════════════════════════════════════════════════════════════
+END OF V3 ADDENDUM
+════════════════════════════════════════════════════════════════

@@ -1,0 +1,499 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.shell{background:var(--color-background-secondary);border-radius:16px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tnav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:400px}
+.ti{font-size:12px;color:var(--color-text-secondary)}
+.sn{font-weight:500;color:#534AB7;margin-left:5px;font-size:11px}
+.nw{display:flex;gap:7px}
+.nb{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:5px 13px;font-size:13px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.nb:disabled{opacity:0.3;cursor:not-allowed}
+.dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:420px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--color-border-secondary);cursor:pointer;transition:all 0.2s;flex-shrink:0}
+.dot.on{background:#534AB7;width:18px;border-radius:3px}
+.phone{width:100%;max-width:375px;background:#07070f;border-radius:36px;border:2px solid #1a1848;overflow:hidden;display:flex;flex-direction:column;height:760px;position:relative}
+.sbar{padding:13px 22px 7px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:20;background:#07070f}
+.st{font-size:13px;font-weight:500;color:#fff}
+.bw{display:flex;gap:5px;align-items:center}
+.batt{width:20px;height:10px;border:1.5px solid rgba(255,255,255,0.3);border-radius:2px;display:flex;align-items:center;padding:1.5px;position:relative}
+.batt::after{content:'';width:2px;height:5px;background:rgba(255,255,255,0.3);border-radius:0 1px 1px 0;position:absolute;right:-4px;top:50%;transform:translateY(-50%)}
+.bf{width:65%;height:100%;background:rgba(255,255,255,0.4);border-radius:1px}
+.scr{display:none;flex-direction:column;flex:1;position:relative;overflow:hidden}
+.scr.on{display:flex}
+.abg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.sl{position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,0.008) 3px,rgba(255,255,255,0.008) 4px)}
+.cb{position:absolute;width:12px;height:12px;pointer-events:none;z-index:15}
+.cb.tl{top:10px;left:10px;border-top:1px solid #1e1848;border-left:1px solid #1e1848}
+.cb.tr{top:10px;right:10px;border-top:1px solid #1e1848;border-right:1px solid #1e1848}
+.cb.bl{bottom:10px;left:10px;border-bottom:1px solid #1e1848;border-left:1px solid #1e1848}
+.cb.br{bottom:10px;right:10px;border-bottom:1px solid #1e1848;border-right:1px solid #1e1848}
+.sc{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:5;scrollbar-width:none}
+.sc::-webkit-scrollbar{display:none}
+.pd{padding:12px 16px}
+.tag{font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.16em;font-family:monospace;margin-bottom:10px}
+.shim{position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,0.1);transform:skewX(-20deg);animation:shimmer 3s ease-in-out infinite}
+.pbtn{width:100%;padding:13px;border-radius:8px;background:#534AB7;color:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden;font-family:var(--font-sans);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px}
+.gbtn{width:100%;padding:11px;border-radius:8px;background:transparent;border:0.5px solid #1a1838;color:#1e1c3a;font-size:12px;text-align:center;cursor:pointer}
+.archcard{background:#0d0c1a;border:0.5px solid #1a1838;border-radius:10px;padding:13px 14px;margin-bottom:8px;cursor:pointer;display:flex;gap:12px;align-items:center;position:relative;overflow:hidden;transition:border-color 0.15s}
+.archcard.sel{border-color:#534AB7}
+.archcard.sel .acheck{background:#534AB7;border-color:#534AB7}
+.acheck{width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.focuscard{background:#0d0c1a;border:0.5px solid #1a1838;border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;position:relative}
+.focuscard.sel{border-color:#534AB7;background:#0f0d22}
+.focuscard.recsel{border-color:#1D9E75;background:#05120a}
+@keyframes bgDrift{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(2deg) scale(1.02)}}
+@keyframes bgPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{left:-60%}100%{left:160%}}
+@keyframes popIn{0%{transform:scale(0.9);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{0%{transform:translateY(16px);opacity:0}100%{transform:translateY(0);opacity:1}}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Session focus selector screens — archetype selection with muscle group sub-focus options for upper body, lower body, full body, core, cardio, and mobility, plus updated pre-session overview showing selected focus</h2>
+
+<div class="shell">
+  <div class="tnav">
+    <div class="ti">Screen <span id="slbl">1</span> of 7 <span class="sn" id="sname">Archetype selection</span></div>
+    <div class="nw">
+      <button class="nb" id="pb" onclick="go(-1)" disabled>Back</button>
+      <button class="nb" id="fwd" onclick="go(1)">Next</button>
+    </div>
+  </div>
+  <div class="dots" id="dots"></div>
+
+  <div class="phone">
+    <div class="sbar"><span class="st">9:41</span><div class="bw"><svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1" fill="rgba(255,255,255,0.3)"/><rect x="9" y="2" width="3" height="9" rx="1" fill="rgba(255,255,255,0.5)"/><rect x="13.5" y="0" width="2.5" height="11" rx="1" fill="#fff"/></svg><div class="batt"><div class="bf"></div></div></div></div>
+
+    <!-- ══ S1: ARCHETYPE SELECTION (entry point) ══ -->
+    <div class="scr on" id="s1">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g><circle cx="187" cy="350" r="240" fill="none" stroke="#09091a" stroke-width="0.3" style="animation:bgPulse 6s ease-in-out infinite"/></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="tag">// Choose session type</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">What are you training today?</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">Select a session type. You can then choose your specific focus area.</div>
+        <!-- archetypes -->
+        <div class="archcard sel" id="a1">
+          <div style="width:36px;height:36px;border-radius:7px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="5" r="3" stroke="#7F77DD" stroke-width="1.2"/><path d="M4 18 Q4 11 10 11 Q16 11 16 18" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/><line x1="4" y1="11" x2="2" y2="14" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/><line x1="16" y1="11" x2="18" y2="14" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500;color:#AFA9EC">Upper body</div>
+            <div style="font-size:9px;color:#2a2050;margin-top:2px">Chest · Back · Shoulders · Arms</div>
+          </div>
+          <div class="acheck" style="background:#534AB7;border-color:#534AB7"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5 L4 7 L8 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+        <div class="archcard" id="a2">
+          <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="5" r="3" stroke="#2a2050" stroke-width="1.2"/><path d="M5 12 L5 18 M10 11 L10 18 M15 12 L15 18" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/><path d="M5 18 Q7.5 15 10 18 Q12.5 15 15 18" stroke="#2a2050" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Lower body</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Quads · Hamstrings · Glutes · Calves</div></div>
+          <div class="acheck"></div>
+        </div>
+        <div class="archcard" id="a3">
+          <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="5" r="3" stroke="#2a2050" stroke-width="1.2"/><path d="M4 18 Q4 11 10 11 Q16 11 16 18" stroke="#2a2050" stroke-width="1.2" stroke-linecap="round"/><path d="M4 13 L2 11 M16 13 L18 11" stroke="#2a2050" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Full body</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Compound movements · All groups</div></div>
+          <div class="acheck"></div>
+        </div>
+        <div class="archcard" id="a4">
+          <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="5" y="8" width="10" height="8" rx="2" fill="none" stroke="#2a2050" stroke-width="1.2"/><path d="M7 8 V6 Q10 3 13 6 V8" fill="none" stroke="#2a2050" stroke-width="1.2"/></svg>
+          </div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Core stability</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Anti-rotation · Bracing · Balance</div></div>
+          <div class="acheck"></div>
+        </div>
+        <div class="archcard" id="a5">
+          <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3 14 Q8 6 10 8 Q12 10 17 4" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="3" cy="14" r="2" fill="#2a2050"/></svg>
+          </div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Cardio / endurance</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">HIIT · Steady state · Intervals</div></div>
+          <div class="acheck"></div>
+        </div>
+        <div class="archcard" id="a6">
+          <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M5 8 Q10 3 15 8" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M5 12 Q10 17 15 12" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round" fill="none"/><line x1="10" y1="3" x2="10" y2="17" stroke="#2a2050" stroke-width="1" stroke-linecap="round"/></svg>
+          </div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Mobility / recovery</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Stretch · Breathe · Reset</div></div>
+          <div class="acheck"></div>
+        </div>
+        <div style="background:#0a0a18;border:0.5px solid #1a1838;border-radius:6px;padding:8px 12px;margin-bottom:14px;margin-top:4px">
+          <div style="font-size:9px;color:#1e1c3a;line-height:1.6">Upper body selected. Choose your focus area next — or let the system decide.</div>
+        </div>
+        <div class="pbtn">Choose focus area →<div class="shim"></div></div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- ══ S2: UPPER BODY FOCUS ══ -->
+    <div class="scr" id="s2">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g><text x="15" y="686" font-size="8" fill="#0f0e20" font-family="monospace">FOCUS_SELECT // UPPER_BODY</text></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:28px;height:28px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="5" r="3" stroke="#7F77DD" stroke-width="1.2"/><path d="M4 18 Q4 11 10 11 Q16 11 16 18" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div style="font-size:16px;font-weight:500;color:#fff">Upper body</div>
+        </div>
+        <div class="tag">// Select your focus</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">The system will prioritize your chosen muscle group. Supporting muscles are still included.</div>
+
+        <!-- body diagram - anterior/posterior toggle area with muscle highlights -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:10px;padding:14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:center">
+          <svg viewBox="0 0 120 120" style="width:120px;height:120px">
+            <!-- torso outline front -->
+            <ellipse cx="60" cy="30" rx="14" ry="18" fill="none" stroke="#1a1838" stroke-width="1"/>
+            <path d="M46 42 Q35 50 32 60 L32 90 Q45 95 60 95 Q75 95 88 90 L88 60 Q85 50 74 42" fill="none" stroke="#1a1838" stroke-width="1"/>
+            <!-- arms -->
+            <path d="M46 42 Q35 60 32 85" fill="none" stroke="#1a1838" stroke-width="1"/>
+            <path d="M74 42 Q85 60 88 85" fill="none" stroke="#1a1838" stroke-width="1"/>
+            <!-- CHEST highlight — purple -->
+            <path d="M48 48 Q52 54 60 53 Q68 54 72 48 Q72 42 60 40 Q48 42 48 48Z" fill="#534AB7" opacity="0.5"/>
+            <path d="M48 48 Q52 54 60 53 Q68 54 72 48 Q72 42 60 40 Q48 42 48 48Z" fill="none" stroke="#7F77DD" stroke-width="1"/>
+            <!-- SHOULDER highlight — lighter purple -->
+            <circle cx="44" cy="45" r="8" fill="#534AB7" opacity="0.35" stroke="#534AB7" stroke-width="0.8"/>
+            <circle cx="76" cy="45" r="8" fill="#534AB7" opacity="0.35" stroke="#534AB7" stroke-width="0.8"/>
+            <!-- TRICEP area — subtle -->
+            <path d="M34 57 Q31 66 32 75" fill="none" stroke="#2a2060" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+            <path d="M86 57 Q89 66 88 75" fill="none" stroke="#2a2060" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+            <!-- label -->
+            <text x="60" y="112" text-anchor="middle" font-size="9" fill="#534AB7" font-family="monospace">Chest &amp; Triceps</text>
+          </svg>
+          <div style="flex:1">
+            <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px">Selected</div>
+            <div style="font-size:13px;font-weight:500;color:#AFA9EC">Chest &amp; triceps</div>
+            <div style="font-size:10px;color:#2a2050;margin-top:3px;line-height:1.5">Press movements, chest flies, tricep extensions. Secondary: shoulders.</div>
+          </div>
+        </div>
+
+        <!-- focus options grid -->
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
+
+          <!-- Option 1 — Chest & Triceps — SELECTED -->
+          <div class="focuscard sel" style="border-color:#534AB7;background:#0f0d22">
+            <div style="width:36px;height:36px;border-radius:7px;background:#0d0c22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M4 9 Q7 6 10 7 Q13 6 16 9 Q16 13 10 14 Q4 13 4 9Z" stroke="#7F77DD" stroke-width="1.2" fill="none"/><line x1="3" y1="9" x2="2" y2="15" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round"/><line x1="17" y1="9" x2="18" y2="15" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500;color:#AFA9EC">Chest &amp; triceps</div>
+              <div style="font-size:9px;color:#2a2050;margin-top:2px">Push emphasis · DB press, flyes, dips, extensions</div>
+            </div>
+            <div style="width:18px;height:18px;border-radius:50%;background:#534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5 L4 7 L8 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+
+          <!-- Option 2 — Back & Biceps -->
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M5 6 Q10 4 15 6 L14 16 Q10 18 6 16Z" stroke="#2a2050" stroke-width="1.2" fill="none"/><line x1="4" y1="6" x2="3" y2="14" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/><line x1="16" y1="6" x2="17" y2="14" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500;color:#555">Back &amp; biceps</div>
+              <div style="font-size:9px;color:#1e1c3a;margin-top:2px">Pull emphasis · Rows, pulldowns, curls</div>
+            </div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+
+          <!-- Option 3 — Shoulders -->
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="6" cy="6" r="5" stroke="#2a2050" stroke-width="1.2" fill="none"/><circle cx="14" cy="6" r="5" stroke="#2a2050" stroke-width="1.2" fill="none"/><line x1="10" y1="10" x2="10" y2="18" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500;color:#555">Shoulders</div>
+              <div style="font-size:9px;color:#1e1c3a;margin-top:2px">Overhead press, lateral raises, rear delts</div>
+            </div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+
+          <!-- Option 4 — Arms only -->
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M5 14 Q5 8 8 6 Q11 4 13 7 Q15 10 12 12 Q10 13 10 16" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M6 14 Q9 16 10 16" stroke="#2a2050" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500;color:#555">Arms only</div>
+              <div style="font-size:9px;color:#1e1c3a;margin-top:2px">Biceps + triceps isolation focus</div>
+            </div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+
+          <!-- Option 5 — Full upper balanced — system recommended -->
+          <div class="focuscard" style="border-color:#1D9E75;background:#04100a">
+            <div style="width:36px;height:36px;border-radius:7px;background:#05120a;border:0.5px solid #1D9E75;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="5" r="3" stroke="#1D9E75" stroke-width="1.2"/><path d="M4 18 Q4 11 10 11 Q16 11 16 18" stroke="#1D9E75" stroke-width="1.2" stroke-linecap="round"/><line x1="4" y1="11" x2="2" y2="14" stroke="#1D9E75" stroke-width="1.2" stroke-linecap="round"/><line x1="16" y1="11" x2="18" y2="14" stroke="#1D9E75" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+                <div style="font-size:13px;font-weight:500;color:#5DCAA5">Full upper — balanced</div>
+                <div style="padding:2px 7px;border-radius:3px;background:#081e0e;border:0.5px solid #1D9E75;font-size:8px;color:#1D9E75">System pick</div>
+              </div>
+              <div style="font-size:9px;color:#0a2015;margin-top:1px">Even distribution across all upper groups</div>
+            </div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1D9E75;flex-shrink:0"></div>
+          </div>
+        </div>
+        <div class="pbtn">Confirm focus — Chest &amp; triceps<div class="shim"></div></div>
+        <div class="gbtn" style="margin-top:8px">← Change session type</div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- ══ S3: LOWER BODY FOCUS ══ -->
+    <div class="scr" id="s3">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g><text x="15" y="686" font-size="8" fill="#0f0e20" font-family="monospace">FOCUS_SELECT // LOWER_BODY</text></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:28px;height:28px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M5 8 L5 18 M10 7 L10 18 M15 8 L15 18" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round"/><path d="M5 18 Q7.5 15 10 18 Q12.5 15 15 18" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div style="font-size:16px;font-weight:500;color:#fff">Lower body</div>
+        </div>
+        <div class="tag">// Select your focus</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:14px;line-height:1.6">Choose which muscle groups to prioritize today.</div>
+
+        <!-- body diagram — lower body -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:center">
+          <svg viewBox="0 0 100 120" style="width:100px;height:120px">
+            <path d="M35 5 Q50 2 65 5 L68 40 Q60 50 50 50 Q40 50 32 40Z" fill="none" stroke="#1a1838" stroke-width="1"/>
+            <!-- QUAD highlight -->
+            <path d="M34 40 Q30 60 32 80 Q36 85 43 82 Q46 65 45 48" fill="#534AB7" opacity="0.45" stroke="#7F77DD" stroke-width="0.8"/>
+            <path d="M66 40 Q70 60 68 80 Q64 85 57 82 Q54 65 55 48" fill="#534AB7" opacity="0.45" stroke="#7F77DD" stroke-width="0.8"/>
+            <!-- GLUTE -->
+            <path d="M34 40 Q42 46 50 44 Q58 46 66 40 Q64 30 50 28 Q36 30 34 40Z" fill="#534AB7" opacity="0.3" stroke="#534AB7" stroke-width="0.6"/>
+            <!-- calf lower -->
+            <path d="M32 80 Q30 95 34 108" fill="none" stroke="#1a1838" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M68 80 Q70 95 66 108" fill="none" stroke="#1a1838" stroke-width="1.5" stroke-linecap="round"/>
+            <text x="50" y="116" text-anchor="middle" font-size="9" fill="#534AB7" font-family="monospace">Quads &amp; Glutes</text>
+          </svg>
+          <div style="flex:1">
+            <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px">Selected</div>
+            <div style="font-size:13px;font-weight:500;color:#AFA9EC">Quads &amp; glutes</div>
+            <div style="font-size:10px;color:#2a2050;margin-top:3px;line-height:1.5">Squats, lunges, hip thrusts. Secondary: hamstrings.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
+          <div class="focuscard sel">
+            <div style="width:36px;height:36px;border-radius:7px;background:#0d0c22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M5 4 Q5 14 7 18" stroke="#7F77DD" stroke-width="2" stroke-linecap="round"/><path d="M15 4 Q15 14 13 18" stroke="#7F77DD" stroke-width="2" stroke-linecap="round"/><path d="M5 8 Q10 6 15 8" stroke="#7F77DD" stroke-width="1" stroke-linecap="round"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#AFA9EC">Quads &amp; glutes</div><div style="font-size:9px;color:#2a2050;margin-top:2px">Squats, lunges, leg press, hip thrusts</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;background:#534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5 L4 7 L8 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M6 4 Q4 12 6 18" stroke="#2a2050" stroke-width="2" stroke-linecap="round"/><path d="M14 4 Q16 12 14 18" stroke="#2a2050" stroke-width="2" stroke-linecap="round"/><path d="M6 14 Q10 16 14 14" stroke="#2a2050" stroke-width="1" stroke-linecap="round"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Hamstrings &amp; glutes</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">RDLs, leg curls, Nordic, deadlifts</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M7 2 Q6 10 8 18" stroke="#2a2050" stroke-width="2" stroke-linecap="round"/><path d="M13 2 Q14 10 12 18" stroke="#2a2050" stroke-width="2" stroke-linecap="round"/><path d="M7 14 Q10 17 13 14" stroke="#2a2050" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Glute focus</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Hip thrusts, kickbacks, bridges, clams</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M7 8 Q6 14 8 18" stroke="#2a2050" stroke-width="2" stroke-linecap="round"/><path d="M13 8 Q14 14 12 18" stroke="#2a2050" stroke-width="2" stroke-linecap="round"/><ellipse cx="10" cy="16" rx="4" ry="2.5" fill="none" stroke="#2a2050" stroke-width="1"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Calves &amp; ankles</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Calf raises, tibialis, ankle stability</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+          <div class="focuscard" style="border-color:#1D9E75;background:#04100a">
+            <div style="width:36px;height:36px;border-radius:7px;background:#05120a;border:0.5px solid #1D9E75;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M5 4 Q5 14 7 18" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/><path d="M15 4 Q15 14 13 18" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/><path d="M5 10 Q10 8 15 10" stroke="#1D9E75" stroke-width="1" stroke-linecap="round"/></svg></div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px"><div style="font-size:13px;font-weight:500;color:#5DCAA5">Full lower — balanced</div><div style="padding:2px 7px;border-radius:3px;background:#081e0e;border:0.5px solid #1D9E75;font-size:8px;color:#1D9E75">System pick</div></div>
+              <div style="font-size:9px;color:#0a2015;margin-top:1px">Even distribution across all lower groups</div>
+            </div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1D9E75;flex-shrink:0"></div>
+          </div>
+        </div>
+        <div class="pbtn">Confirm focus — Quads &amp; glutes<div class="shim"></div></div>
+        <div class="gbtn" style="margin-top:8px">← Change session type</div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- ══ S4: FULL BODY FOCUS ══ -->
+    <div class="scr" id="s4">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:28px;height:28px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="5" r="3" stroke="#7F77DD" stroke-width="1.2"/><path d="M4 18 Q4 11 10 11 Q16 11 16 18" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/><path d="M4 13 L2 11 M16 13 L18 11" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+          <div style="font-size:16px;font-weight:500;color:#fff">Full body</div>
+        </div>
+        <div class="tag">// Select your bias</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:14px;line-height:1.6">Full body sessions still have a bias. Choose what you want to emphasize.</div>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="3" y="9" width="14" height="4" rx="1.5" fill="none" stroke="#2a2050" stroke-width="1.2"/><line x1="1" y1="11" x2="3" y2="11" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/><line x1="19" y1="11" x2="17" y2="11" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Strength bias</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Compound lifts prioritized, heavier loading</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+          <div class="focuscard sel">
+            <div style="width:36px;height:36px;border-radius:7px;background:#0d0c22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M2 14 Q8 6 10 8 Q12 10 18 4" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="2" cy="14" r="2" fill="#7F77DD"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#AFA9EC">Cardio bias</div><div style="font-size:9px;color:#2a2050;margin-top:2px">Circuits, supersets, reduced rest periods</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;background:#534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5 L4 7 L8 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div class="focuscard" style="border-color:#1D9E75;background:#04100a">
+            <div style="width:36px;height:36px;border-radius:7px;background:#05120a;border:0.5px solid #1D9E75;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#1D9E75" stroke-width="1.2"/><line x1="10" y1="3" x2="10" y2="17" stroke="#1D9E75" stroke-width="1" stroke-dasharray="2 1"/><line x1="3" y1="10" x2="17" y2="10" stroke="#1D9E75" stroke-width="1" stroke-dasharray="2 1"/></svg></div>
+            <div style="flex:1"><div style="display:flex;align-items:center;gap:6px;margin-bottom:2px"><div style="font-size:13px;font-weight:500;color:#5DCAA5">Balanced</div><div style="padding:2px 7px;border-radius:3px;background:#081e0e;border:0.5px solid #1D9E75;font-size:8px;color:#1D9E75">System pick</div></div><div style="font-size:9px;color:#0a2015;margin-top:1px">Even mix of strength and conditioning</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1D9E75;flex-shrink:0"></div>
+          </div>
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M3 14 L10 4 L17 14" fill="none" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="10" y1="4" x2="10" y2="18" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Athletic — power + speed</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Explosive movements, plyometrics, agility</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+        </div>
+        <div class="pbtn">Confirm — Cardio bias full body<div class="shim"></div></div>
+        <div class="gbtn" style="margin-top:8px">← Change session type</div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- ══ S5: CARDIO FOCUS ══ -->
+    <div class="scr" id="s5">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#04100a"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#081e0e" stroke-width="0.5"/></g></svg></div>
+      <div class="sl" style="background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(29,158,117,0.015) 3px,rgba(29,158,117,0.015) 4px)"></div>
+      <div class="cb tl" style="border-color:#0a2a14"></div><div class="cb tr" style="border-color:#0a2a14"></div><div class="cb bl" style="border-color:#0a2a14"></div><div class="cb br" style="border-color:#0a2a14"></div>
+      <div class="sc"><div class="pd">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="width:28px;height:28px;border-radius:6px;background:#05120a;border:0.5px solid #1D9E75;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M2 14 Q8 6 10 8 Q12 10 18 4" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></div>
+          <div style="font-size:16px;font-weight:500;color:#fff">Cardio / endurance</div>
+        </div>
+        <div style="font-size:9px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.16em;font-family:monospace;margin-bottom:10px">// Select your format</div>
+        <div style="font-size:11px;color:#0a2015;margin-bottom:14px;line-height:1.6">Each format trains a different energy system. The system prescribes intensity and intervals accordingly.</div>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
+          <div class="focuscard sel" style="border-color:#1D9E75;background:#04100a">
+            <div style="width:36px;height:36px;border-radius:7px;background:#05120a;border:0.5px solid #1D9E75;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M2 16 L5 4 L8 14 L11 6 L14 14 L17 4 L20 16" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#5DCAA5">HIIT intervals</div><div style="font-size:9px;color:#0a2015;margin-top:2px">High intensity bursts · 20–40s on, rest, repeat</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;background:#1D9E75;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5 L4 7 L8 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M2 10 Q10 4 18 10 Q10 16 2 10Z" stroke="#2a2050" stroke-width="1.2" fill="none"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Steady state</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Sustained moderate effort · 20–40 minutes continuous</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M3 14 L10 4 L17 14" fill="none" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Sprint &amp; agility</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Max effort sprints · Quick feet · Directional change</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+          <div class="focuscard">
+            <div style="width:36px;height:36px;border-radius:7px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#2a2050" stroke-width="1.2"/><circle cx="10" cy="10" r="3" fill="#2a2050" opacity="0.3"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Endurance base</div><div style="font-size:9px;color:#1e1c3a;margin-top:2px">Low intensity, long duration · Builds aerobic foundation</div></div>
+            <div style="width:18px;height:18px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0"></div>
+          </div>
+        </div>
+        <div class="pbtn" style="background:#0F6E56">Confirm — HIIT intervals<div class="shim"></div></div>
+        <div class="gbtn" style="margin-top:8px">← Change session type</div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- ══ S6: UPDATED PRE-SESSION WITH FOCUS TAG ══ -->
+    <div class="scr" id="s6">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/><polygon points="187,55 320,130 320,570 187,645 54,570 54,130" fill="none" stroke="#121030" stroke-width="0.4"/></g><text x="15" y="686" font-size="8" fill="#0f0e20" font-family="monospace">SESSION_PRESCRIBED // UPPER_BODY // CHEST_TRICEPS</text></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="tag">// Prescribed session</div>
+        <div style="font-size:9px;color:#1e1c3a;font-family:monospace;margin-bottom:10px">Mon 14 Apr · Upper body · Builder</div>
+        <!-- session header with FOCUS tag -->
+        <div style="background:#0d0c1a;border:0.5px solid #534AB7;border-radius:10px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#534AB7;opacity:0.5"></div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+            <div>
+              <div style="font-size:16px;font-weight:500;color:#AFA9EC">Upper body strength</div>
+              <div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap">
+                <div style="padding:3px 9px;border-radius:4px;background:#09091a;border:0.5px solid #1a1838;font-size:9px;color:#2a2050">Tier 2 — Builder</div>
+                <!-- FOCUS BADGE — new -->
+                <div style="padding:3px 9px;border-radius:4px;background:#0f0d22;border:0.5px solid #534AB7;font-size:9px;color:#7F77DD;font-weight:500">Chest &amp; triceps</div>
+              </div>
+            </div>
+            <div style="text-align:right"><div style="font-size:9px;color:#1e1c3a">Est.</div><div style="font-size:16px;font-weight:500;color:#7F77DD">40 min</div></div>
+          </div>
+          <div style="display:flex;gap:7px">
+            <div style="background:#09091a;border:0.5px solid #1a1838;border-radius:4px;padding:5px 8px;text-align:center;flex:1"><div style="font-size:12px;color:#7F77DD">5</div><div style="font-size:7px;color:#1e1c3a;margin-top:1px">Blocks</div></div>
+            <div style="background:#09091a;border:0.5px solid #1a1838;border-radius:4px;padding:5px 8px;text-align:center;flex:1"><div style="font-size:12px;color:#7F77DD">3</div><div style="font-size:7px;color:#1e1c3a;margin-top:1px">Sets avg</div></div>
+            <div style="background:#09091a;border:0.5px solid #1D9E75;border-radius:4px;padding:5px 8px;text-align:center;flex:1"><div style="font-size:12px;color:#1D9E75">Fresh</div><div style="font-size:7px;color:#0a2015;margin-top:1px">Fatigue</div></div>
+          </div>
+        </div>
+        <!-- blocks — chest/tricep focused -->
+        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px">
+          <div style="background:#0d0c1a;border:0.5px solid #1D9E75;border-left:2px solid #1D9E75;border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:#5DCAA5">Warm-up — shoulder mobility</span><span style="font-size:9px;color:#0a2015">5 min</span></div>
+          <div style="background:#0d0c1a;border:0.5px solid #534AB7;border-left:2px solid #534AB7;border-radius:6px;padding:9px 12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span style="font-size:11px;color:#AFA9EC;font-weight:500">Primary — DB press</span><span style="font-size:9px;color:#534AB7">Focus block</span></div>
+            <div style="font-size:9px;color:#1e1c3a">3×8–12 · 14 kg · 90s rest</div>
+          </div>
+          <div style="background:#0d0c1a;border:0.5px solid #534AB7;border-left:2px solid #534AB7;border-radius:6px;padding:9px 12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span style="font-size:11px;color:#AFA9EC;font-weight:500">Secondary — chest flyes</span><span style="font-size:9px;color:#534AB7">Focus block</span></div>
+            <div style="font-size:9px;color:#1e1c3a">3×10–14 · 10 kg · 60s rest</div>
+          </div>
+          <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-left:2px solid #2a2050;border-radius:6px;padding:9px 12px"><span style="font-size:11px;color:#AFA9EC">Accessory — tricep extensions</span><span style="font-size:9px;color:#1e1c3a;float:right">2×12–15</span></div>
+          <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-left:2px solid #1D9E75;border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between"><span style="font-size:11px;color:#5DCAA5">Cool-down — chest stretch</span><span style="font-size:9px;color:#0a2015">4 min</span></div>
+        </div>
+        <!-- change focus option -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+          <div><div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Session focus</div><div style="font-size:12px;color:#AFA9EC">Chest &amp; triceps</div></div>
+          <div style="font-size:9px;color:#534AB7;cursor:pointer">Change →</div>
+        </div>
+        <div class="pbtn">Start session<div class="shim"></div></div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- ══ S7: RANK C UNLOCK NOTICE ══ -->
+    <div class="scr" id="s7">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g></svg></div>
+      <div class="sl"></div>
+      <div style="flex:1;display:flex;flex-direction:column;position:relative;z-index:5">
+        <div style="flex:1;background:rgba(7,7,15,0.6);display:flex;align-items:flex-end">
+          <div style="width:100%;background:#0d0c1a;border:0.5px solid #534AB7;border-top-left-radius:16px;border-top-right-radius:16px;padding:20px 18px 28px;animation:popIn 0.3s ease-out;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#534AB7"></div>
+            <div style="width:32px;height:3px;border-radius:2px;background:#1a1838;margin:0 auto 18px"></div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+              <div style="width:44px;height:44px;border-radius:9px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><polygon points="11,1 21,6 21,16 11,21 1,16 1,6" fill="#0d0c22" stroke="#534AB7" stroke-width="1.5"/><path d="M6 11 L9 14 L16 8" stroke="#7F77DD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:3px">Rank C unlock</div>
+                <div style="font-size:15px;font-weight:500;color:#AFA9EC">Focus selection unlocked</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:#1e1c3a;line-height:1.7;margin-bottom:14px">You can now choose a specific muscle group focus when starting any session. Previously the system assigned this automatically. At Rank E and D it defaulted to balanced to build your base.</div>
+            <div style="background:#09091a;border:0.5px solid #1a1838;border-radius:7px;padding:10px 12px;margin-bottom:16px">
+              <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">What you can do now</div>
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <div style="display:flex;align-items:center;gap:7px"><div style="width:5px;height:5px;border-radius:50%;background:#534AB7;flex-shrink:0"></div><div style="font-size:11px;color:#AFA9EC">Choose chest vs back vs shoulder focus</div></div>
+                <div style="display:flex;align-items:center;gap:7px"><div style="width:5px;height:5px;border-radius:50%;background:#534AB7;flex-shrink:0"></div><div style="font-size:11px;color:#AFA9EC">Prioritize quads vs hamstrings vs glutes</div></div>
+                <div style="display:flex;align-items:center;gap:7px"><div style="width:5px;height:5px;border-radius:50%;background:#534AB7;flex-shrink:0"></div><div style="font-size:11px;color:#AFA9EC">Change focus anytime from the pre-session screen</div></div>
+              </div>
+            </div>
+            <div style="width:100%;padding:13px;border-radius:8px;background:#534AB7;color:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden;font-family:var(--font-sans)">Got it<div class="shim"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="width:100%;max-width:400px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+    <strong style="color:var(--color-text-primary);font-weight:500">Session focus selector — 7 screens:</strong> Archetype selection (6 session types), Upper body focus (5 options with interactive body diagram highlighting chest/triceps), Lower body focus (5 options with quad/glute diagram), Full body bias (4 options), Cardio format selector (4 options in green theme), Updated pre-session overview showing the focus tag and focus-specific block names, and the Rank C unlock notification explaining why focus selection was hidden before.
+  </div>
+</div>
+
+<script>
+const screens=[
+  {id:'s1',name:'Archetype selection'},
+  {id:'s2',name:'Upper body focus'},
+  {id:'s3',name:'Lower body focus'},
+  {id:'s4',name:'Full body bias'},
+  {id:'s5',name:'Cardio format'},
+  {id:'s6',name:'Pre-session with focus tag'},
+  {id:'s7',name:'Rank C — focus unlock notice'},
+];
+let cur=0;
+const dotsEl=document.getElementById('dots');
+screens.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' on':'');d.id='d'+i;d.onclick=()=>jump(i);dotsEl.appendChild(d);});
+function jump(i){document.getElementById(screens[cur].id).classList.remove('on');document.getElementById('d'+cur).classList.remove('on');cur=i;document.getElementById(screens[cur].id).classList.add('on');document.getElementById('d'+cur).classList.add('on');document.getElementById('slbl').textContent=cur+1;document.getElementById('sname').textContent=screens[cur].name;document.getElementById('pb').disabled=cur===0;document.getElementById('fwd').disabled=cur===screens.length-1;}
+function go(d){jump(Math.max(0,Math.min(screens.length-1,cur+d)));}
+</script>

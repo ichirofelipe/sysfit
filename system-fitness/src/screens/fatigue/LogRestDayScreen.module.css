@@ -1,0 +1,118 @@
+.screen {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg0);
+}
+
+.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  position: relative;
+  z-index: 5;
+}
+
+.sysTag {
+  font-size: 9px;
+  color: #00b8ff;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-bottom: 24px;
+  line-height: 1.7;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.option {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  text-align: left;
+}
+
+.option:hover, .optionSelected {
+  border-color: #00b8ff;
+}
+
+.optionTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: #7ec8e8;
+  margin-bottom: 4px;
+}
+
+.optionDesc {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.optionReward {
+  font-size: 10px;
+  margin-top: 6px;
+}
+
+.cta {
+  width: 100%;
+  padding: 13px;
+  border-radius: 4px;
+  background: var(--color-accent-glow);
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 0.5px solid var(--color-accent);
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+
+@keyframes shimmer {
+  0% { left: -60%; }
+  100% { left: 160%; }
+}
+
+.shimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: skewX(-20deg);
+  animation: shimmer 3s ease-in-out infinite;
+}

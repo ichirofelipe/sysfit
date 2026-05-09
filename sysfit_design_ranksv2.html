@@ -1,0 +1,555 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.shell{background:var(--color-background-secondary);border-radius:16px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.nav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:400px}
+.nav-info{font-size:12px;color:var(--color-text-secondary)}
+.nav-btns{display:flex;gap:8px}
+.nbtn{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.nbtn:hover{background:var(--color-background-secondary)}
+.nbtn:disabled{opacity:0.3;cursor:not-allowed}
+.rank-tabs{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.rtab{padding:5px 13px;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer;border:0.5px solid transparent;letter-spacing:0.06em;font-family:var(--font-sans);transition:all 0.25s}
+
+.phone{width:100%;max-width:375px;border-radius:36px;border:2px solid #1a1a2e;overflow:hidden;display:flex;flex-direction:column;height:760px;position:relative;transition:border-color 0.5s}
+.sbar{padding:13px 22px 7px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;position:relative;z-index:20}
+.sbar-time{font-size:13px;font-weight:500}
+.batt{width:20px;height:10px;border:1.5px solid;border-radius:2px;display:flex;align-items:center;padding:1.5px;position:relative}
+.batt::after{content:'';width:2px;height:5px;border-radius:0 1px 1px 0;position:absolute;right:-4px;top:50%;transform:translateY(-50%)}
+.batt-fill{width:65%;height:100%;border-radius:1px}
+
+.scr{display:none;flex-direction:column;flex:1;position:relative;overflow:hidden}
+.scr.on{display:flex}
+
+/* animated bg layer */
+.bg-anim{position:absolute;inset:0;z-index:0;pointer-events:none}
+
+/* scan lines */
+.sl{position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,0.008) 3px,rgba(255,255,255,0.008) 4px)}
+
+/* corner brackets */
+.cb{position:absolute;width:13px;height:13px;pointer-events:none;z-index:15}
+.cb.tl{top:12px;left:12px;border-top:1px solid;border-left:1px solid}
+.cb.tr{top:12px;right:12px;border-top:1px solid;border-right:1px solid}
+.cb.bl{bottom:55px;left:12px;border-bottom:1px solid;border-left:1px solid}
+.cb.br{bottom:55px;right:12px;border-bottom:1px solid;border-right:1px solid}
+
+/* content */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:5;-ms-overflow-style:none;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+
+/* bottom nav */
+.bnav{height:54px;display:flex;align-items:center;justify-content:space-around;padding:0 6px;position:relative;z-index:20;flex-shrink:0;border-top:0.5px solid}
+.bni{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 14px;cursor:pointer}
+.bni svg{width:17px;height:17px}
+.bni span{font-size:8px;letter-spacing:0.07em;text-transform:uppercase}
+
+/* skill slot system */
+.skills-panel{margin:0 16px;background:rgba(0,0,0,0.3);border-radius:8px;border:0.5px solid;padding:10px 12px}
+.skills-row{display:flex;gap:7px;margin-top:7px}
+.slot{width:44px;height:44px;border-radius:8px;border:0.5px solid;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;flex-shrink:0;cursor:pointer;transition:border-color 0.2s}
+.slot.locked{opacity:0.3}
+.slot.empty{border-style:dashed}
+.slot-icon{width:26px;height:26px}
+.slot-lbl{font-size:7px;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px;text-align:center;line-height:1.2;max-width:40px}
+
+/* stat row */
+.stat-row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 16px}
+.sc{border-radius:6px;border:0.5px solid;padding:8px 4px;text-align:center}
+.sc-v{font-size:17px;font-weight:500}
+.sc-l{font-size:7px;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px}
+
+/* xp bar */
+.xp-wrap{margin:8px 16px 0;border-radius:6px;border:0.5px solid;padding:8px 11px}
+.xp-bar{height:4px;border-radius:2px;overflow:hidden;margin-top:5px;position:relative}
+.xp-fill{height:100%;border-radius:2px;position:relative}
+.xp-shimmer{position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,0.2);transform:skewX(-20deg);animation:shimmer 2.5s ease-in-out infinite}
+@keyframes shimmer{0%{left:-60%}100%{left:160%}}
+
+/* mission card */
+.mc{border-radius:6px;border:0.5px solid;padding:10px 11px;margin-bottom:6px;border-left-width:2px}
+.mc-prog{height:2px;border-radius:1px;overflow:hidden;margin-top:7px}
+.mc-fill{height:100%;border-radius:1px}
+
+/* fatigue indicator */
+.fat-bar{display:flex;gap:3px;margin-top:5px}
+.fat-seg{flex:1;height:3px;border-radius:2px}
+
+/* pulse dot */
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;animation:pdot 1.8s ease-in-out infinite}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+
+/* rank sigil animations */
+@keyframes rotateSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes rotateReverse{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes bgDrift{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(3deg) scale(1.03)}}
+@keyframes bgPulse{0%,100%{opacity:0.5}50%{opacity:0.8}}
+
+.note{width:100%;max-width:400px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6}
+.note strong{color:var(--color-text-primary);font-weight:500}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">System Fitness dashboard v2 — animated rank UI with consistent skill slots and SVG skill icons</h2>
+
+<div class="shell">
+  <div class="nav">
+    <div class="nav-info">Dashboard — <span id="rlbl" style="font-weight:500">Rank E</span></div>
+    <div class="nav-btns">
+      <button class="nbtn" id="pb" onclick="go(-1)" disabled>Back</button>
+      <button class="nbtn" id="nb" onclick="go(1)">Next rank</button>
+    </div>
+  </div>
+  <div class="rank-tabs" id="tabs"></div>
+
+  <div class="phone" id="phone" style="background:#07070f;border-color:#1a1a2e">
+    <div class="sbar" id="sbar">
+      <span class="sbar-time" style="color:#2a2a3a">9:41</span>
+      <div style="display:flex;gap:5px;align-items:center">
+        <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="rgba(255,255,255,0.15)"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="9" y="2" width="3" height="9" rx="1" fill="rgba(255,255,255,0.3)"/><rect x="13.5" y="0" width="2.5" height="11" rx="1" fill="rgba(255,255,255,0.4)"/></svg>
+        <div class="batt" style="border-color:rgba(255,255,255,0.2)"><div class="batt-fill" style="background:rgba(255,255,255,0.3)"></div><div style="content:'';width:2px;height:5px;background:rgba(255,255,255,0.2);border-radius:0 1px 1px 0;position:absolute;right:-4px;top:50%;transform:translateY(-50%)"></div></div>
+      </div>
+    </div>
+
+    <!-- ══ RANK E ══ -->
+    <div class="scr on" id="sc-e">
+      <div class="bg-anim">
+        <svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice">
+          <rect width="375" height="700" fill="#07070f"/>
+          <circle cx="187" cy="350" r="220" fill="none" stroke="#0d0d1e" stroke-width="0.5" style="animation:bgPulse 6s ease-in-out infinite"/>
+          <circle cx="187" cy="350" r="150" fill="none" stroke="#0f0f20" stroke-width="0.5"/>
+          <line x1="0" y1="350" x2="375" y2="350" stroke="#0d0d1e" stroke-width="0.3"/>
+          <line x1="187" y1="0" x2="187" y2="700" stroke="#0d0d1e" stroke-width="0.3"/>
+        </svg>
+      </div>
+      <div class="sl"></div>
+      <div class="content">
+        <div style="padding:12px 16px 0">
+          <div style="font-size:9px;color:#1e1e30;text-transform:uppercase;letter-spacing:0.14em;font-family:monospace;margin-bottom:10px">// SYS · RANK_E · UNRANKED</div>
+          <!-- rank sigil + hunter info -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="position:relative;width:54px;height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 54 54">
+                <polygon points="27,2 50,15 50,39 27,52 4,39 4,15" fill="#0c0c18" stroke="#1e1e34" stroke-width="1"/>
+                <polygon points="27,10 42,19 42,35 27,44 12,35 12,19" fill="none" stroke="#12121e" stroke-width="0.5"/>
+              </svg>
+              <span style="font-size:22px;font-weight:500;color:#2a2a48;position:relative;z-index:1">E</span>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:500;color:#3a3a58">Kael</div>
+              <div style="font-size:10px;color:#12122a;text-transform:uppercase;letter-spacing:0.08em;margin-top:1px">Unranked Hunter · Lv 3</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:8px;color:#12122a;text-transform:uppercase;letter-spacing:0.06em">Streak</div>
+              <div style="font-size:20px;font-weight:500;color:#2a2a40">4</div>
+            </div>
+          </div>
+          <!-- stats -->
+          <div class="stat-row-4" style="margin-bottom:8px">
+            <div class="sc" style="border-color:#0f0f1e;background:#0b0b16"><div class="sc-v" style="color:#2a2a48">34</div><div class="sc-l" style="color:#0f0f20">Str</div></div>
+            <div class="sc" style="border-color:#0f0f1e;background:#0b0b16"><div class="sc-v" style="color:#2a2a48">28</div><div class="sc-l" style="color:#0f0f20">Spd</div></div>
+            <div class="sc" style="border-color:#0f0f1e;background:#0b0b16"><div class="sc-v" style="color:#2a2a48">41</div><div class="sc-l" style="color:#0f0f20">Sta</div></div>
+            <div class="sc" style="border-color:#0f0f1e;background:#0b0b16"><div class="sc-v" style="color:#1a1a2e;font-size:12px">—</div><div class="sc-l" style="color:#0f0f20">Disc</div></div>
+          </div>
+          <!-- xp -->
+          <div class="xp-wrap" style="border-color:#0f0f1e;background:#0b0b16">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#12122a"><span style="text-transform:uppercase;letter-spacing:0.06em">Level 4</span><span style="font-family:monospace">210 / 500 XP</span></div>
+            <div class="xp-bar" style="background:#080812"><div class="xp-fill" style="width:42%;background:#1e1e3a"><div class="xp-shimmer"></div></div></div>
+          </div>
+          <!-- fatigue -->
+          <div style="margin:8px 16px 0;background:#0b0b16;border:0.5px solid #0f0f1e;border-radius:6px;padding:9px 11px;display:flex;align-items:center;gap:8px">
+            <div class="pdot" style="background:#1D9E75"></div>
+            <div><div style="font-size:10px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.06em">Fresh</div><div style="font-size:9px;color:#0a1e14;margin-top:1px">Full XP gain · Ready to train</div></div>
+            <div style="margin-left:auto;display:flex;gap:3px">
+              <div class="fat-seg" style="background:#1D9E75"></div>
+              <div class="fat-seg" style="background:#0a1e14"></div>
+              <div class="fat-seg" style="background:#0a1e14"></div>
+              <div class="fat-seg" style="background:#0a1e14"></div>
+            </div>
+          </div>
+          <!-- skills -->
+          <div class="skills-panel" style="margin-top:8px;border-color:#0f0f1e">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:9px;color:#1e1e30;text-transform:uppercase;letter-spacing:0.1em">Skill slots</div>
+              <div style="font-size:9px;color:#0f0f1e;font-family:monospace">1 / 1 unlocked</div>
+            </div>
+            <div class="skills-row">
+              <div class="slot" style="border-color:#1e1e34;background:#0c0c18">
+                <svg class="slot-icon" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#2a2a48" stroke-width="1.5"/><line x1="13" y1="6" x2="13" y2="20" stroke="#2a2a48" stroke-width="1.5"/><line x1="6" y1="13" x2="20" y2="13" stroke="#2a2a48" stroke-width="1.5"/></svg>
+                <div class="slot-lbl" style="color:#12122a">Empty</div>
+              </div>
+              <div class="slot locked" style="border-color:#0f0f1e;background:#09090f;border-style:dashed">
+                <svg class="slot-icon" viewBox="0 0 26 26"><rect x="7" y="11" width="12" height="9" rx="2" fill="none" stroke="#1a1a28" stroke-width="1.2"/><path d="M9 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#1a1a28" stroke-width="1.2"/></svg>
+                <div class="slot-lbl" style="color:#0f0f1e">Lv 8</div>
+              </div>
+              <div class="slot locked" style="border-color:#090912;background:#09090f;border-style:dashed">
+                <svg class="slot-icon" viewBox="0 0 26 26"><rect x="7" y="11" width="12" height="9" rx="2" fill="none" stroke="#111118" stroke-width="1.2"/><path d="M9 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#111118" stroke-width="1.2"/></svg>
+                <div class="slot-lbl" style="color:#090912">Lv 15</div>
+              </div>
+            </div>
+            <div style="font-size:9px;color:#0f0f1e;margin-top:7px">Visit skill tree to equip your first skill →</div>
+          </div>
+          <!-- missions -->
+          <div style="margin:8px 16px 0">
+            <div style="font-size:9px;color:#12122a;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px">Active missions</div>
+            <div class="mc" style="border-color:#0f0f1e;border-left-color:#2a2a50;background:#0b0b16">
+              <div style="font-size:9px;color:#12122a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">Weekly · Main quest</div>
+              <div style="font-size:13px;font-weight:500;color:#2a2a48">First steps</div>
+              <div style="display:flex;justify-content:space-between;font-size:9px;color:#0f0f1e;margin-top:3px"><span>1 / 3 sessions</span><span>+150 XP</span></div>
+              <div class="mc-prog" style="background:#080812"><div class="mc-fill" style="width:33%;background:#1e1e3a"></div></div>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+        </div>
+      </div>
+      <div class="bnav" style="background:#07070f;border-color:#0f0f1e">
+        <div class="bni active" style="--c:#2a2a50"><svg viewBox="0 0 18 18" fill="none" style="stroke:#2a2a50"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span style="color:#2a2a50">Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#0f0f1e"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span style="color:#0f0f1e">Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#0f0f1e"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span style="color:#0f0f1e">Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#0f0f1e"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span style="color:#0f0f1e">Skills</span></div>
+      </div>
+    </div>
+
+    <!-- ══ RANK B ══ (showing jump in quality) -->
+    <div class="scr" id="sc-b">
+      <div class="bg-anim">
+        <svg style="width:100%;height:100%" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice">
+          <rect width="375" height="700" fill="#070710"/>
+          <g style="transform-origin:187px 350px;animation:bgDrift 10s ease-in-out infinite">
+            <polygon points="187,10 360,105 360,595 187,690 14,595 14,105" fill="none" stroke="#0f0e20" stroke-width="0.5"/>
+            <polygon points="187,50 320,130 320,570 187,650 54,570 54,130" fill="none" stroke="#12103a" stroke-width="0.5"/>
+            <polygon points="187,90 280,155 280,545 187,610 94,545 94,155" fill="none" stroke="#151230" stroke-width="0.5"/>
+          </g>
+          <circle cx="187" cy="350" r="260" fill="none" stroke="#0a0928" stroke-width="0.3" style="animation:bgPulse 5s ease-in-out infinite"/>
+          <line x1="0" y1="0" x2="375" y2="700" stroke="#08081a" stroke-width="0.3"/>
+          <line x1="375" y1="0" x2="0" y2="700" stroke="#08081a" stroke-width="0.3"/>
+          <text x="15" y="688" font-size="8" fill="#0f0e20" font-family="monospace" letter-spacing="1">SYS // RANK_B // ELITE</text>
+        </svg>
+      </div>
+      <div class="sl"></div>
+      <div class="cb tl" style="border-color:#1e1848"></div>
+      <div class="cb tr" style="border-color:#1e1848"></div>
+      <div class="cb bl" style="border-color:#1e1848"></div>
+      <div class="cb br" style="border-color:#1e1848"></div>
+      <div class="content">
+        <div style="padding:10px 16px 0">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.16em;font-family:monospace;margin-bottom:10px">// SYS · RANK_B · ELITE_HUNTER</div>
+          <!-- sigil + info -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="position:relative;width:58px;height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+              <svg style="position:absolute;inset:0;width:100%;height:100%;animation:rotateSlow 20s linear infinite" viewBox="0 0 58 58">
+                <polygon points="29,1 55,15.5 55,42.5 29,57 3,42.5 3,15.5" fill="none" stroke="#2a2060" stroke-width="0.8" stroke-dasharray="4 3"/>
+              </svg>
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 58 58">
+                <polygon points="29,5 53,18 53,40 29,53 5,40 5,18" fill="#0d0c22" stroke="#534AB7" stroke-width="1.5"/>
+                <polygon points="29,13 45,22 45,36 29,45 13,36 13,22" fill="none" stroke="#1e1c3a" stroke-width="0.5"/>
+              </svg>
+              <span style="font-size:22px;font-weight:500;color:#7F77DD;position:relative;z-index:1">B</span>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:17px;font-weight:500;color:#AFA9EC">Kael</div>
+              <div style="font-size:9px;color:#2a2050;text-transform:uppercase;letter-spacing:0.08em;margin-top:1px">Elite Hunter · Lv 38</div>
+              <div style="font-size:10px;color:#534AB7;font-weight:500;margin-top:2px">"Relentless"</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:8px;color:#1e1c3a;text-transform:uppercase;letter-spacing:0.04em">Streak</div>
+              <div style="font-size:26px;font-weight:500;color:#7F77DD;line-height:1">47</div>
+            </div>
+          </div>
+          <div class="stat-row-4" style="margin-bottom:8px">
+            <div class="sc" style="border-color:#1a1838;background:#0d0c22"><div class="sc-v" style="color:#7F77DD">74</div><div class="sc-l" style="color:#1a1838">Str</div></div>
+            <div class="sc" style="border-color:#1a1838;background:#0d0c22"><div class="sc-v" style="color:#7F77DD">62</div><div class="sc-l" style="color:#1a1838">Spd</div></div>
+            <div class="sc" style="border-color:#1a1838;background:#0d0c22"><div class="sc-v" style="color:#7F77DD">79</div><div class="sc-l" style="color:#1a1838">Sta</div></div>
+            <div class="sc" style="border-color:#1a1838;background:#0d0c22"><div class="sc-v" style="color:#7F77DD">66</div><div class="sc-l" style="color:#1a1838">Disc</div></div>
+          </div>
+          <div class="xp-wrap" style="border-color:#1a1838;background:#0d0c22">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#2a2050"><span style="text-transform:uppercase;letter-spacing:0.06em">Level 39</span><span style="font-family:monospace">5,400 / 8,000</span></div>
+            <div class="xp-bar" style="background:#080818"><div class="xp-fill" style="width:67%;background:#534AB7"><div class="xp-shimmer"></div></div></div>
+          </div>
+          <div style="margin:8px 16px 0;display:flex;gap:7px">
+            <div style="flex:1;background:#0d0c22;border:0.5px solid #1a1838;border-radius:6px;padding:9px 11px">
+              <div style="font-size:8px;color:#534AB7;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Fatigue</div>
+              <div style="font-size:12px;font-weight:500;color:#EF9F27">Strained</div>
+              <div style="display:flex;gap:3px;margin-top:5px">
+                <div class="fat-seg" style="background:#534AB7"></div>
+                <div class="fat-seg" style="background:#534AB7"></div>
+                <div class="fat-seg" style="background:#EF9F27"></div>
+                <div class="fat-seg" style="background:#1a1838"></div>
+              </div>
+            </div>
+            <div style="flex:1;background:#0d0c22;border:0.5px solid #1a1838;border-radius:6px;padding:9px 11px">
+              <div style="font-size:8px;color:#534AB7;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Rank exam</div>
+              <div style="font-size:11px;font-weight:500;color:#AFA9EC">Ready</div>
+              <div style="font-size:9px;color:#1a1838;margin-top:3px">Exam → Rank A</div>
+            </div>
+          </div>
+          <!-- SKILLS PANEL B -->
+          <div class="skills-panel" style="margin-top:8px;border-color:#1a1838">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em">Skills equipped</div>
+              <div style="font-size:9px;color:#2a2050;font-family:monospace">3 / 4 slots</div>
+            </div>
+            <div class="skills-row">
+              <!-- Iron Body -->
+              <div class="slot" style="border-color:#534AB7;background:#0d0c22">
+                <svg class="slot-icon" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="9" fill="#0a091a" stroke="#534AB7" stroke-width="1.2"/>
+                  <path d="M9 13 L11 10 L13 14 L15 10 L17 13" fill="none" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="13" cy="13" r="3" fill="#534AB7" opacity="0.3"/>
+                </svg>
+                <div class="slot-lbl" style="color:#7F77DD">Iron Body</div>
+              </div>
+              <!-- Endurance Core -->
+              <div class="slot" style="border-color:#534AB7;background:#0d0c22">
+                <svg class="slot-icon" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="9" fill="#0a091a" stroke="#534AB7" stroke-width="1.2"/>
+                  <path d="M8 13 Q10 8 13 13 Q16 18 18 13" fill="none" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                <div class="slot-lbl" style="color:#7F77DD">Endurance</div>
+              </div>
+              <!-- Quick Step -->
+              <div class="slot" style="border-color:#534AB7;background:#0d0c22">
+                <svg class="slot-icon" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="9" fill="#0a091a" stroke="#534AB7" stroke-width="1.2"/>
+                  <path d="M9 13 L16 13 M14 10 L17 13 L14 16" fill="none" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="slot-lbl" style="color:#7F77DD">Quick Step</div>
+              </div>
+              <!-- Empty slot 4 -->
+              <div class="slot empty" style="border-color:#1e1c3a;background:#09091a">
+                <svg class="slot-icon" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="none" stroke="#1e1c3a" stroke-width="1" stroke-dasharray="2 2"/><line x1="10" y1="13" x2="16" y2="13" stroke="#1e1c3a" stroke-width="1"/><line x1="13" y1="10" x2="13" y2="16" stroke="#1e1c3a" stroke-width="1"/></svg>
+                <div class="slot-lbl" style="color:#1e1c3a">Empty</div>
+              </div>
+            </div>
+            <div style="font-size:9px;color:#2a2050;margin-top:6px">Iron Body II available — tap to upgrade →</div>
+          </div>
+          <!-- missions -->
+          <div style="margin:8px 16px 0">
+            <div style="font-size:9px;color:#2a2050;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px">Missions</div>
+            <div class="mc" style="border-color:#1a1838;border-left-color:#534AB7;background:#0d0c22">
+              <div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:500;color:#AFA9EC">Strength surge</span><span style="font-size:10px;color:#534AB7;font-family:monospace">80%</span></div>
+              <div class="mc-prog" style="background:#080818"><div class="mc-fill" style="width:80%;background:#534AB7"></div></div>
+            </div>
+            <div class="mc" style="border-color:#1a1838;border-left-color:#1e1c3a;background:#0d0c22">
+              <div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:500;color:#AFA9EC">Run 15km total</span><span style="font-size:10px;color:#534AB7;font-family:monospace">53%</span></div>
+              <div class="mc-prog" style="background:#080818"><div class="mc-fill" style="width:53%;background:#534AB7"></div></div>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+        </div>
+      </div>
+      <div class="bnav" style="background:#070710;border-color:#120e28">
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#7F77DD"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span style="color:#7F77DD">Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#1e1c3a"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span style="color:#1e1c3a">Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#1e1c3a"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span style="color:#1e1c3a">Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#1e1c3a"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span style="color:#1e1c3a">Skills</span></div>
+      </div>
+    </div>
+
+    <!-- ══ RANK S ══ -->
+    <div class="scr" id="sc-s">
+      <div class="bg-anim">
+        <svg style="width:100%;height:100%" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice">
+          <rect width="375" height="700" fill="#080608"/>
+          <g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite">
+            <polygon points="187,5 368,110 368,590 187,695 6,590 6,110" fill="none" stroke="#1a0820" stroke-width="0.5"/>
+            <polygon points="187,35 338,120 338,580 187,665 36,580 36,120" fill="none" stroke="#20082a" stroke-width="0.5"/>
+            <polygon points="187,65 308,130 308,570 187,635 66,570 66,130" fill="none" stroke="#260a32" stroke-width="0.5"/>
+          </g>
+          <circle cx="187" cy="350" r="280" fill="none" stroke="#120616" stroke-width="0.3" style="animation:bgPulse 4s ease-in-out infinite"/>
+          <circle cx="187" cy="350" r="180" fill="none" stroke="#180618" stroke-width="0.3" style="animation:bgPulse 4s ease-in-out infinite 2s"/>
+          <line x1="0" y1="0" x2="375" y2="700" stroke="#100610" stroke-width="0.3"/>
+          <line x1="375" y1="0" x2="0" y2="700" stroke="#100610" stroke-width="0.3"/>
+          <line x1="187" y1="0" x2="187" y2="700" stroke="#120614" stroke-width="0.2"/>
+          <line x1="0" y1="350" x2="375" y2="350" stroke="#120614" stroke-width="0.2"/>
+          <text x="15" y="688" font-size="8" fill="#1a0820" font-family="monospace" letter-spacing="1">MONARCH // RANK_S // TRANSCENDED</text>
+        </svg>
+      </div>
+      <div style="position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(212,83,126,0.012) 3px,rgba(212,83,126,0.012) 4px)"></div>
+      <div class="cb tl" style="border-color:#3a0a40;z-index:15"></div>
+      <div class="cb tr" style="border-color:#3a0a40;z-index:15"></div>
+      <div class="cb bl" style="border-color:#3a0a40;z-index:15"></div>
+      <div class="cb br" style="border-color:#3a0a40;z-index:15"></div>
+      <div class="content">
+        <div style="padding:10px 16px 0">
+          <div style="font-size:9px;color:#D4537E;text-transform:uppercase;letter-spacing:0.2em;font-family:monospace;margin-bottom:10px">// MONARCH · RANK_S · SYSTEM_PEAK</div>
+          <!-- sigil -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="position:relative;width:62px;height:62px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+              <svg style="position:absolute;inset:0;width:100%;height:100%;animation:rotateSlow 16s linear infinite" viewBox="0 0 62 62">
+                <polygon points="31,1 59,16 59,46 31,61 3,46 3,16" fill="none" stroke="#2a0830" stroke-width="0.7" stroke-dasharray="3 2"/>
+              </svg>
+              <svg style="position:absolute;inset:0;width:100%;height:100%;animation:rotateReverse 24s linear infinite" viewBox="0 0 62 62">
+                <polygon points="31,6 56,20 56,42 31,56 6,42 6,20" fill="none" stroke="#1a0620" stroke-width="0.5" stroke-dasharray="6 4"/>
+              </svg>
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 62 62">
+                <polygon points="31,10 54,23 54,39 31,52 8,39 8,23" fill="#120610" stroke="#993556" stroke-width="1.5"/>
+                <polygon points="31,18 46,27 46,35 31,44 16,35 16,27" fill="none" stroke="#2a0828" stroke-width="0.5"/>
+              </svg>
+              <span style="font-size:24px;font-weight:500;color:#D4537E;position:relative;z-index:2">S</span>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:18px;font-weight:500;color:#F4C0D1">Kael</div>
+              <div style="font-size:9px;color:#3a0a30;text-transform:uppercase;letter-spacing:0.08em;margin-top:1px">Monarch · Lv 70</div>
+              <div style="font-size:10px;color:#D4537E;font-weight:500;margin-top:2px">"The Undying"</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:8px;color:#2a0828;text-transform:uppercase;letter-spacing:0.04em">Streak</div>
+              <div style="font-size:28px;font-weight:500;color:#D4537E;line-height:1">142</div>
+            </div>
+          </div>
+          <div class="stat-row-4" style="margin-bottom:8px">
+            <div class="sc" style="border-color:#2a0828;background:#120610"><div class="sc-v" style="color:#D4537E">99</div><div class="sc-l" style="color:#2a0828">Str</div></div>
+            <div class="sc" style="border-color:#2a0828;background:#120610"><div class="sc-v" style="color:#D4537E">94</div><div class="sc-l" style="color:#2a0828">Spd</div></div>
+            <div class="sc" style="border-color:#2a0828;background:#120610"><div class="sc-v" style="color:#D4537E">100</div><div class="sc-l" style="color:#2a0828">Sta</div></div>
+            <div class="sc" style="border-color:#2a0828;background:#120610"><div class="sc-v" style="color:#D4537E">97</div><div class="sc-l" style="color:#2a0828">Disc</div></div>
+          </div>
+          <div class="xp-wrap" style="border-color:#2a0828;background:#120610">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#3a0a30"><span style="text-transform:uppercase;letter-spacing:0.06em">Level 71</span><span style="font-family:monospace">42,000 / 50,000</span></div>
+            <div class="xp-bar" style="height:5px;background:#080408;border-radius:3px"><div class="xp-fill" style="width:84%;background:#993556"><div class="xp-shimmer"></div></div></div>
+          </div>
+          <div style="margin:8px 16px 0;display:flex;gap:7px">
+            <div style="flex:1;background:#120610;border:0.5px solid #2a0828;border-radius:6px;padding:9px 11px">
+              <div style="font-size:8px;color:#D4537E;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Fatigue</div>
+              <div style="font-size:12px;font-weight:500;color:#5DCAA5">Fresh</div>
+              <div style="display:flex;gap:3px;margin-top:5px">
+                <div class="fat-seg" style="background:#5DCAA5"></div>
+                <div class="fat-seg" style="background:#2a0828"></div>
+                <div class="fat-seg" style="background:#2a0828"></div>
+                <div class="fat-seg" style="background:#2a0828"></div>
+              </div>
+            </div>
+            <div style="flex:1;background:#120610;border:0.5px solid #2a0828;border-radius:6px;padding:9px 11px">
+              <div style="font-size:8px;color:#D4537E;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Hidden condition</div>
+              <div style="display:flex;align-items:center;gap:5px"><div class="pdot" style="background:#D4537E"></div><div style="font-size:11px;color:#ED93B1">Awakening...</div></div>
+            </div>
+          </div>
+          <!-- SKILLS PANEL S - full monarch loadout with illustrated icons -->
+          <div class="skills-panel" style="margin-top:8px;border-color:#2a0828">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:9px;color:#D4537E;text-transform:uppercase;letter-spacing:0.1em">Monarch loadout</div>
+              <div style="font-size:9px;color:#3a0a30;font-family:monospace">5 / 5 slots</div>
+            </div>
+            <div class="skills-row">
+              <!-- Titan Body -->
+              <div class="slot" style="border-color:#993556;background:#120610">
+                <svg class="slot-icon" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="9" fill="#1a0820" stroke="#D4537E" stroke-width="1.2"/>
+                  <polygon points="13,6 16,11 21,11 17,15 18.5,20 13,17 7.5,20 9,15 5,11 10,11" fill="none" stroke="#D4537E" stroke-width="1" opacity="0.6"/>
+                  <circle cx="13" cy="13" r="3.5" fill="#D4537E" opacity="0.5"/>
+                </svg>
+                <div class="slot-lbl" style="color:#D4537E">Titan Body</div>
+              </div>
+              <!-- Iron Lungs -->
+              <div class="slot" style="border-color:#993556;background:#120610">
+                <svg class="slot-icon" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="9" fill="#1a0820" stroke="#D4537E" stroke-width="1.2"/>
+                  <path d="M10 16 Q7 13 9 10 Q11 8 13 10 Q15 8 17 10 Q19 13 16 16 Q15 18 13 17 Q11 18 10 16Z" fill="none" stroke="#D4537E" stroke-width="1"/>
+                  <line x1="13" y1="10" x2="13" y2="17" stroke="#D4537E" stroke-width="0.8"/>
+                </svg>
+                <div class="slot-lbl" style="color:#D4537E">Iron Lungs</div>
+              </div>
+              <!-- Ghost Step -->
+              <div class="slot" style="border-color:#993556;background:#120610">
+                <svg class="slot-icon" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="9" fill="#1a0820" stroke="#D4537E" stroke-width="1.2"/>
+                  <path d="M8 17 L13 8 L18 17" fill="none" stroke="#D4537E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line x1="10" y1="14" x2="16" y2="14" stroke="#D4537E" stroke-width="1" opacity="0.5"/>
+                </svg>
+                <div class="slot-lbl" style="color:#D4537E">Ghost Step</div>
+              </div>
+              <!-- Unbroken Will -->
+              <div class="slot" style="border-color:#993556;background:#120610">
+                <svg class="slot-icon" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="9" fill="#1a0820" stroke="#D4537E" stroke-width="1.2"/>
+                  <path d="M9 13 L12 16 L18 9" fill="none" stroke="#D4537E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="slot-lbl" style="color:#D4537E">Unbroken Will</div>
+              </div>
+              <!-- The Undying (hidden/legendary) -->
+              <div class="slot" style="border-color:#D4537E;background:#1a0820;border-width:1px">
+                <svg class="slot-icon" viewBox="0 0 26 26">
+                  <circle cx="13" cy="13" r="9" fill="#200a28" stroke="#D4537E" stroke-width="1.5"/>
+                  <polygon points="13,6 14.5,11 20,11 15.5,14.5 17,20 13,16.5 9,20 10.5,14.5 6,11 11.5,11" fill="#D4537E" opacity="0.8"/>
+                </svg>
+                <div class="slot-lbl" style="color:#ED93B1">Undying ★</div>
+              </div>
+            </div>
+            <div style="font-size:9px;color:#2a0828;margin-top:6px">All legendary skills equipped · Loadout complete</div>
+          </div>
+          <!-- missions -->
+          <div style="margin:8px 16px 0">
+            <div style="font-size:9px;color:#2a0828;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px">Monarch missions</div>
+            <div class="mc" style="border-color:#2a0828;border-left-color:#D4537E;background:#120610">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:500;color:#F4C0D1">Transcendence protocol</span><span style="font-size:10px;color:#D4537E;font-family:monospace">95%</span></div>
+              <div style="font-size:9px;color:#2a0828;margin-top:2px">47 / 50 sessions this month</div>
+              <div class="mc-prog" style="background:#080408"><div class="mc-fill" style="width:95%;background:#D4537E"></div></div>
+            </div>
+            <div class="mc" style="border-color:#1a0820;border-left-color:#2a0828;background:#0e060c">
+              <div style="display:flex;align-items:center;gap:7px">
+                <div class="pdot" style="background:#D4537E;width:6px;height:6px"></div>
+                <div><div style="font-size:12px;color:#ED93B1;font-weight:500">Hidden condition active</div><div style="font-size:9px;color:#1a0820;margin-top:1px">Something is awakening...</div></div>
+              </div>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+        </div>
+      </div>
+      <div class="bnav" style="background:#080608;border-color:#1a0820">
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#D4537E"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span style="color:#D4537E">Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#2a0828"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span style="color:#2a0828">Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#2a0828"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span style="color:#2a0828">Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none" style="stroke:#2a0828"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span style="color:#2a0828">Skills</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Skill slots</strong> are now consistent across all ranks — E shows 1 active + 2 locked with level requirements. B shows 4 slots with named SVG icon skills. S shows a full 5-slot monarch loadout with illustrated icons (body, lungs, arrow, checkmark, star). The <strong>personalization roadmap</strong> idea is logged — post-MVP, a player's dominant skill path shifts the dashboard accent color (Strength → coral, Stamina → teal, Speed → amber, Discipline → purple). Click the tabs to switch ranks.
+  </div>
+</div>
+
+<script>
+const ranks=[
+  {id:'sc-e',label:'Rank E · Unranked Hunter',tc:'#2a2a50',bc:'#07070f',border:'#1a1a2e'},
+  {id:'sc-b',label:'Rank B · Elite Hunter',tc:'#7F77DD',bc:'#070710',border:'#1e1848'},
+  {id:'sc-s',label:'Rank S · Monarch',tc:'#D4537E',bc:'#080608',border:'#2a0a30'},
+];
+const labels=['E','B','S'];
+let cur=0;
+const phone=document.getElementById('phone');
+const tabs=document.getElementById('tabs');
+ranks.forEach((r,i)=>{
+  const t=document.createElement('button');
+  t.className='rtab';
+  t.textContent=labels[i];
+  t.id='tab-'+i;
+  t.style.color=i===0?r.tc:'var(--color-text-secondary)';
+  t.style.borderColor=i===0?r.tc+'50':'transparent';
+  t.style.background=i===0?r.bc:'transparent';
+  t.onclick=()=>jump(i);
+  tabs.appendChild(t);
+});
+function jump(i){
+  document.getElementById(ranks[cur].id).classList.remove('on');
+  const ot=document.getElementById('tab-'+cur);
+  ot.style.color='var(--color-text-secondary)';
+  ot.style.borderColor='transparent';
+  ot.style.background='transparent';
+  cur=i;
+  const r=ranks[cur];
+  document.getElementById(r.id).classList.add('on');
+  phone.style.background=r.bc;
+  phone.style.borderColor=r.border;
+  document.getElementById('rlbl').textContent=r.label;
+  document.getElementById('rlbl').style.color=r.tc;
+  const nt=document.getElementById('tab-'+cur);
+  nt.style.color=r.tc;
+  nt.style.borderColor=r.tc+'50';
+  nt.style.background=r.bc;
+  document.getElementById('pb').disabled=cur===0;
+  document.getElementById('nb').disabled=cur===ranks.length-1;
+}
+function go(d){jump(Math.max(0,Math.min(ranks.length-1,cur+d)));}
+</script>

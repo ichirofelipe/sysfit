@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(npm install *)",
+      "Bash(npx capacitor *)",
+      "Bash(npm search *)",
+      "Bash(node -e \"const pkg=require\\('./package.json'\\); console.log\\('cap/core:', pkg.dependencies?.['@capacitor/core'] || pkg.devDependencies?.['@capacitor/core']\\); console.log\\('cap/android:', pkg.dependencies?.['@capacitor/android'] || pkg.devDependencies?.['@capacitor/android']\\);\")",
+      "Bash(npx cap *)",
+      "Read(//c/Program Files/Android/Android Studio/jbr/**)",
+      "Bash(npx tsc *)",
+      "Bash(npx vitest *)",
+      "Bash(npx vite *)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Bash(dir \"C:\\\\Users\\\\IchiroFelipe\\\\MyFiles\\\\personal\\\\projects\\\\sysfit\\\\system-fitness\\\\public\\\\ranks\")",
+      "Bash(dir \"C:\\\\Users\\\\IchiroFelipe\\\\Downloads\" /O:D /T:C)",
+      "Bash(findstr /i \"rank badge png jpg\")",
+      "Bash(dir \"C:\\\\Users\\\\IchiroFelipe\\\\Desktop\" /O:D /T:C)",
+      "Bash(dir \"C:\\\\Users\\\\IchiroFelipe\\\\MyFiles\\\\personal\\\\projects\\\\sysfit\\\\system-fitness\\\\public\\\\ranks\" /B)",
+      "Bash(dir \"C:\\\\Users\\\\IchiroFelipe\\\\MyFiles\\\\personal\\\\projects\\\\sysfit\\\\system-fitness\\\\dist\\\\ranks\" /B)",
+      "Bash(grep -E \"\\\\.\\(tsx|ts|jsx|js\\)$\")"
+    ]
+  }
+}

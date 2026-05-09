@@ -1,0 +1,500 @@
+
+<style>
+body{font-family:var(--font-sans);background:transparent}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinSlowR{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes shimmer{0%{left:-60%}100%{left:160%}}
+</style>
+
+<div style="background:#07070f;border-radius:20px;padding:28px 20px 32px">
+<div style="font-size:9px;color:#1a1848;text-transform:uppercase;letter-spacing:0.2em;font-family:monospace;text-align:center;margin-bottom:6px">// System Fitness · Skill Assets · Mechanical path</div>
+<div style="font-size:9px;color:#0f0e1e;font-family:monospace;text-align:center;margin-bottom:28px">Strength · Stamina · Speed · Discipline</div>
+
+<!-- ══ STRENGTH PATH ══ -->
+<div style="font-size:8px;color:#2a2050;text-transform:uppercase;letter-spacing:0.18em;font-family:monospace;margin-bottom:14px;border-bottom:0.5px solid #0f0e1e;padding-bottom:8px">Strength path</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px">
+
+  <!-- Iron Body I -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchStr1" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#1a1838" stroke-width="0.8"/></pattern></defs>
+      <!-- outer ring -->
+      <polygon points="70,3 131,37 131,103 70,137 9,103 9,37" fill="none" stroke="#1e1848" stroke-width="0.8" stroke-dasharray="4 3"/>
+      <!-- body -->
+      <polygon points="70,11 123,41 123,99 70,129 17,99 17,41" fill="#0d0c1a" stroke="#534AB7" stroke-width="2"/>
+      <!-- face -->
+      <polygon points="70,19 115,45 115,95 70,121 25,95 25,45" fill="#090818" stroke="#2a2060" stroke-width="1"/>
+      <polygon points="70,19 115,45 115,95 70,121 25,95 25,45" fill="url(#hatchStr1)" opacity="0.3"/>
+      <!-- inner detail ring -->
+      <polygon points="70,27 107,49 107,91 70,113 33,91 33,49" fill="none" stroke="#1e1848" stroke-width="0.6"/>
+      <!-- dumbbell icon — center emblem -->
+      <rect x="40" y="65" width="60" height="10" rx="3" fill="#0d0c22" stroke="#534AB7" stroke-width="1.2"/>
+      <rect x="36" y="58" width="10" height="24" rx="3" fill="#0d0c22" stroke="#534AB7" stroke-width="1.2"/>
+      <rect x="94" y="58" width="10" height="24" rx="3" fill="#0d0c22" stroke="#534AB7" stroke-width="1.2"/>
+      <rect x="32" y="62" width="6" height="16" rx="2" fill="#534AB7"/>
+      <rect x="102" y="62" width="6" height="16" rx="2" fill="#534AB7"/>
+      <!-- Roman numeral I -->
+      <text x="70" y="108" text-anchor="middle" font-size="8" fill="#534AB7" font-family="monospace" letter-spacing="1">I</text>
+      <!-- top accent -->
+      <path d="M70,11 L76,22 M70,11 L64,22" fill="none" stroke="#7F77DD" stroke-width="0.8" stroke-linecap="round"/>
+      <!-- corner runes -->
+      <text x="29" y="54" font-size="6" fill="#2a2060" font-family="monospace">◆</text>
+      <text x="103" y="54" font-size="6" fill="#2a2060" font-family="monospace">◆</text>
+      <text x="29" y="102" font-size="6" fill="#2a2060" font-family="monospace">◆</text>
+      <text x="103" y="102" font-size="6" fill="#2a2060" font-family="monospace">◆</text>
+      <!-- scan lines -->
+      <line x1="17" y1="58" x2="123" y2="58" stroke="#0d0c18" stroke-width="0.4"/>
+      <line x1="17" y1="82" x2="123" y2="82" stroke="#0d0c18" stroke-width="0.4"/>
+      <line x1="17" y1="102" x2="123" y2="102" stroke="#0d0c18" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="9" fill="#534AB7" font-family="monospace" letter-spacing="1">IRON BODY</text>
+    </svg>
+    <div style="font-size:9px;color:#7F77DD;font-family:monospace;text-align:center;letter-spacing:0.06em">+12% Str XP</div>
+    <div style="font-size:8px;color:#2a2050;text-align:center;max-width:100px;line-height:1.5">Earned — first 20 strength sessions</div>
+  </div>
+
+  <!-- Steel Body II -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchStr2" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2a2060" stroke-width="0.8"/></pattern></defs>
+      <!-- double outer ring -->
+      <polygon points="70,2 132,37 132,103 70,138 8,103 8,37" fill="none" stroke="#2a2060" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <polygon points="70,5 129,39 129,101 70,135 11,101 11,39" fill="none" stroke="#1a1848" stroke-width="0.5" stroke-dasharray="6 4"/>
+      <!-- body — brighter border -->
+      <polygon points="70,12 122,42 122,98 70,128 18,98 18,42" fill="#0d0c1a" stroke="#7F77DD" stroke-width="2"/>
+      <polygon points="70,20 114,46 114,94 70,120 26,94 26,46" fill="#08081a" stroke="#2a2060" stroke-width="1"/>
+      <polygon points="70,20 114,46 114,94 70,120 26,94 26,46" fill="url(#hatchStr2)" opacity="0.35"/>
+      <polygon points="70,28 106,50 106,90 70,112 34,90 34,50" fill="none" stroke="#1a1838" stroke-width="0.6"/>
+      <!-- steel body icon — armor plate shape -->
+      <path d="M50 55 L70 50 L90 55 L90 85 Q70 92 50 85Z" fill="#0d0c22" stroke="#7F77DD" stroke-width="1.2"/>
+      <path d="M50 55 L70 50 L90 55" fill="none" stroke="#AFA9EC" stroke-width="1" stroke-linecap="round"/>
+      <line x1="70" y1="50" x2="70" y2="92" stroke="#2a2060" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <line x1="50" y1="68" x2="90" y2="68" stroke="#2a2060" stroke-width="0.8"/>
+      <!-- corner upgrades -->
+      <circle cx="27" cy="52" r="3" fill="#0d0c22" stroke="#7F77DD" stroke-width="1"/>
+      <circle cx="113" cy="52" r="3" fill="#0d0c22" stroke="#7F77DD" stroke-width="1"/>
+      <circle cx="27" cy="98" r="3" fill="#0d0c22" stroke="#7F77DD" stroke-width="1"/>
+      <circle cx="113" cy="98" r="3" fill="#0d0c22" stroke="#7F77DD" stroke-width="1"/>
+      <!-- numeral -->
+      <text x="70" y="110" text-anchor="middle" font-size="8" fill="#7F77DD" font-family="monospace" letter-spacing="2">II</text>
+      <path d="M70,12 L77,24 M70,12 L63,24" fill="none" stroke="#AFA9EC" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="18" y1="58" x2="122" y2="58" stroke="#0d0c18" stroke-width="0.4"/>
+      <line x1="18" y1="82" x2="122" y2="82" stroke="#0d0c18" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="9" fill="#7F77DD" font-family="monospace" letter-spacing="1">STEEL BODY</text>
+    </svg>
+    <div style="font-size:9px;color:#AFA9EC;font-family:monospace;text-align:center;letter-spacing:0.06em">+18% Str XP</div>
+    <div style="font-size:8px;color:#2a2050;text-align:center;max-width:100px;line-height:1.5">Earned — 50 strength sessions</div>
+  </div>
+
+  <!-- Titan Body III — hidden -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchStr3" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(30)"><line x1="0" y1="0" x2="0" y2="5" stroke="#3a3080" stroke-width="0.7"/></pattern></defs>
+      <!-- triple ring — premium tier -->
+      <polygon points="70,1 133,37 133,103 70,139 7,103 7,37" fill="none" stroke="#3a3080" stroke-width="0.7" stroke-dasharray="2 2"/>
+      <polygon points="70,4 130,39 130,101 70,136 10,101 10,39" fill="none" stroke="#2a2060" stroke-width="0.5" stroke-dasharray="5 4"/>
+      <!-- body -->
+      <polygon points="70,11 123,42 123,98 70,129 17,98 17,42" fill="#0d0c1a" stroke="#AFA9EC" stroke-width="2.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="#090820" stroke="#534AB7" stroke-width="1.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="url(#hatchStr3)" opacity="0.3"/>
+      <polygon points="70,27 107,50 107,90 70,113 33,90 33,50" fill="none" stroke="#2a2060" stroke-width="0.8"/>
+      <!-- titan emblem — more complex shape -->
+      <path d="M55 78 L70 50 L85 78 L80 78 L80 92 L60 92 L60 78Z" fill="#0d0c22" stroke="#AFA9EC" stroke-width="1.2"/>
+      <path d="M60 78 L70 60 L80 78" fill="#090820" stroke="#534AB7" stroke-width="0.8"/>
+      <line x1="60" y1="85" x2="80" y2="85" stroke="#2a2060" stroke-width="0.8"/>
+      <line x1="63" y1="89" x2="77" y2="89" stroke="#1a1848" stroke-width="0.6"/>
+      <!-- diamond nodes at all 6 corners -->
+      <polygon points="70,11 73,15 70,19 67,15" fill="#534AB7" stroke="#AFA9EC" stroke-width="0.8"/>
+      <polygon points="123,42 127,46 123,50 119,46" fill="#534AB7" stroke="#AFA9EC" stroke-width="0.8"/>
+      <polygon points="17,42 21,46 17,50 13,46" fill="#534AB7" stroke="#AFA9EC" stroke-width="0.8"/>
+      <polygon points="123,98 127,94 123,90 119,94" fill="#534AB7" stroke="#AFA9EC" stroke-width="0.8"/>
+      <polygon points="17,98 21,94 17,90 13,94" fill="#534AB7" stroke="#AFA9EC" stroke-width="0.8"/>
+      <polygon points="70,129 73,125 70,121 67,125" fill="#534AB7" stroke="#AFA9EC" stroke-width="0.8"/>
+      <!-- numeral -->
+      <text x="70" y="109" text-anchor="middle" font-size="8" fill="#AFA9EC" font-family="monospace" letter-spacing="2">III</text>
+      <line x1="17" y1="56" x2="123" y2="56" stroke="#0d0c18" stroke-width="0.4"/>
+      <line x1="17" y1="82" x2="123" y2="82" stroke="#0d0c18" stroke-width="0.4"/>
+      <line x1="17" y1="100" x2="123" y2="100" stroke="#0d0c18" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="9" fill="#AFA9EC" font-family="monospace" letter-spacing="1">TITAN BODY</text>
+    </svg>
+    <div style="font-size:9px;color:#AFA9EC;font-family:monospace;text-align:center;letter-spacing:0.06em">+25% Str XP</div>
+    <div style="font-size:8px;color:#1a1848;text-align:center;max-width:100px;line-height:1.5;font-style:italic">Hidden — conditions unknown</div>
+  </div>
+
+  <!-- Titan Body IV — SS+ -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0.55">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchStr4" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(30)"><line x1="0" y1="0" x2="0" y2="4" stroke="#4a4aaa" stroke-width="0.6"/></pattern></defs>
+      <polygon points="70,1 133,37 133,103 70,139 7,103 7,37" fill="none" stroke="#3a3a80" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <polygon points="70,4 130,39 130,101 70,136 10,101 10,39" fill="none" stroke="#2a2a60" stroke-width="0.5" stroke-dasharray="4 4"/>
+      <polygon points="70,11 123,42 123,98 70,129 17,98 17,42" fill="#0a0a18" stroke="#8080ee" stroke-width="2.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="#060610" stroke="#4a4aaa" stroke-width="1.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="url(#hatchStr4)" opacity="0.35"/>
+      <polygon points="70,27 107,50 107,90 70,113 33,90 33,50" fill="none" stroke="#2a2a60" stroke-width="0.8"/>
+      <!-- titan IV — more elaborate -->
+      <path d="M52 80 L70 48 L88 80 L83 80 L83 96 L57 96 L57 80Z" fill="#08081a" stroke="#8080ee" stroke-width="1.2"/>
+      <path d="M57 80 L70 58 L83 80" fill="#060610" stroke="#4a4aaa" stroke-width="0.8"/>
+      <line x1="57" y1="88" x2="83" y2="88" stroke="#2a2a60" stroke-width="0.8"/>
+      <!-- SS mark -->
+      <text x="64" y="93" font-size="8" fill="#4a4aaa" font-family="monospace">SS</text>
+      <!-- 6 corner diamonds -->
+      <polygon points="70,11 73,15 70,19 67,15" fill="#4a4aaa" stroke="#8080ee" stroke-width="0.8"/>
+      <polygon points="123,42 127,46 123,50 119,46" fill="#4a4aaa" stroke="#8080ee" stroke-width="0.8"/>
+      <polygon points="17,42 21,46 17,50 13,46" fill="#4a4aaa" stroke="#8080ee" stroke-width="0.8"/>
+      <polygon points="123,98 127,94 123,90 119,94" fill="#4a4aaa" stroke="#8080ee" stroke-width="0.8"/>
+      <polygon points="17,98 21,94 17,90 13,94" fill="#4a4aaa" stroke="#8080ee" stroke-width="0.8"/>
+      <polygon points="70,129 73,125 70,121 67,125" fill="#4a4aaa" stroke="#8080ee" stroke-width="0.8"/>
+      <text x="70" y="109" text-anchor="middle" font-size="8" fill="#8080ee" font-family="monospace" letter-spacing="1">IV</text>
+      <text x="70" y="150" text-anchor="middle" font-size="9" fill="#8080ee" font-family="monospace" letter-spacing="1">TITAN IV</text>
+    </svg>
+    <div style="font-size:9px;color:#4a4aaa;font-family:monospace;text-align:center;letter-spacing:0.06em">SS+ exclusive</div>
+    <div style="font-size:8px;color:#1a1a3a;text-align:center;max-width:100px;line-height:1.5">Beyond classification tier</div>
+  </div>
+</div>
+
+<!-- ══ STAMINA PATH ══ -->
+<div style="font-size:8px;color:#0a2015;text-transform:uppercase;letter-spacing:0.18em;font-family:monospace;margin-bottom:14px;border-bottom:0.5px solid #081408;padding-bottom:8px">Stamina path</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px">
+
+  <!-- Endurance Core I -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchSta1" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="6" stroke="#081808" stroke-width="0.8"/></pattern></defs>
+      <polygon points="70,3 131,37 131,103 70,137 9,103 9,37" fill="none" stroke="#081e0e" stroke-width="0.8" stroke-dasharray="4 3"/>
+      <polygon points="70,11 123,41 123,99 70,129 17,99 17,41" fill="#04100a" stroke="#1D9E75" stroke-width="2"/>
+      <polygon points="70,19 115,45 115,95 70,121 25,95 25,45" fill="#030c06" stroke="#0a2015" stroke-width="1"/>
+      <polygon points="70,19 115,45 115,95 70,121 25,95 25,45" fill="url(#hatchSta1)" opacity="0.4"/>
+      <polygon points="70,27 107,49 107,91 70,113 33,91 33,49" fill="none" stroke="#081808" stroke-width="0.6"/>
+      <!-- lungs/core icon -->
+      <path d="M48 80 Q48 60 58 58 Q66 57 68 68 L68 88 Q58 92 48 88Z" fill="#04100a" stroke="#1D9E75" stroke-width="1.2"/>
+      <path d="M92 80 Q92 60 82 58 Q74 57 72 68 L72 88 Q82 92 92 88Z" fill="#04100a" stroke="#1D9E75" stroke-width="1.2"/>
+      <line x1="68" y1="68" x2="72" y2="68" stroke="#1D9E75" stroke-width="1" stroke-linecap="round"/>
+      <line x1="68" y1="76" x2="72" y2="76" stroke="#0a2015" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="68" y1="84" x2="72" y2="84" stroke="#0a2015" stroke-width="0.8" stroke-linecap="round"/>
+      <!-- breath pulse -->
+      <path d="M55 74 Q58 68 61 74 Q64 80 67 74" fill="none" stroke="#5DCAA5" stroke-width="1" stroke-linecap="round"/>
+      <path d="M73 74 Q76 68 79 74 Q82 80 85 74" fill="none" stroke="#5DCAA5" stroke-width="1" stroke-linecap="round"/>
+      <text x="29" y="54" font-size="6" fill="#0a2015" font-family="monospace">◆</text>
+      <text x="103" y="54" font-size="6" fill="#0a2015" font-family="monospace">◆</text>
+      <text x="70" y="110" text-anchor="middle" font-size="8" fill="#1D9E75" font-family="monospace">I</text>
+      <path d="M70,11 L76,22 M70,11 L64,22" fill="none" stroke="#5DCAA5" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="17" y1="60" x2="123" y2="60" stroke="#030c06" stroke-width="0.4"/>
+      <line x1="17" y1="98" x2="123" y2="98" stroke="#030c06" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="8" fill="#1D9E75" font-family="monospace">ENDURANCE CORE</text>
+    </svg>
+    <div style="font-size:9px;color:#1D9E75;font-family:monospace;text-align:center;letter-spacing:0.06em">+12% Sta XP</div>
+    <div style="font-size:8px;color:#0a2015;text-align:center;max-width:100px;line-height:1.5">Earned — 20 cardio sessions</div>
+  </div>
+
+  <!-- 2nd Wind II -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchSta2" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="6" stroke="#0a2015" stroke-width="0.7"/></pattern></defs>
+      <polygon points="70,2 132,37 132,103 70,138 8,103 8,37" fill="none" stroke="#0a2015" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <polygon points="70,5 129,39 129,101 70,135 11,101 11,39" fill="none" stroke="#061008" stroke-width="0.5" stroke-dasharray="6 4"/>
+      <polygon points="70,12 122,42 122,98 70,128 18,98 18,42" fill="#04100a" stroke="#5DCAA5" stroke-width="2"/>
+      <polygon points="70,20 114,46 114,94 70,120 26,94 26,46" fill="#030c06" stroke="#0a2015" stroke-width="1"/>
+      <polygon points="70,20 114,46 114,94 70,120 26,94 26,46" fill="url(#hatchSta2)" opacity="0.35"/>
+      <polygon points="70,28 106,50 106,90 70,112 34,90 34,50" fill="none" stroke="#081808" stroke-width="0.7"/>
+      <!-- wind / second breath icon — two arcs -->
+      <path d="M42 72 Q55 58 68 72 Q81 86 94 72" fill="none" stroke="#5DCAA5" stroke-width="2" stroke-linecap="round"/>
+      <path d="M48 80 Q61 66 70 80 Q79 94 92 80" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M54 88 Q64 78 70 88" fill="none" stroke="#0a2015" stroke-width="1" stroke-linecap="round"/>
+      <!-- circle nodes -->
+      <circle cx="27" cy="52" r="3" fill="#04100a" stroke="#5DCAA5" stroke-width="1"/>
+      <circle cx="113" cy="52" r="3" fill="#04100a" stroke="#5DCAA5" stroke-width="1"/>
+      <circle cx="27" cy="98" r="3" fill="#04100a" stroke="#5DCAA5" stroke-width="1"/>
+      <circle cx="113" cy="98" r="3" fill="#04100a" stroke="#5DCAA5" stroke-width="1"/>
+      <text x="70" y="110" text-anchor="middle" font-size="8" fill="#5DCAA5" font-family="monospace" letter-spacing="2">II</text>
+      <path d="M70,12 L77,24 M70,12 L63,24" fill="none" stroke="#9FE1CB" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="18" y1="60" x2="122" y2="60" stroke="#030c06" stroke-width="0.4"/>
+      <line x1="18" y1="82" x2="122" y2="82" stroke="#030c06" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="9" fill="#5DCAA5" font-family="monospace" letter-spacing="1">2ND WIND</text>
+    </svg>
+    <div style="font-size:9px;color:#5DCAA5;font-family:monospace;text-align:center;letter-spacing:0.06em">+18% Sta XP</div>
+    <div style="font-size:8px;color:#0a2015;text-align:center;max-width:100px;line-height:1.5">Earned — 50 cardio sessions</div>
+  </div>
+
+  <!-- Iron Lungs III -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchSta3" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="5" stroke="#0F6E56" stroke-width="0.7"/></pattern></defs>
+      <polygon points="70,1 133,37 133,103 70,139 7,103 7,37" fill="none" stroke="#0F6E56" stroke-width="0.7" stroke-dasharray="2 2"/>
+      <polygon points="70,4 130,39 130,101 70,136 10,101 10,39" fill="none" stroke="#081e0e" stroke-width="0.5" stroke-dasharray="5 4"/>
+      <polygon points="70,11 123,42 123,98 70,129 17,98 17,42" fill="#04100a" stroke="#9FE1CB" stroke-width="2.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="#030c06" stroke="#1D9E75" stroke-width="1.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="url(#hatchSta3)" opacity="0.3"/>
+      <polygon points="70,27 107,50 107,90 70,113 33,90 33,50" fill="none" stroke="#0a2015" stroke-width="0.8"/>
+      <!-- iron lungs — detailed lung shape -->
+      <path d="M46 82 Q44 62 56 58 Q64 56 68 66 L68 90 Q56 96 46 90Z" fill="#04100a" stroke="#9FE1CB" stroke-width="1.2"/>
+      <path d="M94 82 Q96 62 84 58 Q76 56 72 66 L72 90 Q84 96 94 90Z" fill="#04100a" stroke="#9FE1CB" stroke-width="1.2"/>
+      <!-- iron cage lines over lungs -->
+      <line x1="48" y1="66" x2="68" y2="66" stroke="#1D9E75" stroke-width="0.8"/>
+      <line x1="47" y1="74" x2="68" y2="74" stroke="#0F6E56" stroke-width="0.8"/>
+      <line x1="48" y1="82" x2="68" y2="82" stroke="#0F6E56" stroke-width="0.8"/>
+      <line x1="72" y1="66" x2="92" y2="66" stroke="#1D9E75" stroke-width="0.8"/>
+      <line x1="72" y1="74" x2="93" y2="74" stroke="#0F6E56" stroke-width="0.8"/>
+      <line x1="72" y1="82" x2="92" y2="82" stroke="#0F6E56" stroke-width="0.8"/>
+      <line x1="68" y1="66" x2="72" y2="66" stroke="#9FE1CB" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="68" y1="90" x2="72" y2="90" stroke="#9FE1CB" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- 6 corner diamonds -->
+      <polygon points="70,11 73,15 70,19 67,15" fill="#1D9E75" stroke="#9FE1CB" stroke-width="0.8"/>
+      <polygon points="123,42 127,46 123,50 119,46" fill="#1D9E75" stroke="#9FE1CB" stroke-width="0.8"/>
+      <polygon points="17,42 21,46 17,50 13,46" fill="#1D9E75" stroke="#9FE1CB" stroke-width="0.8"/>
+      <polygon points="123,98 127,94 123,90 119,94" fill="#1D9E75" stroke="#9FE1CB" stroke-width="0.8"/>
+      <polygon points="17,98 21,94 17,90 13,94" fill="#1D9E75" stroke="#9FE1CB" stroke-width="0.8"/>
+      <polygon points="70,129 73,125 70,121 67,125" fill="#1D9E75" stroke="#9FE1CB" stroke-width="0.8"/>
+      <text x="70" y="109" text-anchor="middle" font-size="8" fill="#9FE1CB" font-family="monospace" letter-spacing="2">III</text>
+      <line x1="17" y1="56" x2="123" y2="56" stroke="#030c06" stroke-width="0.4"/>
+      <line x1="17" y1="98" x2="123" y2="98" stroke="#030c06" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="9" fill="#9FE1CB" font-family="monospace" letter-spacing="1">IRON LUNGS</text>
+    </svg>
+    <div style="font-size:9px;color:#9FE1CB;font-family:monospace;text-align:center;letter-spacing:0.06em">Hidden — 60min continuous</div>
+    <div style="font-size:8px;color:#0a2015;text-align:center;max-width:100px;line-height:1.5;font-style:italic">Sustain 60min unbroken</div>
+  </div>
+
+  <!-- Endurance Core IV — SS -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0.55">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <polygon points="70,1 133,37 133,103 70,139 7,103 7,37" fill="none" stroke="#2a5040" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <polygon points="70,11 123,42 123,98 70,129 17,98 17,42" fill="#04100a" stroke="#5DCAA5" stroke-width="2.5" opacity="0.8"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="#030c06" stroke="#1D9E75" stroke-width="1.5"/>
+      <path d="M46 82 Q44 62 56 58 Q64 56 68 66 L68 90 Q56 96 46 90Z" fill="#04100a" stroke="#5DCAA5" stroke-width="1.2"/>
+      <path d="M94 82 Q96 62 84 58 Q76 56 72 66 L72 90 Q84 96 94 90Z" fill="#04100a" stroke="#5DCAA5" stroke-width="1.2"/>
+      <text x="61" y="88" font-size="8" fill="#1D9E75" font-family="monospace">SS</text>
+      <polygon points="70,11 73,15 70,19 67,15" fill="#1D9E75" stroke="#5DCAA5" stroke-width="0.8"/>
+      <polygon points="70,129 73,125 70,121 67,125" fill="#1D9E75" stroke="#5DCAA5" stroke-width="0.8"/>
+      <text x="70" y="109" text-anchor="middle" font-size="8" fill="#5DCAA5" font-family="monospace" letter-spacing="2">IV</text>
+      <text x="70" y="150" text-anchor="middle" font-size="8" fill="#5DCAA5" font-family="monospace">LUNGS IV</text>
+    </svg>
+    <div style="font-size:9px;color:#1D9E75;font-family:monospace;text-align:center">SS+ exclusive</div>
+    <div style="font-size:8px;color:#081408;text-align:center;max-width:100px;line-height:1.5">Beyond classification</div>
+  </div>
+</div>
+
+<!-- ══ SPEED + DISCIPLINE PATHS (compact) ══ -->
+<div style="font-size:8px;color:#2a1800;text-transform:uppercase;letter-spacing:0.18em;font-family:monospace;margin-bottom:14px;border-bottom:0.5px solid #1a1000;padding-bottom:8px">Speed path</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px">
+
+  <!-- Quick Step I -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchSpd1" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(75)"><line x1="0" y1="0" x2="0" y2="6" stroke="#1a0e00" stroke-width="0.8"/></pattern></defs>
+      <polygon points="70,3 131,37 131,103 70,137 9,103 9,37" fill="none" stroke="#2a1800" stroke-width="0.8" stroke-dasharray="4 3"/>
+      <polygon points="70,11 123,41 123,99 70,129 17,99 17,41" fill="#120900" stroke="#EF9F27" stroke-width="2"/>
+      <polygon points="70,19 115,45 115,95 70,121 25,95 25,45" fill="#0c0600" stroke="#2a1800" stroke-width="1"/>
+      <polygon points="70,19 115,45 115,95 70,121 25,95 25,45" fill="url(#hatchSpd1)" opacity="0.4"/>
+      <polygon points="70,27 107,49 107,91 70,113 33,91 33,49" fill="none" stroke="#1a1000" stroke-width="0.6"/>
+      <!-- lightning / quick step -->
+      <path d="M78 52 L62 76 L72 76 L62 100 L80 72 L70 72Z" fill="#EF9F27" opacity="0.7" stroke="#BA7517" stroke-width="0.8"/>
+      <text x="29" y="54" font-size="6" fill="#2a1800" font-family="monospace">◆</text>
+      <text x="103" y="54" font-size="6" fill="#2a1800" font-family="monospace">◆</text>
+      <text x="70" y="110" text-anchor="middle" font-size="8" fill="#EF9F27" font-family="monospace">I</text>
+      <path d="M70,11 L76,22 M70,11 L64,22" fill="none" stroke="#FAC775" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="17" y1="60" x2="123" y2="60" stroke="#0c0600" stroke-width="0.4"/>
+      <line x1="17" y1="98" x2="123" y2="98" stroke="#0c0600" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="9" fill="#EF9F27" font-family="monospace">QUICK STEP</text>
+    </svg>
+    <div style="font-size:9px;color:#EF9F27;font-family:monospace;text-align:center">+12% Spd XP</div>
+    <div style="font-size:8px;color:#2a1800;text-align:center;max-width:100px;line-height:1.5">Earned — 20 cardio sessions</div>
+  </div>
+
+  <!-- Velocity Boost II -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchSpd2" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(75)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2a1800" stroke-width="0.7"/></pattern></defs>
+      <polygon points="70,2 132,37 132,103 70,138 8,103 8,37" fill="none" stroke="#2a1800" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <polygon points="70,5 129,39 129,101 70,135 11,101 11,39" fill="none" stroke="#120900" stroke-width="0.5" stroke-dasharray="6 4"/>
+      <polygon points="70,12 122,42 122,98 70,128 18,98 18,42" fill="#120900" stroke="#FAC775" stroke-width="2"/>
+      <polygon points="70,20 114,46 114,94 70,120 26,94 26,46" fill="#0c0600" stroke="#2a1800" stroke-width="1"/>
+      <polygon points="70,20 114,46 114,94 70,120 26,94 26,46" fill="url(#hatchSpd2)" opacity="0.35"/>
+      <polygon points="70,28 106,50 106,90 70,112 34,90 34,50" fill="none" stroke="#1a1000" stroke-width="0.7"/>
+      <!-- double lightning -->
+      <path d="M65 52 L52 72 L61 72 L52 96 L66 70 L57 70Z" fill="#EF9F27" opacity="0.6" stroke="#BA7517" stroke-width="0.8"/>
+      <path d="M80 52 L67 72 L76 72 L67 96 L81 70 L72 70Z" fill="#FAC775" opacity="0.5" stroke="#EF9F27" stroke-width="0.6"/>
+      <circle cx="27" cy="52" r="3" fill="#120900" stroke="#FAC775" stroke-width="1"/>
+      <circle cx="113" cy="52" r="3" fill="#120900" stroke="#FAC775" stroke-width="1"/>
+      <circle cx="27" cy="98" r="3" fill="#120900" stroke="#FAC775" stroke-width="1"/>
+      <circle cx="113" cy="98" r="3" fill="#120900" stroke="#FAC775" stroke-width="1"/>
+      <text x="70" y="110" text-anchor="middle" font-size="8" fill="#FAC775" font-family="monospace" letter-spacing="2">II</text>
+      <path d="M70,12 L77,24 M70,12 L63,24" fill="none" stroke="#FAC775" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="18" y1="60" x2="122" y2="60" stroke="#0c0600" stroke-width="0.4"/>
+      <line x1="18" y1="82" x2="122" y2="82" stroke="#0c0600" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="8" fill="#FAC775" font-family="monospace">VELOCITY BOOST</text>
+    </svg>
+    <div style="font-size:9px;color:#FAC775;font-family:monospace;text-align:center">+18% Spd XP</div>
+    <div style="font-size:8px;color:#2a1800;text-align:center;max-width:100px;line-height:1.5">Earned — 50 speed sessions</div>
+  </div>
+
+  <!-- Ghost Step III — hidden -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchSpd3" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(75)"><line x1="0" y1="0" x2="0" y2="5" stroke="#3a2400" stroke-width="0.7"/></pattern></defs>
+      <polygon points="70,1 133,37 133,103 70,139 7,103 7,37" fill="none" stroke="#3a2400" stroke-width="0.7" stroke-dasharray="2 2"/>
+      <polygon points="70,4 130,39 130,101 70,136 10,101 10,39" fill="none" stroke="#1a1000" stroke-width="0.5" stroke-dasharray="5 4"/>
+      <polygon points="70,11 123,42 123,98 70,129 17,98 17,42" fill="#120900" stroke="#FAC775" stroke-width="2.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="#0c0600" stroke="#BA7517" stroke-width="1.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="url(#hatchSpd3)" opacity="0.3"/>
+      <polygon points="70,27 107,50 107,90 70,113 33,90 33,50" fill="none" stroke="#2a1800" stroke-width="0.8"/>
+      <!-- ghost step — footprint + fade -->
+      <ellipse cx="58" cy="85" rx="7" ry="10" fill="#FAC775" opacity="0.15" stroke="#EF9F27" stroke-width="0.8"/>
+      <ellipse cx="58" cy="85" rx="4" ry="6" fill="#FAC775" opacity="0.25"/>
+      <ellipse cx="76" cy="72" rx="7" ry="10" fill="#FAC775" opacity="0.35" stroke="#EF9F27" stroke-width="1"/>
+      <ellipse cx="76" cy="72" rx="4" ry="6" fill="#FAC775" opacity="0.5"/>
+      <ellipse cx="60" cy="59" rx="7" ry="10" fill="#FAC775" opacity="0.6" stroke="#FAC775" stroke-width="1.2"/>
+      <ellipse cx="60" cy="59" rx="4" ry="6" fill="#FAC775" opacity="0.7"/>
+      <!-- trail -->
+      <path d="M58 85 Q67 78 76 72 Q68 65 60 59" fill="none" stroke="#EF9F27" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.5"/>
+      <!-- 6 corner diamonds -->
+      <polygon points="70,11 73,15 70,19 67,15" fill="#BA7517" stroke="#FAC775" stroke-width="0.8"/>
+      <polygon points="123,42 127,46 123,50 119,46" fill="#BA7517" stroke="#FAC775" stroke-width="0.8"/>
+      <polygon points="17,42 21,46 17,50 13,46" fill="#BA7517" stroke="#FAC775" stroke-width="0.8"/>
+      <polygon points="123,98 127,94 123,90 119,94" fill="#BA7517" stroke="#FAC775" stroke-width="0.8"/>
+      <polygon points="17,98 21,94 17,90 13,94" fill="#BA7517" stroke="#FAC775" stroke-width="0.8"/>
+      <polygon points="70,129 73,125 70,121 67,125" fill="#BA7517" stroke="#FAC775" stroke-width="0.8"/>
+      <text x="70" y="109" text-anchor="middle" font-size="8" fill="#FAC775" font-family="monospace" letter-spacing="2">III</text>
+      <line x1="17" y1="56" x2="123" y2="56" stroke="#0c0600" stroke-width="0.4"/>
+      <line x1="17" y1="98" x2="123" y2="98" stroke="#0c0600" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="9" fill="#FAC775" font-family="monospace">GHOST STEP</text>
+    </svg>
+    <div style="font-size:9px;color:#FAC775;font-family:monospace;text-align:center">Hidden — 10 night sessions</div>
+    <div style="font-size:8px;color:#2a1800;text-align:center;max-width:100px;line-height:1.5;font-style:italic">Train between 10pm–5am</div>
+  </div>
+
+  <!-- Ghost Step IV — SS -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0.55">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <polygon points="70,1 133,37 133,103 70,139 7,103 7,37" fill="none" stroke="#3a3000" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <polygon points="70,11 123,42 123,98 70,129 17,98 17,42" fill="#0c0800" stroke="#FAC775" stroke-width="2.5" opacity="0.7"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="#0a0600" stroke="#BA7517" stroke-width="1.5"/>
+      <ellipse cx="60" cy="65" rx="7" ry="10" fill="#FAC775" opacity="0.5" stroke="#FAC775" stroke-width="1"/>
+      <ellipse cx="80" cy="80" rx="7" ry="10" fill="#FAC775" opacity="0.3" stroke="#EF9F27" stroke-width="0.8"/>
+      <text x="61" y="94" font-size="8" fill="#BA7517" font-family="monospace">SS</text>
+      <polygon points="70,11 73,15 70,19 67,15" fill="#BA7517" stroke="#FAC775" stroke-width="0.8"/>
+      <polygon points="70,129 73,125 70,121 67,125" fill="#BA7517" stroke="#FAC775" stroke-width="0.8"/>
+      <text x="70" y="109" text-anchor="middle" font-size="8" fill="#FAC775" font-family="monospace" letter-spacing="2">IV</text>
+      <text x="70" y="150" text-anchor="middle" font-size="8" fill="#FAC775" font-family="monospace">GHOST IV</text>
+    </svg>
+    <div style="font-size:9px;color:#BA7517;font-family:monospace;text-align:center">SS+ exclusive</div>
+    <div style="font-size:8px;color:#1a1000;text-align:center;max-width:100px;line-height:1.5">Beyond classification</div>
+  </div>
+</div>
+
+<!-- ══ DISCIPLINE PATH ══ -->
+<div style="font-size:8px;color:#1a1848;text-transform:uppercase;letter-spacing:0.18em;font-family:monospace;margin-bottom:14px;border-bottom:0.5px solid #0f0e1e;padding-bottom:8px">Discipline path</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px">
+
+  <!-- Streak Guard -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchDisc1" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(0)"><line x1="0" y1="0" x2="6" y2="0" stroke="#0f0e1e" stroke-width="0.8"/></pattern></defs>
+      <polygon points="70,3 131,37 131,103 70,137 9,103 9,37" fill="none" stroke="#1a1838" stroke-width="0.8" stroke-dasharray="4 3"/>
+      <polygon points="70,11 123,41 123,99 70,129 17,99 17,41" fill="#07070f" stroke="#534AB7" stroke-width="2"/>
+      <polygon points="70,19 115,45 115,95 70,121 25,95 25,45" fill="#05050c" stroke="#1a1838" stroke-width="1"/>
+      <polygon points="70,19 115,45 115,95 70,121 25,95 25,45" fill="url(#hatchDisc1)" opacity="0.5"/>
+      <polygon points="70,27 107,49 107,91 70,113 33,91 33,49" fill="none" stroke="#0f0e1e" stroke-width="0.6"/>
+      <!-- shield icon for streak guard -->
+      <path d="M52 60 L70 55 L88 60 L88 82 Q70 92 52 82Z" fill="#07070f" stroke="#7F77DD" stroke-width="1.5"/>
+      <path d="M52 60 L70 55 L88 60" fill="none" stroke="#AFA9EC" stroke-width="1" stroke-linecap="round"/>
+      <!-- checkmark in shield -->
+      <path d="M61 72 L67 78 L80 65" fill="none" stroke="#534AB7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="29" y="54" font-size="6" fill="#1a1838" font-family="monospace">◆</text>
+      <text x="103" y="54" font-size="6" fill="#1a1838" font-family="monospace">◆</text>
+      <text x="70" y="110" text-anchor="middle" font-size="8" fill="#534AB7" font-family="monospace">I</text>
+      <path d="M70,11 L76,22 M70,11 L64,22" fill="none" stroke="#7F77DD" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="17" y1="60" x2="123" y2="60" stroke="#050510" stroke-width="0.4"/>
+      <line x1="17" y1="98" x2="123" y2="98" stroke="#050510" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="8" fill="#534AB7" font-family="monospace">STREAK GUARD</text>
+    </svg>
+    <div style="font-size:9px;color:#7F77DD;font-family:monospace;text-align:center">1 streak save/month</div>
+    <div style="font-size:8px;color:#1a1838;text-align:center;max-width:100px;line-height:1.5">Earned — 7 day streak</div>
+  </div>
+
+  <!-- Unbroken Will II -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchDisc2" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(0)"><line x1="0" y1="0" x2="6" y2="0" stroke="#1a1838" stroke-width="0.7"/></pattern></defs>
+      <polygon points="70,2 132,37 132,103 70,138 8,103 8,37" fill="none" stroke="#1a1838" stroke-width="0.8" stroke-dasharray="3 2"/>
+      <polygon points="70,5 129,39 129,101 70,135 11,101 11,39" fill="none" stroke="#0f0e1e" stroke-width="0.5" stroke-dasharray="6 4"/>
+      <polygon points="70,12 122,42 122,98 70,128 18,98 18,42" fill="#07070f" stroke="#AFA9EC" stroke-width="2"/>
+      <polygon points="70,20 114,46 114,94 70,120 26,94 26,46" fill="#05050c" stroke="#1a1838" stroke-width="1"/>
+      <polygon points="70,20 114,46 114,94 70,120 26,94 26,46" fill="url(#hatchDisc2)" opacity="0.4"/>
+      <polygon points="70,28 106,50 106,90 70,112 34,90 34,50" fill="none" stroke="#0f0e1e" stroke-width="0.7"/>
+      <!-- unbroken will — chain link -->
+      <rect x="50" y="67" width="18" height="12" rx="6" fill="none" stroke="#AFA9EC" stroke-width="1.5"/>
+      <rect x="72" y="67" width="18" height="12" rx="6" fill="none" stroke="#AFA9EC" stroke-width="1.5"/>
+      <line x1="68" y1="73" x2="72" y2="73" stroke="#AFA9EC" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- small chain above -->
+      <rect x="55" y="58" width="13" height="9" rx="4.5" fill="none" stroke="#534AB7" stroke-width="1"/>
+      <rect x="72" y="58" width="13" height="9" rx="4.5" fill="none" stroke="#534AB7" stroke-width="1"/>
+      <circle cx="27" cy="52" r="3" fill="#07070f" stroke="#AFA9EC" stroke-width="1"/>
+      <circle cx="113" cy="52" r="3" fill="#07070f" stroke="#AFA9EC" stroke-width="1"/>
+      <circle cx="27" cy="98" r="3" fill="#07070f" stroke="#AFA9EC" stroke-width="1"/>
+      <circle cx="113" cy="98" r="3" fill="#07070f" stroke="#AFA9EC" stroke-width="1"/>
+      <text x="70" y="112" text-anchor="middle" font-size="8" fill="#AFA9EC" font-family="monospace" letter-spacing="2">II</text>
+      <path d="M70,12 L77,24 M70,12 L63,24" fill="none" stroke="#AFA9EC" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="18" y1="60" x2="122" y2="60" stroke="#050510" stroke-width="0.4"/>
+      <line x1="18" y1="82" x2="122" y2="82" stroke="#050510" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="8" fill="#AFA9EC" font-family="monospace">UNBROKEN WILL</text>
+    </svg>
+    <div style="font-size:9px;color:#AFA9EC;font-family:monospace;text-align:center">+15% all XP · 30 days</div>
+    <div style="font-size:8px;color:#1a1838;text-align:center;max-width:100px;line-height:1.5">Earned — 30 day streak</div>
+  </div>
+
+  <!-- System Devotion III -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <defs><pattern id="hatchDisc3" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(0)"><line x1="0" y1="0" x2="5" y2="0" stroke="#2a2060" stroke-width="0.7"/></pattern></defs>
+      <polygon points="70,1 133,37 133,103 70,139 7,103 7,37" fill="none" stroke="#2a2060" stroke-width="0.7" stroke-dasharray="2 2"/>
+      <polygon points="70,4 130,39 130,101 70,136 10,101 10,39" fill="none" stroke="#1a1848" stroke-width="0.5" stroke-dasharray="5 4"/>
+      <polygon points="70,11 123,42 123,98 70,129 17,98 17,42" fill="#07070f" stroke="#CECBF6" stroke-width="2.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="#050510" stroke="#534AB7" stroke-width="1.5"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="url(#hatchDisc3)" opacity="0.35"/>
+      <polygon points="70,27 107,50 107,90 70,113 33,90 33,50" fill="none" stroke="#1a1838" stroke-width="0.8"/>
+      <!-- system devotion — eye of the system -->
+      <ellipse cx="70" cy="72" rx="22" ry="14" fill="#050510" stroke="#CECBF6" stroke-width="1.5"/>
+      <ellipse cx="70" cy="72" rx="14" ry="9" fill="#07070f" stroke="#7F77DD" stroke-width="1"/>
+      <circle cx="70" cy="72" r="6" fill="#534AB7" opacity="0.6"/>
+      <circle cx="70" cy="72" r="3" fill="#CECBF6"/>
+      <circle cx="68" cy="70" r="1.2" fill="#fff" opacity="0.6"/>
+      <!-- eyelid details -->
+      <path d="M48 72 Q70 60 92 72" fill="none" stroke="#2a2060" stroke-width="0.8"/>
+      <path d="M48 72 Q70 84 92 72" fill="none" stroke="#2a2060" stroke-width="0.8"/>
+      <!-- 6 diamonds -->
+      <polygon points="70,11 73,15 70,19 67,15" fill="#534AB7" stroke="#CECBF6" stroke-width="0.8"/>
+      <polygon points="123,42 127,46 123,50 119,46" fill="#534AB7" stroke="#CECBF6" stroke-width="0.8"/>
+      <polygon points="17,42 21,46 17,50 13,46" fill="#534AB7" stroke="#CECBF6" stroke-width="0.8"/>
+      <polygon points="123,98 127,94 123,90 119,94" fill="#534AB7" stroke="#CECBF6" stroke-width="0.8"/>
+      <polygon points="17,98 21,94 17,90 13,94" fill="#534AB7" stroke="#CECBF6" stroke-width="0.8"/>
+      <polygon points="70,129 73,125 70,121 67,125" fill="#534AB7" stroke="#CECBF6" stroke-width="0.8"/>
+      <text x="70" y="109" text-anchor="middle" font-size="8" fill="#CECBF6" font-family="monospace" letter-spacing="2">III</text>
+      <line x1="17" y1="56" x2="123" y2="56" stroke="#050510" stroke-width="0.4"/>
+      <line x1="17" y1="98" x2="123" y2="98" stroke="#050510" stroke-width="0.4"/>
+      <text x="70" y="150" text-anchor="middle" font-size="8" fill="#CECBF6" font-family="monospace">SYS DEVOTION</text>
+    </svg>
+    <div style="font-size:9px;color:#CECBF6;font-family:monospace;text-align:center">+20% all XP · 60 days</div>
+    <div style="font-size:8px;color:#1a1838;text-align:center;max-width:100px;line-height:1.5;font-style:italic">Hidden — 60 day streak</div>
+  </div>
+
+  <!-- Devotion IV — SS -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0.55">
+    <svg viewBox="0 0 140 160" style="width:100%;max-width:140px">
+      <polygon points="70,1 133,37 133,103 70,139 7,103 7,37" fill="none" stroke="#3a3a80" stroke-width="0.8" stroke-dasharray="2 2"/>
+      <polygon points="70,11 123,42 123,98 70,129 17,98 17,42" fill="#060610" stroke="#8080ee" stroke-width="2.5" opacity="0.7"/>
+      <polygon points="70,19 115,46 115,94 70,121 25,94 25,46" fill="#040410" stroke="#4a4aaa" stroke-width="1.5"/>
+      <ellipse cx="70" cy="72" rx="20" ry="13" fill="#040410" stroke="#8080ee" stroke-width="1.2"/>
+      <circle cx="70" cy="72" r="7" fill="#4a4aaa" opacity="0.5"/>
+      <circle cx="70" cy="72" r="3.5" fill="#8080ee"/>
+      <text x="63" y="93" font-size="8" fill="#4a4aaa" font-family="monospace">SS</text>
+      <polygon points="70,11 73,15 70,19 67,15" fill="#4a4aaa" stroke="#8080ee" stroke-width="0.8"/>
+      <polygon points="70,129 73,125 70,121 67,125" fill="#4a4aaa" stroke="#8080ee" stroke-width="0.8"/>
+      <text x="70" y="109" text-anchor="middle" font-size="8" fill="#8080ee" font-family="monospace" letter-spacing="2">IV</text>
+      <text x="70" y="150" text-anchor="middle" font-size="8" fill="#8080ee" font-family="monospace">DEVOTION IV</text>
+    </svg>
+    <div style="font-size:9px;color:#4a4aaa;font-family:monospace;text-align:center">SS+ exclusive</div>
+    <div style="font-size:8px;color:#1a1a3a;text-align:center;max-width:100px;line-height:1.5">Beyond classification</div>
+  </div>
+</div>
+
+<div style="font-size:8px;color:#0f0e1e;text-align:center;font-family:monospace;letter-spacing:0.1em;margin-top:8px">SYSTEM_FITNESS // SKILL_ASSETS // MECHANICAL_PATH // CONFIDENTIAL</div>
+</div>

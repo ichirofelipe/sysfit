@@ -1,0 +1,128 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #070710;
+  padding: 0 16px 40px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: max(env(safe-area-inset-top, 0px), 14px);
+  padding-bottom: 12px;
+}
+
+.back {
+  font-size: 12px;
+  color: #00b8ff;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #7ec8e8;
+  margin: 0;
+  flex: 1;
+}
+
+.sysTag {
+  font-size: 9px;
+  color: #0d2a46;
+  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+}
+
+/* Radar chart */
+.radarWrap {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 16px;
+}
+
+.radar {
+  width: 160px;
+  height: 160px;
+}
+
+/* Stat cards */
+.statList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.statCard {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-left-width: 2px;
+  border-left-style: solid;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.statCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: #7ec8e8;
+}
+
+.statValue {
+  font-size: 18px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+}
+
+.statTrack {
+  height: 3px;
+  background: #020509;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.statFill {
+  height: 100%;
+  border-radius: 1px;
+}
+
+/* Summary row */
+.summaryRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.summaryBox {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.summaryLabel {
+  font-size: 9px;
+  color: #0d2a46;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.summaryVal {
+  font-size: 14px;
+  font-weight: 600;
+}

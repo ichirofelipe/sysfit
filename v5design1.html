@@ -1,0 +1,444 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.shell{background:var(--color-background-secondary);border-radius:16px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tnav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:400px}
+.ti{font-size:12px;color:var(--color-text-secondary)}
+.sn{font-weight:500;color:#534AB7;margin-left:6px}
+.nw{display:flex;gap:7px}
+.nb{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:5px 13px;font-size:13px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.nb:hover{background:var(--color-background-secondary)}
+.nb:disabled{opacity:0.3;cursor:not-allowed}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:400px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--color-border-secondary);cursor:pointer;transition:all 0.2s;flex-shrink:0}
+.dot.on{background:#534AB7;width:18px;border-radius:3px}
+.phone{width:100%;max-width:375px;background:#07070f;border-radius:36px;border:2px solid #1a1848;overflow:hidden;display:flex;flex-direction:column;height:760px;position:relative}
+.sbar{padding:13px 22px 7px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;position:relative;z-index:20;background:#07070f}
+.st{font-size:13px;font-weight:500;color:#fff}
+.bw{display:flex;gap:5px;align-items:center}
+.batt{width:20px;height:10px;border:1.5px solid rgba(255,255,255,0.3);border-radius:2px;display:flex;align-items:center;padding:1.5px;position:relative}
+.batt::after{content:'';width:2px;height:5px;background:rgba(255,255,255,0.3);border-radius:0 1px 1px 0;position:absolute;right:-4px;top:50%;transform:translateY(-50%)}
+.bf{width:65%;height:100%;background:rgba(255,255,255,0.4);border-radius:1px}
+.scr{display:none;flex-direction:column;flex:1;position:relative;overflow:hidden}
+.scr.on{display:flex}
+.abg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.sl{position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,0.008) 3px,rgba(255,255,255,0.008) 4px)}
+.cb{position:absolute;width:12px;height:12px;pointer-events:none;z-index:15}
+.cb.tl{top:10px;left:10px;border-top:1px solid #1e1848;border-left:1px solid #1e1848}
+.cb.tr{top:10px;right:10px;border-top:1px solid #1e1848;border-right:1px solid #1e1848}
+.cb.bl{bottom:12px;left:10px;border-bottom:1px solid #1e1848;border-left:1px solid #1e1848}
+.cb.br{bottom:12px;right:10px;border-bottom:1px solid #1e1848;border-right:1px solid #1e1848}
+.sc{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:5;-ms-overflow-style:none;scrollbar-width:none}
+.sc::-webkit-scrollbar{display:none}
+.pd{padding:12px 16px}
+.stag{font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.16em;font-family:monospace;margin-bottom:10px}
+.shim{position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,0.1);transform:skewX(-20deg);animation:shimmer 3s ease-in-out infinite}
+.pbtn{width:100%;padding:13px;border-radius:8px;background:#534AB7;color:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden;font-family:var(--font-sans);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px}
+.gbtn{width:100%;padding:11px;border-radius:8px;background:transparent;border:0.5px solid #1a1838;color:#1e1c3a;font-size:12px;text-align:center;cursor:pointer;font-family:var(--font-sans)}
+.card{background:#0d0c1a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.strack{display:flex;gap:3px;margin-bottom:16px}
+.spip{flex:1;height:3px;border-radius:2px;background:#0f0e1e}
+.spip.done{background:#534AB7}
+.spip.cur{background:#7F77DD}
+.optbtn{width:100%;padding:11px 14px;border-radius:8px;border:0.5px solid #1a1838;background:#0d0c1a;color:#AFA9EC;font-size:13px;font-family:var(--font-sans);cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.optbtn.sel{border-color:#534AB7;background:#0f0d22;color:#AFA9EC}
+.optbtn.sel .ocheck{background:#534AB7;border-color:#534AB7}
+.ocheck{width:16px;height:16px;border-radius:50%;border:0.5px solid #1a1838;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ocheck svg{width:10px;height:10px}
+@keyframes bgDrift{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(2deg) scale(1.02)}}
+@keyframes bgPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{left:-60%}100%{left:160%}}
+@keyframes countUp{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Updated onboarding screens — training history, equipment inventory, stamina test options, high knees active, step test active, and updated calibration results with tier badge</h2>
+
+<div class="shell">
+  <div class="tnav">
+    <div class="ti">Screen <span id="slbl">1</span> of 6 <span class="sn" id="sname">Training history</span></div>
+    <div class="nw">
+      <button class="nb" id="pb" onclick="go(-1)" disabled>Back</button>
+      <button class="nb" id="nb" onclick="go(1)">Next</button>
+    </div>
+  </div>
+  <div class="dots" id="dots"></div>
+
+  <div class="phone">
+    <div class="sbar"><span class="st">9:41</span><div class="bw"><svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1" fill="rgba(255,255,255,0.3)"/><rect x="9" y="2" width="3" height="9" rx="1" fill="rgba(255,255,255,0.5)"/><rect x="13.5" y="0" width="2.5" height="11" rx="1" fill="#fff"/></svg><div class="batt"><div class="bf"></div></div></div></div>
+
+    <!-- S1: TRAINING HISTORY -->
+    <div class="scr on" id="s1">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g><circle cx="187" cy="350" r="240" fill="none" stroke="#09091a" stroke-width="0.3" style="animation:bgPulse 7s ease-in-out infinite"/></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="strack"><div class="spip done"></div><div class="spip done"></div><div class="spip cur"></div><div class="spip"></div><div class="spip"></div><div class="spip"></div><div class="spip"></div></div>
+        <div class="stag">// Step 3 — Training history</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">Tell the system your training history.</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">This calibrates your initial session intensity. Be accurate — the system assigns your tier from this data.</div>
+        <!-- Q1 -->
+        <div style="font-size:10px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">When did you last train?</div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">
+          <div class="optbtn sel"><div class="ocheck"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5 L4 7 L8 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span style="font-size:12px">This week</span></div>
+          <div class="optbtn"><div class="ocheck"></div><span style="font-size:12px">1–2 weeks ago</span></div>
+          <div class="optbtn"><div class="ocheck"></div><span style="font-size:12px">3–4 weeks ago</span></div>
+          <div class="optbtn"><div class="ocheck"></div><span style="font-size:12px">1–3 months ago</span></div>
+          <div class="optbtn"><div class="ocheck"></div><span style="font-size:12px">3–6 months ago</span></div>
+          <div class="optbtn"><div class="ocheck"></div><span style="font-size:12px">6+ months / never</span></div>
+        </div>
+        <!-- Q2 -->
+        <div style="font-size:10px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">How often per week in the last 8 weeks?</div>
+        <div style="display:flex;gap:6px;margin-bottom:14px">
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:12px;color:#2a2050">0</div><div style="font-size:8px;color:#1e1c3a;margin-top:2px">days</div></div>
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:12px;color:#2a2050">1–2</div><div style="font-size:8px;color:#1e1c3a;margin-top:2px">days</div></div>
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;text-align:center;cursor:pointer"><div style="font-size:12px;color:#7F77DD;font-weight:500">3–4</div><div style="font-size:8px;color:#2a2050;margin-top:2px">days</div></div>
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:12px;color:#2a2050">5–6</div><div style="font-size:8px;color:#1e1c3a;margin-top:2px">days</div></div>
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:12px;color:#2a2050">7+</div><div style="font-size:8px;color:#1e1c3a;margin-top:2px">days</div></div>
+        </div>
+        <!-- Q3 -->
+        <div style="font-size:10px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Usual session length?</div>
+        <div style="display:flex;gap:6px;margin-bottom:14px">
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:11px;color:#2a2050">&lt;15</div><div style="font-size:8px;color:#1e1c3a;margin-top:2px">min</div></div>
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:11px;color:#2a2050">15–30</div><div style="font-size:8px;color:#1e1c3a;margin-top:2px">min</div></div>
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;text-align:center;cursor:pointer"><div style="font-size:11px;color:#7F77DD;font-weight:500">30–45</div><div style="font-size:8px;color:#2a2050;margin-top:2px">min</div></div>
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:11px;color:#2a2050">45–60</div><div style="font-size:8px;color:#1e1c3a;margin-top:2px">min</div></div>
+          <div style="flex:1;padding:8px 4px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:11px;color:#2a2050">60+</div><div style="font-size:8px;color:#1e1c3a;margin-top:2px">min</div></div>
+        </div>
+        <!-- Q4 injuries -->
+        <div style="font-size:10px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Any current injuries or restrictions?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px">
+          <div style="padding:9px 10px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;cursor:pointer;display:flex;align-items:center;gap:7px"><div style="width:14px;height:14px;border-radius:3px;border:0.5px solid #1a1838;flex-shrink:0"></div><span style="font-size:11px;color:#2a2050">Upper body</span></div>
+          <div style="padding:9px 10px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;cursor:pointer;display:flex;align-items:center;gap:7px"><div style="width:14px;height:14px;border-radius:3px;border:0.5px solid #1a1838;flex-shrink:0"></div><span style="font-size:11px;color:#2a2050">Lower body</span></div>
+          <div style="padding:9px 10px;border-radius:6px;background:#0d0c1a;border:0.5px solid #1a1838;cursor:pointer;display:flex;align-items:center;gap:7px"><div style="width:14px;height:14px;border-radius:3px;border:0.5px solid #1a1838;flex-shrink:0"></div><span style="font-size:11px;color:#2a2050">Core / back</span></div>
+          <div style="padding:9px 10px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;cursor:pointer;display:flex;align-items:center;gap:7px"><div style="width:14px;height:14px;border-radius:3px;border:0.5px solid #534AB7;background:#534AB7;flex-shrink:0;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5 L4 7 L8 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span style="font-size:11px;color:#AFA9EC">None</span></div>
+        </div>
+        <div class="pbtn">Continue<div class="shim"></div></div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- S2: EQUIPMENT INVENTORY -->
+    <div class="scr" id="s2">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 12s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/><polygon points="187,55 320,130 320,570 187,645 54,570 54,130" fill="none" stroke="#121030" stroke-width="0.4"/></g></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="strack"><div class="spip done"></div><div class="spip done"></div><div class="spip done"></div><div class="spip cur"></div><div class="spip"></div><div class="spip"></div><div class="spip"></div></div>
+        <div class="stag">// Step 4 — Equipment inventory</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">What equipment do you have?</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">The system adapts every session to your available tools. Select all that apply. You can update this anytime in settings.</div>
+        <!-- equipment cards -->
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+          <!-- Bodyweight — always selected, locked -->
+          <div style="background:#0d0c1a;border:0.5px solid #534AB7;border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:8px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="6" r="3.5" stroke="#7F77DD" stroke-width="1.2"/><path d="M4 18 Q4 12 10 12 Q16 12 16 18" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#AFA9EC">Bodyweight</div><div style="font-size:10px;color:#2a2050;margin-top:2px">Always available — always selected</div></div>
+            <div style="width:20px;height:20px;border-radius:50%;background:#534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <!-- Resistance bands -->
+          <div style="background:#0d0c1a;border:0.5px solid #534AB7;border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:8px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="22" height="14" viewBox="0 0 22 14" fill="none"><path d="M2 7 Q5 2 11 7 Q17 12 20 7" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M2 7 Q5 12 11 7 Q17 2 20 7" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.5"/></svg>
+            </div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#AFA9EC">Resistance bands</div><div style="font-size:10px;color:#2a2050;margin-top:2px">Light resistance, portable, versatile</div></div>
+            <div style="width:20px;height:20px;border-radius:50%;background:#534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <!-- Dumbbells -->
+          <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer">
+            <div style="width:40px;height:40px;border-radius:8px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="1" y="4" width="4" height="4" rx="1" fill="none" stroke="#2a2050" stroke-width="1.2"/><line x1="5" y1="6" x2="17" y2="6" stroke="#2a2050" stroke-width="1.5"/><rect x="17" y="4" width="4" height="4" rx="1" fill="none" stroke="#2a2050" stroke-width="1.2"/></svg>
+            </div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Dumbbells</div><div style="font-size:10px;color:#1e1c3a;margin-top:2px">Required for Rank C and above</div></div>
+            <div style="width:20px;height:20px;border-radius:50%;border:0.5px solid #1a1838;background:#09091a;flex-shrink:0"></div>
+          </div>
+          <!-- Full gym -->
+          <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer">
+            <div style="width:40px;height:40px;border-radius:8px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="20" height="18" viewBox="0 0 20 18" fill="none"><rect x="1" y="7" width="3" height="4" rx="1" fill="none" stroke="#2a2050" stroke-width="1.2"/><line x1="4" y1="9" x2="16" y2="9" stroke="#2a2050" stroke-width="1.5"/><rect x="16" y="7" width="3" height="4" rx="1" fill="none" stroke="#2a2050" stroke-width="1.2"/><rect x="7" y="5" width="6" height="8" rx="1" fill="none" stroke="#2a2050" stroke-width="1"/></svg>
+            </div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#555">Full gym</div><div style="font-size:10px;color:#1e1c3a;margin-top:2px">Barbells, machines, cables</div></div>
+            <div style="width:20px;height:20px;border-radius:50%;border:0.5px solid #1a1838;background:#09091a;flex-shrink:0"></div>
+          </div>
+        </div>
+        <div style="background:#0a0a18;border:0.5px solid #1a1838;border-radius:6px;padding:9px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#1e1c3a;line-height:1.6">Equipment unlocks as you rank up. The system will remind you when a new tool is required for your next rank exam.</div>
+        </div>
+        <div class="pbtn">Continue<div class="shim"></div></div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- S3: STAMINA TEST OPTION SELECTOR -->
+    <div class="scr" id="s3">
+      <div class="abg"><svg style="width:100%;height:100%" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#070710"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,10 362,108 362,592 187,690 12,592 12,108" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g><circle cx="187" cy="350" r="220" fill="none" stroke="#09091a" stroke-width="0.3" style="animation:bgPulse 6s ease-in-out infinite"/><text x="15" y="686" font-size="8" fill="#0f0e20" font-family="monospace">STAMINA_TEST // SELECT_FORMAT</text></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="strack"><div class="spip done"></div><div class="spip done"></div><div class="spip done"></div><div class="spip done"></div><div class="spip done"></div><div class="spip cur"></div><div class="spip"></div></div>
+        <div class="stag">// Calibration — stamina test</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">Choose your stamina test.</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">All three measure the same thing. Pick whichever works for your space. Duration: 3 minutes.</div>
+        <!-- Option A — High knees -->
+        <div style="background:#0d0c1a;border:0.5px solid #534AB7;border-radius:10px;padding:14px;margin-bottom:9px;cursor:pointer;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#534AB7;opacity:0.5"></div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:44px;height:44px;border-radius:8px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <circle cx="11" cy="4" r="2.5" stroke="#7F77DD" stroke-width="1.2"/>
+                <path d="M11 7 L11 13" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M11 10 L7 14" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M11 10 L15 8" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M11 13 L8 18" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M11 13 L14 16" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <div style="font-size:13px;font-weight:500;color:#AFA9EC">Option A — High knees in place</div>
+                <div style="background:#0f0d22;border:0.5px solid #534AB7;border-radius:3px;padding:2px 8px;font-size:9px;color:#7F77DD">Recommended</div>
+              </div>
+              <div style="font-size:10px;color:#2a2050;line-height:1.6">3 minutes. Phone in pocket or held at waist. System counts knee-drive cycles via accelerometer.</div>
+              <div style="display:flex;gap:6px;margin-top:7px">
+                <div style="padding:3px 9px;border-radius:3px;background:#0a0918;border:0.5px solid #1a1838;font-size:9px;color:#534AB7">No outdoor space needed</div>
+                <div style="padding:3px 9px;border-radius:3px;background:#0a0918;border:0.5px solid #1a1838;font-size:9px;color:#534AB7">Sensor tracked</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Option B — Step test -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:10px;padding:14px;margin-bottom:9px;cursor:pointer">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:44px;height:44px;border-radius:8px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="22" height="20" viewBox="0 0 22 20" fill="none">
+                <rect x="2" y="12" width="18" height="4" rx="1" fill="none" stroke="#2a2050" stroke-width="1.2"/>
+                <path d="M6 12 L6 8 L16 8 L16 12" fill="none" stroke="#2a2050" stroke-width="1.2"/>
+                <circle cx="11" cy="4" r="2.5" stroke="#2a2050" stroke-width="1.2"/>
+              </svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500;color:#555;margin-bottom:4px">Option B — Step test</div>
+              <div style="font-size:10px;color:#1e1c3a;line-height:1.6">3 minutes stepping up and down on a stair or platform. Duration + self-reported RPE used to estimate aerobic output.</div>
+              <div style="display:flex;gap:6px;margin-top:7px">
+                <div style="padding:3px 9px;border-radius:3px;background:#0a0918;border:0.5px solid #0f0e1e;font-size:9px;color:#1e1c3a">Needs 1 step</div>
+                <div style="padding:3px 9px;border-radius:3px;background:#0a0918;border:0.5px solid #0f0e1e;font-size:9px;color:#1e1c3a">Low impact</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Option C — Outdoor run -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:10px;padding:14px;margin-bottom:16px;cursor:pointer">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:44px;height:44px;border-radius:8px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="22" height="20" viewBox="0 0 22 20" fill="none">
+                <circle cx="11" cy="4" r="2.5" stroke="#2a2050" stroke-width="1.2"/>
+                <path d="M8 7 L6 14" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M8 7 L14 9 L16 7" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6 14 L9 18 M6 14 L3 17" stroke="#2a2050" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500;color:#555;margin-bottom:4px">Option C — Outdoor run / walk</div>
+              <div style="font-size:10px;color:#1e1c3a;line-height:1.6">3-minute GPS-tracked walk or run. Distance covered in 3 minutes. Requires outdoor access and GPS permission.</div>
+              <div style="display:flex;gap:6px;margin-top:7px">
+                <div style="padding:3px 9px;border-radius:3px;background:#0a0918;border:0.5px solid #0f0e1e;font-size:9px;color:#1e1c3a">GPS required</div>
+                <div style="padding:3px 9px;border-radius:3px;background:#0a0918;border:0.5px solid #0f0e1e;font-size:9px;color:#1e1c3a">Outdoor space needed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pbtn">Start stamina test — Option A<div class="shim"></div></div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- S4: HIGH KNEES ACTIVE TEST -->
+    <div class="scr" id="s4">
+      <div class="abg"><svg style="width:100%;height:100%" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#04100a"/><g style="transform-origin:187px 350px;animation:bgDrift 10s ease-in-out infinite"><polygon points="187,10 362,108 362,592 187,690 12,592 12,108" fill="none" stroke="#081e0e" stroke-width="0.5"/></g><circle cx="187" cy="300" r="220" fill="none" stroke="#061408" stroke-width="0.3" style="animation:bgPulse 4s ease-in-out infinite"/><text x="15" y="686" font-size="8" fill="#0a2010" font-family="monospace">STAMINA_TEST // HIGH_KNEES // TRACKING_ACTIVE</text></svg></div>
+      <div class="sl" style="background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(29,158,117,0.015) 3px,rgba(29,158,117,0.015) 4px)"></div>
+      <div class="cb tl" style="border-color:#0a2a14"></div><div class="cb tr" style="border-color:#0a2a14"></div><div class="cb bl" style="border-color:#0a2a14"></div><div class="cb br" style="border-color:#0a2a14"></div>
+      <div style="flex:1;display:flex;flex-direction:column;position:relative;z-index:5;padding:10px 16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:9px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.14em;font-family:monospace">// Stamina test — high knees</div>
+          <div style="font-size:9px;color:#0a2015;font-family:monospace">3/5 calibration</div>
+        </div>
+        <div style="height:3px;background:#06180c;border-radius:1px;overflow:hidden;margin-bottom:20px">
+          <div style="width:60%;height:100%;background:#1D9E75;border-radius:1px;position:relative"><div style="position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,0.15);transform:skewX(-20deg);animation:shimmer 2s ease-in-out infinite"></div></div>
+        </div>
+        <!-- big timer -->
+        <div style="text-align:center;margin-bottom:16px">
+          <div style="font-size:9px;color:#0a2015;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px">Elapsed</div>
+          <div style="font-size:64px;font-weight:500;color:#1D9E75;line-height:1;letter-spacing:-2px">1:42</div>
+          <div style="font-size:9px;color:#0a2015;margin-top:4px">of 3:00</div>
+        </div>
+        <!-- animated figure placeholder -->
+        <div style="background:#05120a;border:0.5px solid #0a2015;border-radius:10px;padding:16px;margin-bottom:14px;text-align:center">
+          <svg viewBox="0 0 140 80" style="width:140px;height:80px;margin:0 auto">
+            <circle cx="70" cy="12" r="8" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+            <line x1="70" y1="20" x2="70" y2="44" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/>
+            <line x1="70" y1="30" x2="58" y2="36" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="70" y1="30" x2="82" y2="36" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="70" y1="44" x2="60" y2="54" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/>
+            <line x1="60" y1="54" x2="60" y2="68" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="70" y1="44" x2="80" y2="34" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="80" cy="34" r="4" fill="#05120a" stroke="#1D9E75" stroke-width="1"/>
+            <text x="70" y="78" text-anchor="middle" font-size="8" fill="#0a2015" font-family="monospace">DRIVE KNEES HIGH</text>
+          </svg>
+        </div>
+        <!-- live stats -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+          <div style="background:#05120a;border:0.5px solid #0a2015;border-radius:6px;padding:10px;text-align:center">
+            <div style="font-size:28px;font-weight:500;color:#1D9E75;line-height:1">84</div>
+            <div style="font-size:9px;color:#0a2015;text-transform:uppercase;letter-spacing:0.06em;margin-top:3px">Cycles counted</div>
+          </div>
+          <div style="background:#05120a;border:0.5px solid #0a2015;border-radius:6px;padding:10px;text-align:center">
+            <div style="font-size:28px;font-weight:500;color:#1D9E75;line-height:1">1:18</div>
+            <div style="font-size:9px;color:#0a2015;text-transform:uppercase;letter-spacing:0.06em;margin-top:3px">Remaining</div>
+          </div>
+        </div>
+        <div style="background:#05120a;border:0.5px solid #0c2010;border-radius:6px;padding:9px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">System — tracking active</div>
+          <div style="font-size:11px;color:#0a2015;line-height:1.6">Keep phone at waist level. Drive knees above hip height each cycle. Maintain consistent rhythm.</div>
+        </div>
+        <div style="flex:1"></div>
+        <div style="width:100%;padding:12px;border-radius:8px;background:#0f2010;border:0.5px solid #1D9E75;color:#5DCAA5;font-size:12px;text-align:center;cursor:pointer;font-family:var(--font-sans);margin-bottom:10px">End test early</div>
+      </div>
+    </div>
+
+    <!-- S5: STEP TEST ACTIVE -->
+    <div class="scr" id="s5">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.5" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#080500"/><g style="transform-origin:187px 350px;animation:bgDrift 12s ease-in-out infinite"><polygon points="187,10 362,108 362,592 187,690 12,592 12,108" fill="none" stroke="#1a1000" stroke-width="0.5"/></g><circle cx="187" cy="300" r="220" fill="none" stroke="#120800" stroke-width="0.3" style="animation:bgPulse 5s ease-in-out infinite"/><text x="15" y="686" font-size="8" fill="#1e1000" font-family="monospace">STAMINA_TEST // STEP_TEST // ACTIVE</text></svg></div>
+      <div class="sl" style="background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(186,117,23,0.018) 3px,rgba(186,117,23,0.018) 4px)"></div>
+      <div class="cb tl" style="border-color:#2a1800"></div><div class="cb tr" style="border-color:#2a1800"></div><div class="cb bl" style="border-color:#2a1800"></div><div class="cb br" style="border-color:#2a1800"></div>
+      <div style="flex:1;display:flex;flex-direction:column;position:relative;z-index:5;padding:10px 16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:9px;color:#BA7517;text-transform:uppercase;letter-spacing:0.14em;font-family:monospace">// Stamina test — step test</div>
+          <div style="font-size:9px;color:#2a1800;font-family:monospace">3/5 calibration</div>
+        </div>
+        <div style="height:3px;background:#1a0e00;border-radius:1px;overflow:hidden;margin-bottom:20px">
+          <div style="width:72%;height:100%;background:#BA7517;border-radius:1px"></div>
+        </div>
+        <div style="text-align:center;margin-bottom:16px">
+          <div style="font-size:9px;color:#2a1800;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px">Elapsed</div>
+          <div style="font-size:64px;font-weight:500;color:#EF9F27;line-height:1;letter-spacing:-2px">2:10</div>
+          <div style="font-size:9px;color:#2a1800;margin-top:4px">of 3:00</div>
+        </div>
+        <div style="background:#120900;border:0.5px solid #2a1800;border-radius:10px;padding:14px;margin-bottom:14px;text-align:center">
+          <svg viewBox="0 0 140 80" style="width:140px;height:80px;margin:0 auto">
+            <rect x="30" y="56" width="80" height="6" rx="2" fill="none" stroke="#BA7517" stroke-width="1.2"/>
+            <rect x="50" y="44" width="40" height="12" rx="1" fill="none" stroke="#BA7517" stroke-width="1.2"/>
+            <circle cx="70" cy="16" r="7" fill="none" stroke="#BA7517" stroke-width="1.5"/>
+            <line x1="70" y1="23" x2="70" y2="38" stroke="#BA7517" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="70" y1="30" x2="62" y2="35" stroke="#BA7517" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="70" y1="30" x2="78" y2="35" stroke="#BA7517" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="70" y1="38" x2="63" y2="48" stroke="#BA7517" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="70" y1="38" x2="77" y2="44" stroke="#BA7517" stroke-width="1.8" stroke-linecap="round"/>
+            <text x="70" y="76" text-anchor="middle" font-size="8" fill="#2a1800" font-family="monospace">STEP UP · STEP DOWN</text>
+          </svg>
+        </div>
+        <div style="background:#120900;border:0.5px solid #1a1200;border-radius:6px;padding:10px 12px;margin-bottom:12px">
+          <div style="font-size:9px;color:#BA7517;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px">System note</div>
+          <div style="font-size:11px;color:#2a1800;line-height:1.6">Step test uses self-reported effort. You will rate how hard this felt (1–5) after completion. Keep a steady pace.</div>
+        </div>
+        <!-- RPE preview -->
+        <div style="background:#120900;border:0.5px solid #1a1200;border-radius:6px;padding:10px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#1a1200;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">After the test — you will rate this</div>
+          <div style="display:flex;gap:5px">
+            <div style="flex:1;height:28px;border-radius:4px;background:#1a0e00;border:0.5px solid #2a1800;display:flex;align-items:center;justify-content:center;font-size:10px;color:#2a1800">1</div>
+            <div style="flex:1;height:28px;border-radius:4px;background:#1a0e00;border:0.5px solid #2a1800;display:flex;align-items:center;justify-content:center;font-size:10px;color:#2a1800">2</div>
+            <div style="flex:1;height:28px;border-radius:4px;background:#1a0e00;border:0.5px solid #2a1800;display:flex;align-items:center;justify-content:center;font-size:10px;color:#2a1800">3</div>
+            <div style="flex:1;height:28px;border-radius:4px;background:#1a0e00;border:0.5px solid #2a1800;display:flex;align-items:center;justify-content:center;font-size:10px;color:#2a1800">4</div>
+            <div style="flex:1;height:28px;border-radius:4px;background:#1a0e00;border:0.5px solid #2a1800;display:flex;align-items:center;justify-content:center;font-size:10px;color:#2a1800">5</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:#1a1200;margin-top:4px"><span>Very easy</span><span>Maxed out</span></div>
+        </div>
+        <div style="flex:1"></div>
+        <div style="width:100%;padding:12px;border-radius:8px;background:#1a0e00;border:0.5px solid #BA7517;color:#EF9F27;font-size:12px;text-align:center;cursor:pointer;font-family:var(--font-sans);margin-bottom:10px">End test early</div>
+      </div>
+    </div>
+
+    <!-- S6: UPDATED CALIBRATION RESULTS WITH TIER BADGE -->
+    <div class="scr" id="s6">
+      <div class="abg"><svg style="width:100%;height:100%" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><polygon points="187,0 375,350 187,700 0,350" fill="none" stroke="#0d0d1e" stroke-width="0.5"/><polygon points="187,50 325,350 187,650 49,350" fill="none" stroke="#0f0f22" stroke-width="0.4"/><circle cx="187" cy="350" r="200" fill="none" stroke="#09091a" stroke-width="0.3" style="animation:bgPulse 5s ease-in-out infinite"/><text x="15" y="686" font-size="8" fill="#0f0e20" font-family="monospace">CALIBRATION_COMPLETE // TIER_ASSIGNED // STATS_GENERATED</text></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="stag">// Assessment complete</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:14px;line-height:1.2">Your stats have<br>been calculated.</div>
+        <!-- EXPERIENCE TIER BADGE — new in v5 -->
+        <div style="background:#0d0c1a;border:0.5px solid #534AB7;border-radius:10px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#534AB7;opacity:0.6"></div>
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:8px">Experience tier assigned</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="position:relative;width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 52 52"><polygon points="26,2 50,15 50,37 26,50 2,37 2,15" fill="#0f0d22" stroke="#534AB7" stroke-width="1.5"/></svg>
+              <span style="font-size:11px;font-weight:500;color:#AFA9EC;position:relative;z-index:1;text-align:center;letter-spacing:0.02em">BLD</span>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:18px;font-weight:500;color:#AFA9EC">Builder</div>
+              <div style="font-size:10px;color:#2a2050;margin-top:2px">Score: 67 / 100 · Tier 3 of 5</div>
+              <div style="height:3px;background:#0a0918;border-radius:1px;overflow:hidden;margin-top:6px"><div style="width:67%;height:100%;background:#534AB7;border-radius:1px;position:relative"><div style="position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,0.15);transform:skewX(-20deg);animation:shimmer 2.5s ease-in-out infinite"></div></div></div>
+            </div>
+          </div>
+          <div style="margin-top:10px;font-size:10px;color:#1e1c3a;line-height:1.6;font-style:italic">"Growing volume and intensity. Your sessions will be structured around progressive overload with moderate equipment use."</div>
+        </div>
+        <!-- tier progression ladder -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Tier scale</div>
+          <div style="display:flex;gap:4px">
+            <div style="flex:1;padding:5px 3px;border-radius:4px;background:#0a0918;border:0.5px solid #1a1838;text-align:center"><div style="font-size:8px;color:#1e1c3a">Foundation</div></div>
+            <div style="flex:1;padding:5px 3px;border-radius:4px;background:#0a0918;border:0.5px solid #1a1838;text-align:center"><div style="font-size:8px;color:#1e1c3a">Starter</div></div>
+            <div style="flex:1;padding:5px 3px;border-radius:4px;background:#0f0d22;border:0.5px solid #534AB7;text-align:center"><div style="font-size:8px;color:#7F77DD;font-weight:500">Builder</div></div>
+            <div style="flex:1;padding:5px 3px;border-radius:4px;background:#0a0918;border:0.5px solid #1a1838;text-align:center"><div style="font-size:8px;color:#1e1c3a">Challenger</div></div>
+            <div style="flex:1;padding:5px 3px;border-radius:4px;background:#0a0918;border:0.5px solid #1a1838;text-align:center"><div style="font-size:8px;color:#1e1c3a">Performance</div></div>
+          </div>
+        </div>
+        <!-- stat cards -->
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+          <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-left:2px solid #534AB7;border-radius:6px;padding:10px 12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em">Strength</span><span style="font-size:20px;font-weight:500;color:#AFA9EC">62</span></div>
+            <div style="height:2px;background:#0a0918;border-radius:1px;overflow:hidden"><div style="width:62%;height:100%;background:#534AB7;border-radius:1px"></div></div>
+          </div>
+          <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-left:2px solid #BA7517;border-radius:6px;padding:10px 12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:9px;color:#BA7517;text-transform:uppercase;letter-spacing:0.1em">Speed</span><span style="font-size:20px;font-weight:500;color:#AFA9EC">48</span></div>
+            <div style="height:2px;background:#0a0918;border-radius:1px;overflow:hidden"><div style="width:48%;height:100%;background:#BA7517;border-radius:1px"></div></div>
+          </div>
+          <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-left:2px solid #1D9E75;border-radius:6px;padding:10px 12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:9px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.1em">Stamina</span><span style="font-size:20px;font-weight:500;color:#AFA9EC">71</span></div>
+            <div style="height:2px;background:#0a0918;border-radius:1px;overflow:hidden"><div style="width:71%;height:100%;background:#1D9E75;border-radius:1px"></div></div>
+          </div>
+          <div style="background:#0d0c1a;border:0.5px solid #0f0f1e;border-left:2px solid #1a1838;border-radius:6px;padding:10px 12px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:9px;color:#1e1838;text-transform:uppercase;letter-spacing:0.1em">Recovery</span><span style="font-size:12px;color:#1a1838;font-family:monospace">HIDDEN</span></div>
+            <div style="font-size:9px;color:#12102a;margin-top:3px">Effect visible through rest performance</div>
+          </div>
+        </div>
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:6px;padding:9px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#1e1838;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Body profile</div>
+          <div style="font-size:14px;font-weight:500;color:#AFA9EC">Balanced</div>
+          <div style="font-size:9px;color:#1e1838;margin-top:2px">Strong stamina base · Speed is your focus area</div>
+        </div>
+        <div class="pbtn" style="animation:countUp 0.5s ease-out">Receive your rank<div class="shim"></div></div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div style="width:100%;max-width:400px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+    <strong style="color:var(--color-text-primary);font-weight:500">Group 1 update — 6 new/revised screens:</strong> Training history (recency + frequency + session length + injury flags all in one screen), Equipment inventory (4 options with rank requirement hints), Stamina test selector (3 options clearly explained), High knees active test (with SVG figure and accelerometer cycle counter), Step test active (with RPE preview), Updated calibration results (now shows Experience Tier badge with Builder tier, tier scale, and score breakdown alongside stats).
+  </div>
+</div>
+
+<script>
+const screens=[
+  {id:'s1',name:'Training history'},
+  {id:'s2',name:'Equipment inventory'},
+  {id:'s3',name:'Stamina test — option selector'},
+  {id:'s4',name:'High knees active test'},
+  {id:'s5',name:'Step test active'},
+  {id:'s6',name:'Calibration results + tier badge'},
+];
+let cur=0;
+const dotsEl=document.getElementById('dots');
+screens.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' on':'');d.id='d'+i;d.onclick=()=>jump(i);dotsEl.appendChild(d);});
+function jump(i){document.getElementById(screens[cur].id).classList.remove('on');document.getElementById('d'+cur).classList.remove('on');cur=i;document.getElementById(screens[cur].id).classList.add('on');document.getElementById('d'+cur).classList.add('on');document.getElementById('slbl').textContent=cur+1;document.getElementById('sname').textContent=screens[cur].name;document.getElementById('pb').disabled=cur===0;document.getElementById('nb').disabled=cur===screens.length-1;}
+function go(d){jump(Math.max(0,Math.min(screens.length-1,cur+d)));}
+</script>

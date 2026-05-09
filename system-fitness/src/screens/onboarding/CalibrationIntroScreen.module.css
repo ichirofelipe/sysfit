@@ -1,0 +1,130 @@
+.screen {
+  position: relative;
+  background: var(--color-bg-primary);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bgArt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scanOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0, 184, 255,0.025) 3px, rgba(0, 184, 255,0.025) 4px
+  );
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  padding: 32px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.sysTag {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-rank-e);
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+}
+
+.heading {
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.testList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.testCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 14px 14px 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  border: 0.5px solid var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.testAccent {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px 0 0 2px;
+  flex-shrink: 0;
+}
+
+.testIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.testInfo { flex: 1; }
+
+.testName {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+}
+
+.testDesc {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.testDuration {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.startBtn {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-rank-e);
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+  font-weight: 500;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

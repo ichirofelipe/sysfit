@@ -1,0 +1,124 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 5, 9, 0.82);
+}
+
+.sheet {
+  position: relative;
+  background: linear-gradient(165deg, #0d2038, #091828);
+  border-radius: 16px 16px 0 0;
+  border: 0.5px solid;
+  border-bottom: none;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  animation: riseUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accentLine {
+  height: 1px;
+  border-radius: 16px 16px 0 0;
+}
+
+.handle {
+  width: 32px;
+  height: 3px;
+  border-radius: 2px;
+  background: #0d2a46;
+  margin: 12px auto 4px;
+  flex-shrink: 0;
+}
+
+.tabs {
+  display: flex;
+  padding: 0 16px;
+  gap: 4px;
+  flex-shrink: 0;
+  border-bottom: 0.5px solid;
+}
+
+.tab {
+  padding: 8px 14px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+
+.tabActive {
+  border-bottom: 2px solid;
+}
+
+.closeBtn {
+  margin-left: auto;
+  padding: 8px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.list {
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 12px 16px;
+  flex: 1;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--color-border, #0d2a46);
+}
+
+.listInfo {
+  flex: 1;
+}
+
+.listName {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.listNote {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.listTime {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 32px 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+@keyframes riseUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}

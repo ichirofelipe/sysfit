@@ -1,0 +1,305 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-bg0);
+  position: relative;
+  overflow: hidden;
+}
+
+.radialBg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header {
+  padding: 10px 16px 0;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.sysTag {
+  font-size: 9px;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  margin-bottom: 2px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-0);
+  font-family: var(--font-ui);
+}
+
+.coinBadge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: rgba(255, 192, 64, 0.15);
+  border: 0.5px solid rgba(255, 192, 64, 0.5);
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+
+.coinIcon {
+  font-size: 12px;
+  color: var(--color-gold);
+  font-family: var(--font-mono);
+}
+
+.coinValue {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-gold);
+  font-family: var(--font-num);
+}
+
+.coinLabel {
+  font-size: 8px;
+  color: var(--color-gold);
+  font-family: var(--font-mono);
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 0.5px solid var(--color-b1);
+}
+
+.tabBtn {
+  flex: 1;
+  padding: 8px 0;
+  text-align: center;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.tabBtnActive {
+  font-weight: 700;
+}
+
+.itemList {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 12px 14px 80px;
+  position: relative;
+  z-index: 5;
+}
+
+.rarityLegend {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.rarityPill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 0.5px solid transparent;
+  border-radius: 3px;
+}
+
+.rarityDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.rarityPill span {
+  font-size: 8px;
+  color: var(--color-text-1);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.catalogGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.storeCard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--color-bg2);
+  border: 0.5px solid;
+  border-left: 3px solid;
+  border-radius: 8px;
+}
+
+.storeCardSelected {
+  box-shadow: 0 0 18px rgba(0, 184, 255, 0.18);
+}
+
+.cardMedia {
+  padding: 16px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 0.5px solid;
+  position: relative;
+}
+
+.ownedCheck {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ownedCheck span {
+  font-size: 7px;
+  color: var(--color-green);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.emoteIcon {
+  font-size: 26px;
+}
+
+.cardCopy {
+  padding: 8px 10px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.itemName {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-0);
+  line-height: 1.3;
+  font-family: var(--font-ui);
+}
+
+.itemChips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.rarityBadge,
+.catBadge {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 7px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  border: 0.5px solid;
+}
+
+.catBadge {
+  background: var(--color-b0);
+  border-color: var(--color-b1);
+  color: var(--color-text-3);
+}
+
+.itemDesc {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.ownedLabel,
+.freeLabel {
+  font-size: 9px;
+  font-family: var(--font-mono);
+}
+
+.ownedLabel {
+  color: var(--color-green);
+}
+
+.freeLabel {
+  color: var(--color-text-3);
+}
+
+.priceGroup {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.priceIcon {
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+.priceValue {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-num);
+}
+
+.buyBtn {
+  padding: 4px 10px;
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 0.5px solid var(--color-b1);
+  clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+.buyBtnSelected {
+  color: #fff;
+}
+
+.buyBtnShimmer {
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.12);
+  transform: skewX(-20deg);
+  animation: shimmer 2s ease-in-out infinite;
+}

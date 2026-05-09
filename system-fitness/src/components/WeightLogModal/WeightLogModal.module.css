@@ -1,0 +1,241 @@
+/* ──────────────────────────────────────────────
+   WeightLogModal — bottom-sheet overlay
+   Matches v5design3.html Screen 1 visual language
+   ────────────────────────────────────────────── */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 7, 15, 0.75);
+}
+
+.sheet {
+  position: relative;
+  z-index: 1;
+  background: #050e1a;
+  border: 0.5px solid #00b8ff;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  padding: 20px 18px 36px;
+  animation: sheetUp 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(32px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* Top purple accent line */
+.topAccent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #00b8ff;
+}
+
+/* Drag handle */
+.handle {
+  width: 32px;
+  height: 3px;
+  border-radius: 2px;
+  background: #0d2a46;
+  margin: 0 auto 16px;
+}
+
+/* Header */
+.sysTag {
+  font-size: 9px;
+  color: #00b8ff;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+}
+
+.heading {
+  font-size: 17px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.sub {
+  font-size: 11px;
+  color: #0d2a46;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+/* Large weight display */
+.weightDisplay {
+  background: #09091a;
+  border: 0.5px solid #00b8ff;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.weightNumber {
+  display: block;
+  font-size: 48px;
+  font-weight: 500;
+  color: #7ec8e8;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.weightUnit {
+  display: block;
+  font-size: 12px;
+  color: #0d2a46;
+  margin-top: 4px;
+}
+
+/* Quick-select row */
+.lastLoggedLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #0d2a46;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+.quickRow {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.quickBtn {
+  flex: 1;
+  padding: 9px 4px;
+  border-radius: 6px;
+  background: #09091a;
+  border: 0.5px solid #0d2a46;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  font-family: var(--font-sans);
+}
+
+.quickBtnActive {
+  background: #091828;
+  border-color: #00b8ff;
+}
+
+.quickVal {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+}
+
+.quickKg {
+  display: block;
+  font-size: 8px;
+}
+
+/* Fine-adjust row */
+.adjustRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.adjustBtn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 6px;
+  background: #09091a;
+  border: 0.5px solid #0d2a46;
+  color: #0d2a46;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.adjustBtn:active {
+  border-color: #00b8ff;
+  color: #7ec8e8;
+}
+
+.adjustCurrent {
+  font-size: 13px;
+  color: #7ec8e8;
+  font-family: var(--font-mono);
+  min-width: 60px;
+  text-align: center;
+}
+
+/* Action buttons */
+.actions {
+  display: flex;
+  gap: 7px;
+}
+
+.sameBtn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  background: #020509;
+  border: 0.5px solid #0d2a46;
+  color: #0d2a46;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.logBtn {
+  flex: 2;
+  position: relative;
+  padding: 12px;
+  border-radius: 8px;
+  background: #00b8ff;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.shimmer {
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: skewX(-20deg);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%   { left: -60% }
+  100% { left: 160% }
+}

@@ -1,0 +1,185 @@
+.compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(2, 5, 9, 0.88);
+  border: 0.5px solid;
+  border-radius: 6px;
+  padding: 5px 10px;
+  backdrop-filter: blur(8px);
+}
+
+.pulseDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: pulse 0.6s ease-in-out infinite;
+}
+
+.pulseDotSmall {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: pulse 0.7s ease-in-out infinite;
+}
+
+.bpmNum {
+  font-family: var(--font-num);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.zoneLabel {
+  font-size: 8px;
+  font-family: var(--font-mono);
+  line-height: 1.2;
+}
+
+.full {
+  background: linear-gradient(135deg, #091828f0, #050e1af0);
+  border: 0.5px solid;
+  border-radius: 8px;
+  padding: 10px 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.topLine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.headerLabel {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.zoneTag {
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 0.5px solid;
+  font-size: 8px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: right;
+}
+
+.body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bpmLarge {
+  flex-shrink: 0;
+}
+
+.bpmBig {
+  font-size: 40px;
+  font-weight: 700;
+  font-family: var(--font-num);
+  line-height: 1;
+}
+
+.bpmUnit {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
+.waveWrap {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.zoneBars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.zoneBarRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zoneBar {
+  width: 3px;
+  border-radius: 2px;
+}
+
+.zoneBarLabel {
+  font-size: 7px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ── Connection state styles ── */
+
+.dotsRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.syncDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6a7aaa;
+  animation: dotPulse 1.2s ease-in-out infinite;
+}
+
+.syncDot1 { animation-delay: 0s; }
+.syncDot2 { animation-delay: 0.15s; }
+.syncDot3 { animation-delay: 0.3s; }
+
+.stateLabel {
+  font-size: 8px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  color: #6a7aaa;
+  text-transform: uppercase;
+}
+
+.compactDisconnected {
+  opacity: 0.6;
+  filter: saturate(0);
+}
+
+.fullMuted {
+  opacity: 0.7;
+}
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}

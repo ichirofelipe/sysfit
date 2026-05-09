@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <rect width="200" height="160" fill="#07070F"/>
+  <ellipse cx="100" cy="152" rx="50" ry="6" fill="#2244AA" opacity="0.2"/>
+  <!-- Burpee — bottom position (in push-up, about to jump) -->
+  <!-- Head -->
+  <circle cx="155" cy="52" r="10" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Torso -->
+  <line x1="145" y1="57" x2="80" y2="76" stroke="#3A5ACC" strokeWidth="7" strokeLinecap="round"/>
+  <!-- Arms pushed up -->
+  <line x1="140" y1="58" x2="128" y2="80" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="128" y1="80" x2="126" y2="100" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="135" y1="60" x2="124" y2="82" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round" opacity="0.5"/>
+  <!-- Hips at ground level -->
+  <line x1="80" y1="76" x2="65" y2="80" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <line x1="80" y1="76" x2="90" y2="80" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <!-- Legs extended back -->
+  <line x1="65" y1="80" x2="44" y2="90" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="44" y1="90" x2="38" y2="94" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <circle cx="37" cy="94" r="3" fill="#3A5ACC"/>
+  <line x1="90" y1="80" x2="72" y2="88" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round" opacity="0.6"/>
+  <circle cx="71" cy="88" r="3" fill="#3A5ACC" opacity="0.6"/>
+  <!-- Ground contact -->
+  <circle cx="126" cy="100" r="4" fill="#2244AA" opacity="0.7"/>
+  <!-- Motion arrows upward suggesting jump -->
+  <line x1="100" y1="72" x2="100" y2="54" stroke="#2244AA" strokeWidth="1" opacity="0.5" strokeDasharray="3 3"/>
+  <path d="M96 56 L100 50 L104 56" stroke="#2244AA" strokeWidth="1" opacity="0.5" fill="none"/>
+  <ellipse cx="92" cy="80" rx="72" ry="36" stroke="#2244AA" strokeWidth="0.8" opacity="0.15"/>
+</svg>

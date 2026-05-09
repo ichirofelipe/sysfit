@@ -1,0 +1,147 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { AppShell, BottomNav, ScanLines, CornerBrackets, OrnateCard } from '../../components';
+import { computeSocialUnlocks } from '../../lib/formulas';
+import { getRankTheme } from '../../lib/rankColors';
+import { services } from '../../services';
+import { readProgression } from '../../services/sessionPersistence';
+import type { ClanProfile } from '../../domain/types';
+import styles from './Social.module.css';
+
+export function ClanProfileScreen() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [clan, setClan] = useState<ClanProfile | null>(null);
+
+  useEffect(() => {
+    if (id) services.social.getClanProfile(id).then(setClan);
+  }, [id]);
+
+  if (!clan) return null;
+
+  const weeklySessionsTotal = clan.topMembers.reduce((sum, m) => sum + m.sessions, 0);
+  const goalPct = Math.min((weeklySessionsTotal / clan.weeklyGoal.target) * 100, 100);
+  const progression = readProgression();
+  const socialUnlocks = computeSocialUnlocks(progression.rank);
+  const canAccessClanWars = socialUnlocks.canAccessLeaderboard;
+  const color = getRankTheme(progression.rank).c;
+
+  return (
+    <AppShell bottomNav={<BottomNav rankColor={color} />}>
+      <div className={styles.screen} style={{ background: 'var(--color-bg0)' }}>
+        <ScanLines />
+        <CornerBrackets color={color} />
+        <div className={styles.content}>
+          <button className={styles.backLink} onClick={() => navigate('/social/clans')}>{'<-'} Clans</button>
+          <p className={styles.sysTag} style={{ color }}>// Social - clan profile</p>
+
+          <OrnateCard accent={color}>
+            <div className={styles.cardAccent} style={{ background: 'transparent', border: 'none', marginBottom: 0 }}>
+              <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: color, opacity: 0.5 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+                <div className={styles.clanAvatar} style={{ width: 52, height: 52, border: `1px solid ${color}`, background: 'var(--color-bg1)', color: color, fontSize: 20 }}>
+                  {clan.tag}
+                </div>
+                <div>
+                  <p style={{ fontSize: 17, fontWeight: 500, color: '#7ec8e8' }}>{clan.name}</p>
+                  <p style={{ fontSize: 9, color: 'var(--color-text-muted)', marginTop: 2 }}>Founded {clan.foundedDate} - {clan.focus}</p>
+                  <p style={{ fontSize: 9, color, marginTop: 2 }}>Leader: {clan.leader.name} - Rank {clan.leader.rank}</p>
+                </div>
+              </div>
+              <div className={styles.statsGrid3}>
+                <div className={styles.statBox}><p className={styles.statBoxValue} style={{ color: '#7ec8e8' }}>{clan.memberCount}</p><p className={styles.statBoxLabel}>Members</p></div>
+                <div className={styles.statBox}><p className={styles.statBoxValue} style={{ color: '#7ec8e8' }}>{clan.avgRank}</p><p className={styles.statBoxLabel}>Avg rank</p></div>
+                <div className={styles.statBox}><p className={styles.statBoxValue} style={{ color: '#7ec8e8' }}>{clan.weekRank}</p><p className={styles.statBoxLabel}>Week rank</p></div>
+              </div>
+            </div>
+          </OrnateCard>
+
+          <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
+            <span style={{ opacity: 0.5 }}>■</span> Weekly clan goal
+          </div>
+          <OrnateCard accent={color}>
+            <div className={styles.card} style={{ background: 'transparent', border: 'none', marginBottom: 0 }}>
+              <p style={{ fontSize: 12, color: '#7ec8e8', marginBottom: 6 }}>{clan.weeklyGoal.label}</p>
+              <div className={styles.progressTrack}>
+                <div className={styles.progressFill} style={{ width: `${goalPct}%` }}>
+                  <div className={styles.shimmer} />
+                </div>
+              </div>
+              <div className={styles.progressMeta}>
+                <span>{weeklySessionsTotal} / {clan.weeklyGoal.target} sessions</span>
+                <span>{Math.round(goalPct)}%</span>
+              </div>
+            </div>
+          </OrnateCard>
+
+          <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
+            <span style={{ opacity: 0.5 }}>■</span> Top members this week
+          </div>
+          <OrnateCard accent={color}>
+            <div className={styles.card} style={{ background: 'transparent', border: 'none', marginBottom: 0 }}>
+              {clan.topMembers.map((m, i) => {
+                const memberColor = getRankTheme(m.rank).c;
+                return (
+                  <div key={i} className={styles.row}>
+                    <div className={styles.memberRow}>
+                      <span className={styles.memberRank} style={{ color: i === 0 ? '#ffc040' : '#7ec8e8' }}>{i + 1}</span>
+                      <span className={styles.memberName}>{m.name}</span>
+                      <span className={styles.memberBadge} style={{ background: `${memberColor}18`, border: `0.5px solid ${memberColor}`, color: memberColor }}>
+                        {m.rank}
+                      </span>
+                    </div>
+                    <span className={styles.memberScore} style={{ color: memberColor }}>{m.sessions} sessions</span>
+                  </div>
+                );
+              })}
+            </div>
+          </OrnateCard>
+
+          {clan.clanRank && (
+            <OrnateCard accent={color} style={{ marginTop: 14 }}>
+              <div className={styles.card} style={{ background: 'transparent', border: 'none', marginBottom: 0 }}>
+                <p className={styles.cardTag}>Clan rank</p>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: 16, fontWeight: 600, color: '#7ec8e8' }}>{clan.clanRank.tier}</span>
+                  <button className={styles.backLink} onClick={() => navigate(`/social/clan/${id}/rank`)} style={{ fontSize: 11 }}>
+                    View details -&gt;
+                  </button>
+                </div>
+              </div>
+            </OrnateCard>
+          )}
+
+          <OrnateCard accent={color} style={{ marginTop: 14 }}>
+            <div className={styles.card} style={{ background: 'transparent', border: 'none', marginBottom: 0 }}>
+              <p className={styles.cardTag}>Clan wars</p>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <div>
+                  <p style={{ fontSize: 13, color: '#7ec8e8', marginBottom: 4 }}>Weekly clan conflict board</p>
+                  <p style={{ fontSize: 10, color: '#6d6897', lineHeight: 1.5 }}>
+                    {canAccessClanWars ? 'Session contribution decides the weekly result.' : 'Locked until Rank B.'}
+                  </p>
+                </div>
+                <button
+                  className={styles.backLink}
+                  onClick={() => canAccessClanWars && navigate(`/social/clan/${id}/wars`)}
+                  style={{
+                    fontSize: 11,
+                    color: canAccessClanWars ? '#7ec8e8' : '#4a466d',
+                    cursor: canAccessClanWars ? 'pointer' : 'default',
+                  }}
+                >
+                  {canAccessClanWars ? 'Open -&gt;' : 'Locked at Rank B'}
+                </button>
+              </div>
+            </div>
+          </OrnateCard>
+
+          <button className={styles.cta} onClick={() => services.social.joinClan(clan.id)}>
+            Join clan
+            <div className={styles.shimmer} />
+          </button>
+        </div>
+      </div>
+    </AppShell>
+  );
+}

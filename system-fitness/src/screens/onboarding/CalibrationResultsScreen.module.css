@@ -1,0 +1,219 @@
+.screen {
+  padding: 28px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.sysTag {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-rank-e);
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+}
+
+.heading {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+/* 2x2 stat grid */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 340px);
+  margin: 0 auto 16px;
+}
+
+.statCard {
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  border: 0.5px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid var(--stat-color, var(--color-border-subtle));
+  /* staggered reveal — starts hidden */
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  align-items: center;
+  text-align: center;
+  min-height: 88px;
+}
+
+.statCard.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.statValue {
+  font-size: 28px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.statLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+.continueBtn {
+  margin-top: auto;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-rank-e);
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+  font-weight: 500;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 16px;
+}
+
+.loadingText {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.loadingDots::after {
+  content: '';
+  animation: dots 1.5s infinite;
+}
+
+@keyframes dots {
+  0%   { content: ''; }
+  33%  { content: '.'; }
+  66%  { content: '..'; }
+  100% { content: '...'; }
+}
+
+/* Tier Badge */
+
+.tierBadge {
+  padding: 18px 16px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  border: 0.5px solid;
+  margin-bottom: 16px;
+}
+
+.tierBadgeTag {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  opacity: 0.8;
+}
+
+.tierBadgeName {
+  font-size: 32px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.tierBadgeDesc {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.tierScale {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+}
+
+.tierScaleStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+}
+
+.tierScaleLine {
+  position: absolute;
+  top: 5px;
+  right: 50%;
+  width: 100%;
+  height: 1px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.tierScaleNode {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid;
+  transition: box-shadow 0.3s ease;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.tierScaleNodeActive {
+  width: 14px;
+  height: 14px;
+  margin-top: -2px;
+}
+
+.tierScaleLabel {
+  font-size: 7px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 5px;
+  text-align: center;
+  line-height: 1.2;
+  max-width: 40px;
+}
+
+@media (max-width: 360px) {
+  .statsGrid {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .statValue {
+    font-size: 24px;
+  }
+}

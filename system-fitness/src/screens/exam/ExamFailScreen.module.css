@@ -1,0 +1,204 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #0a0500;
+  padding: 0 16px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.scanLines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(216,90,48,0.015) 3px, rgba(216,90,48,0.015) 4px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.topBar {
+  padding-top: max(env(safe-area-inset-top, 0px), 14px);
+  padding-bottom: 8px;
+  position: relative;
+  z-index: 5;
+}
+
+.sysTag {
+  font-size: 9px;
+  color: #5a2010;
+  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+}
+
+.hexSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0 20px;
+  position: relative;
+  z-index: 5;
+}
+
+.hexRing {
+  position: relative;
+  width: 110px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.hexSvg {
+  position: absolute;
+  inset: 0;
+}
+
+.xMark {
+  font-size: 42px;
+  font-weight: 300;
+  color: #ff7a20;
+  line-height: 1;
+  position: relative;
+  z-index: 2;
+  opacity: 0.7;
+}
+
+.failTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #F0997B;
+  margin: 0 0 4px;
+  text-align: center;
+}
+
+.failSub {
+  font-size: 11px;
+  color: #5a2010;
+  margin: 0;
+  text-align: center;
+}
+
+.card {
+  background: rgba(216,90,48,0.04);
+  border: 0.5px solid rgba(216,90,48,0.15);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 5;
+}
+
+.cardLabel {
+  font-size: 9px;
+  color: #ff7a20;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+
+.analysisRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 0.5px solid rgba(216,90,48,0.08);
+}
+
+.analysisRow:last-child { border-bottom: none; }
+
+.analysisKey {
+  font-size: 11px;
+  color: #5a2010;
+}
+
+.analysisVal {
+  font-size: 11px;
+  color: #F0997B;
+  font-family: var(--font-mono);
+}
+
+.cooldownCard {
+  background: rgba(216,90,48,0.06);
+  border: 0.5px solid rgba(216,90,48,0.2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 5;
+  text-align: center;
+}
+
+.cooldownLabel {
+  font-size: 9px;
+  color: #ff7a20;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+}
+
+.cooldownTimer {
+  font-size: 18px;
+  font-weight: 500;
+  color: #F0997B;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.trainingRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 0.5px solid rgba(216,90,48,0.08);
+}
+
+.trainingRow:last-child { border-bottom: none; }
+
+.trainingNum {
+  font-size: 10px;
+  color: #ff7a20;
+  font-family: var(--font-mono);
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.trainingText {
+  font-size: 12px;
+  color: #F0997B;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  position: relative;
+  z-index: 5;
+}
+
+.protocolBtn {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0.5px solid rgba(216,90,48,0.3);
+  color: #ff7a20;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.homeBtn {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0.5px solid rgba(216,90,48,0.1);
+  color: #5a2010;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}

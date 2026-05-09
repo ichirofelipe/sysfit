@@ -1,0 +1,128 @@
+/* ──────────────────────────────────────────────
+   System Fitness — Design Tokens
+   Dark system-fantasy visual language.
+   Derived from sysfit_design1.html & sysfit_design_ranksv2.html
+   ────────────────────────────────────────────── */
+
+:root {
+  /* ── Fonts (v3 sci-fi) ── */
+  --font-ui: 'Rajdhani', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-num: 'Barlow Condensed', sans-serif;
+
+  /* ── Backgrounds (cyan/navy scale) ── */
+  --color-bg0: #020509;
+  --color-bg1: #050e1a;
+  --color-bg2: #091828;
+  --color-bg3: #0d2038;
+  --color-b0:  #071828;
+  --color-b1:  #0d2a46;
+  --color-b2:  #1a4060;
+
+  /* ── Accent (cyan) ── */
+  --color-accent:      #00b8ff;
+  --color-accent-br:   #60ddff;
+  --color-accent-dim:  #003d5a;
+  --color-accent-glow: rgba(0,184,255,0.15);
+
+  /* ── Text (cyan-tinted) ── */
+  --color-text-0: #d8f0ff;
+  --color-text-1: #7ec8e8;
+  --color-text-2: #2a6080;
+  --color-text-3: #0d3050;
+
+  /* ── Status colours ── */
+  --color-green:  #00ff88;
+  --color-gold:   #ffc040;
+  --color-red:    #ff3a5c;
+  --color-teal:   #00e8d0;
+  --color-orange: #ff7a20;
+
+  /* ── Rank accent colours (v3) ── */
+  --color-rank-e:       #6a7aaa;
+  --color-rank-d:       #3a9aff;
+  --color-rank-c:       #00ff88;
+  --color-rank-b:       #00e8d0;
+  --color-rank-a:       #ffc040;
+  --color-rank-s:       #ff3a5c;
+  --color-rank-ss:      #c8d0ff;
+  --color-rank-monarch: #b060ff;
+
+  /* ── Rank backgrounds ── */
+  --color-rank-bg-e:       #04060e;
+  --color-rank-bg-d:       #04091c;
+  --color-rank-bg-c:       #030e08;
+  --color-rank-bg-b:       #030e0c;
+  --color-rank-bg-a:       #0c0a02;
+  --color-rank-bg-s:       #0e0204;
+  --color-rank-bg-ss:      #06060e;
+  --color-rank-bg-monarch: #060210;
+
+  /* ── Legacy aliases (mapped to new cyan palette for backwards compat) ── */
+  --color-bg-primary:   var(--color-bg0);
+  --color-bg-surface:   var(--color-bg1);
+  --color-bg-card:      var(--color-bg2);
+  --color-bg-elevated:  var(--color-bg2);
+  --color-bg-input:     var(--color-bg1);
+  --color-border-subtle:  var(--color-b0);
+  --color-border-default: var(--color-b1);
+  --color-border-focus:   var(--color-accent);
+  --color-text-primary:   var(--color-text-0);
+  --color-text-secondary: var(--color-text-1);
+  --color-text-muted:     var(--color-text-2);
+  --color-text-disabled:  var(--color-text-3);
+  --color-accent-soft:    var(--color-accent-br);
+
+  /* ── Fatigue indicator colors ── */
+  --color-fatigue-fresh:      var(--color-green);
+  --color-fatigue-active:     var(--color-gold);
+  --color-fatigue-strained:   var(--color-orange);
+  --color-fatigue-overloaded: var(--color-red);
+
+  /* ── System message variants ── */
+  --color-msg-info-bg:      var(--color-bg1);
+  --color-msg-info-border:  var(--color-b1);
+  --color-msg-alert-bg:     #0f0208;
+  --color-msg-alert-border: #2a0a18;
+  --color-msg-unlock-bg:    var(--color-bg1);
+  --color-msg-unlock-border: var(--color-accent-dim);
+
+  /* ── Legacy font alias ── */
+  --font-sans: var(--font-ui);
+  --text-xs: 0.625rem;    /* 10px */
+  --text-sm: 0.6875rem;   /* 11px */
+  --text-base: 0.8125rem; /* 13px */
+  --text-md: 0.9375rem;   /* 15px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.375rem;   /* 22px */
+  --text-3xl: 1.75rem;    /* 28px */
+
+  /* ── Spacing scale ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ── Border radius ── */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+
+  /* ── Transitions ── */
+  --transition-fast: 0.15s ease;
+  --transition-default: 0.25s ease;
+  --transition-slow: 0.4s ease;
+
+  /* ── Layout ── */
+  --phone-max-width: 430px;
+  --bottom-nav-height: 54px;
+  --status-bar-height: 44px;
+}

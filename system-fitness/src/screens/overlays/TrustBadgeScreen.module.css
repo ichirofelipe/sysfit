@@ -1,0 +1,257 @@
+/* ── TrustBadgeScreen ── */
+
+.screen {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px 40px;
+  position: relative;
+  z-index: 5;
+}
+
+.sysTag {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  color: #00b8ff;
+  margin-bottom: 10px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+/* ── Badge visual ── */
+
+.badgeWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.tierLabel {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  transition: color 0.3s;
+}
+
+.tierDesc {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.6;
+  max-width: 280px;
+}
+
+/* ── Toggle cards ── */
+
+.toggleList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.toggleCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  user-select: none;
+}
+
+.toggleCardOn {
+  background: #0e0d1e;
+}
+
+.toggleBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggleTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 3px;
+  transition: color 0.2s;
+}
+
+.toggleDesc {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.toggleReward {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  transition: color 0.2s;
+}
+
+/* Toggle switch pill */
+.toggleSwitch {
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: #0d2a46;
+  border: 0.5px solid #0d2a46;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+.toggleSwitchOn {
+  /* background set inline per accent color */
+  border-color: transparent;
+}
+
+.toggleKnob {
+  position: absolute;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0d2a46;
+  transition: left 0.2s, background 0.2s;
+}
+
+.toggleSwitchOn .toggleKnob {
+  left: 21px;
+  background: #fff;
+}
+
+/* ── Tier table ── */
+
+.tierTable {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+}
+
+.tierTableLabel {
+  font-size: 9px;
+  color: #0d2a46;
+  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+
+.tierRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 0.5px solid #0f0e1e;
+  border-left: 2px solid transparent;
+  padding-left: 6px;
+  transition: border-color 0.2s;
+}
+
+.tierRow:last-child {
+  border-bottom: none;
+}
+
+.tierRowActive {
+  /* border-left-color set inline */
+}
+
+.tierRowName {
+  font-size: 10px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.tierRowReq {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  flex: 1;
+}
+
+.tierRowGates {
+  font-size: 9px;
+  color: #0d2a46;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+/* ── CTA ── */
+
+.doneBtn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  transition: background 0.3s;
+  margin-bottom: 12px;
+}
+
+@keyframes shimmer {
+  0% { left: -60%; }
+  100% { left: 160%; }
+}
+
+.shimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: skewX(-20deg);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.note {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.5;
+  opacity: 0.6;
+}

@@ -1,0 +1,396 @@
+.screen {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Centered layout */
+.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  position: relative;
+  z-index: 5;
+  text-align: center;
+}
+
+.scrollContent {
+  position: relative;
+  z-index: 2;
+  padding: 12px 16px 24px;
+}
+
+.sysTag {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+
+.titleSm {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 14px;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  max-width: 280px;
+  margin: 0 auto 24px;
+}
+
+/* Permissions cards */
+.permList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.permCard {
+  background: #050e1a;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.permIcon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.permTitle {
+  font-size: 12px;
+  color: #7ec8e8;
+  font-weight: 500;
+}
+
+.permDesc {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+  line-height: 1.6;
+}
+
+.permNote {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* Achievement unlock popup */
+.achieveOverlay {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 5;
+}
+
+.achieveBackdrop {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(7, 7, 15, 0.7);
+}
+
+.achieveSheet {
+  width: 100%;
+  background: #050e1a;
+  border: 0.5px solid #00b8ff;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  padding: 24px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.achieveSheetAnim {
+  animation: popIn 0.3s ease-out;
+}
+
+.achieveSheet::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: #00b8ff;
+}
+
+.achieveCenter {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.achieveIcon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+}
+
+.achieveSkillName {
+  font-size: 9px;
+  color: #00b8ff;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  margin-bottom: 6px;
+}
+
+.achieveTitle {
+  font-size: 22px;
+  font-weight: 500;
+  color: #7ec8e8;
+  margin-bottom: 6px;
+}
+
+.achieveDesc {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.achieveEffectCard {
+  background: #09091a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.achieveEffectLabel {
+  font-size: 11px;
+  color: #7ec8e8;
+  font-weight: 500;
+}
+
+.achieveEffectDesc {
+  font-size: 10px;
+  color: #0d2a46;
+  margin-top: 1px;
+}
+
+.achieveEffectValue {
+  font-size: 10px;
+  color: #7ec8e8;
+  font-weight: 500;
+}
+
+.achieveSecondary {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  text-align: center;
+  cursor: pointer;
+  padding: 6px;
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+}
+
+/* Empty state */
+.emptyIcon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+}
+
+.emptyTitle {
+  font-size: 16px;
+  font-weight: 500;
+  color: #0d2a46;
+  margin-bottom: 6px;
+}
+
+.emptyDesc {
+  font-size: 11px;
+  color: #1a1a28;
+  line-height: 1.7;
+  max-width: 240px;
+  margin: 0 auto 24px;
+}
+
+/* Error / offline */
+.errorIcon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 14px;
+}
+
+.errorTitle {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+
+.errorDesc {
+  font-size: 11px;
+  color: #2a1000;
+  line-height: 1.7;
+  max-width: 260px;
+  margin: 0 auto 20px;
+  font-style: italic;
+}
+
+.errorStatusCard {
+  width: 100%;
+  background: #120600;
+  border: 0.5px solid #2a1000;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+}
+
+.errorRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 0.5px solid #1e0a00;
+}
+
+.errorRow:last-child {
+  border-bottom: none;
+}
+
+.errorRowLabel {
+  font-size: 11px;
+  color: #F0997B;
+}
+
+.errorRowValue {
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+.errorNote {
+  font-size: 10px;
+  color: #2a1000;
+  text-align: center;
+}
+
+/* Notification center */
+.notifList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.notifItem {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.notifHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 4px;
+}
+
+.notifType {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.notifTime {
+  font-size: 8px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+
+.notifMessage {
+  font-size: 12px;
+  color: #7ec8e8;
+  line-height: 1.6;
+}
+
+/* CTA buttons */
+.cta {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  background: #00b8ff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: none;
+  margin-bottom: 8px;
+}
+
+.ctaDanger {
+  composes: cta;
+  background: #ff7a20;
+}
+
+.ctaSm {
+  width: 200px;
+  padding: 13px;
+  border-radius: 8px;
+  background: #00b8ff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: none;
+}
+
+@keyframes shimmer {
+  0% { left: -60%; }
+  100% { left: 160%; }
+}
+
+.shimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: skewX(-20deg);
+  animation: shimmer 3s ease-in-out infinite;
+}

@@ -1,0 +1,96 @@
+.card {
+  border: 0.5px solid;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.illustrationArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 12px 6px;
+  position: relative;
+  gap: 6px;
+}
+
+.posePhoto {
+  width: 60%;
+  height: 60%;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+  opacity: 0.8;
+  filter: grayscale(1) brightness(1.35) saturate(0) contrast(1.05);
+}
+
+.categoryBadge {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 0.5px solid;
+  border-radius: 3px;
+  background: transparent;
+  opacity: 0.9;
+}
+
+.cuesArea {
+  padding: 8px 12px 10px;
+  background: rgba(7, 7, 15, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cueRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.cueDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.cueText {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  flex: 1;
+}
+
+/* ── Mini thumbnail (52×52, no cues) ── */
+.miniCard {
+  border: 0.5px solid;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+}
+
+.miniIllustrationArea {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.miniIllustrationArea svg {
+  width: 38px;
+  height: 38px;
+}
+
+.miniIllustrationArea img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

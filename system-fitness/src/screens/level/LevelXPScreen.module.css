@@ -1,0 +1,211 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-bg0);
+  padding: 0 16px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: max(env(safe-area-inset-top, 0px), 14px);
+  padding-bottom: 14px;
+}
+
+.back {
+  font-size: 12px;
+  color: #00b8ff;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.heading {
+  font-size: 18px;
+  font-weight: 700;
+  color: #7ec8e8;
+  margin: 0;
+}
+
+/* Level card */
+@keyframes shimmer { 0% { left: -60% } 100% { left: 160% } }
+
+.levelCard {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-top: 2px solid #7ec8e8;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.rankLabel {
+  font-size: 9px;
+  color: #00b8ff;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+}
+
+.levelRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.levelNum {
+  font-size: 52px;
+  font-weight: 500;
+  color: #7ec8e8;
+  line-height: 1;
+}
+
+.levelTitle {
+  font-size: 13px;
+  color: #0d2a46;
+  padding-bottom: 6px;
+}
+
+.xpTrack {
+  height: 4px;
+  background: #020509;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.xpFill {
+  height: 100%;
+  background: #7ec8e8;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.xpShimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: rgba(255,255,255,0.2);
+  transform: skewX(-20deg);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.xpRange {
+  display: flex;
+  justify-content: space-between;
+}
+
+.xpLabel {
+  font-size: 9px;
+  color: #0d2a46;
+  font-family: var(--font-mono);
+}
+
+.xpNums {
+  font-size: 9px;
+  color: #0d2a46;
+  font-family: var(--font-mono);
+}
+
+/* Sections */
+.section {
+  margin-bottom: 20px;
+}
+
+.sectionLabel {
+  font-size: 9px;
+  color: #0d2a46;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+}
+
+/* Milestones */
+.milestoneRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+
+.milestoneCircle {
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  border: 0.5px solid #0d2a46;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #0d2a46;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+
+.milestoneUnlocked {
+  border-color: #00b8ff;
+  color: #7ec8e8;
+  background: rgba(0, 184, 255,0.1);
+}
+
+.milestoneDesc {
+  flex: 1;
+  font-size: 12px;
+}
+
+.milestoneDone {
+  font-size: 12px;
+  color: #00ff88;
+}
+
+.milestoneLock {
+  font-size: 11px;
+  opacity: 0.3;
+}
+
+/* XP breakdown */
+.card {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.xpBreakRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border-bottom: 0.5px solid #0f0e1e;
+}
+
+.xpBreakTotal {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(0, 184, 255,0.05);
+}
+
+.xpBreakLabel {
+  font-size: 12px;
+  color: #0d2a46;
+}
+
+.xpBreakVal {
+  font-size: 12px;
+  font-family: var(--font-mono);
+}

@@ -1,0 +1,347 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.shell{background:var(--color-background-secondary);border-radius:16px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tnav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:400px}
+.ti{font-size:12px;color:var(--color-text-secondary)}
+.sn{font-weight:500;color:#534AB7;margin-left:5px;font-size:11px}
+.nw{display:flex;gap:7px}
+.nb{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:5px 13px;font-size:13px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.nb:disabled{opacity:0.3;cursor:not-allowed}
+.dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:420px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--color-border-secondary);cursor:pointer;transition:all 0.2s;flex-shrink:0}
+.dot.on{background:#534AB7;width:18px;border-radius:3px}
+.phone{width:100%;max-width:375px;background:#07070f;border-radius:36px;border:2px solid #1a1848;overflow:hidden;display:flex;flex-direction:column;height:760px;position:relative}
+.sbar{padding:13px 22px 7px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:20;background:#07070f}
+.st{font-size:13px;font-weight:500;color:#fff}
+.bw{display:flex;gap:5px;align-items:center}
+.batt{width:20px;height:10px;border:1.5px solid rgba(255,255,255,0.3);border-radius:2px;display:flex;align-items:center;padding:1.5px;position:relative}
+.batt::after{content:'';width:2px;height:5px;background:rgba(255,255,255,0.3);border-radius:0 1px 1px 0;position:absolute;right:-4px;top:50%;transform:translateY(-50%)}
+.bf{width:65%;height:100%;background:rgba(255,255,255,0.4);border-radius:1px}
+.scr{display:none;flex-direction:column;flex:1;position:relative;overflow:hidden}
+.scr.on{display:flex}
+.abg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.sl{position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,0.008) 3px,rgba(255,255,255,0.008) 4px)}
+.cb{position:absolute;width:12px;height:12px;pointer-events:none;z-index:15}
+.cb.tl{top:10px;left:10px;border-top:1px solid #1e1848;border-left:1px solid #1e1848}
+.cb.tr{top:10px;right:10px;border-top:1px solid #1e1848;border-right:1px solid #1e1848}
+.cb.bl{bottom:10px;left:10px;border-bottom:1px solid #1e1848;border-left:1px solid #1e1848}
+.cb.br{bottom:10px;right:10px;border-bottom:1px solid #1e1848;border-right:1px solid #1e1848}
+.sc{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:5;scrollbar-width:none}
+.sc::-webkit-scrollbar{display:none}
+.pd{padding:12px 16px}
+.tag{font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.16em;font-family:monospace;margin-bottom:10px}
+.shim{position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,0.1);transform:skewX(-20deg);animation:shimmer 3s ease-in-out infinite}
+.pbtn{width:100%;padding:13px;border-radius:8px;background:#534AB7;color:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden;font-family:var(--font-sans);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px}
+.gbtn{width:100%;padding:11px;border-radius:8px;background:transparent;border:0.5px solid #1a1838;color:#1e1c3a;font-size:12px;text-align:center;cursor:pointer}
+.card{background:#0d0c1a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid #0f0e1e}
+.row:last-child{border-bottom:none}
+@keyframes bgDrift{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(2deg) scale(1.02)}}
+@keyframes bgPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinR{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes shimmer{0%{left:-60%}100%{left:160%}}
+@keyframes popIn{0%{transform:scale(0.88);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes riseUp{0%{transform:translateY(30px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes glitch1{0%,90%,100%{transform:translateX(0)}92%{transform:translateX(-3px)}95%{transform:translateX(3px)}}
+@keyframes glitch2{0%,88%,100%{opacity:1}89%{opacity:0.3}93%{opacity:0.6}96%{opacity:1}}
+@keyframes voidPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:0.3}}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Batch 1 — 8 new screens: weight logging prompt, weight log confirmation, equipment gate Rank D and C, rank-up SS and Monarch cinematics, recalibration intro, and 30-day recalibration prompt</h2>
+
+<div class="shell">
+  <div class="tnav">
+    <div class="ti">Screen <span id="slbl">1</span> of 8 <span class="sn" id="sname">Weight log prompt</span></div>
+    <div class="nw">
+      <button class="nb" id="pb" onclick="go(-1)" disabled>Back</button>
+      <button class="nb" id="nb2" onclick="go(1)">Next</button>
+    </div>
+  </div>
+  <div class="dots" id="dots"></div>
+
+  <div class="phone">
+    <div class="sbar"><span class="st">9:41</span><div class="bw"><svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1" fill="rgba(255,255,255,0.3)"/><rect x="9" y="2" width="3" height="9" rx="1" fill="rgba(255,255,255,0.5)"/><rect x="13.5" y="0" width="2.5" height="11" rx="1" fill="#fff"/></svg><div class="batt"><div class="bf"></div></div></div></div>
+
+    <!-- 1. WEIGHT LOGGING PROMPT (in-session overlay) -->
+    <div class="scr on" id="s1">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.35" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><circle cx="187" cy="350" r="220" fill="none" stroke="#0f0e22" stroke-width="0.5" style="animation:bgPulse 7s ease-in-out infinite"/></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <!-- dimmed session behind overlay -->
+      <div style="flex:1;display:flex;flex-direction:column;position:relative;z-index:5">
+        <div style="flex:1;background:rgba(7,7,15,0.75);display:flex;align-items:flex-end">
+          <!-- overlay sheet -->
+          <div style="width:100%;background:#0d0c1a;border:0.5px solid #534AB7;border-top-left-radius:16px;border-top-right-radius:16px;padding:20px 18px 24px;animation:popIn 0.3s ease-out;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#534AB7"></div>
+            <div style="width:32px;height:3px;border-radius:2px;background:#1a1838;margin:0 auto 16px"></div>
+            <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.16em;font-family:monospace;margin-bottom:8px">// Set complete — log weight</div>
+            <div style="font-size:17px;font-weight:500;color:#fff;margin-bottom:4px">How heavy did you go?</div>
+            <div style="font-size:11px;color:#1e1c3a;margin-bottom:18px;line-height:1.6">Dumbbell rows · Set 2 of 3. The system uses this to calibrate your next prescription.</div>
+            <!-- weight input -->
+            <div style="background:#09091a;border:0.5px solid #534AB7;border-radius:8px;padding:14px;margin-bottom:14px;text-align:center">
+              <div style="font-size:48px;font-weight:500;color:#AFA9EC;line-height:1;letter-spacing:-2px">12</div>
+              <div style="font-size:12px;color:#2a2050;margin-top:4px">kg per dumbbell</div>
+            </div>
+            <!-- quick select -->
+            <div style="display:flex;gap:6px;margin-bottom:16px">
+              <div style="flex:1;padding:9px;border-radius:6px;background:#09091a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:12px;color:#2a2050">8</div><div style="font-size:8px;color:#1e1c3a">kg</div></div>
+              <div style="flex:1;padding:9px;border-radius:6px;background:#09091a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:12px;color:#2a2050">10</div><div style="font-size:8px;color:#1e1c3a">kg</div></div>
+              <div style="flex:1;padding:9px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;text-align:center;cursor:pointer"><div style="font-size:12px;color:#7F77DD;font-weight:500">12</div><div style="font-size:8px;color:#2a2050">kg</div></div>
+              <div style="flex:1;padding:9px;border-radius:6px;background:#09091a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:12px;color:#2a2050">14</div><div style="font-size:8px;color:#1e1c3a">kg</div></div>
+              <div style="flex:1;padding:9px;border-radius:6px;background:#09091a;border:0.5px solid #1a1838;text-align:center;cursor:pointer"><div style="font-size:12px;color:#2a2050">16</div><div style="font-size:8px;color:#1e1c3a">kg</div></div>
+            </div>
+            <div style="display:flex;gap:7px">
+              <div style="flex:1;padding:12px;border-radius:8px;background:#0a0918;border:0.5px solid #1a1838;color:#1e1c3a;font-size:12px;text-align:center;cursor:pointer">Same as last time</div>
+              <div style="flex:2;padding:12px;border-radius:8px;background:#534AB7;color:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden">Log 12 kg<div class="shim"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. WEIGHT LOG CONFIRMATION (pre-exam) -->
+    <div class="scr" id="s2">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="tag">// Rank C exam — weight verification</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">Confirm your working weights.</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">The Rank C exam uses your logged weights to set prescription intensity. Verify these are accurate before proceeding.</div>
+        <div class="card">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Your logged working weights</div>
+          <div class="row"><span style="font-size:12px;color:#AFA9EC">Dumbbell press</span><div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#7F77DD;font-family:monospace">14 kg</span><span style="font-size:9px;color:#1D9E75">↑ from 10</span></div></div>
+          <div class="row"><span style="font-size:12px;color:#AFA9EC">Dumbbell rows</span><div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#7F77DD;font-family:monospace">12 kg</span><span style="font-size:9px;color:#1D9E75">↑ from 8</span></div></div>
+          <div class="row"><span style="font-size:12px;color:#AFA9EC">Goblet squat</span><div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#7F77DD;font-family:monospace">16 kg</span><span style="font-size:9px;color:#1D9E75">↑ from 12</span></div></div>
+          <div class="row"><span style="font-size:12px;color:#AFA9EC">Overhead press</span><div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#7F77DD;font-family:monospace">10 kg</span><span style="font-size:9px;color:#EF9F27">same</span></div></div>
+        </div>
+        <div style="background:#05120a;border:0.5px solid #1D9E75;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+          <div style="font-size:9px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px">System assessment</div>
+          <div style="font-size:11px;color:#5DCAA5;line-height:1.6">Progressive overload confirmed across 3 of 4 exercises. Exam prescription will be calibrated to these weights.</div>
+        </div>
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:6px;padding:8px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#1e1c3a;line-height:1.6">If these weights are inaccurate, the exam prescription will be miscalibrated. The system uses this data for your progression.</div>
+        </div>
+        <div class="pbtn">Confirm weights — start exam<div class="shim"></div></div>
+        <div class="gbtn" style="margin-top:8px">Update a weight</div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- 3. EQUIPMENT GATE — RANK D EXAM -->
+    <div class="scr" id="s3">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#04100a"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#081e0e" stroke-width="0.5"/></g><circle cx="187" cy="350" r="220" fill="none" stroke="#061408" stroke-width="0.3" style="animation:bgPulse 6s ease-in-out infinite"/></svg></div>
+      <div class="sl" style="background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(29,158,117,0.015) 3px,rgba(29,158,117,0.015) 4px)"></div>
+      <div class="cb tl" style="border-color:#0a2a14"></div><div class="cb tr" style="border-color:#0a2a14"></div><div class="cb bl" style="border-color:#0a2a14"></div><div class="cb br" style="border-color:#0a2a14"></div>
+      <div class="sc"><div class="pd">
+        <div style="font-size:9px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.18em;font-family:monospace;margin-bottom:12px">// Rank D exam — equipment gate</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">New equipment required.</div>
+        <div style="font-size:11px;color:#0a2015;margin-bottom:16px;line-height:1.6">To advance beyond Rank D, your training must include external resistance. Confirm your available equipment before beginning.</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+          <div style="background:#05120a;border:0.5px solid #1D9E75;border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer">
+            <div style="width:40px;height:40px;border-radius:8px;background:#08180a;border:0.5px solid #1D9E75;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="14" viewBox="0 0 22 14" fill="none"><path d="M2 7 Q5 2 11 7 Q17 12 20 7" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"/><path d="M2 7 Q5 12 11 7 Q17 2 20 7" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#5DCAA5">Resistance bands</div><div style="font-size:10px;color:#0a2015;margin-top:2px">Minimum requirement for Rank D exam</div></div>
+            <div style="width:20px;height:20px;border-radius:50%;background:#1D9E75;display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div style="background:#0a0918;border:0.5px solid #1a1838;border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;opacity:0.5">
+            <div style="width:40px;height:40px;border-radius:8px;background:#09091a;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="1" y="4" width="4" height="4" rx="1" fill="none" stroke="#2a2050" stroke-width="1.2"/><line x1="5" y1="6" x2="17" y2="6" stroke="#2a2050" stroke-width="1.5"/><rect x="17" y="4" width="4" height="4" rx="1" fill="none" stroke="#2a2050" stroke-width="1.2"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#2a2050">Dumbbells</div><div style="font-size:10px;color:#1e1c3a;margin-top:2px">Required from Rank C onward</div></div>
+          </div>
+        </div>
+        <div style="background:#05120a;border:0.5px solid #0a2015;border-radius:8px;padding:10px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">System note</div>
+          <div style="font-size:11px;color:#0a2015;line-height:1.6;font-style:italic">"To advance, your training must include external resistance. The system has verified your resistance bands are confirmed. You may proceed."</div>
+        </div>
+        <div class="pbtn" style="background:#0F6E56">Proceed to Rank D exam<div class="shim"></div></div>
+        <div class="gbtn" style="margin-top:8px">I don't have bands yet</div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- 4. RANK-UP CINEMATIC — SS -->
+    <div class="scr" id="s4">
+      <div class="abg"><svg style="width:100%;height:100%" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#05050a"/><g style="transform-origin:187px 350px;animation:bgDrift 16s ease-in-out infinite"><polygon points="187,5 368,110 368,610 187,715 6,610 6,110" fill="none" stroke="#0a0a20" stroke-width="0.5"/><polygon points="187,50 328,128 328,592 187,670 46,592 46,128" fill="none" stroke="#0e0e28" stroke-width="0.5"/><polygon points="187,95 288,146 288,574 187,625 86,574 86,146" fill="none" stroke="#141432" stroke-width="0.4"/><polygon points="187,140 248,164 248,556 187,580 126,556 126,164" fill="none" stroke="#181840" stroke-width="0.3"/></g><circle cx="187" cy="350" r="240" fill="none" stroke="#0a0a1e" stroke-width="0.3" style="animation:bgPulse 5s ease-in-out infinite"/><text x="15" y="686" font-size="8" fill="#1a1a3a" font-family="monospace">SS_RANK // NATIONAL_LEVEL // BEYOND_CLASSIFICATION</text></svg></div>
+      <div class="sl" style="background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(150,150,255,0.018) 3px,rgba(150,150,255,0.018) 4px)"></div>
+      <div class="cb tl" style="border-color:#2a2a60"></div><div class="cb tr" style="border-color:#2a2a60"></div><div class="cb bl" style="border-color:#2a2a60"></div><div class="cb br" style="border-color:#2a2a60"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;position:relative;z-index:5">
+        <div style="font-size:9px;color:#4040a0;text-transform:uppercase;letter-spacing:0.2em;font-family:monospace;margin-bottom:8px;animation:glitch1 6s ease-in-out infinite">// System alert</div>
+        <div style="background:#0a0a20;border:0.5px solid #2a2a60;border-radius:6px;padding:7px 14px;margin-bottom:20px;width:100%;text-align:center">
+          <div style="font-size:9px;color:#5050aa;font-family:monospace;font-style:italic;animation:glitch2 6s ease-in-out infinite">"Standard classification has failed. Output exceeds all registered parameters."</div>
+        </div>
+        <!-- SS sigil -->
+        <div style="position:relative;width:80px;height:80px;display:flex;align-items:center;justify-content:center;margin-bottom:18px">
+          <svg style="position:absolute;inset:0;width:100%;height:100%;animation:spin 10s linear infinite" viewBox="0 0 80 80"><polygon points="40,1 77,21 77,59 40,79 3,59 3,21" fill="none" stroke="#2a2a60" stroke-width="0.8" stroke-dasharray="2 2"/></svg>
+          <svg style="position:absolute;inset:0;width:100%;height:100%;animation:spinR 14s linear infinite" viewBox="0 0 80 80"><polygon points="40,5 73,23 73,57 40,75 7,57 7,23" fill="none" stroke="#1a1a48" stroke-width="0.5" stroke-dasharray="4 3"/></svg>
+          <svg style="position:absolute;inset:0;width:100%;height:100%;animation:glitch2 8s ease-in-out infinite" viewBox="0 0 80 80"><polygon points="40,10 70,27 70,53 40,70 10,53 10,27" fill="#0c0c1e" stroke="#4a4aaa" stroke-width="1.5"/><line x1="40" y1="10" x2="48" y2="36" stroke="#6060cc" stroke-width="0.5" opacity="0.4"/><line x1="40" y1="70" x2="32" y2="44" stroke="#6060cc" stroke-width="0.5" opacity="0.4"/></svg>
+          <div style="font-size:22px;font-weight:500;color:#8080ee;position:relative;z-index:2;animation:glitch1 8s ease-in-out infinite;letter-spacing:-1px">SS</div>
+        </div>
+        <div style="font-size:28px;font-weight:500;color:#d0d0ff;text-align:center;margin-bottom:4px;animation:riseUp 0.5s ease-out">National Level</div>
+        <div style="font-size:12px;color:#3030a0;text-align:center;margin-bottom:20px">Beyond classification · Stats now exceed standard limits</div>
+        <!-- stat reveal — breaking 100 -->
+        <div style="width:100%;background:#0c0c1e;border:0.5px solid #2a2a60;border-radius:10px;padding:14px;margin-bottom:16px;animation:riseUp 0.6s ease-out">
+          <div style="font-size:9px;color:#8080ee;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;animation:glitch2 6s ease-in-out infinite">Stats — classification exceeded</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+            <div style="background:#08081a;border:0.5px solid #1a1a40;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#8080ee">114</div><div style="font-size:7px;color:#1a1a3a;text-transform:uppercase;margin-top:1px">Str</div></div>
+            <div style="background:#08081a;border:0.5px solid #1a1a40;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#8080ee">108</div><div style="font-size:7px;color:#1a1a3a;text-transform:uppercase;margin-top:1px">Spd</div></div>
+            <div style="background:#08081a;border:0.5px solid #1a1a40;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#8080ee">120</div><div style="font-size:7px;color:#1a1a3a;text-transform:uppercase;margin-top:1px">Sta</div></div>
+            <div style="background:#08081a;border:0.5px solid #1a1a40;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#8080ee">118</div><div style="font-size:7px;color:#1a1a3a;text-transform:uppercase;margin-top:1px">Disc</div></div>
+          </div>
+          <div style="font-size:9px;color:#3030a0;margin-top:8px;font-style:italic;text-align:center">"Stats have exceeded the standard 0–100 scale. The system is recalibrating."</div>
+        </div>
+        <div style="width:100%;padding:13px;border-radius:8px;background:#4a4aaa;color:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden;font-family:var(--font-sans)">Enter National Level<div class="shim"></div></div>
+      </div>
+    </div>
+
+    <!-- 5. RANK-UP CINEMATIC — ??? MONARCH -->
+    <div class="scr" id="s5">
+      <div class="abg"><svg style="width:100%;height:100%" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#020202"/><g style="transform-origin:187px 350px;animation:bgDrift 24s ease-in-out infinite"><polygon points="187,5 370,108 370,592 187,715 4,592 4,108" fill="none" stroke="#0a0a0a" stroke-width="0.5"/><polygon points="187,45 330,127 330,593 187,675 44,593 44,127" fill="none" stroke="#0e0e0e" stroke-width="0.4"/><polygon points="187,85 290,146 290,574 187,635 84,574 84,146" fill="none" stroke="#121212" stroke-width="0.3"/></g><circle cx="187" cy="350" r="200" fill="none" stroke="#0f0f0f" stroke-width="0.3" style="animation:voidPulse 8s ease-in-out infinite"/><text x="15" y="686" font-size="8" fill="#1a1a1a" font-family="monospace">??? // MONARCH // SYSTEM_HAS_NO_RECORD</text></svg></div>
+      <div class="sl" style="background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,0.006) 3px,rgba(255,255,255,0.006) 4px)"></div>
+      <div class="cb tl" style="border-color:#2a2a2a"></div><div class="cb tr" style="border-color:#2a2a2a"></div><div class="cb bl" style="border-color:#2a2a2a"></div><div class="cb br" style="border-color:#2a2a2a"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;position:relative;z-index:5">
+        <div style="font-size:9px;color:#333;text-transform:uppercase;letter-spacing:0.2em;font-family:monospace;margin-bottom:10px;animation:glitch1 5s ease-in-out infinite">// Unrecorded rank</div>
+        <!-- 5 spinning rings -->
+        <div style="position:relative;width:90px;height:90px;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+          <svg style="position:absolute;inset:0;width:100%;height:100%;animation:spin 6s linear infinite" viewBox="0 0 90 90"><polygon points="45,1 87,23 87,67 45,89 3,67 3,23" fill="none" stroke="#1a1a1a" stroke-width="0.5" stroke-dasharray="1 2"/></svg>
+          <svg style="position:absolute;inset:0;width:100%;height:100%;animation:spinR 9s linear infinite" viewBox="0 0 90 90"><polygon points="45,6 82,26 82,64 45,84 8,64 8,26" fill="none" stroke="#222" stroke-width="0.5" stroke-dasharray="2 3"/></svg>
+          <svg style="position:absolute;inset:0;width:100%;height:100%;animation:spin 14s linear infinite" viewBox="0 0 90 90"><polygon points="45,11 77,29 77,61 45,79 13,61 13,29" fill="none" stroke="#2a2a2a" stroke-width="0.5" stroke-dasharray="3 4"/></svg>
+          <svg style="position:absolute;inset:0;width:100%;height:100%;animation:spinR 20s linear infinite" viewBox="0 0 90 90"><polygon points="45,16 72,32 72,58 45,74 18,58 18,32" fill="none" stroke="#333" stroke-width="0.5" stroke-dasharray="4 5"/></svg>
+          <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 90 90"><polygon points="45,21 67,35 67,55 45,69 23,55 23,35" fill="#050505" stroke="#555" stroke-width="1.5"/><line x1="45" y1="21" x2="52" y2="44" stroke="#666" stroke-width="0.5" opacity="0.6"/><line x1="45" y1="69" x2="38" y2="46" stroke="#666" stroke-width="0.5" opacity="0.6"/></svg>
+          <div style="width:20px;height:20px;border-radius:50%;background:#0a0a0a;border:0.5px solid #555;position:relative;z-index:2;animation:voidPulse 4s ease-in-out infinite"></div>
+        </div>
+        <div style="font-size:32px;font-weight:500;color:#666;text-align:center;margin-bottom:6px;animation:glitch2 5s ease-in-out infinite;letter-spacing:0.04em">???</div>
+        <div style="font-size:14px;color:#444;text-align:center;margin-bottom:20px;animation:glitch1 5s ease-in-out infinite">Monarch</div>
+        <div style="width:100%;background:#050505;border:0.5px solid #222;border-radius:10px;padding:16px;margin-bottom:20px;text-align:center">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px">
+            <div style="background:#030303;border:0.5px solid #111;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:14px;font-weight:500;color:#555;animation:glitch2 5s ease-in-out infinite">???</div><div style="font-size:7px;color:#222;text-transform:uppercase;margin-top:1px">Str</div></div>
+            <div style="background:#030303;border:0.5px solid #111;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:14px;font-weight:500;color:#555;animation:glitch2 5s ease-in-out infinite 0.8s">???</div><div style="font-size:7px;color:#222;text-transform:uppercase;margin-top:1px">Spd</div></div>
+            <div style="background:#030303;border:0.5px solid #111;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:14px;font-weight:500;color:#555;animation:glitch2 5s ease-in-out infinite 1.6s">???</div><div style="font-size:7px;color:#222;text-transform:uppercase;margin-top:1px">Sta</div></div>
+            <div style="background:#030303;border:0.5px solid #111;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:14px;font-weight:500;color:#555;animation:glitch2 5s ease-in-out infinite 2.4s">???</div><div style="font-size:7px;color:#222;text-transform:uppercase;margin-top:1px">Disc</div></div>
+          </div>
+          <div style="font-size:12px;color:#444;line-height:1.8;font-style:italic;animation:glitch2 5s ease-in-out infinite">"There are no more ranks. There are no more missions. There is only what you choose to do next."</div>
+        </div>
+        <div style="width:100%;padding:13px;border-radius:8px;background:#111;color:#555;font-size:13px;font-weight:500;text-align:center;cursor:pointer;font-family:var(--font-sans);animation:glitch1 5s ease-in-out infinite">Continue</div>
+      </div>
+    </div>
+
+    <!-- 6. RECALIBRATION INTRO (rank-up triggered) -->
+    <div class="scr" id="s6">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.18em;font-family:monospace;margin-bottom:12px">// Rank C — recalibration</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">Recalibration required.</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">You have reached a new rank. Your stats must be recalibrated to reflect your current capability before new prescriptions are generated.</div>
+        <div class="card">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">What happens now</div>
+          <div class="row"><div style="display:flex;align-items:center;gap:8px"><div style="width:5px;height:5px;border-radius:50%;background:#534AB7;flex-shrink:0"></div><span style="font-size:11px;color:#AFA9EC">4 calibration tests — pushups, squats, stamina, plank</span></div></div>
+          <div class="row"><div style="display:flex;align-items:center;gap:8px"><div style="width:5px;height:5px;border-radius:50%;background:#534AB7;flex-shrink:0"></div><span style="font-size:11px;color:#AFA9EC">Stats updated to reflect real current output</span></div></div>
+          <div class="row"><div style="display:flex;align-items:center;gap:8px"><div style="width:5px;height:5px;border-radius:50%;background:#534AB7;flex-shrink:0"></div><span style="font-size:11px;color:#AFA9EC">Experience tier re-evaluated at Rank C baseline</span></div></div>
+          <div class="row"><div style="display:flex;align-items:center;gap:8px"><div style="width:5px;height:5px;border-radius:50%;background:#1D9E75;flex-shrink:0"></div><span style="font-size:11px;color:#5DCAA5">New Rank C prescriptions generated after completion</span></div></div>
+        </div>
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:6px;padding:9px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#1e1c3a;font-style:italic;line-height:1.6">"You have grown. The system must take a new measurement before it can push you further."</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div style="flex:1;background:#0d0c1a;border:0.5px solid #1a1838;border-radius:7px;padding:10px;text-align:center">
+            <div style="font-size:10px;color:#534AB7;margin-bottom:3px">Duration</div>
+            <div style="font-size:16px;font-weight:500;color:#AFA9EC">~12 min</div>
+          </div>
+          <div style="flex:1;background:#0d0c1a;border:0.5px solid #1a1838;border-radius:7px;padding:10px;text-align:center">
+            <div style="font-size:10px;color:#534AB7;margin-bottom:3px">Tests</div>
+            <div style="font-size:16px;font-weight:500;color:#AFA9EC">4</div>
+          </div>
+          <div style="flex:1;background:#0d0c1a;border:0.5px solid #1a1838;border-radius:7px;padding:10px;text-align:center">
+            <div style="font-size:10px;color:#534AB7;margin-bottom:3px">Equipment</div>
+            <div style="font-size:14px;font-weight:500;color:#AFA9EC">Dumbbells</div>
+          </div>
+        </div>
+        <div class="pbtn">Begin recalibration<div class="shim"></div></div>
+        <div class="gbtn" style="margin-top:8px">Remind me later</div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- 7. LIGHTWEIGHT RECALIBRATION (Return Protocol) -->
+    <div class="scr" id="s7">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><circle cx="187" cy="350" r="220" fill="none" stroke="#0f0e22" stroke-width="0.5"/></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="tag">// Return protocol — lightweight recalibration</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">Quick recalibration.</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">You've been offline for 8 days. The system is running a 2-test check — only your primary training path is assessed.</div>
+        <div style="background:#0d0c1a;border:0.5px solid #534AB7;border-radius:10px;padding:14px;margin-bottom:12px">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Today's 2 tests — primary path: strength</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#09091a;border:0.5px solid #1a1838;border-radius:7px">
+              <div style="width:32px;height:32px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="6" r="3.5" stroke="#7F77DD" stroke-width="1.2"/><path d="M4 18 Q4 12 10 12 Q16 12 16 18" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+              <div style="flex:1"><div style="font-size:12px;color:#AFA9EC;font-weight:500">Max pushups</div><div style="font-size:9px;color:#1e1c3a">Strength baseline — do as many as possible</div></div>
+              <div style="font-size:9px;color:#534AB7;font-family:monospace">~3 min</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#09091a;border:0.5px solid #1a1838;border-radius:7px">
+              <div style="width:32px;height:32px;border-radius:6px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 2 L10 18 M6 6 L10 2 L14 6" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div style="flex:1"><div style="font-size:12px;color:#AFA9EC;font-weight:500">3-min high knees</div><div style="font-size:9px;color:#1e1c3a">Recovery check — sustained aerobic capacity</div></div>
+              <div style="font-size:9px;color:#534AB7;font-family:monospace">~4 min</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;margin-bottom:12px">
+          <div style="flex:1;background:#0d0c1a;border:0.5px solid #1D9E75;border-radius:7px;padding:10px;text-align:center"><div style="font-size:9px;color:#0a2015;margin-bottom:3px">Fatigue reset</div><div style="font-size:12px;color:#1D9E75;font-weight:500">Fresh</div></div>
+          <div style="flex:1;background:#0d0c1a;border:0.5px solid #EF9F27;border-radius:7px;padding:10px;text-align:center"><div style="font-size:9px;color:#2a1800;margin-bottom:3px">Tier drop</div><div style="font-size:12px;color:#EF9F27;font-weight:500">−1 level</div></div>
+          <div style="flex:1;background:#0d0c1a;border:0.5px solid #534AB7;border-radius:7px;padding:10px;text-align:center"><div style="font-size:9px;color:#1e1c3a;margin-bottom:3px">XP bonus</div><div style="font-size:12px;color:#7F77DD;font-weight:500">+50%</div></div>
+        </div>
+        <div class="pbtn">Begin 2-test check<div class="shim"></div></div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- 8. 30-DAY RECALIBRATION PROMPT -->
+    <div class="scr" id="s8">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.35" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><circle cx="187" cy="350" r="220" fill="none" stroke="#0d0c1e" stroke-width="0.5"/></svg></div>
+      <div class="sl"></div>
+      <!-- bottom sheet style -->
+      <div style="flex:1;display:flex;flex-direction:column;position:relative;z-index:5">
+        <div style="flex:1;background:rgba(7,7,15,0.6)"></div>
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-top-left-radius:16px;border-top-right-radius:16px;padding:20px 18px 28px;animation:popIn 0.3s ease-out;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:32px;height:3px;border-radius:2px;background:#1a1838;margin-top:8px"></div>
+          <div style="width:32px;height:3px;border-radius:2px;background:#1a1838;margin:0 auto 18px"></div>
+          <div class="tag" style="margin-bottom:8px">// 30-day check-in</div>
+          <div style="font-size:17px;font-weight:500;color:#fff;margin-bottom:4px">30 days since your last calibration.</div>
+          <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">The system suggests a check-in test to verify your stats still reflect your current output. This is optional.</div>
+          <div style="background:#09091a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:14px">
+            <div class="row"><span style="font-size:11px;color:#AFA9EC">Your rank</span><span style="font-size:11px;color:#7F77DD;font-family:monospace">Rank B</span></div>
+            <div class="row"><span style="font-size:11px;color:#AFA9EC">Days since calibration</span><span style="font-size:11px;color:#EF9F27;font-family:monospace">31 days</span></div>
+            <div class="row"><span style="font-size:11px;color:#AFA9EC">Sessions since then</span><span style="font-size:11px;color:#1D9E75;font-family:monospace">24 sessions</span></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <div style="flex:2;padding:13px;border-radius:8px;background:#534AB7;color:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden">Recalibrate now<div class="shim"></div></div>
+            <div style="flex:1;padding:13px;border-radius:8px;background:#0a0918;border:0.5px solid #1a1838;color:#1e1c3a;font-size:12px;text-align:center;cursor:pointer">Not now</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="width:100%;max-width:400px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+    <strong style="color:var(--color-text-primary);font-weight:500">Batch 1 — 8 screens:</strong> Weight log prompt (in-session bottom sheet with quick-select weights), Weight log confirmation (pre-exam weight verification with increase indicators), Equipment gate Rank D (bands confirmed, green aesthetic), SS rank-up cinematic (glitch animations, stats breaking 100), ??? Monarch cinematic (void black, 5 rings, all ???), Recalibration intro (rank-up triggered, 4 tests), Lightweight recalibration (Return Protocol 2-test version), 30-day recalibration prompt (bottom sheet, optional).
+  </div>
+</div>
+
+<script>
+const screens=[
+  {id:'s1',name:'Weight log — in-session prompt'},
+  {id:'s2',name:'Weight log confirmation — pre-exam'},
+  {id:'s3',name:'Equipment gate — Rank D'},
+  {id:'s4',name:'Rank-up cinematic — SS'},
+  {id:'s5',name:'Rank-up cinematic — ??? Monarch'},
+  {id:'s6',name:'Recalibration intro — rank-up'},
+  {id:'s7',name:'Lightweight recalibration — return'},
+  {id:'s8',name:'30-day recalibration prompt'},
+];
+let cur=0;
+const dotsEl=document.getElementById('dots');
+screens.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' on':'');d.id='d'+i;d.onclick=()=>jump(i);dotsEl.appendChild(d);});
+function jump(i){document.getElementById(screens[cur].id).classList.remove('on');document.getElementById('d'+cur).classList.remove('on');cur=i;document.getElementById(screens[cur].id).classList.add('on');document.getElementById('d'+cur).classList.add('on');document.getElementById('slbl').textContent=cur+1;document.getElementById('sname').textContent=screens[cur].name;document.getElementById('pb').disabled=cur===0;document.getElementById('nb2').disabled=cur===screens.length-1;}
+function go(d){jump(Math.max(0,Math.min(screens.length-1,cur+d)));}
+</script>

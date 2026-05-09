@@ -1,0 +1,854 @@
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.radialGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lockedBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+  z-index: 5;
+  text-align: center;
+}
+
+.lockedTitle {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.lockedSub {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  line-height: 1.8;
+  max-width: 240px;
+}
+
+.lockedRankChip {
+  margin-top: 24px;
+  padding: 10px 20px;
+  border: 1px solid;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+
+.feedHeader {
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 0.5px solid;
+  position: relative;
+  z-index: 200;
+}
+
+.feedSysTag,
+.notificationLabel,
+.notificationBack,
+.notificationClear,
+.commentSectionTag,
+.feedSectionLabel {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.feedSysTag {
+  margin-bottom: 2px;
+}
+
+.feedTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-0);
+  font-family: var(--font-ui);
+}
+
+.feedHeaderActions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.bellBtn,
+.postBtn,
+.postAction,
+.notificationDismiss,
+.notificationBack,
+.notificationClear,
+.commentSend,
+.postDetailClose {
+  cursor: pointer;
+}
+
+.bellBtn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  clip-path: polygon(5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%, 0% 5px);
+  border: none;
+}
+
+.bellDot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff3a5c;
+  box-shadow: 0 0 6px #ff3a5c;
+}
+
+.postBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  height: 34px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  border: none;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+
+.feedScroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  padding: 10px 14px 10px;
+  position: relative;
+  z-index: 5;
+}
+
+.feedSectionLabel,
+.commentSectionTag {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eventRow,
+.postHeader,
+.commentRow,
+.notificationRow {
+  display: flex;
+  align-items: flex-start;
+}
+
+.eventRow {
+  gap: 10px;
+}
+
+.eventIcon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
+}
+
+.eventBody,
+.notificationCopy,
+.commentBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.eventMeta,
+.postNameRow,
+.commentMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eventMeta {
+  margin-bottom: 3px;
+}
+
+.eventType,
+.eventBadge,
+.postAction,
+.commentTime,
+.notificationTime,
+.notificationStatLabel {
+  font-family: var(--font-mono);
+}
+
+.eventType {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.eventBadge {
+  padding: 1px 7px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  border-radius: 2px;
+}
+
+.eventTitle,
+.notificationTitle,
+.commentHunter {
+  color: var(--color-text-0);
+  font-family: var(--font-ui);
+}
+
+.eventTitle {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  line-height: 1.2;
+}
+
+.eventSub {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  margin-bottom: 6px;
+}
+
+.eventDesc,
+.postContent,
+.notificationDetailSub,
+.notificationDetailBody,
+.commentText {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.eventDesc {
+  font-size: 10px;
+}
+
+.postCardTap {
+  outline: none;
+}
+
+.postHeader {
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.postMeta {
+  flex: 1;
+}
+
+.postSigil {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+  border-radius: 50%;
+}
+
+.postSigil:hover {
+  opacity: 0.8;
+  transform: scale(1.08);
+}
+
+.postSigil:active {
+  transform: scale(0.95);
+}
+
+.postSigilRank,
+.commentSigil {
+  font-family: var(--font-num);
+  font-weight: 700;
+}
+
+.postSigilRank {
+  font-size: 11px;
+  position: relative;
+  z-index: 1;
+}
+
+.postHunterName {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-1);
+}
+
+.clanBadge {
+  font-size: 8px;
+  border: 0.5px solid;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.postTime,
+.commentTime {
+  font-size: 9px;
+  color: var(--color-accent-br);
+  margin-top: 1px;
+}
+
+.postContent,
+.postDetailContent {
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.postContent {
+  margin-bottom: 10px;
+}
+
+.postFooter,
+.postDetailStats {
+  display: flex;
+  gap: 14px;
+  border-top: 0.5px solid;
+}
+
+.postFooter {
+  padding-top: 8px;
+}
+
+.postAction {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  font-size: 10px;
+  color: var(--color-accent-br);
+}
+
+.composerOverlay,
+.postDetailOverlay,
+.notificationOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.composerOverlay {
+  z-index: 100;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.composerScrim,
+.postDetailScrim,
+.notificationScrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 5, 9, 0.72);
+}
+
+.composerSheet,
+.postDetailPanel,
+.notificationPanel {
+  position: relative;
+  background: linear-gradient(165deg, var(--color-bg3), var(--color-bg2));
+  animation: riseUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.composerSheet {
+  border-radius: 16px 16px 0 0;
+  padding: 20px 18px 28px;
+}
+
+@keyframes riseUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.composerHandle,
+.postDetailHandle {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-b2);
+}
+
+.composerHandle {
+  margin: -8px auto 16px;
+}
+
+.composerSysTag {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  margin-bottom: 10px;
+}
+
+.composerField {
+  background: var(--color-bg1);
+  border-radius: 8px;
+  padding: 0;
+  margin-bottom: 14px;
+  min-height: 90px;
+}
+
+.composerTextarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 12px 14px;
+  resize: none;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 11px;
+  line-height: 1.7;
+  font-family: var(--font-ui);
+  outline: none;
+}
+
+.composerTextarea::placeholder,
+.commentInput::placeholder {
+  color: var(--color-text-muted);
+}
+
+.composerActions {
+  display: flex;
+  gap: 8px;
+}
+
+.composerCancel,
+.composerPost,
+.notificationDetailDismiss {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.composerCancel {
+  flex: 1;
+  padding: 11px 0;
+  color: var(--color-text-secondary);
+  text-align: center;
+  cursor: pointer;
+  background: transparent;
+  border: 0.5px solid var(--color-b1);
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+
+.composerPost {
+  flex: 2;
+  padding: 11px 0;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+
+.composerPost:disabled,
+.commentSend:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none !important;
+}
+
+.postDetailOverlay {
+  z-index: 120;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.postDetailPanel {
+  height: 90%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px 16px 0 0;
+  border: 0.5px solid;
+  border-bottom: none;
+  overflow: hidden;
+}
+
+.postDetailHeader {
+  padding: 10px 16px 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.5px solid;
+}
+
+.postDetailClose,
+.notificationDismiss,
+.notificationClear,
+.notificationBack {
+  background: none;
+  border: none;
+}
+
+.postDetailClose {
+  color: var(--color-text-muted);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.postDetailBody {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 14px 16px;
+}
+
+.postDetailContent {
+  margin-bottom: 14px;
+}
+
+.postDetailStats {
+  padding: 10px 0;
+  margin-bottom: 14px;
+  border-bottom: 0.5px solid;
+}
+
+.commentList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.commentRow {
+  gap: 10px;
+}
+
+.commentSigil {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.5px solid;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.commentSigilButton {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.commentSigilButton:hover {
+  opacity: 0.8;
+  transform: scale(1.08);
+}
+
+.commentSigilButton:active {
+  transform: scale(0.95);
+}
+
+.commentHunter {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.commentText {
+  font-size: 11px;
+}
+
+.commentComposer {
+  flex-shrink: 0;
+  border-top: 0.5px solid var(--color-b1);
+  background: var(--color-bg1);
+  padding: 10px 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.commentInputWrap {
+  flex: 1;
+  background: var(--color-bg0);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 20px;
+  padding: 8px 14px;
+}
+
+.commentInput {
+  width: 100%;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--color-text-1);
+  font-size: 11px;
+  font-family: var(--font-ui);
+}
+
+.commentSend {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notificationOverlay {
+  top: 52px;
+  z-index: 150;
+  flex-direction: column;
+}
+
+.notificationPanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #050e1a 0%, #020509 100%);
+  border-top: 0.5px solid;
+  overflow: hidden;
+}
+
+.notificationHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 8px;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+}
+
+.notificationBack,
+.notificationClear {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  letter-spacing: 0.08em;
+  padding: 0;
+}
+
+.notificationBack {
+  font-size: 11px;
+}
+
+.notificationBody {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.notificationEmpty,
+.notificationDetail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.notificationEmpty {
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+  padding: 60px 0;
+}
+
+.notificationEmptyIcon {
+  font-size: 28px;
+  opacity: 0.15;
+}
+
+.notificationEmptyText {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+
+.notificationList {
+  padding: 8px 0;
+}
+
+.notificationRow {
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.15s ease;
+}
+
+.notificationRow:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.notificationAccent {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.notificationIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 0.5px solid;
+  font-size: 14px;
+}
+
+.notificationTitle {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notificationSub {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notificationMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.notificationTime {
+  font-size: 8px;
+  color: var(--color-text-muted);
+}
+
+.notificationDismiss {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+}
+
+.notificationDetail {
+  padding: 24px 20px;
+  gap: 16px;
+}
+
+.notificationDetailIcon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid;
+  font-size: 28px;
+}
+
+.notificationDetailTag {
+  font-size: 8px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  border: 0.5px solid;
+  border-radius: 3px;
+  padding: 2px 8px;
+}
+
+.notificationDetailTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-0);
+  text-align: center;
+}
+
+.notificationDetailSub {
+  font-size: 12px;
+  text-align: center;
+  max-width: 260px;
+}
+
+.notificationStatGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.notificationStatCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 0.5px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.notificationStatLabel {
+  font-size: 8px;
+  color: var(--color-text-muted);
+  letter-spacing: 0.08em;
+}
+
+.notificationStatValue {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-num);
+}
+
+.notificationDetailBody {
+  font-size: 11px;
+  text-align: center;
+  max-width: 280px;
+}
+
+.notificationDetailDismiss {
+  margin-top: 8px;
+  padding: 8px 28px;
+  background: transparent;
+  border: 0.5px solid;
+  border-radius: 6px;
+}

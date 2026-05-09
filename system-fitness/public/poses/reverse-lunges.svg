@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <rect width="200" height="160" fill="#07070F"/>
+  <ellipse cx="100" cy="150" rx="55" ry="7" fill="#2244AA" opacity="0.2"/>
+  <!-- Reverse lunge: front leg bent 90°, rear knee near floor -->
+  <!-- Head -->
+  <circle cx="100" cy="22" r="11" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Torso upright -->
+  <line x1="100" y1="33" x2="100" y2="78" stroke="#3A5ACC" strokeWidth="7" strokeLinecap="round"/>
+  <!-- Arms at sides -->
+  <line x1="99" y1="50" x2="82" y2="70" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="101" y1="50" x2="118" y2="70" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Hips -->
+  <line x1="100" y1="78" x2="85" y2="80" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <line x1="100" y1="78" x2="115" y2="80" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <!-- Front leg (left) — knee bent 90° -->
+  <!-- Front thigh: forward and down -->
+  <line x1="85" y1="80" x2="72" y2="118" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Front shin: vertical -->
+  <line x1="72" y1="118" x2="72" y2="148" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Front foot -->
+  <line x1="72" y1="148" x2="56" y2="148" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Rear leg — stepping back, knee near floor -->
+  <!-- Rear thigh: going back and down -->
+  <line x1="115" y1="80" x2="136" y2="104" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Rear shin: angled to knee-down position -->
+  <line x1="136" y1="104" x2="148" y2="140" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Rear knee ground contact indicator -->
+  <circle cx="148" cy="141" r="4" fill="#3A5ACC" opacity="0.6"/>
+  <ellipse cx="100" cy="100" rx="68" ry="55" stroke="#2244AA" strokeWidth="0.8" opacity="0.15"/>
+</svg>

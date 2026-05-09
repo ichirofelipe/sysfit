@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <rect width="200" height="160" fill="#07070F"/>
+  <ellipse cx="100" cy="10" rx="55" ry="8" fill="#2244AA" opacity="0.2"/>
+  <!-- Pull-up: hanging from bar, chin above bar -->
+  <!-- Bar -->
+  <rect x="30" y="8" width="140" height="6" rx="3" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.5"/>
+  <!-- Hands gripping bar -->
+  <circle cx="72" cy="11" r="5" fill="#3A5ACC"/>
+  <circle cx="128" cy="11" r="5" fill="#3A5ACC"/>
+  <!-- Arms -->
+  <line x1="72" y1="16" x2="84" y2="44" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="128" y1="16" x2="116" y2="44" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Head above bar -->
+  <circle cx="100" cy="20" r="11" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Shoulders / traps -->
+  <line x1="84" y1="44" x2="116" y2="44" stroke="#3A5ACC" strokeWidth="7" strokeLinecap="round"/>
+  <!-- Torso -->
+  <line x1="100" y1="44" x2="100" y2="96" stroke="#3A5ACC" strokeWidth="7" strokeLinecap="round"/>
+  <!-- Hips -->
+  <line x1="100" y1="96" x2="86" y2="98" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <line x1="100" y1="96" x2="114" y2="98" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <!-- Legs hanging (slightly bent / crossed) -->
+  <line x1="86" y1="98" x2="82" y2="140" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="82" y1="140" x2="84" y2="152" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="114" y1="98" x2="118" y2="136" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="118" y1="136" x2="116" y2="150" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round" opacity="0.7"/>
+  <!-- Energy aura -->
+  <ellipse cx="100" cy="85" rx="58" ry="68" stroke="#2244AA" strokeWidth="0.8" opacity="0.15"/>
+</svg>

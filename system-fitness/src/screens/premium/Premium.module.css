@@ -1,0 +1,500 @@
+.screen {
+  position: relative;
+  overflow: hidden;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  padding: 12px 16px 24px;
+}
+
+.sysTag {
+  font-size: 9px;
+  color: #ff3a5c;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: #2a0828;
+  margin-bottom: 16px;
+}
+
+/* Feature list card */
+.featureCard {
+  background: #12060f;
+  border: 0.5px solid #993556;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.featureCard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: #ff3a5c;
+  opacity: 0.5;
+}
+
+.featureList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.featureItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.featureCheck {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: #1a0820;
+  border: 0.5px solid #993556;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.featureTitle {
+  font-size: 12px;
+  color: #F4C0D1;
+  font-weight: 500;
+}
+
+.featureDesc {
+  font-size: 9px;
+  color: #2a0828;
+  margin-top: 1px;
+}
+
+/* Pricing */
+.pricingRow {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.planCard {
+  flex: 1;
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.planLabel {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.planPrice {
+  font-size: 22px;
+  font-weight: 500;
+  color: #ff3a5c;
+}
+
+.planPeriod {
+  font-size: 8px;
+  margin-top: 2px;
+}
+
+.planBadge {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ff3a5c;
+  color: #fff;
+  font-size: 8px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.cta {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  background: #993556;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  margin-bottom: 8px;
+  border: none;
+}
+
+.disclaimer {
+  font-size: 9px;
+  color: #1a0820;
+  text-align: center;
+}
+
+/* Cosmetics store */
+.storeTitle {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 12px;
+}
+
+.tabBar {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 6px;
+  padding: 3px;
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.tab {
+  flex: 1;
+  padding: 7px 0;
+  text-align: center;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+}
+
+.tabActive {
+  background: #091828;
+  color: #7ec8e8;
+}
+
+.cosmeticsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cosmeticCard {
+  background: #050e1a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.cosmeticPreview {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.cosmeticPreviewLabel {
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+}
+
+.cosmeticInfo {
+  padding: 8px;
+}
+
+.cosmeticName {
+  font-size: 11px;
+  color: #7ec8e8;
+  font-weight: 500;
+}
+
+.cosmeticMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.cosmeticReq {
+  font-size: 9px;
+  color: var(--color-text-muted);
+}
+
+.cosmeticPrice {
+  font-size: 10px;
+}
+
+.storeWallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(239, 159, 39, 0.08);
+  border: 0.5px solid rgba(239, 159, 39, 0.22);
+  margin-bottom: 12px;
+}
+
+.storeWalletLabel {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+}
+
+.storeWalletValue {
+  font-size: 14px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: #ffc040;
+}
+
+.equipmentIntro {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.storeFeedback {
+  font-size: 10px;
+  color: #7ec8e8;
+  font-family: var(--font-mono);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.equipmentStoreGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.equipmentStoreCard {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.equipmentStoreTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.equipmentStoreCode,
+.equipmentStoreRarity {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 0.5px solid;
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+
+.equipmentStoreName {
+  font-size: 13px;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.equipmentStoreCategory {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.equipmentStoreDesc {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.equipmentStoreFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.equipmentStorePrice {
+  font-size: 10px;
+  color: #ffc040;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.equipmentStoreBtn {
+  min-width: 92px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 0.5px solid rgba(0, 184, 255, 0.3);
+  background: #091828;
+  color: #7ec8e8;
+  font-size: 10px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.equipmentStoreBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Purchase confirmation */
+.confirmCenter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  position: relative;
+  z-index: 5;
+}
+
+.confirmTitle {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.confirmSubtitle {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.confirmCard {
+  width: 100%;
+  background: #050e1a;
+  border: 0.5px solid #00b8ff;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.confirmRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 0.5px solid #0f0e1e;
+}
+
+.confirmRow:last-child {
+  border-bottom: none;
+}
+
+.confirmRowLabel {
+  font-size: 12px;
+  color: #7ec8e8;
+}
+
+.confirmRowValue {
+  font-size: 12px;
+  color: #7ec8e8;
+}
+
+.confirmRowValueAccent {
+  font-size: 14px;
+  font-weight: 500;
+  color: #7ec8e8;
+}
+
+.confirmDisclaimer {
+  background: #050e1a;
+  border: 0.5px solid #0d2a46;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.confirmDisclaimerText {
+  font-size: 9px;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+.ctaPrimary {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  background: #00b8ff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  margin-bottom: 8px;
+  border: none;
+}
+
+.secondaryBtn {
+  width: 100%;
+  padding: 11px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0.5px solid #0d2a46;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+@keyframes shimmer {
+  0% { left: -60%; }
+  100% { left: 160%; }
+}
+
+.shimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: skewX(-20deg);
+  animation: shimmer 3s ease-in-out infinite;
+}

@@ -1,0 +1,332 @@
+
+<style>
+body{font-family:var(--font-sans);background:transparent}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding:32px 24px;background:#07070f;border-radius:20px}
+.badge-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.badge-label{font-size:11px;letter-spacing:0.14em;text-transform:uppercase;text-align:center;font-family:monospace}
+.badge-sub{font-size:10px;text-align:center;line-height:1.5;max-width:120px}
+.size-row{display:flex;align-items:center;justify-content:center;gap:16px;padding:20px 0 8px}
+.divider{height:1px;background:#111;margin:0 24px}
+.section-label{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#333;text-align:center;padding:14px 0 4px;font-family:monospace}
+@keyframes rotateSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes rotateSlowR{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes pulseGlow{0%,100%{opacity:0.7}50%{opacity:1}}
+@keyframes scanLine{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">System Fitness Trust Badge assets — four tiers: None, Bronze, Silver, and Gold, rendered in high-quality SVG at full and compact sizes with Solo Leveling dark aesthetic</h2>
+
+<div style="background:#07070f;border-radius:20px;padding:28px 20px 32px;overflow:hidden">
+
+<div style="font-size:9px;color:#1a1848;text-transform:uppercase;letter-spacing:0.2em;font-family:monospace;text-align:center;margin-bottom:24px">// System Fitness · Trust Badge Assets · v1.0</div>
+
+<!-- FULL SIZE BADGES ROW -->
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px">
+
+  <!-- NONE -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+    <svg viewBox="0 0 160 180" style="width:100%;max-width:160px">
+      <defs>
+        <pattern id="hatch0" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#111" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <!-- outer ring — barely visible -->
+      <polygon points="80,4 148,42 148,118 80,156 12,118 12,42" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="4 3"/>
+      <!-- main body -->
+      <polygon points="80,12 140,48 140,112 80,148 20,112 20,48" fill="#0a0a0a" stroke="#1a1a1a" stroke-width="1.5"/>
+      <!-- inner hex -->
+      <polygon points="80,26 126,52 126,104 80,130 34,104 34,52" fill="#080808" stroke="#111" stroke-width="1"/>
+      <!-- hatch fill inner -->
+      <polygon points="80,26 126,52 126,104 80,130 34,104 34,52" fill="url(#hatch0)" opacity="0.4"/>
+      <!-- X mark -->
+      <line x1="60" y1="68" x2="100" y2="112" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+      <line x1="100" y1="68" x2="60" y2="112" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+      <!-- scan lines texture -->
+      <polygon points="80,26 126,52 126,104 80,130 34,104 34,52" fill="none" stroke="#0d0d0d" stroke-width="0"/>
+      <line x1="20" y1="60" x2="140" y2="60" stroke="#0f0f0f" stroke-width="0.5"/>
+      <line x1="20" y1="70" x2="140" y2="70" stroke="#0f0f0f" stroke-width="0.5"/>
+      <line x1="20" y1="80" x2="140" y2="80" stroke="#0f0f0f" stroke-width="0.5"/>
+      <line x1="20" y1="90" x2="140" y2="90" stroke="#0f0f0f" stroke-width="0.5"/>
+      <line x1="20" y1="100" x2="140" y2="100" stroke="#0f0f0f" stroke-width="0.5"/>
+      <!-- label -->
+      <text x="80" y="170" text-anchor="middle" font-size="10" fill="#2a2a2a" font-family="monospace" letter-spacing="3">NONE</text>
+    </svg>
+    <div style="font-size:10px;color:#2a2a2a;letter-spacing:0.1em;text-transform:uppercase;font-family:monospace;text-align:center">Unverified</div>
+    <div style="font-size:9px;color:#1a1a1a;text-align:center;max-width:110px;line-height:1.6">No permissions active</div>
+  </div>
+
+  <!-- BRONZE -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+    <svg viewBox="0 0 160 180" style="width:100%;max-width:160px">
+      <defs>
+        <linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7A4A1A"/>
+          <stop offset="50%" stop-color="#C8762A"/>
+          <stop offset="100%" stop-color="#5A3010"/>
+        </linearGradient>
+        <pattern id="hatchB" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(30)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#6A4018" stroke-width="0.8"/>
+        </pattern>
+      </defs>
+      <!-- outer orbit ring — slowly rotating feel via dashes -->
+      <polygon points="80,2 150,40 150,120 80,158 10,120 10,40" fill="none" stroke="#4A2808" stroke-width="0.8" stroke-dasharray="6 4" opacity="0.6"/>
+      <!-- rune marks on outer ring -->
+      <circle cx="80" cy="2" r="2.5" fill="#6A3810"/>
+      <circle cx="150" cy="80" r="2.5" fill="#6A3810"/>
+      <circle cx="80" cy="158" r="2.5" fill="#6A3810"/>
+      <circle cx="10" cy="80" r="2.5" fill="#6A3810"/>
+      <!-- main hex body -->
+      <polygon points="80,12 142,48 142,112 80,148 18,112 18,48" fill="#1A0C04" stroke="#8A5420" stroke-width="2"/>
+      <!-- metallic face -->
+      <polygon points="80,18 136,52 136,108 80,142 24,108 24,52" fill="#160A02" stroke="#C8762A" stroke-width="1.5"/>
+      <!-- hatch texture -->
+      <polygon points="80,18 136,52 136,108 80,142 24,108 24,52" fill="url(#hatchB)" opacity="0.3"/>
+      <!-- inner detail ring -->
+      <polygon points="80,28 124,52 124,108 80,132 36,108 36,52" fill="none" stroke="#6A3810" stroke-width="0.8"/>
+      <!-- corner accent marks -->
+      <line x1="80" y1="18" x2="86" y2="30" stroke="#C8762A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="80" y1="18" x2="74" y2="30" stroke="#C8762A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="80" y1="142" x2="86" y2="130" stroke="#C8762A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="80" y1="142" x2="74" y2="130" stroke="#C8762A" stroke-width="1" stroke-linecap="round"/>
+      <!-- center emblem — single eye/sensor shape -->
+      <circle cx="80" cy="80" r="22" fill="#100600" stroke="#8A5420" stroke-width="1.5"/>
+      <circle cx="80" cy="80" r="14" fill="#0C0400" stroke="#C8762A" stroke-width="1"/>
+      <circle cx="80" cy="80" r="7" fill="#C8762A" opacity="0.15"/>
+      <circle cx="80" cy="80" r="3.5" fill="#EF9F27"/>
+      <!-- radial tick marks -->
+      <line x1="80" y1="58" x2="80" y2="64" stroke="#6A3810" stroke-width="1" stroke-linecap="round"/>
+      <line x1="80" y1="96" x2="80" y2="102" stroke="#6A3810" stroke-width="1" stroke-linecap="round"/>
+      <line x1="58" y1="80" x2="64" y2="80" stroke="#6A3810" stroke-width="1" stroke-linecap="round"/>
+      <line x1="96" y1="80" x2="102" y2="80" stroke="#6A3810" stroke-width="1" stroke-linecap="round"/>
+      <!-- scan line overlay -->
+      <polygon points="80,18 136,52 136,108 80,142 24,108 24,52" fill="none" stroke="#0d0a06" stroke-width="0" opacity="1"/>
+      <line x1="18" y1="64" x2="142" y2="64" stroke="#1A0C04" stroke-width="0.4"/>
+      <line x1="18" y1="72" x2="142" y2="72" stroke="#1A0C04" stroke-width="0.4"/>
+      <line x1="18" y1="88" x2="142" y2="88" stroke="#1A0C04" stroke-width="0.4"/>
+      <line x1="18" y1="96" x2="142" y2="96" stroke="#1A0C04" stroke-width="0.4"/>
+      <!-- corner rune-like symbols -->
+      <text x="44" y="56" font-size="7" fill="#6A3810" font-family="monospace">▲</text>
+      <text x="108" y="56" font-size="7" fill="#6A3810" font-family="monospace">▲</text>
+      <text x="44" y="114" font-size="7" fill="#6A3810" font-family="monospace">▼</text>
+      <text x="108" y="114" font-size="7" fill="#6A3810" font-family="monospace">▼</text>
+      <!-- label -->
+      <text x="80" y="170" text-anchor="middle" font-size="10" fill="#C8762A" font-family="monospace" letter-spacing="2">BRONZE</text>
+    </svg>
+    <div style="font-size:10px;color:#C8762A;letter-spacing:0.1em;text-transform:uppercase;font-family:monospace;text-align:center">Tracked Hunter</div>
+    <div style="font-size:9px;color:#6A3810;text-align:center;max-width:110px;line-height:1.6">1 permission active</div>
+  </div>
+
+  <!-- SILVER -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+    <svg viewBox="0 0 160 180" style="width:100%;max-width:160px">
+      <defs>
+        <linearGradient id="silverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#8A8AA0"/>
+          <stop offset="50%" stop-color="#D0D0E8"/>
+          <stop offset="100%" stop-color="#585870"/>
+        </linearGradient>
+        <pattern id="hatchS" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(30)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#3A3A50" stroke-width="0.6"/>
+        </pattern>
+      </defs>
+      <!-- outer orbit rings — two, counter-offset -->
+      <polygon points="80,2 150,40 150,120 80,158 10,120 10,40" fill="none" stroke="#303050" stroke-width="0.8" stroke-dasharray="5 3" opacity="0.7"/>
+      <polygon points="80,6 146,42 146,118 80,154 14,118 14,42" fill="none" stroke="#1A1A30" stroke-width="0.5" stroke-dasharray="3 5" opacity="0.5"/>
+      <!-- rune nodes on outer ring -->
+      <polygon points="80,2 84,6 80,10 76,6" fill="#505070" stroke="#808098" stroke-width="0.8"/>
+      <polygon points="150,80 154,84 150,88 146,84" fill="#505070" stroke="#808098" stroke-width="0.8"/>
+      <polygon points="80,158 84,154 80,150 76,154" fill="#505070" stroke="#808098" stroke-width="0.8"/>
+      <polygon points="10,80 14,84 10,88 6,84" fill="#505070" stroke="#808098" stroke-width="0.8"/>
+      <!-- main hex -->
+      <polygon points="80,14 140,50 140,110 80,146 20,110 20,50" fill="#0E0E18" stroke="#6060808" stroke-width="2.5"/>
+      <polygon points="80,14 140,50 140,110 80,146 20,110 20,50" fill="none" stroke="#A0A0C0" stroke-width="1.5"/>
+      <!-- metallic face -->
+      <polygon points="80,20 134,54 134,106 80,140 26,106 26,54" fill="#0A0A14" stroke="#585878" stroke-width="1"/>
+      <polygon points="80,20 134,54 134,106 80,140 26,106 26,54" fill="url(#hatchS)" opacity="0.25"/>
+      <!-- double inner rings for premium feel -->
+      <polygon points="80,28 126,52 126,108 80,132 34,108 34,52" fill="none" stroke="#404060" stroke-width="0.8"/>
+      <polygon points="80,32 122,54 122,106 80,128 38,106 38,54" fill="none" stroke="#202038" stroke-width="0.5"/>
+      <!-- corner accent marks — longer, more elaborate -->
+      <path d="M80,14 L90,26 M80,14 L70,26" fill="none" stroke="#A0A0C0" stroke-width="1" stroke-linecap="round"/>
+      <path d="M140,50 L128,58 M140,50 L134,64" fill="none" stroke="#707090" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M20,50 L32,58 M20,50 L26,64" fill="none" stroke="#707090" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M80,146 L90,134 M80,146 L70,134" fill="none" stroke="#A0A0C0" stroke-width="1" stroke-linecap="round"/>
+      <!-- center verification emblem -->
+      <circle cx="80" cy="80" r="24" fill="#0A0A14" stroke="#505070" stroke-width="1.5"/>
+      <circle cx="80" cy="80" r="16" fill="#080810" stroke="#A0A0C0" stroke-width="1"/>
+      <!-- checkmark -->
+      <path d="M68 80 L76 88 L96 66" fill="none" stroke="#D0D0E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- radial tick marks — more of them -->
+      <line x1="80" y1="56" x2="80" y2="62" stroke="#505070" stroke-width="1" stroke-linecap="round"/>
+      <line x1="80" y1="98" x2="80" y2="104" stroke="#505070" stroke-width="1" stroke-linecap="round"/>
+      <line x1="56" y1="80" x2="62" y2="80" stroke="#505070" stroke-width="1" stroke-linecap="round"/>
+      <line x1="98" y1="80" x2="104" y2="80" stroke="#505070" stroke-width="1" stroke-linecap="round"/>
+      <line x1="63" y1="63" x2="67.5" y2="67.5" stroke="#404060" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="97" y1="63" x2="92.5" y2="67.5" stroke="#404060" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="63" y1="97" x2="67.5" y2="92.5" stroke="#404060" stroke-width="0.8" stroke-linecap="round"/>
+      <line x1="97" y1="97" x2="92.5" y2="92.5" stroke="#404060" stroke-width="0.8" stroke-linecap="round"/>
+      <!-- scan lines -->
+      <line x1="20" y1="62" x2="140" y2="62" stroke="#0C0C18" stroke-width="0.4"/>
+      <line x1="20" y1="70" x2="140" y2="70" stroke="#0C0C18" stroke-width="0.4"/>
+      <line x1="20" y1="90" x2="140" y2="90" stroke="#0C0C18" stroke-width="0.4"/>
+      <line x1="20" y1="98" x2="140" y2="98" stroke="#0C0C18" stroke-width="0.4"/>
+      <!-- label -->
+      <text x="80" y="170" text-anchor="middle" font-size="10" fill="#C0C0D8" font-family="monospace" letter-spacing="2">SILVER</text>
+    </svg>
+    <div style="font-size:10px;color:#A8A8C8;letter-spacing:0.1em;text-transform:uppercase;font-family:monospace;text-align:center">Verified Hunter</div>
+    <div style="font-size:9px;color:#505070;text-align:center;max-width:110px;line-height:1.6">Motion + GPS active</div>
+  </div>
+
+  <!-- GOLD -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+    <svg viewBox="0 0 160 180" style="width:100%;max-width:160px">
+      <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#8A6A00"/>
+          <stop offset="40%" stop-color="#F0C030"/>
+          <stop offset="100%" stop-color="#6A4A00"/>
+        </linearGradient>
+        <pattern id="hatchG" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#5A4000" stroke-width="0.6"/>
+        </pattern>
+      </defs>
+      <!-- outermost ring — large orbit -->
+      <polygon points="80,1 152,40 152,120 80,159 8,120 8,40" fill="none" stroke="#3A2800" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.8"/>
+      <!-- second orbit ring -->
+      <polygon points="80,5 148,42 148,118 80,155 12,118 12,42" fill="none" stroke="#5A4000" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.6"/>
+      <!-- diamond rune nodes — all 6 corners -->
+      <polygon points="80,1 84,5 80,9 76,5" fill="#8A6A00" stroke="#F0C030" stroke-width="1"/>
+      <polygon points="152,80 156,84 152,88 148,84" fill="#8A6A00" stroke="#F0C030" stroke-width="1"/>
+      <polygon points="80,159 84,155 80,151 76,155" fill="#8A6A00" stroke="#F0C030" stroke-width="1"/>
+      <polygon points="8,80 12,84 8,88 4,84" fill="#8A6A00" stroke="#F0C030" stroke-width="1"/>
+      <polygon points="120,21 124,25 120,29 116,25" fill="#8A6A00" stroke="#F0C030" stroke-width="0.8"/>
+      <polygon points="40,21 44,25 40,29 36,25" fill="#8A6A00" stroke="#F0C030" stroke-width="0.8"/>
+      <polygon points="120,139 124,135 120,131 116,135" fill="#8A6A00" stroke="#F0C030" stroke-width="0.8"/>
+      <polygon points="40,139 44,135 40,131 36,135" fill="#8A6A00" stroke="#F0C030" stroke-width="0.8"/>
+      <!-- main hex body -->
+      <polygon points="80,12 144,50 144,110 80,148 16,110 16,50" fill="#120C00" stroke="#F0C030" stroke-width="2.5"/>
+      <!-- metallic face -->
+      <polygon points="80,18 138,54 138,106 80,142 22,106 22,54" fill="#0E0800" stroke="#C8A020" stroke-width="1.5"/>
+      <polygon points="80,18 138,54 138,106 80,142 22,106 22,54" fill="url(#hatchG)" opacity="0.2"/>
+      <!-- triple inner rings — maximum tier -->
+      <polygon points="80,26 130,54 130,106 80,134 30,106 30,54" fill="none" stroke="#6A4A00" stroke-width="1"/>
+      <polygon points="80,30 126,56 126,104 80,130 34,104 34,56" fill="none" stroke="#3A2800" stroke-width="0.7"/>
+      <polygon points="80,34 122,58 122,102 80,126 38,102 38,58" fill="none" stroke="#1A1400" stroke-width="0.5"/>
+      <!-- elaborate corner ornaments -->
+      <path d="M80,12 L92,24 M80,12 L68,24 M80,12 L80,26" fill="none" stroke="#F0C030" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M144,50 L132,58 M144,50 L138,66 M144,50 L130,54" fill="none" stroke="#C8A020" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M16,50 L28,58 M16,50 L22,66 M16,50 L30,54" fill="none" stroke="#C8A020" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M144,110 L132,102 M144,110 L138,94" fill="none" stroke="#C8A020" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M16,110 L28,102 M16,110 L22,94" fill="none" stroke="#C8A020" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M80,148 L92,136 M80,148 L68,136 M80,148 L80,134" fill="none" stroke="#F0C030" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- center system emblem -->
+      <circle cx="80" cy="80" r="26" fill="#0E0800" stroke="#6A4A00" stroke-width="1.5"/>
+      <circle cx="80" cy="80" r="18" fill="#0A0600" stroke="#F0C030" stroke-width="1.5"/>
+      <circle cx="80" cy="80" r="10" fill="#F0C030" opacity="0.08"/>
+      <!-- check with double stroke for gold feel -->
+      <path d="M67 80 L76 90 L98 64" fill="none" stroke="#6A4A00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M67 80 L76 90 L98 64" fill="none" stroke="#F0C030" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- 8 radial ticks for gold -->
+      <line x1="80" y1="54" x2="80" y2="61" stroke="#8A6A00" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="80" y1="99" x2="80" y2="106" stroke="#8A6A00" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="54" y1="80" x2="61" y2="80" stroke="#8A6A00" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="99" y1="80" x2="106" y2="80" stroke="#8A6A00" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="61" y1="61" x2="66" y2="66" stroke="#6A4A00" stroke-width="1" stroke-linecap="round"/>
+      <line x1="99" y1="61" x2="94" y2="66" stroke="#6A4A00" stroke-width="1" stroke-linecap="round"/>
+      <line x1="61" y1="99" x2="66" y2="94" stroke="#6A4A00" stroke-width="1" stroke-linecap="round"/>
+      <line x1="99" y1="99" x2="94" y2="94" stroke="#6A4A00" stroke-width="1" stroke-linecap="round"/>
+      <!-- scan lines -->
+      <line x1="16" y1="62" x2="144" y2="62" stroke="#120C00" stroke-width="0.4"/>
+      <line x1="16" y1="70" x2="144" y2="70" stroke="#120C00" stroke-width="0.4"/>
+      <line x1="16" y1="90" x2="144" y2="90" stroke="#120C00" stroke-width="0.4"/>
+      <line x1="16" y1="98" x2="144" y2="98" stroke="#120C00" stroke-width="0.4"/>
+      <!-- label -->
+      <text x="80" y="170" text-anchor="middle" font-size="10" fill="#F0C030" font-family="monospace" letter-spacing="3">GOLD</text>
+    </svg>
+    <div style="font-size:10px;color:#F0C030;letter-spacing:0.1em;text-transform:uppercase;font-family:monospace;text-align:center">Elite Verified</div>
+    <div style="font-size:9px;color:#8A6A00;text-align:center;max-width:110px;line-height:1.6">Smartwatch + all sensors</div>
+  </div>
+
+</div>
+
+<!-- DIVIDER -->
+<div style="height:1px;background:#111;margin:0 0 24px"></div>
+
+<!-- COMPACT SIZE COMPARISON -->
+<div style="font-size:9px;color:#1a1848;text-transform:uppercase;letter-spacing:0.18em;font-family:monospace;text-align:center;margin-bottom:16px">// Compact variants — profile card &amp; UI use</div>
+
+<div style="display:flex;justify-content:center;gap:28px;align-items:flex-end;margin-bottom:24px">
+  <!-- compact none -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+    <svg viewBox="0 0 64 72" style="width:64px;height:72px">
+      <polygon points="32,2 60,17 60,55 32,70 4,55 4,17" fill="#0a0a0a" stroke="#1a1a1a" stroke-width="1.5"/>
+      <polygon points="32,10 52,21 52,51 32,62 12,51 12,21" fill="#080808" stroke="#111" stroke-width="0.8"/>
+      <line x1="22" y1="28" x2="42" y2="44" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="42" y1="28" x2="22" y2="44" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div style="font-size:8px;color:#222;font-family:monospace;letter-spacing:0.1em">None</div>
+  </div>
+  <!-- compact bronze -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+    <svg viewBox="0 0 64 72" style="width:64px;height:72px">
+      <polygon points="32,1 62,17 62,55 32,71 2,55 2,17" fill="#1A0C04" stroke="#C8762A" stroke-width="2"/>
+      <polygon points="32,9 54,21 54,51 32,63 10,51 10,21" fill="#120800" stroke="#8A5420" stroke-width="1"/>
+      <circle cx="32" cy="36" r="14" fill="#100600" stroke="#8A5420" stroke-width="1"/>
+      <circle cx="32" cy="36" r="8" fill="#0C0400" stroke="#C8762A" stroke-width="0.8"/>
+      <circle cx="32" cy="36" r="3.5" fill="#EF9F27"/>
+      <line x1="32" y1="22" x2="32" y2="26" stroke="#6A3810" stroke-width="1" stroke-linecap="round"/>
+      <line x1="32" y1="46" x2="32" y2="50" stroke="#6A3810" stroke-width="1" stroke-linecap="round"/>
+      <line x1="18" y1="36" x2="22" y2="36" stroke="#6A3810" stroke-width="1" stroke-linecap="round"/>
+      <line x1="42" y1="36" x2="46" y2="36" stroke="#6A3810" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+    <div style="font-size:8px;color:#C8762A;font-family:monospace;letter-spacing:0.1em">Bronze</div>
+  </div>
+  <!-- compact silver -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+    <svg viewBox="0 0 64 72" style="width:64px;height:72px">
+      <polygon points="32,1 62,17 62,55 32,71 2,55 2,17" fill="#0E0E18" stroke="#A0A0C0" stroke-width="2"/>
+      <polygon points="32,2 62,17 62,55 32,71 2,55 2,17" fill="none" stroke="#303050" stroke-width="0.6" stroke-dasharray="4 3"/>
+      <polygon points="32,9 54,21 54,51 32,63 10,51 10,21" fill="#0A0A14" stroke="#505070" stroke-width="0.8"/>
+      <circle cx="32" cy="36" r="15" fill="#0A0A14" stroke="#505070" stroke-width="1"/>
+      <circle cx="32" cy="36" r="10" fill="#080810" stroke="#A0A0C0" stroke-width="0.8"/>
+      <path d="M24 36 L29 42 L42 26" fill="none" stroke="#D0D0E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div style="font-size:8px;color:#C0C0D8;font-family:monospace;letter-spacing:0.1em">Silver</div>
+  </div>
+  <!-- compact gold -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+    <svg viewBox="0 0 64 72" style="width:64px;height:72px">
+      <polygon points="32,1 62,17 62,55 32,71 2,55 2,17" fill="#120C00" stroke="#F0C030" stroke-width="2.5"/>
+      <polygon points="32,5 58,19 58,53 32,67 6,53 6,19" fill="none" stroke="#6A4A00" stroke-width="0.8"/>
+      <polygon points="32,1 35,4 32,7 29,4" fill="#8A6A00" stroke="#F0C030" stroke-width="0.8"/>
+      <polygon points="32,71 35,68 32,65 29,68" fill="#8A6A00" stroke="#F0C030" stroke-width="0.8"/>
+      <polygon points="62,36 59,39 56,36 59,33" fill="#8A6A00" stroke="#F0C030" stroke-width="0.8"/>
+      <polygon points="2,36 5,39 8,36 5,33" fill="#8A6A00" stroke="#F0C030" stroke-width="0.8"/>
+      <polygon points="32,9 54,21 54,51 32,63 10,51 10,21" fill="#0E0800" stroke="#C8A020" stroke-width="1"/>
+      <circle cx="32" cy="36" r="15" fill="#0A0600" stroke="#F0C030" stroke-width="1.5"/>
+      <circle cx="32" cy="36" r="9" fill="#080400" stroke="#C8A020" stroke-width="0.8"/>
+      <path d="M22 36 L30 44 L46 24" fill="none" stroke="#6A4A00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 36 L30 44 L46 24" fill="none" stroke="#F0C030" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div style="font-size:8px;color:#F0C030;font-family:monospace;letter-spacing:0.1em">Gold</div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div style="height:1px;background:#111;margin:0 0 24px"></div>
+
+<!-- MICRO SIZE — for inline profile use -->
+<div style="font-size:9px;color:#1a1848;text-transform:uppercase;letter-spacing:0.18em;font-family:monospace;text-align:center;margin-bottom:16px">// Micro variants — inline badge use</div>
+
+<div style="display:flex;justify-content:center;gap:20px;align-items:center;margin-bottom:20px">
+  <svg viewBox="0 0 28 32" style="width:28px;height:32px"><polygon points="14,1 27,8 27,24 14,31 1,24 1,8" fill="#0a0a0a" stroke="#1a1a1a" stroke-width="1.5"/><line x1="9" y1="11" x2="19" y2="21" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round"/><line x1="19" y1="11" x2="9" y2="21" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round"/></svg>
+  <svg viewBox="0 0 28 32" style="width:28px;height:32px"><polygon points="14,1 27,8 27,24 14,31 1,24 1,8" fill="#1A0C04" stroke="#C8762A" stroke-width="1.5"/><circle cx="14" cy="16" r="5" fill="#0C0400" stroke="#C8762A" stroke-width="1"/><circle cx="14" cy="16" r="2" fill="#EF9F27"/></svg>
+  <svg viewBox="0 0 28 32" style="width:28px;height:32px"><polygon points="14,1 27,8 27,24 14,31 1,24 1,8" fill="#0E0E18" stroke="#A0A0C0" stroke-width="1.5"/><path d="M8 16 L12 21 L21 10" fill="none" stroke="#D0D0E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg viewBox="0 0 28 32" style="width:28px;height:32px"><polygon points="14,1 27,8 27,24 14,31 1,24 1,8" fill="#120C00" stroke="#F0C030" stroke-width="2"/><polygon points="14,1 16,3 14,5 12,3" fill="#8A6A00" stroke="#F0C030" stroke-width="0.6"/><polygon points="14,31 16,29 14,27 12,29" fill="#8A6A00" stroke="#F0C030" stroke-width="0.6"/><path d="M7 16 L12 22 L22 9" fill="none" stroke="#6A4A00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 16 L12 22 L22 9" fill="none" stroke="#F0C030" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div style="font-size:9px;color:#333;font-family:monospace;margin-left:4px">← Profile card size</div>
+</div>
+
+<!-- system tag -->
+<div style="font-size:8px;color:#0f0e20;text-align:center;font-family:monospace;letter-spacing:0.1em">SYSTEM_FITNESS // TRUST_BADGE_ASSETS // v1.0 // CONFIDENTIAL</div>
+
+</div>

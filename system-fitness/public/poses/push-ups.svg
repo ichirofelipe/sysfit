@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <rect width="200" height="160" fill="#07070F"/>
+  <!-- Glow -->
+  <ellipse cx="100" cy="130" rx="60" ry="18" fill="#2244AA" opacity="0.25"/>
+  <!-- Body in push-up position -->
+  <!-- Head -->
+  <circle cx="158" cy="52" r="10" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Arms -->
+  <line x1="148" y1="58" x2="120" y2="80" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="120" y1="80" x2="120" y2="100" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Torso -->
+  <line x1="120" y1="80" x2="64" y2="90" stroke="#3A5ACC" strokeWidth="7" strokeLinecap="round"/>
+  <!-- Hips / legs -->
+  <line x1="64" y1="90" x2="52" y2="110" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="52" y1="110" x2="40" y2="110" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Second leg -->
+  <line x1="64" y1="90" x2="58" y2="112" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="58" y1="112" x2="44" y2="113" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Second arm -->
+  <line x1="148" y1="58" x2="116" y2="82" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round" opacity="0.5"/>
+  <!-- Floor glow dots -->
+  <circle cx="120" cy="101" r="3" fill="#2244AA" opacity="0.6"/>
+  <circle cx="42" cy="112" r="3" fill="#2244AA" opacity="0.6"/>
+  <!-- Energy aura -->
+  <ellipse cx="100" cy="88" rx="72" ry="48" stroke="#2244AA" strokeWidth="0.8" opacity="0.2"/>
+</svg>

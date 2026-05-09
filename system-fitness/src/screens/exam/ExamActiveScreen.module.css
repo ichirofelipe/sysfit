@@ -1,0 +1,248 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #0a0500;
+  padding: 0 16px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.scanLines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(216,90,48,0.015) 3px, rgba(216,90,48,0.015) 4px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes shimmer { 0% { left: -60% } 100% { left: 160% } }
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: max(env(safe-area-inset-top, 0px), 14px);
+  padding-bottom: 8px;
+  position: relative;
+  z-index: 5;
+}
+
+.sysTag {
+  font-size: 9px;
+  color: #5a2010;
+  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+}
+
+.taskIdx {
+  font-size: 9px;
+  color: #ff7a20;
+  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+}
+
+/* Progress bar */
+.progressTrack {
+  height: 2px;
+  background: #1a0800;
+  overflow: hidden;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 5;
+}
+
+.progressFill {
+  height: 100%;
+  background: #ff7a20;
+  position: relative;
+  overflow: hidden;
+  transition: width 1s linear;
+}
+
+.progressShimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: rgba(255,255,255,0.2);
+  transform: skewX(-20deg);
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+/* Task section */
+.taskSection {
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 5;
+}
+
+.taskLabel {
+  font-size: 9px;
+  color: #5a2010;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.taskName {
+  font-size: 16px;
+  font-weight: 600;
+  color: #F0997B;
+  margin: 0;
+}
+
+/* Countdown */
+.countdownSection {
+  text-align: center;
+  padding: 16px 0;
+  position: relative;
+  z-index: 5;
+}
+
+.countdownLabel {
+  font-size: 9px;
+  color: #5a2010;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.countdown {
+  font-size: clamp(52px, 18vw, 72px);
+  font-weight: 500;
+  color: #ff7a20;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownSub {
+  font-size: 9px;
+  color: #3a1005;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+/* 2-col stats */
+.statsRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 5;
+}
+
+.statBox {
+  background: rgba(216,90,48,0.06);
+  border: 0.5px solid rgba(216,90,48,0.15);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.statVal {
+  font-size: 22px;
+  font-weight: 500;
+  color: #ff7a20;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.statKey {
+  font-size: 9px;
+  color: #5a2010;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Status card */
+.statusCard {
+  background: rgba(216,90,48,0.04);
+  border: 0.5px solid rgba(216,90,48,0.12);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 5;
+}
+
+.statusLabel {
+  font-size: 9px;
+  color: #ff7a20;
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+
+.statusRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 0.5px solid rgba(216,90,48,0.08);
+}
+
+.statusRow:last-child { border-bottom: none; }
+
+.statusKey {
+  font-size: 11px;
+  color: #5a2010;
+}
+
+.statusVal {
+  font-size: 11px;
+  color: #F0997B;
+  font-family: var(--font-mono);
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  position: relative;
+  z-index: 5;
+}
+
+.completeBtn {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  background: #ff7a20;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.completeBtnShimmer {
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: rgba(255,255,255,0.1);
+  transform: skewX(-20deg);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.abandonBtn {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0.5px solid rgba(216,90,48,0.15);
+  color: #5a2010;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}

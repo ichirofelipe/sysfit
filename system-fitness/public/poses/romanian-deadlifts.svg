@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <rect width="200" height="160" fill="#07070F"/>
+  <ellipse cx="100" cy="152" rx="50" ry="6" fill="#2244AA" opacity="0.2"/>
+  <!-- Romanian deadlift: hip hinge, bar near legs, flat back -->
+  <!-- Head (looking slightly down) -->
+  <circle cx="100" cy="24" r="11" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Torso — hinged forward ~45° -->
+  <line x1="100" y1="35" x2="88" y2="80" stroke="#3A5ACC" strokeWidth="7" strokeLinecap="round"/>
+  <!-- Arms hanging straight down, holding bar -->
+  <line x1="95" y1="52" x2="84" y2="98" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="92" y1="52" x2="80" y2="98" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Barbell / dumbbells at knee level -->
+  <rect x="60" y="96" width="60" height="8" rx="3" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.5"/>
+  <!-- Plates -->
+  <rect x="58" y="92" width="8" height="16" rx="2" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <rect x="114" y="92" width="8" height="16" rx="2" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Hips (hip hinge position) -->
+  <line x1="88" y1="80" x2="76" y2="82" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <line x1="88" y1="80" x2="100" y2="82" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <!-- Legs — slight knee bend, mostly straight -->
+  <line x1="76" y1="82" x2="72" y2="122" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="72" y1="122" x2="70" y2="152" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="100" y1="82" x2="104" y2="122" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="104" y1="122" x2="106" y2="152" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Feet -->
+  <line x1="70" y1="152" x2="54" y2="152" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="106" y1="152" x2="122" y2="152" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Hamstring stretch line -->
+  <path d="M 76 82 Q 70 110 70 152" stroke="#2244AA" strokeWidth="0.8" opacity="0.3" fill="none" strokeDasharray="3 4"/>
+  <ellipse cx="90" cy="95" rx="55" ry="55" stroke="#2244AA" strokeWidth="0.8" opacity="0.15"/>
+</svg>

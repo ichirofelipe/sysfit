@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <rect width="200" height="160" fill="#07070F"/>
+  <ellipse cx="100" cy="130" rx="65" ry="10" fill="#2244AA" opacity="0.2"/>
+  <!-- Plank: body perfectly flat, forearms on ground -->
+  <!-- Head -->
+  <circle cx="158" cy="66" r="10" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Neck to shoulders -->
+  <line x1="148" y1="70" x2="138" y2="76" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Torso — horizontal -->
+  <line x1="138" y1="76" x2="60" y2="86" stroke="#3A5ACC" strokeWidth="8" strokeLinecap="round"/>
+  <!-- Forearms (on ground) -->
+  <line x1="138" y1="76" x2="118" y2="100" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="118" y1="100" x2="102" y2="100" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Second arm -->
+  <line x1="135" y1="78" x2="115" y2="102" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round" opacity="0.5"/>
+  <!-- Hips straight (no sag, no pike) -->
+  <!-- Legs straight back -->
+  <line x1="60" y1="86" x2="42" y2="90" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <line x1="60" y1="86" x2="44" y2="94" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round" opacity="0.5"/>
+  <!-- Toes on ground -->
+  <circle cx="41" cy="90" r="4" fill="#3A5ACC"/>
+  <circle cx="43" cy="95" r="3" fill="#3A5ACC" opacity="0.5"/>
+  <!-- Elbow support dots -->
+  <circle cx="102" cy="100" r="4" fill="#2244AA" opacity="0.7"/>
+  <!-- Alignment line indicator -->
+  <line x1="150" y1="64" x2="42" y2="91" stroke="#2244AA" strokeWidth="0.8" strokeDasharray="4 4" opacity="0.4"/>
+  <ellipse cx="100" cy="92" rx="75" ry="30" stroke="#2244AA" strokeWidth="0.8" opacity="0.15"/>
+</svg>

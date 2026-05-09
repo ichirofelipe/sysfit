@@ -1,0 +1,111 @@
+.screen {
+  min-height: 100dvh;
+  background: #050e1a;
+  position: relative;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  padding: 24px 20px 96px;
+}
+
+.backLink {
+  background: none;
+  border: none;
+  color: #7ec8e8;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  padding: 0;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.sysTag {
+  color: #00b8ff;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+}
+
+.heading {
+  color: #f5f3ff;
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.lockedCard,
+.graphCard {
+  background: #111025;
+  border: 0.5px solid #1f1c45;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.lockedLabel,
+.graphTitle {
+  color: #7ec8e8;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+
+.lockedTitle {
+  color: #f5f3ff;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 8px 0 6px;
+}
+
+.lockedCopy {
+  color: #9a95c8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.graphHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.graphMeta {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+}
+
+.graphSvg {
+  width: 100%;
+  height: 160px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.graphLabels {
+  display: flex;
+  justify-content: space-between;
+  color: #6d6897;
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+@media (min-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

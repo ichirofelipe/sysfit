@@ -1,0 +1,305 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.shell{background:var(--color-background-secondary);border-radius:16px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tnav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:400px}
+.ti{font-size:12px;color:var(--color-text-secondary)}
+.sn{font-weight:500;color:#534AB7;margin-left:6px}
+.nw{display:flex;gap:7px}
+.nb{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:5px 13px;font-size:13px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.nb:hover{background:var(--color-background-secondary)}
+.nb:disabled{opacity:0.3;cursor:not-allowed}
+.dots{display:flex;gap:5px;justify-content:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--color-border-secondary);cursor:pointer;transition:all 0.2s}
+.dot.on{background:#534AB7;width:18px;border-radius:3px}
+.phone{width:100%;max-width:375px;background:#07070f;border-radius:36px;border:2px solid #1a1848;overflow:hidden;display:flex;flex-direction:column;height:760px;position:relative}
+.sbar{padding:13px 22px 7px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:20;background:#07070f}
+.st{font-size:13px;font-weight:500;color:#fff}
+.bw{display:flex;gap:5px;align-items:center}
+.batt{width:20px;height:10px;border:1.5px solid rgba(255,255,255,0.3);border-radius:2px;display:flex;align-items:center;padding:1.5px;position:relative}
+.batt::after{content:'';width:2px;height:5px;background:rgba(255,255,255,0.3);border-radius:0 1px 1px 0;position:absolute;right:-4px;top:50%;transform:translateY(-50%)}
+.bf{width:65%;height:100%;background:rgba(255,255,255,0.4);border-radius:1px}
+.scr{display:none;flex-direction:column;flex:1;position:relative;overflow:hidden}
+.scr.on{display:flex}
+.abg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.sl{position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,0.008) 3px,rgba(255,255,255,0.008) 4px)}
+.cb{position:absolute;width:12px;height:12px;pointer-events:none;z-index:15}
+.cb.tl{top:10px;left:10px;border-top:1px solid #1e1848;border-left:1px solid #1e1848}
+.cb.tr{top:10px;right:10px;border-top:1px solid #1e1848;border-right:1px solid #1e1848}
+.cb.bl{bottom:12px;left:10px;border-bottom:1px solid #1e1848;border-left:1px solid #1e1848}
+.cb.br{bottom:12px;right:10px;border-bottom:1px solid #1e1848;border-right:1px solid #1e1848}
+.sc{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:5;-ms-overflow-style:none;scrollbar-width:none}
+.sc::-webkit-scrollbar{display:none}
+.pd{padding:12px 16px}
+.stag{font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.16em;font-family:monospace;margin-bottom:10px}
+.shim{position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,0.1);transform:skewX(-20deg);animation:shimmer 3s ease-in-out infinite}
+.pbtn{width:100%;padding:13px;border-radius:8px;background:#534AB7;color:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden;font-family:var(--font-sans);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px}
+.gbtn{width:100%;padding:11px;border-radius:8px;background:transparent;border:0.5px solid #1a1838;color:#1e1c3a;font-size:12px;text-align:center;cursor:pointer;font-family:var(--font-sans)}
+.prow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:0.5px solid #0f0e1e}
+.prow:last-child{border-bottom:none}
+.ptog{width:36px;height:20px;border-radius:10px;flex-shrink:0;position:relative}
+.ptog.on{background:#534AB7}
+.ptog.off{background:#1a1838}
+.ptog-knob{position:absolute;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left 0.2s}
+.ptog.on .ptog-knob{left:19px}
+.ptog.off .ptog-knob{left:3px}
+@keyframes bgDrift{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(2deg) scale(1.02)}}
+@keyframes bgPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{left:-60%}100%{left:160%}}
+@keyframes badgeGlow{0%,100%{opacity:0.8}50%{opacity:1}}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Trust Badge system — 3 screens: rank exam locked by trust level, profile card with badge, and trust badge detail screen</h2>
+
+<div class="shell">
+  <div class="tnav">
+    <div class="ti">Screen <span id="slbl">1</span> of 3 <span class="sn" id="sname">Trust exam gate</span></div>
+    <div class="nw">
+      <button class="nb" id="pb" onclick="go(-1)" disabled>Back</button>
+      <button class="nb" id="nb" onclick="go(1)">Next</button>
+    </div>
+  </div>
+  <div class="dots" id="dots"></div>
+
+  <div class="phone">
+    <div class="sbar"><span class="st">9:41</span><div class="bw"><svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1" fill="rgba(255,255,255,0.3)"/><rect x="9" y="2" width="3" height="9" rx="1" fill="rgba(255,255,255,0.5)"/><rect x="13.5" y="0" width="2.5" height="11" rx="1" fill="#fff"/></svg><div class="batt"><div class="bf"></div></div></div></div>
+
+    <!-- S1: EXAM LOCKED — TRUST GATE -->
+    <div class="scr on" id="s1">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,15 360,110 360,590 187,685 14,590 14,110" fill="none" stroke="#0f0e22" stroke-width="0.5"/></g><circle cx="187" cy="350" r="240" fill="none" stroke="#09091a" stroke-width="0.3" style="animation:bgPulse 6s ease-in-out infinite"/><text x="15" y="686" font-size="8" fill="#0f0e20" font-family="monospace">RANK_EXAM // TRUST_GATE // INSUFFICIENT_VERIFICATION</text></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="stag">// Rank B → A exam</div>
+        <div style="font-size:18px;font-weight:500;color:#fff;margin-bottom:4px">Exam locked.</div>
+        <div style="font-size:11px;color:#1e1c3a;margin-bottom:16px;line-height:1.6">Your data verification level is insufficient to advance. Enable additional tracking to unlock this exam.</div>
+        <!-- lock visual -->
+        <div style="background:#0d0c1a;border:0.5px solid #D85A30;border-radius:10px;padding:16px;margin-bottom:14px;position:relative;overflow:hidden;text-align:center">
+          <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#D85A30;opacity:0.5"></div>
+          <svg viewBox="0 0 60 70" style="width:60px;height:70px;margin:0 auto 10px">
+            <rect x="10" y="28" width="40" height="30" rx="5" fill="#120600" stroke="#D85A30" stroke-width="1.5"/>
+            <path d="M18 28 V20 A12 12 0 0 1 42 20 V28" fill="none" stroke="#D85A30" stroke-width="1.5"/>
+            <circle cx="30" cy="43" r="5" fill="none" stroke="#D85A30" stroke-width="1.5"/>
+            <line x1="30" y1="48" x2="30" y2="54" stroke="#D85A30" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <div style="font-size:13px;font-weight:500;color:#F0997B;margin-bottom:4px">Silver Trust Badge required</div>
+          <div style="font-size:10px;color:#2a1000;line-height:1.6">Rank B → A exam requires motion sensors + GPS both active. Your current badge: Bronze.</div>
+        </div>
+        <!-- current status -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Your current verification</div>
+          <div class="prow">
+            <div style="width:28px;height:28px;border-radius:5px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#7F77DD" stroke-width="1.2"/><path d="M7 4 L7 7 L9 9" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div style="flex:1"><div style="font-size:11px;color:#AFA9EC">Motion sensors</div><div style="font-size:9px;color:#1D9E75;margin-top:1px">Active — rep patterns tracked</div></div>
+            <div style="width:16px;height:16px;border-radius:50%;background:#1D9E75;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5 L4 7 L8 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div class="prow">
+            <div style="width:28px;height:28px;border-radius:5px;background:#120600;border:0.5px solid #D85A30;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="3" stroke="#D85A30" stroke-width="1.2"/><circle cx="7" cy="7" r="5.5" stroke="#D85A30" stroke-width="1.2" stroke-dasharray="2 2"/></svg></div>
+            <div style="flex:1"><div style="font-size:11px;color:#F0997B">GPS location</div><div style="font-size:9px;color:#D85A30;margin-top:1px">Required for Silver — not active</div></div>
+            <div style="width:16px;height:16px;border-radius:50%;background:#D85A30;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 3 L7 7 M7 3 L3 7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="prow" style="border-bottom:none;opacity:0.4">
+            <div style="width:28px;height:28px;border-radius:5px;background:#0a0918;border:0.5px solid #1a1838;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="5" width="10" height="7" rx="1.5" stroke="#2a2050" stroke-width="1.2"/><path d="M4 5 V3.5 A3 3 0 0 1 10 3.5 V5" stroke="#2a2050" stroke-width="1.2"/></svg></div>
+            <div style="flex:1"><div style="font-size:11px;color:#2a2050">Smartwatch</div><div style="font-size:9px;color:#1e1c3a;margin-top:1px">Gold tier — not required for this exam</div></div>
+            <div style="font-size:9px;color:#1e1c3a">Optional</div>
+          </div>
+        </div>
+        <!-- what badge is needed -->
+        <div style="display:flex;gap:7px;margin-bottom:14px">
+          <div style="flex:1;background:#120600;border:0.5px solid #D85A30;border-radius:8px;padding:10px;text-align:center">
+            <div style="font-size:9px;color:#D85A30;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Your badge</div>
+            <div style="font-size:13px;font-weight:500;color:#F0997B">Bronze</div>
+            <div style="font-size:8px;color:#2a1000;margin-top:2px">1 permission active</div>
+          </div>
+          <div style="display:flex;align-items:center;font-size:16px;color:#1e1c3a">→</div>
+          <div style="flex:1;background:#0d0c1a;border:0.5px solid #888780;border-radius:8px;padding:10px;text-align:center">
+            <div style="font-size:9px;color:#888780;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Required</div>
+            <div style="font-size:13px;font-weight:500;color:#B4B2A9">Silver</div>
+            <div style="font-size:8px;color:#5F5E5A;margin-top:2px">Motion + GPS active</div>
+          </div>
+        </div>
+        <div class="pbtn">Enable GPS to unlock exam<div class="shim"></div></div>
+        <div class="gbtn">I'll do this later</div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+
+    <!-- S2: PROFILE CARD WITH TRUST BADGE -->
+    <div class="scr" id="s2">
+      <div class="abg"><svg style="width:100%;height:100%" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#070710"/><g style="transform-origin:187px 350px;animation:bgDrift 14s ease-in-out infinite"><polygon points="187,10 362,108 362,592 187,690 12,592 12,108" fill="none" stroke="#0f0e22" stroke-width="0.5"/><polygon points="187,50 322,128 322,572 187,650 52,572 52,128" fill="none" stroke="#121030" stroke-width="0.4"/></g><circle cx="187" cy="350" r="260" fill="none" stroke="#0a0928" stroke-width="0.3" style="animation:bgPulse 6s ease-in-out infinite"/></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div class="stag">// Hunter profile — with trust badge</div>
+        <!-- PROFILE CARD -->
+        <div style="background:#0d0c1a;border:1px solid #534AB7;border-radius:12px;padding:18px 16px;margin-bottom:12px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#534AB7"></div>
+          <div style="font-size:8px;color:#534AB7;text-transform:uppercase;letter-spacing:0.2em;font-family:monospace;margin-bottom:12px">// Hunter card · Rank B</div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+            <!-- sigil -->
+            <div style="position:relative;width:60px;height:60px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+              <svg style="position:absolute;inset:0;width:100%;height:100%;animation:spin 20s linear infinite" viewBox="0 0 60 60"><polygon points="30,1 57,16 57,44 30,59 3,44 3,16" fill="none" stroke="#2a2060" stroke-width="0.8" stroke-dasharray="3 2"/></svg>
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 60 60"><polygon points="30,6 54,20 54,40 30,54 6,40 6,20" fill="#0d0c22" stroke="#534AB7" stroke-width="1.5"/></svg>
+              <span style="font-size:22px;font-weight:500;color:#7F77DD;position:relative;z-index:2">B</span>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:18px;font-weight:500;color:#AFA9EC">Kael</div>
+              <div style="font-size:9px;color:#2a2050;text-transform:uppercase;letter-spacing:0.08em;margin-top:1px">Elite Hunter · Lv 38</div>
+              <div style="font-size:10px;color:#534AB7;font-weight:500;margin-top:2px">"Relentless"</div>
+            </div>
+            <!-- TRUST BADGE — Silver -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer">
+              <div style="position:relative;width:36px;height:40px;display:flex;align-items:center;justify-content:center">
+                <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 36 40">
+                  <polygon points="18,2 34,11 34,29 18,38 2,29 2,11" fill="#1a1a28" stroke="#888780" stroke-width="1.5"/>
+                  <polygon points="18,7 29,13 29,27 18,33 7,27 7,13" fill="none" stroke="#5F5E5A" stroke-width="0.8"/>
+                  <path d="M11 20 L15 24 L25 14" fill="none" stroke="#B4B2A9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div style="font-size:8px;color:#888780;text-transform:uppercase;letter-spacing:0.06em">Silver</div>
+            </div>
+          </div>
+          <!-- stats -->
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px">
+            <div style="background:#09091a;border:0.5px solid #1a1838;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#7F77DD">74</div><div style="font-size:7px;color:#1e1c3a;text-transform:uppercase;margin-top:1px">Str</div></div>
+            <div style="background:#09091a;border:0.5px solid #1a1838;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#7F77DD">62</div><div style="font-size:7px;color:#1e1c3a;text-transform:uppercase;margin-top:1px">Spd</div></div>
+            <div style="background:#09091a;border:0.5px solid #1a1838;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#7F77DD">79</div><div style="font-size:7px;color:#1e1c3a;text-transform:uppercase;margin-top:1px">Sta</div></div>
+            <div style="background:#09091a;border:0.5px solid #1a1838;border-radius:5px;padding:7px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#7F77DD">66</div><div style="font-size:7px;color:#1e1c3a;text-transform:uppercase;margin-top:1px">Disc</div></div>
+          </div>
+          <!-- skills + trust note -->
+          <div style="display:flex;gap:7px;margin-bottom:10px">
+            <div style="flex:1;background:#09091a;border:0.5px solid #1a1838;border-radius:6px;padding:8px 10px">
+              <div style="font-size:8px;color:#1e1c3a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px">Skills</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap">
+                <div style="padding:3px 7px;border-radius:3px;background:#0f0d22;border:0.5px solid #534AB7;font-size:8px;color:#7F77DD">Iron Body</div>
+                <div style="padding:3px 7px;border-radius:3px;background:#0f0d22;border:0.5px solid #534AB7;font-size:8px;color:#7F77DD">Endurance</div>
+              </div>
+            </div>
+            <!-- trust callout -->
+            <div style="background:#09091a;border:0.5px solid #888780;border-radius:6px;padding:8px 10px;text-align:center;min-width:70px">
+              <div style="font-size:8px;color:#5F5E5A;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px">Trust</div>
+              <div style="font-size:11px;font-weight:500;color:#B4B2A9">Silver</div>
+              <div style="font-size:7px;color:#5F5E5A;margin-top:2px">GPS + Motion</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <div style="flex:1;padding:9px;border-radius:7px;background:#09091a;border:0.5px solid #534AB7;color:#7F77DD;font-size:11px;font-weight:500;text-align:center;cursor:pointer">Share card</div>
+            <div style="flex:1;padding:9px;border-radius:7px;background:#534AB7;color:#fff;font-size:11px;font-weight:500;text-align:center;cursor:pointer;position:relative;overflow:hidden">Edit<div class="shim"></div></div>
+          </div>
+        </div>
+        <!-- All 4 badge variants preview -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Trust badge tiers</div>
+          <div style="display:flex;gap:8px">
+            <!-- No badge -->
+            <div style="flex:1;text-align:center">
+              <div style="width:32px;height:36px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 32 36" style="width:32px;height:36px"><polygon points="16,2 30,10 30,26 16,34 2,26 2,10" fill="#0a0918" stroke="#1a1838" stroke-width="1"/><line x1="10" y1="16" x2="22" y2="20" stroke="#1a1838" stroke-width="1"/><line x1="22" y1="16" x2="10" y2="20" stroke="#1a1838" stroke-width="1"/></svg>
+              </div>
+              <div style="font-size:8px;color:#1e1c3a">None</div>
+            </div>
+            <!-- Bronze -->
+            <div style="flex:1;text-align:center">
+              <div style="width:32px;height:36px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 32 36" style="width:32px;height:36px"><polygon points="16,2 30,10 30,26 16,34 2,26 2,10" fill="#1a0a00" stroke="#854F0B" stroke-width="1.2"/><polygon points="16,7 25,12 25,24 16,29 7,24 7,12" fill="none" stroke="#633806" stroke-width="0.6"/><circle cx="16" cy="18" r="5" fill="none" stroke="#EF9F27" stroke-width="1.2"/></svg>
+              </div>
+              <div style="font-size:8px;color:#854F0B">Bronze</div>
+            </div>
+            <!-- Silver — active -->
+            <div style="flex:1;text-align:center">
+              <div style="width:32px;height:36px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;animation:badgeGlow 2s ease-in-out infinite">
+                <svg viewBox="0 0 32 36" style="width:32px;height:36px"><polygon points="16,2 30,10 30,26 16,34 2,26 2,10" fill="#1a1a28" stroke="#888780" stroke-width="1.5"/><polygon points="16,7 25,12 25,24 16,29 7,24 7,12" fill="none" stroke="#5F5E5A" stroke-width="0.6"/><path d="M10 18 L14 22 L22 13" fill="none" stroke="#B4B2A9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div style="font-size:8px;color:#888780;font-weight:500">Silver ←</div>
+            </div>
+            <!-- Gold -->
+            <div style="flex:1;text-align:center;opacity:0.5">
+              <div style="width:32px;height:36px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center">
+                <svg viewBox="0 0 32 36" style="width:32px;height:36px"><polygon points="16,2 30,10 30,26 16,34 2,26 2,10" fill="#120900" stroke="#BA7517" stroke-width="1.5"/><polygon points="16,6 27,12 27,24 16,30 5,24 5,12" fill="none" stroke="#854F0B" stroke-width="0.6"/><polygon points="16,10 23,14 23,22 16,26 9,22 9,14" fill="none" stroke="#633806" stroke-width="0.5"/><path d="M11 18 L14 21 L22 13" fill="none" stroke="#EF9F27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div style="font-size:8px;color:#854F0B">Gold</div>
+            </div>
+          </div>
+          <div style="font-size:9px;color:#1e1c3a;margin-top:8px;text-align:center;font-style:italic">"The badge confirms effort. It does not measure it."</div>
+        </div>
+        <div style="height:14px"></div>
+      </div></div>
+    </div>
+
+    <!-- S3: TRUST BADGE DETAIL SCREEN -->
+    <div class="scr" id="s3">
+      <div class="abg"><svg style="width:100%;height:100%;opacity:0.4" viewBox="0 0 375 700" preserveAspectRatio="xMidYMid slice"><rect width="375" height="700" fill="#07070f"/><circle cx="187" cy="350" r="240" fill="none" stroke="#0f0e22" stroke-width="0.5" style="animation:bgPulse 7s ease-in-out infinite"/><line x1="187" y1="0" x2="187" y2="700" stroke="#0a0918" stroke-width="0.2"/><line x1="0" y1="350" x2="375" y2="350" stroke="#0a0918" stroke-width="0.2"/></svg></div>
+      <div class="sl"></div><div class="cb tl"></div><div class="cb tr"></div><div class="cb bl"></div><div class="cb br"></div>
+      <div class="sc"><div class="pd">
+        <div style="font-size:11px;color:#2a2050;margin-bottom:14px;cursor:pointer">← Profile</div>
+        <div class="stag">// Trust badge detail</div>
+        <!-- big badge display -->
+        <div style="background:#0d0c1a;border:0.5px solid #888780;border-radius:12px;padding:20px 16px;margin-bottom:14px;text-align:center;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:1px;background:#888780;opacity:0.4"></div>
+          <svg viewBox="0 0 72 82" style="width:72px;height:82px;margin:0 auto 12px;animation:badgeGlow 2s ease-in-out infinite">
+            <polygon points="36,2 68,20 68,62 36,80 4,62 4,20" fill="#1a1a28" stroke="#888780" stroke-width="2"/>
+            <polygon points="36,8 60,22 60,58 36,72 12,58 12,22" fill="none" stroke="#5F5E5A" stroke-width="1"/>
+            <path d="M22 41 L30 50 L52 30" fill="none" stroke="#D3D1C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div style="font-size:20px;font-weight:500;color:#B4B2A9;margin-bottom:4px">Silver Trust</div>
+          <div style="font-size:10px;color:#5F5E5A;line-height:1.6">Motion sensors + GPS active. Rep patterns and cardio sessions are partially verifiable by the system.</div>
+        </div>
+        <!-- permissions active -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:10px">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Active permissions</div>
+          <div class="prow">
+            <div style="width:26px;height:26px;border-radius:4px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#7F77DD" stroke-width="1.2"/><path d="M7 4 L7 7 L9 9" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div style="flex:1;margin-left:2px"><div style="font-size:11px;color:#AFA9EC">Motion sensors</div><div style="font-size:9px;color:#1D9E75;margin-top:1px">Rep patterns tracked during sets</div></div>
+            <div style="font-size:9px;color:#1D9E75;font-family:monospace">Active</div>
+          </div>
+          <div class="prow" style="border-bottom:none">
+            <div style="width:26px;height:26px;border-radius:4px;background:#0f0d22;border:0.5px solid #534AB7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="3" stroke="#7F77DD" stroke-width="1.2"/><circle cx="7" cy="7" r="5.5" stroke="#7F77DD" stroke-width="1.2" stroke-dasharray="2 2"/></svg></div>
+            <div style="flex:1;margin-left:2px"><div style="font-size:11px;color:#AFA9EC">GPS location</div><div style="font-size:9px;color:#1D9E75;margin-top:1px">Cardio sessions GPS-verified</div></div>
+            <div style="font-size:9px;color:#1D9E75;font-family:monospace">Active</div>
+          </div>
+        </div>
+        <!-- upgrade to gold -->
+        <div style="background:#120900;border:0.5px solid #BA7517;border-radius:8px;padding:10px 12px;margin-bottom:10px">
+          <div style="font-size:9px;color:#BA7517;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px">Upgrade to Gold</div>
+          <div class="prow" style="border-color:#1a1200">
+            <div style="width:26px;height:26px;border-radius:4px;background:#1a0900;border:0.5px solid #2a1800;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="2" y="5" width="10" height="7" rx="1.5" stroke="#EF9F27" stroke-width="1.2"/><path d="M4 5 V3.5 A3 3 0 0 1 10 3.5 V5" stroke="#EF9F27" stroke-width="1.2"/></svg></div>
+            <div style="flex:1;margin-left:2px"><div style="font-size:11px;color:#EF9F27">Connect a smartwatch</div><div style="font-size:9px;color:#2a1800;margin-top:1px">Required for Rank S and above</div></div>
+            <div style="font-size:9px;color:#BA7517">Connect →</div>
+          </div>
+        </div>
+        <!-- rank requirements table -->
+        <div style="background:#0d0c1a;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Badge requirements by rank</div>
+          <div style="display:flex;flex-direction:column;gap:0">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid #0f0e1e"><span style="font-size:10px;color:#AFA9EC">E, D, C</span><span style="font-size:9px;color:#1e1c3a">No requirement</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid #0f0e1e"><span style="font-size:10px;color:#AFA9EC">B → A exam</span><span style="font-size:10px;color:#888780;font-weight:500">Silver required</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid #0f0e1e"><span style="font-size:10px;color:#AFA9EC">A → S exam</span><span style="font-size:10px;color:#888780;font-weight:500">Silver maintained</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid #0f0e1e"><span style="font-size:10px;color:#AFA9EC">S → SS exam</span><span style="font-size:10px;color:#BA7517;font-weight:500">Gold required</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span style="font-size:10px;color:#AFA9EC">SSS → ??? Monarch</span><span style="font-size:10px;color:#BA7517;font-weight:500">Gold — full tenure</span></div>
+          </div>
+        </div>
+        <div style="background:#0a0a18;border:0.5px solid #1a1838;border-radius:6px;padding:8px 12px;margin-bottom:14px">
+          <div style="font-size:9px;color:#1e1c3a;line-height:1.6;font-style:italic">"No badge does not mean cheater. It means the system has no data either way. The system never accuses. It only confirms."</div>
+        </div>
+        <div style="height:12px"></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div style="width:100%;max-width:400px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+    <strong style="color:var(--color-text-primary);font-weight:500">Trust Badge — 3 screens:</strong> Rank exam locked by insufficient trust (clear explanation, shows what's missing, CTA to enable), Profile card with Silver badge as hexagon sigil beside the rank sigil plus all 4 badge tier variants shown at bottom, Trust Badge detail screen with active permissions, Gold upgrade path, and the full rank-requirement table.
+  </div>
+</div>
+
+<script>
+const screens=[
+  {id:'s1',name:'Trust exam gate'},
+  {id:'s2',name:'Profile card with badge'},
+  {id:'s3',name:'Trust badge detail'},
+];
+let cur=0;
+const dotsEl=document.getElementById('dots');
+screens.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' on':'');d.id='d'+i;d.onclick=()=>jump(i);dotsEl.appendChild(d);});
+function jump(i){document.getElementById(screens[cur].id).classList.remove('on');document.getElementById('d'+cur).classList.remove('on');cur=i;document.getElementById(screens[cur].id).classList.add('on');document.getElementById('d'+cur).classList.add('on');document.getElementById('slbl').textContent=cur+1;document.getElementById('sname').textContent=screens[cur].name;document.getElementById('pb').disabled=cur===0;document.getElementById('nb').disabled=cur===screens.length-1;}
+function go(d){jump(Math.max(0,Math.min(screens.length-1,cur+d)));}
+</script>

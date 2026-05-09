@@ -1,0 +1,8 @@
+Personalization based on training style / equipped skills — this is a genuinely 
+great long-term idea. The concept is: if you main the Strength path, your dashboard 
+color shifts toward coral/red. Stamina main → teal. Speed main → amber.
+Skills path → purple. It's subtle but it means two Rank B hunters look different from 
+each other based on how they actually train.
+This is a strong retention hook and worth designing for properly. I'd put it on 
+the roadmap as a post-MVP feature — it requires the skill system to be fully 
+built first so the dashboard knows what to read from.

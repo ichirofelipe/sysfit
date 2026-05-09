@@ -1,0 +1,25 @@
+/* ── TrustBadge — tier-based trust badge (None / Bronze / Silver / Gold) ── */
+
+.root {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.svg {
+  display: block;
+}
+
+.full {
+  width: 160px;
+  height: 180px;
+}
+
+.medium {
+  width: 64px;
+  height: 72px;
+}
+
+.mini {
+  width: 28px;
+  height: 32px;
+}

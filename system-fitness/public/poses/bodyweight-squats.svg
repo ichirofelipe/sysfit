@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <rect width="200" height="160" fill="#07070F"/>
+  <ellipse cx="100" cy="148" rx="50" ry="8" fill="#2244AA" opacity="0.2"/>
+  <!-- Squat position: hips low, knees bent, arms forward -->
+  <!-- Head -->
+  <circle cx="100" cy="30" r="11" fill="#1A2A5E" stroke="#3A5ACC" strokeWidth="1.2"/>
+  <!-- Torso —slightly forward lean -->
+  <line x1="100" y1="41" x2="96" y2="80" stroke="#3A5ACC" strokeWidth="7" strokeLinecap="round"/>
+  <!-- Arms stretched forward for balance -->
+  <line x1="98" y1="55" x2="68" y2="68" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="98" y1="55" x2="128" y2="64" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Forearms -->
+  <line x1="68" y1="68" x2="52" y2="62" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="128" y1="64" x2="144" y2="58" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <!-- Hips -->
+  <line x1="96" y1="80" x2="80" y2="82" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <line x1="96" y1="80" x2="112" y2="82" stroke="#3A5ACC" strokeWidth="6" strokeLinecap="round"/>
+  <!-- Thighs — deep squat angle -->
+  <line x1="80" y1="82" x2="62" y2="120" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="112" y1="82" x2="130" y2="120" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Shins — near vertical -->
+  <line x1="62" y1="120" x2="58" y2="148" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <line x1="130" y1="120" x2="134" y2="148" stroke="#3A5ACC" strokeWidth="5" strokeLinecap="round"/>
+  <!-- Feet -->
+  <line x1="58" y1="148" x2="44" y2="148" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <line x1="134" y1="148" x2="148" y2="148" stroke="#3A5ACC" strokeWidth="4" strokeLinecap="round"/>
+  <ellipse cx="100" cy="78" rx="68" ry="55" stroke="#2244AA" strokeWidth="0.8" opacity="0.18"/>
+</svg>

@@ -1,0 +1,754 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.shell{background:var(--color-background-secondary);border-radius:16px;padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:680px}
+.nav-info{font-size:12px;color:var(--color-text-secondary)}
+.nav-btns{display:flex;gap:8px}
+.nbtn{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.nbtn:hover{background:var(--color-background-secondary)}
+.nbtn:disabled{opacity:0.3;cursor:not-allowed}
+
+.rank-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.rtab{padding:6px 14px;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer;border:0.5px solid transparent;letter-spacing:0.06em;font-family:var(--font-sans);transition:all 0.2s}
+
+.phone{width:100%;max-width:390px;border-radius:36px;border:2px solid #1a1a2e;overflow:hidden;display:flex;flex-direction:column;min-height:720px;position:relative;transition:border-color 0.4s}
+.sbar{padding:14px 24px 8px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;position:relative;z-index:10}
+.sbar-time{font-size:13px;font-weight:500}
+.sbar-r{display:flex;gap:5px;align-items:center}
+.batt{width:20px;height:10px;border:1.5px solid;border-radius:2px;display:flex;align-items:center;padding:1.5px;position:relative}
+.batt::after{content:'';width:2px;height:5px;border-radius:0 1px 1px 0;position:absolute;right:-4px;top:50%;transform:translateY(-50%)}
+.batt-fill{width:65%;height:100%;border-radius:1px}
+
+.scr{display:none;flex-direction:column;flex:1;position:relative}
+.scr.on{display:flex}
+
+/* corner brackets */
+.cb{position:absolute;width:14px;height:14px;pointer-events:none}
+.cb.tl{top:14px;left:14px;border-top:1.5px solid;border-left:1.5px solid}
+.cb.tr{top:14px;right:14px;border-top:1.5px solid;border-right:1.5px solid}
+.cb.bl{bottom:60px;left:14px;border-bottom:1.5px solid;border-left:1.5px solid}
+.cb.br{bottom:60px;right:14px;border-bottom:1.5px solid;border-right:1.5px solid}
+
+/* shared scan-lines overlay */
+.sl{position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,0.012) 3px,rgba(255,255,255,0.012) 4px)}
+
+/* bottom nav */
+.bnav{height:58px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;position:relative;z-index:10;flex-shrink:0;border-top:0.5px solid}
+.bni{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 16px;cursor:pointer}
+.bni svg{width:18px;height:18px}
+.bni span{font-size:9px;letter-spacing:0.06em;text-transform:uppercase}
+
+/* content scroll area */
+.content{flex:1;overflow:hidden;padding:0 0 8px;position:relative;z-index:2}
+
+/* ── RANK E ── muted, sparse, basic */
+.re{background:#09090f}
+.re .sbar{background:#09090f}
+.re .sbar-time,.re .bni span{color:#333}
+.re .bnav{background:#09090f;border-color:#111}
+.re .bni svg{stroke:#2a2a3a}
+.re .bni.active svg{stroke:#534AB7}
+.re .bni.active span{color:#534AB7}
+.re .batt{border-color:rgba(255,255,255,0.2)}
+.re .batt::after{background:rgba(255,255,255,0.2)}
+.re .batt-fill{background:rgba(255,255,255,0.3)}
+.phone.re{border-color:#1a1a2e}
+
+.re-hero{padding:20px 20px 0;display:flex;align-items:center;gap:12px}
+.re-rank-badge{width:44px;height:44px;border-radius:8px;border:0.5px solid #1e1e34;background:#0d0d1a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.re-rank-letter{font-size:20px;font-weight:500;color:#3a3a60}
+.re-name{font-size:15px;font-weight:500;color:#555}
+.re-title{font-size:10px;color:#1e1e34;text-transform:uppercase;letter-spacing:0.08em;margin-top:2px}
+.re-xp-bar{margin:16px 20px 0}
+.re-xp-label{display:flex;justify-content:space-between;font-size:10px;color:#222;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em}
+.re-xp-track{height:3px;background:#111;border-radius:2px;overflow:hidden}
+.re-xp-fill{height:100%;background:#2a2a4a;border-radius:2px}
+.re-fatigue{margin:12px 20px 0;background:#0c0c12;border-radius:6px;border:0.5px solid #111;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.re-fat-dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;flex-shrink:0}
+.re-fat-text{font-size:11px;color:#1a3a28}
+.re-missions{margin:14px 20px 0}
+.re-missions-label{font-size:10px;color:#1e1e2e;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
+.re-mcard{background:#0c0c14;border-radius:6px;border:0.5px solid #111;padding:12px;margin-bottom:7px}
+.re-mcard-tag{font-size:9px;color:#1e1e34;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px}
+.re-mcard-name{font-size:13px;color:#333;font-weight:500;margin-bottom:8px}
+.re-mcard-prog{height:2px;background:#111;border-radius:1px;overflow:hidden;margin-bottom:4px}
+.re-mcard-fill{height:100%;border-radius:1px;background:#2a2a50}
+.re-mcard-foot{display:flex;justify-content:space-between;font-size:10px;color:#1e1e2e}
+.re-streak{margin:14px 20px 0;display:flex;gap:6px;align-items:center}
+.re-streak-num{font-size:22px;font-weight:500;color:#2a2a40}
+.re-streak-lbl{font-size:10px;color:#1a1a28;text-transform:uppercase;letter-spacing:0.08em}
+
+/* ── RANK D ── warmer, slightly more alive */
+.rd{background:#080c08}
+.phone.rd{border-color:#0a1a0a}
+.rd .sbar{background:#080c08}
+.rd .sbar-time,.rd .bni span{color:#2a3a2a}
+.rd .bnav{background:#080c08;border-color:#0a140a}
+.rd .bni svg{stroke:#1a2a1a}
+.rd .bni.active svg{stroke:#1D9E75}
+.rd .bni.active span{color:#1D9E75}
+.rd .batt{border-color:rgba(29,158,117,0.3)}
+.rd .batt::after{background:rgba(29,158,117,0.3)}
+.rd .batt-fill{background:rgba(29,158,117,0.4)}
+
+/* ── RANK C ── blue, system feel emerging */
+.rc{background:#07080f}
+.phone.rc{border-color:#0a0e20}
+.rc .sbar{background:#07080f}
+.rc .sbar-time,.rc .bni span{color:#2a2a50}
+.rc .bnav{background:#07080f;border-color:#0d0f20}
+.rc .bni svg{stroke:#1a1a38}
+.rc .bni.active svg{stroke:#378ADD}
+.rc .bni.active span{color:#378ADD}
+.rc .batt{border-color:rgba(55,138,221,0.3)}
+.rc .batt::after{background:rgba(55,138,221,0.3)}
+.rc .batt-fill{background:rgba(55,138,221,0.4)}
+
+/* ── RANK B ── purple, cinematic UI starts */
+.rb{background:#070710}
+.phone.rb{border-color:#1a1040}
+.rb .sbar{background:#070710}
+.rb .sbar-time,.rb .bni span{color:#3a3060}
+.rb .bnav{background:#070710;border-color:#120e28}
+.rb .bni svg{stroke:#2a2050}
+.rb .bni.active svg{stroke:#7F77DD}
+.rb .bni.active span{color:#7F77DD}
+.rb .batt{border-color:rgba(127,119,221,0.4)}
+.rb .batt::after{background:rgba(127,119,221,0.4)}
+.rb .batt-fill{background:rgba(127,119,221,0.5)}
+
+/* ── RANK A ── amber gold, apex hunter */
+.ra{background:#0a0800}
+.phone.ra{border-color:#2a1800}
+.ra .sbar{background:#0a0800}
+.ra .sbar-time,.ra .bni span{color:#3a2a00}
+.ra .bnav{background:#0a0800;border-color:#1a1200}
+.ra .bni svg{stroke:#2a1a00}
+.ra .bni.active svg{stroke:#EF9F27}
+.ra .bni.active span{color:#EF9F27}
+.ra .batt{border-color:rgba(239,159,39,0.4)}
+.ra .batt::after{background:rgba(239,159,39,0.4)}
+.ra .batt-fill{background:rgba(239,159,39,0.5)}
+
+/* ── RANK S ── full cinematic monarch */
+.rs{background:#080608}
+.phone.rs{border-color:#2a0a30}
+.rs .sbar{background:#080608}
+.rs .sbar-time,.rs .bni span{color:#3a1a40}
+.rs .bnav{background:#080608;border-color:#1a0820}
+.rs .bni svg{stroke:#2a1030}
+.rs .bni.active svg{stroke:#D4537E}
+.rs .bni.active span{color:#D4537E}
+.rs .batt{border-color:rgba(212,83,126,0.4)}
+.rs .batt::after{background:rgba(212,83,126,0.4)}
+.rs .batt-fill{background:rgba(212,83,126,0.5)}
+
+/* note card */
+.note{width:100%;max-width:680px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:12px 16px;font-size:12px;color:var(--color-text-secondary);line-height:1.6}
+.note strong{color:var(--color-text-primary);font-weight:500}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">System Fitness dashboard — 6 rank-based UI variants from E to S showing progressive visual evolution</h2>
+
+<div class="shell">
+  <div class="nav">
+    <div class="nav-info">Dashboard — <span id="rank-label" style="font-weight:500;color:#7F77DD">Rank E · Unranked Hunter</span></div>
+    <div class="nav-btns">
+      <button class="nbtn" id="pb" onclick="go(-1)" disabled>Back</button>
+      <button class="nbtn" id="nb" onclick="go(1)">Next rank</button>
+    </div>
+  </div>
+
+  <div class="rank-tabs" id="tabs"></div>
+
+  <div class="phone re" id="phone">
+    <!-- STATUS BAR -->
+    <div class="sbar" id="sbar">
+      <span class="sbar-time" id="sbar-time">9:41</span>
+      <div class="sbar-r">
+        <svg id="sig-svg" width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="rgba(255,255,255,0.15)"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1" fill="rgba(255,255,255,0.2)"/><rect x="9" y="2" width="3" height="9" rx="1" fill="rgba(255,255,255,0.3)"/><rect x="13.5" y="0" width="2.5" height="11" rx="1" fill="rgba(255,255,255,0.4)"/></svg>
+        <div class="batt" id="batt"><div class="batt-fill" id="batt-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- ── RANK E ── -->
+    <div class="scr re on" id="s-e">
+      <div class="content">
+        <div class="re-hero">
+          <div class="re-rank-badge"><div class="re-rank-letter">E</div></div>
+          <div>
+            <div class="re-name">Kael</div>
+            <div class="re-title">Unranked Hunter</div>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:10px;color:#1a1a28;text-transform:uppercase;letter-spacing:0.06em">Level</div>
+            <div style="font-size:18px;font-weight:500;color:#2a2a40">3</div>
+          </div>
+        </div>
+        <div class="re-xp-bar">
+          <div class="re-xp-label"><span>XP to level 4</span><span>210 / 500</span></div>
+          <div class="re-xp-track"><div class="re-xp-fill" style="width:42%"></div></div>
+        </div>
+        <div class="re-fatigue">
+          <div class="re-fat-dot"></div>
+          <div style="flex:1"><div style="font-size:10px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1px">Fresh</div><div class="re-fat-text">Fatigue state · Ready to train</div></div>
+        </div>
+        <div class="re-missions">
+          <div class="re-missions-label">Active missions</div>
+          <div class="re-mcard">
+            <div class="re-mcard-tag">Weekly · Main quest</div>
+            <div class="re-mcard-name">First steps</div>
+            <div class="re-mcard-prog"><div class="re-mcard-fill" style="width:33%"></div></div>
+            <div class="re-mcard-foot"><span>1 / 3 sessions</span><span>+150 XP</span></div>
+          </div>
+          <div class="re-mcard">
+            <div class="re-mcard-tag">Daily · Side quest</div>
+            <div class="re-mcard-name">Log a session today</div>
+            <div class="re-mcard-prog"><div class="re-mcard-fill" style="width:0%"></div></div>
+            <div class="re-mcard-foot"><span>Not started</span><span>+30 XP</span></div>
+          </div>
+        </div>
+        <div class="re-streak">
+          <div>
+            <div class="re-streak-num">4</div>
+            <div class="re-streak-lbl">Day streak</div>
+          </div>
+          <div style="margin-left:12px;display:flex;gap:5px">
+            <div style="width:24px;height:24px;border-radius:4px;background:#0f0f1a;border:0.5px solid #111;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:#2a2a50"></div></div>
+            <div style="width:24px;height:24px;border-radius:4px;background:#0f0f1a;border:0.5px solid #111;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:#2a2a50"></div></div>
+            <div style="width:24px;height:24px;border-radius:4px;background:#0f0f1a;border:0.5px solid #111;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:#2a2a50"></div></div>
+            <div style="width:24px;height:24px;border-radius:4px;background:#0f0f1a;border:0.5px solid #111;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:#1e1e3a"></div></div>
+            <div style="width:24px;height:24px;border-radius:4px;background:#0a0a14;border:0.5px solid #0d0d18;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:#111"></div></div>
+            <div style="width:24px;height:24px;border-radius:4px;background:#0a0a14;border:0.5px solid #0d0d18;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:#111"></div></div>
+            <div style="width:24px;height:24px;border-radius:4px;background:#0a0a14;border:0.5px solid #0d0d18;display:flex;align-items:center;justify-content:center"><div style="width:8px;height:8px;border-radius:50%;background:#111"></div></div>
+          </div>
+        </div>
+        <div style="margin:14px 20px 0;background:#0c0c12;border-radius:6px;border:0.5px solid #111;padding:10px 12px">
+          <div style="font-size:9px;color:#1a1a28;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">Skill slots</div>
+          <div style="display:flex;gap:6px">
+            <div style="width:36px;height:36px;border-radius:6px;border:0.5px solid #1a1a2a;background:#0a0a14;display:flex;align-items:center;justify-content:center"><div style="width:16px;height:16px;border-radius:3px;border:0.5px solid #1e1e34;background:#0d0d1a"></div></div>
+            <div style="width:36px;height:36px;border-radius:6px;border:0.5px dotted #111;background:#08080f;display:flex;align-items:center;justify-content:center"><div style="font-size:14px;color:#111">+</div></div>
+            <div style="width:36px;height:36px;border-radius:6px;border:0.5px dotted #111;background:#08080f"></div>
+          </div>
+          <div style="font-size:9px;color:#111;margin-top:6px">Unlock more slots by leveling up</div>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="bni active"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span>Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span>Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span>Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span>Skills</span></div>
+      </div>
+    </div>
+
+    <!-- ── RANK D ── -->
+    <div class="scr rd" id="s-d">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0" viewBox="0 0 390 720" preserveAspectRatio="xMidYMid slice">
+        <rect width="390" height="720" fill="#080c08"/>
+        <circle cx="195" cy="200" r="280" fill="none" stroke="#0a1a0a" stroke-width="0.5"/>
+        <circle cx="195" cy="200" r="180" fill="none" stroke="#0c1e0c" stroke-width="0.5"/>
+        <line x1="0" y1="200" x2="390" y2="200" stroke="#091209" stroke-width="0.3"/>
+      </svg>
+      <div class="sl"></div>
+      <div class="content" style="z-index:2">
+        <div style="padding:16px 20px 0;display:flex;align-items:center;gap:12px">
+          <div style="width:48px;height:48px;border-radius:8px;border:0.5px solid #1a3a1a;background:#0a1a0a;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <span style="font-size:22px;font-weight:500;color:#1D9E75">D</span>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:500;color:#5DCAA5">Kael</div>
+            <div style="font-size:10px;color:#0f3a22;text-transform:uppercase;letter-spacing:0.08em">Initiate · Level 12</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <div style="text-align:center;background:#070f07;border:0.5px solid #0a1a0a;border-radius:6px;padding:6px 10px">
+              <div style="font-size:16px;font-weight:500;color:#1D9E75">14</div>
+              <div style="font-size:9px;color:#0a2010;text-transform:uppercase;letter-spacing:0.04em">Streak</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin:12px 20px 0;background:#070f07;border-radius:6px;border:0.5px solid #0a1a0a;padding:8px 12px">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#0a2010;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.06em"><span>XP to level 13</span><span>840 / 1200</span></div>
+          <div style="height:3px;background:#060d06;border-radius:2px;overflow:hidden"><div style="width:70%;height:100%;background:#1D9E75;border-radius:2px"></div></div>
+        </div>
+        <div style="margin:10px 20px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px">
+          <div style="background:#070f07;border:0.5px solid #0a1a0a;border-radius:6px;padding:10px 8px;text-align:center">
+            <div style="font-size:18px;font-weight:500;color:#5DCAA5">42</div>
+            <div style="font-size:9px;color:#0a2010;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">Strength</div>
+          </div>
+          <div style="background:#070f07;border:0.5px solid #0a1a0a;border-radius:6px;padding:10px 8px;text-align:center">
+            <div style="font-size:18px;font-weight:500;color:#5DCAA5">35</div>
+            <div style="font-size:9px;color:#0a2010;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">Speed</div>
+          </div>
+          <div style="background:#070f07;border:0.5px solid #0a1a0a;border-radius:6px;padding:10px 8px;text-align:center">
+            <div style="font-size:18px;font-weight:500;color:#5DCAA5">51</div>
+            <div style="font-size:9px;color:#0a2010;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">Stamina</div>
+          </div>
+        </div>
+        <div style="margin:10px 20px 0;display:flex;gap:8px;align-items:center;background:#070f07;border:0.5px solid #0c2010;border-radius:6px;padding:10px 12px">
+          <div style="width:7px;height:7px;border-radius:50%;background:#1D9E75;flex-shrink:0"></div>
+          <div style="flex:1"><div style="font-size:10px;color:#1D9E75;text-transform:uppercase;letter-spacing:0.06em">Fresh</div><div style="font-size:10px;color:#0a2010;margin-top:1px">Full XP gain active · Ready to train</div></div>
+        </div>
+        <div style="margin:12px 20px 0">
+          <div style="font-size:9px;color:#0a2010;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Active missions</div>
+          <div style="background:#070f07;border-radius:6px;border:0.5px solid #0a1a0a;border-left:2px solid #1D9E75;padding:12px;margin-bottom:7px">
+            <div style="font-size:9px;color:#0f3a22;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Weekly · Main quest</div>
+            <div style="font-size:13px;color:#5DCAA5;font-weight:500;margin-bottom:8px">Endurance week</div>
+            <div style="height:2px;background:#060d06;border-radius:1px;overflow:hidden;margin-bottom:4px"><div style="width:60%;height:100%;background:#1D9E75;border-radius:1px"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#0a2010"><span>6 / 10 km</span><span>+200 XP</span></div>
+          </div>
+          <div style="background:#070f07;border-radius:6px;border:0.5px solid #0a1a0a;border-left:2px solid #0f3a22;padding:12px">
+            <div style="font-size:9px;color:#0a2010;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Skill · First unlock</div>
+            <div style="font-size:12px;color:#1D9E75;margin-bottom:4px">Iron Body is available</div>
+            <div style="font-size:10px;color:#0a1a0a">Visit skill tree to equip →</div>
+          </div>
+        </div>
+      </div>
+      <div class="bnav rd" style="z-index:2">
+        <div class="bni active rd"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span>Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span>Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span>Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span>Skills</span></div>
+      </div>
+    </div>
+
+    <!-- ── RANK C ── -->
+    <div class="scr rc" id="s-c">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0" viewBox="0 0 390 720" preserveAspectRatio="xMidYMid slice">
+        <rect width="390" height="720" fill="#07080f"/>
+        <polygon points="195,0 390,360 195,720 0,360" fill="none" stroke="#0a0e1e" stroke-width="0.5"/>
+        <circle cx="195" cy="180" r="200" fill="none" stroke="#0a0c1e" stroke-width="0.5"/>
+        <line x1="0" y1="180" x2="390" y2="180" stroke="#090b18" stroke-width="0.3"/>
+        <line x1="195" y1="0" x2="195" y2="720" stroke="#090b18" stroke-width="0.3"/>
+      </svg>
+      <div class="sl"></div>
+      <div class="cb tl" style="border-color:#0d1228"></div>
+      <div class="cb tr" style="border-color:#0d1228"></div>
+      <div class="cb bl" style="border-color:#0d1228"></div>
+      <div class="cb br" style="border-color:#0d1228"></div>
+      <div class="content" style="z-index:2">
+        <div style="padding:14px 20px 0">
+          <div style="font-size:9px;color:#185FA5;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:10px;font-family:monospace">// HUNTER_ID: KAEL // RANK_C</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:52px;height:52px;border-radius:8px;border:1px solid #185FA5;background:#070a15;display:flex;align-items:center;justify-content:center;position:relative">
+              <span style="font-size:24px;font-weight:500;color:#378ADD">C</span>
+              <div style="position:absolute;top:-1px;left:-1px;width:8px;height:8px;border-top:1px solid #378ADD;border-left:1px solid #378ADD;border-radius:1px"></div>
+              <div style="position:absolute;bottom:-1px;right:-1px;width:8px;height:8px;border-bottom:1px solid #378ADD;border-right:1px solid #378ADD;border-radius:1px"></div>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:500;color:#85B7EB">Kael</div>
+              <div style="font-size:10px;color:#0c2a4a;text-transform:uppercase;letter-spacing:0.08em">Hunter · Level 24</div>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+              <div style="font-size:9px;color:#0c2a4a;text-transform:uppercase;letter-spacing:0.06em">Title</div>
+              <div style="font-size:11px;color:#378ADD;font-weight:500">Tenacious</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:12px">
+            <div style="background:#070a15;border:0.5px solid #0d1228;border-radius:6px;padding:8px 6px;text-align:center">
+              <div style="font-size:16px;font-weight:500;color:#378ADD">58</div>
+              <div style="font-size:8px;color:#0c1e38;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">Str</div>
+            </div>
+            <div style="background:#070a15;border:0.5px solid #0d1228;border-radius:6px;padding:8px 6px;text-align:center">
+              <div style="font-size:16px;font-weight:500;color:#378ADD">49</div>
+              <div style="font-size:8px;color:#0c1e38;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">Spd</div>
+            </div>
+            <div style="background:#070a15;border:0.5px solid #0d1228;border-radius:6px;padding:8px 6px;text-align:center">
+              <div style="font-size:16px;font-weight:500;color:#378ADD">63</div>
+              <div style="font-size:8px;color:#0c1e38;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">Sta</div>
+            </div>
+            <div style="background:#070a15;border:0.5px solid #0d1228;border-radius:6px;padding:8px 6px;text-align:center">
+              <div style="font-size:16px;font-weight:500;color:#378ADD">41</div>
+              <div style="font-size:8px;color:#0c1e38;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px">Disc</div>
+            </div>
+          </div>
+          <div style="background:#070a15;border:0.5px solid #0a0e20;border-radius:6px;padding:10px 12px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#0c2040;margin-bottom:5px"><span style="text-transform:uppercase;letter-spacing:0.06em">XP · Level 25</span><span style="font-family:monospace">2,100 / 3,000</span></div>
+            <div style="height:3px;background:#060810;border-radius:2px;overflow:hidden"><div style="width:70%;height:100%;background:#378ADD;border-radius:2px"></div></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <div style="flex:1;background:#070a15;border:0.5px solid #0c1e30;border-radius:6px;padding:10px 12px">
+              <div style="font-size:9px;color:#185FA5;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Fatigue</div>
+              <div style="font-size:13px;font-weight:500;color:#378ADD">Active</div>
+              <div style="height:2px;background:#060810;border-radius:1px;overflow:hidden;margin-top:6px"><div style="width:35%;height:100%;background:#378ADD;border-radius:1px"></div></div>
+            </div>
+            <div style="flex:1;background:#070a15;border:0.5px solid #0c1e30;border-radius:6px;padding:10px 12px">
+              <div style="font-size:9px;color:#185FA5;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px">Streak</div>
+              <div style="font-size:13px;font-weight:500;color:#378ADD">28 days</div>
+              <div style="font-size:9px;color:#0c1e38;margin-top:4px">Personal best</div>
+            </div>
+          </div>
+          <div style="background:#070a15;border:0.5px solid #0a0e20;border-radius:6px;overflow:hidden">
+            <div style="padding:10px 12px;border-bottom:0.5px solid #0a0e20">
+              <div style="font-size:9px;color:#185FA5;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px">Missions · 2 active</div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><div style="font-size:12px;color:#85B7EB;font-weight:500">Run 10km total</div><div style="font-size:10px;color:#0c1e38;margin-top:2px">7.2 / 10 km</div></div>
+                <div style="font-size:11px;color:#185FA5;font-family:monospace">72%</div>
+              </div>
+              <div style="height:2px;background:#060810;border-radius:1px;overflow:hidden;margin-top:6px"><div style="width:72%;height:100%;background:#185FA5;border-radius:1px"></div></div>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><div style="font-size:12px;color:#85B7EB;font-weight:500">3 strength sessions</div><div style="font-size:10px;color:#0c1e38;margin-top:2px">2 / 3 this week</div></div>
+                <div style="font-size:11px;color:#185FA5;font-family:monospace">67%</div>
+              </div>
+              <div style="height:2px;background:#060810;border-radius:1px;overflow:hidden;margin-top:6px"><div style="width:67%;height:100%;background:#185FA5;border-radius:1px"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bnav rc" style="z-index:2">
+        <div class="bni active"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span>Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span>Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span>Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span>Skills</span></div>
+      </div>
+    </div>
+
+    <!-- ── RANK B ── -->
+    <div class="scr rb" id="s-b">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0" viewBox="0 0 390 720" preserveAspectRatio="xMidYMid slice">
+        <rect width="390" height="720" fill="#070710"/>
+        <polygon points="195,0 390,195 390,525 195,720 0,525 0,195" fill="none" stroke="#0f0e20" stroke-width="0.5"/>
+        <polygon points="195,60 330,195 330,525 195,660 60,525 60,195" fill="none" stroke="#121028" stroke-width="0.5"/>
+        <circle cx="195" cy="360" r="260" fill="none" stroke="#0a0918" stroke-width="0.3"/>
+        <line x1="0" y1="0" x2="390" y2="720" stroke="#09091a" stroke-width="0.3"/>
+        <line x1="390" y1="0" x2="0" y2="720" stroke="#09091a" stroke-width="0.3"/>
+      </svg>
+      <div class="sl"></div>
+      <div class="cb tl" style="border-color:#1a1040"></div>
+      <div class="cb tr" style="border-color:#1a1040"></div>
+      <div class="cb bl" style="border-color:#1a1040"></div>
+      <div class="cb br" style="border-color:#1a1040"></div>
+      <div class="content" style="z-index:2">
+        <div style="padding:14px 20px 0">
+          <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.16em;margin-bottom:12px;font-family:monospace">// SYS · RANK_B · ELITE_HUNTER</div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+            <div style="position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 56 56"><polygon points="28,2 52,16 52,40 28,54 4,40 4,16" fill="#0d0c1e" stroke="#534AB7" stroke-width="1"/><polygon points="28,10 44,19 44,37 28,46 12,37 12,19" fill="none" stroke="#1e1c3a" stroke-width="0.5"/></svg>
+              <span style="font-size:22px;font-weight:500;color:#7F77DD;position:relative;z-index:1">B</span>
+            </div>
+            <div>
+              <div style="font-size:17px;font-weight:500;color:#AFA9EC">Kael</div>
+              <div style="font-size:10px;color:#2a2050;text-transform:uppercase;letter-spacing:0.08em">Elite Hunter · Level 38</div>
+              <div style="font-size:10px;color:#534AB7;margin-top:2px;font-weight:500">Relentless</div>
+            </div>
+            <div style="margin-left:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+              <div style="background:#0d0c20;border:0.5px solid #1e1c3a;border-radius:4px;padding:4px 8px;text-align:center">
+                <div style="font-size:14px;font-weight:500;color:#7F77DD">47</div>
+                <div style="font-size:8px;color:#1e1c3a;text-transform:uppercase;letter-spacing:0.04em">Streak</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">
+            <div style="background:#0d0c20;border:0.5px solid #1a1838;border-radius:6px;padding:8px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#7F77DD">74</div><div style="font-size:8px;color:#1e1c3a;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Str</div></div>
+            <div style="background:#0d0c20;border:0.5px solid #1a1838;border-radius:6px;padding:8px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#7F77DD">62</div><div style="font-size:8px;color:#1e1c3a;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Spd</div></div>
+            <div style="background:#0d0c20;border:0.5px solid #1a1838;border-radius:6px;padding:8px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#7F77DD">79</div><div style="font-size:8px;color:#1e1c3a;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Sta</div></div>
+            <div style="background:#0d0c20;border:0.5px solid #1a1838;border-radius:6px;padding:8px 4px;text-align:center"><div style="font-size:16px;font-weight:500;color:#7F77DD">66</div><div style="font-size:8px;color:#1e1c3a;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Disc</div></div>
+          </div>
+          <div style="background:#0d0c20;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#2a2050;margin-bottom:6px"><span style="text-transform:uppercase;letter-spacing:0.06em">XP · Level 39</span><span style="font-family:monospace">5,400 / 8,000</span></div>
+            <div style="height:4px;background:#08081a;border-radius:2px;overflow:hidden;position:relative">
+              <div style="width:67%;height:100%;background:#534AB7;border-radius:2px"></div>
+              <div style="position:absolute;top:0;left:67%;width:1px;height:100%;background:#7F77DD;opacity:0.6"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <div style="flex:2;background:#0d0c20;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px">
+              <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Active skills</div>
+              <div style="display:flex;gap:6px">
+                <div style="width:32px;height:32px;border-radius:6px;border:0.5px solid #534AB7;background:#0a091a;display:flex;align-items:center;justify-content:center"><span style="font-size:10px;color:#7F77DD;font-weight:500">IB</span></div>
+                <div style="width:32px;height:32px;border-radius:6px;border:0.5px solid #534AB7;background:#0a091a;display:flex;align-items:center;justify-content:center"><span style="font-size:10px;color:#7F77DD;font-weight:500">EC</span></div>
+                <div style="width:32px;height:32px;border-radius:6px;border:0.5px solid #1e1c3a;background:#08081a;display:flex;align-items:center;justify-content:center"><span style="font-size:14px;color:#1e1c3a">+</span></div>
+              </div>
+            </div>
+            <div style="flex:1;background:#0d0c20;border:0.5px solid #1a1838;border-radius:8px;padding:10px 12px">
+              <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Fatigue</div>
+              <div style="font-size:13px;font-weight:500;color:#EF9F27">Strained</div>
+              <div style="height:2px;background:#08081a;border-radius:1px;overflow:hidden;margin-top:6px"><div style="width:72%;height:100%;background:#EF9F27;border-radius:1px"></div></div>
+            </div>
+          </div>
+          <div style="background:#0a0918;border:0.5px solid #1a1838;border-radius:8px;overflow:hidden">
+            <div style="padding:8px 12px;border-bottom:0.5px solid #12103a;display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:9px;color:#534AB7;text-transform:uppercase;letter-spacing:0.1em">Missions · 3 active</div>
+              <div style="font-size:9px;color:#2a2050;font-family:monospace">Week 2</div>
+            </div>
+            <div style="padding:10px 12px;border-bottom:0.5px solid #0f0e20">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;color:#AFA9EC;font-weight:500">Strength surge</span><span style="font-size:10px;color:#534AB7;font-family:monospace">80%</span></div>
+              <div style="height:2px;background:#08081a;border-radius:1px;overflow:hidden"><div style="width:80%;height:100%;background:#534AB7"></div></div>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;color:#AFA9EC;font-weight:500">Run 15km total</span><span style="font-size:10px;color:#534AB7;font-family:monospace">53%</span></div>
+              <div style="height:2px;background:#08081a;border-radius:1px;overflow:hidden"><div style="width:53%;height:100%;background:#534AB7"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bnav rb" style="z-index:2">
+        <div class="bni active"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span>Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span>Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span>Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span>Skills</span></div>
+      </div>
+    </div>
+
+    <!-- ── RANK A ── -->
+    <div class="scr ra" id="s-a">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0" viewBox="0 0 390 720" preserveAspectRatio="xMidYMid slice">
+        <rect width="390" height="720" fill="#0a0800"/>
+        <polygon points="195,0 390,338 195,720 0,338" fill="none" stroke="#1a1000" stroke-width="0.5"/>
+        <polygon points="195,40 350,338 195,680 40,338" fill="none" stroke="#201800" stroke-width="0.5"/>
+        <polygon points="195,80 310,338 195,640 80,338" fill="none" stroke="#281e00" stroke-width="0.5"/>
+        <circle cx="195" cy="338" r="240" fill="none" stroke="#151000" stroke-width="0.3"/>
+        <line x1="0" y1="0" x2="390" y2="720" stroke="#121000" stroke-width="0.3"/>
+        <line x1="390" y1="0" x2="0" y2="720" stroke="#121000" stroke-width="0.3"/>
+        <text x="20" y="700" font-size="8" fill="#1a1200" font-family="monospace" letter-spacing="1">HUNTER_CLASS // APEX // SYS_ACTIVE</text>
+      </svg>
+      <div class="sl"></div>
+      <div class="cb tl" style="border-color:#2a1800"></div>
+      <div class="cb tr" style="border-color:#2a1800"></div>
+      <div class="cb bl" style="border-color:#2a1800"></div>
+      <div class="cb br" style="border-color:#2a1800"></div>
+      <div class="content" style="z-index:2">
+        <div style="padding:14px 20px 0">
+          <div style="font-size:9px;color:#BA7517;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:12px;font-family:monospace">// APEX_HUNTER · RANK_A · SYS_ONLINE</div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+            <div style="position:relative;width:60px;height:60px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 60 60">
+                <polygon points="30,2 56,17 56,43 30,58 4,43 4,17" fill="#120e00" stroke="#BA7517" stroke-width="1.5"/>
+                <polygon points="30,10 48,20 48,40 30,50 12,40 12,20" fill="none" stroke="#2a1a00" stroke-width="0.5"/>
+                <line x1="30" y1="2" x2="30" y2="58" stroke="#1a1200" stroke-width="0.3"/>
+                <line x1="4" y1="30" x2="56" y2="30" stroke="#1a1200" stroke-width="0.3"/>
+              </svg>
+              <span style="font-size:24px;font-weight:500;color:#EF9F27;position:relative;z-index:1">A</span>
+            </div>
+            <div>
+              <div style="font-size:17px;font-weight:500;color:#FAC775">Kael</div>
+              <div style="font-size:10px;color:#2a1800;text-transform:uppercase;letter-spacing:0.08em">Apex Hunter · Level 52</div>
+              <div style="font-size:10px;color:#BA7517;margin-top:2px;font-weight:500">"Iron Sovereign"</div>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+              <div style="font-size:9px;color:#2a1800;text-transform:uppercase;letter-spacing:0.04em">Streak</div>
+              <div style="font-size:22px;font-weight:500;color:#EF9F27">83</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">
+            <div style="background:#120e00;border:0.5px solid #2a1800;border-radius:6px;padding:9px 4px;text-align:center">
+              <div style="font-size:18px;font-weight:500;color:#EF9F27">88</div>
+              <div style="font-size:8px;color:#2a1800;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Str</div>
+            </div>
+            <div style="background:#120e00;border:0.5px solid #2a1800;border-radius:6px;padding:9px 4px;text-align:center">
+              <div style="font-size:18px;font-weight:500;color:#EF9F27">76</div>
+              <div style="font-size:8px;color:#2a1800;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Spd</div>
+            </div>
+            <div style="background:#120e00;border:0.5px solid #2a1800;border-radius:6px;padding:9px 4px;text-align:center">
+              <div style="font-size:18px;font-weight:500;color:#EF9F27">91</div>
+              <div style="font-size:8px;color:#2a1800;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Sta</div>
+            </div>
+            <div style="background:#120e00;border:0.5px solid #2a1800;border-radius:6px;padding:9px 4px;text-align:center">
+              <div style="font-size:18px;font-weight:500;color:#EF9F27">82</div>
+              <div style="font-size:8px;color:#2a1800;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Disc</div>
+            </div>
+          </div>
+          <div style="background:#0f0b00;border:0.5px solid #2a1800;border-radius:8px;padding:10px 12px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#2a1800;margin-bottom:6px"><span style="text-transform:uppercase;letter-spacing:0.06em">XP · Level 53</span><span style="font-family:monospace">12,800 / 18,000</span></div>
+            <div style="height:4px;background:#080600;border-radius:2px;overflow:hidden">
+              <div style="width:71%;height:100%;background:#BA7517;border-radius:2px"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <div style="flex:1;background:#0f0b00;border:0.5px solid #2a1800;border-radius:8px;padding:10px 12px">
+              <div style="font-size:9px;color:#BA7517;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Skills equipped</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <div style="padding:4px 8px;border-radius:4px;border:0.5px solid #BA7517;background:#120e00;font-size:9px;color:#EF9F27;font-weight:500">Steel Body</div>
+                <div style="padding:4px 8px;border-radius:4px;border:0.5px solid #BA7517;background:#120e00;font-size:9px;color:#EF9F27;font-weight:500">2nd Wind</div>
+                <div style="padding:4px 8px;border-radius:4px;border:0.5px solid #BA7517;background:#120e00;font-size:9px;color:#EF9F27;font-weight:500">Iron Disc.</div>
+                <div style="padding:4px 8px;border-radius:4px;border:0.5px solid #2a1800;background:#0a0800;font-size:9px;color:#2a1800">+ slot</div>
+              </div>
+            </div>
+          </div>
+          <div style="background:#0f0b00;border:0.5px solid #2a1800;border-radius:8px;overflow:hidden">
+            <div style="padding:8px 12px;border-bottom:0.5px solid #1a1200;display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:9px;color:#BA7517;text-transform:uppercase;letter-spacing:0.1em">Missions</div>
+              <div style="font-size:9px;color:#2a1800;font-family:monospace">Rank A · Week 4</div>
+            </div>
+            <div style="padding:10px 12px;border-bottom:0.5px solid #120e00">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:#FAC775;font-weight:500">Apex protocol</span><span style="font-size:10px;color:#BA7517;font-family:monospace">90%</span></div>
+              <div style="font-size:10px;color:#1e1400;margin-bottom:4px">18 / 20 sessions this month</div>
+              <div style="height:3px;background:#080600;border-radius:1px;overflow:hidden"><div style="width:90%;height:100%;background:#BA7517"></div></div>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:#FAC775;font-weight:500">Iron endurance</span><span style="font-size:10px;color:#BA7517;font-family:monospace">75%</span></div>
+              <div style="height:3px;background:#080600;border-radius:1px;overflow:hidden"><div style="width:75%;height:100%;background:#BA7517"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bnav ra" style="z-index:2">
+        <div class="bni active"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span>Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span>Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span>Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span>Skills</span></div>
+      </div>
+    </div>
+
+    <!-- ── RANK S ── full monarch -->
+    <div class="scr rs" id="s-s">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0" viewBox="0 0 390 720" preserveAspectRatio="xMidYMid slice">
+        <rect width="390" height="720" fill="#080608"/>
+        <polygon points="195,0 390,195 390,525 195,720 0,525 0,195" fill="none" stroke="#1a0820" stroke-width="0.5"/>
+        <polygon points="195,50 340,195 340,525 195,670 50,525 50,195" fill="none" stroke="#20082a" stroke-width="0.5"/>
+        <polygon points="195,100 290,195 290,525 195,620 100,525 100,195" fill="none" stroke="#280a32" stroke-width="0.5"/>
+        <circle cx="195" cy="360" r="280" fill="none" stroke="#120616" stroke-width="0.3"/>
+        <circle cx="195" cy="360" r="180" fill="none" stroke="#160618" stroke-width="0.3"/>
+        <line x1="0" y1="0" x2="390" y2="720" stroke="#100610" stroke-width="0.3"/>
+        <line x1="390" y1="0" x2="0" y2="720" stroke="#100610" stroke-width="0.3"/>
+        <line x1="195" y1="0" x2="195" y2="720" stroke="#120614" stroke-width="0.2"/>
+        <line x1="0" y1="360" x2="390" y2="360" stroke="#120614" stroke-width="0.2"/>
+        <text x="20" y="700" font-size="8" fill="#1a0820" font-family="monospace" letter-spacing="1">MONARCH // RANK_S // SYSTEM_TRANSCENDED</text>
+      </svg>
+      <div style="position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(212,83,126,0.015) 3px,rgba(212,83,126,0.015) 4px)"></div>
+      <div class="cb tl" style="border-color:#3a0a40;z-index:3"></div>
+      <div class="cb tr" style="border-color:#3a0a40;z-index:3"></div>
+      <div class="cb bl" style="border-color:#3a0a40;z-index:3"></div>
+      <div class="cb br" style="border-color:#3a0a40;z-index:3"></div>
+      <div class="content" style="z-index:2">
+        <div style="padding:14px 20px 0">
+          <div style="font-size:9px;color:#D4537E;text-transform:uppercase;letter-spacing:0.2em;margin-bottom:14px;font-family:monospace">// MONARCH · RANK_S · SYSTEM_PEAK</div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+            <div style="position:relative;width:64px;height:64px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg style="position:absolute;inset:0;width:100%;height:100%;animation:spinSlow 12s linear infinite" viewBox="0 0 64 64">
+                <polygon points="32,2 60,18 60,46 32,62 4,46 4,18" fill="none" stroke="#3a0a40" stroke-width="0.5"/>
+              </svg>
+              <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 64 64">
+                <polygon points="32,6 58,21 58,43 32,58 6,43 6,21" fill="#12060f" stroke="#993556" stroke-width="1.5"/>
+                <polygon points="32,14 50,25 50,39 32,50 14,39 14,25" fill="none" stroke="#2a0828" stroke-width="0.5"/>
+              </svg>
+              <span style="font-size:26px;font-weight:500;color:#D4537E;position:relative;z-index:1">S</span>
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:500;color:#F4C0D1">Kael</div>
+              <div style="font-size:10px;color:#3a0a30;text-transform:uppercase;letter-spacing:0.08em">Monarch · Level 70</div>
+              <div style="font-size:10px;color:#D4537E;margin-top:3px;font-weight:500">"The Undying"</div>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+              <div style="font-size:9px;color:#3a0a30;text-transform:uppercase;letter-spacing:0.04em">Streak</div>
+              <div style="font-size:26px;font-weight:500;color:#D4537E;line-height:1">142</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">
+            <div style="background:#12060f;border:0.5px solid #2a0828;border-radius:6px;padding:9px 4px;text-align:center">
+              <div style="font-size:18px;font-weight:500;color:#D4537E">99</div>
+              <div style="font-size:8px;color:#2a0828;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Str</div>
+            </div>
+            <div style="background:#12060f;border:0.5px solid #2a0828;border-radius:6px;padding:9px 4px;text-align:center">
+              <div style="font-size:18px;font-weight:500;color:#D4537E">94</div>
+              <div style="font-size:8px;color:#2a0828;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Spd</div>
+            </div>
+            <div style="background:#12060f;border:0.5px solid #2a0828;border-radius:6px;padding:9px 4px;text-align:center">
+              <div style="font-size:18px;font-weight:500;color:#D4537E">100</div>
+              <div style="font-size:8px;color:#2a0828;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Sta</div>
+            </div>
+            <div style="background:#12060f;border:0.5px solid #2a0828;border-radius:6px;padding:9px 4px;text-align:center">
+              <div style="font-size:18px;font-weight:500;color:#D4537E">97</div>
+              <div style="font-size:8px;color:#2a0828;text-transform:uppercase;letter-spacing:0.03em;margin-top:2px">Disc</div>
+            </div>
+          </div>
+          <div style="background:#0e050c;border:0.5px solid #2a0828;border-radius:8px;padding:10px 12px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#3a0a30;margin-bottom:6px"><span style="text-transform:uppercase;letter-spacing:0.06em">XP · Level 71</span><span style="font-family:monospace">42,000 / 50,000</span></div>
+            <div style="height:5px;background:#080408;border-radius:3px;overflow:hidden;position:relative">
+              <div style="width:84%;height:100%;background:#993556;border-radius:3px"></div>
+              <div style="position:absolute;top:0;left:0;right:16%;bottom:0;background:rgba(212,83,126,0.15);border-radius:3px"></div>
+            </div>
+          </div>
+          <div style="background:#0e050c;border:0.5px solid #2a0828;border-radius:8px;padding:10px 12px;margin-bottom:10px">
+            <div style="font-size:9px;color:#D4537E;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Skills · Monarch loadout</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div style="padding:5px 10px;border-radius:4px;border:0.5px solid #993556;background:#12060f;font-size:9px;color:#D4537E;font-weight:500">Titan Body</div>
+              <div style="padding:5px 10px;border-radius:4px;border:0.5px solid #993556;background:#12060f;font-size:9px;color:#D4537E;font-weight:500">Iron Lungs</div>
+              <div style="padding:5px 10px;border-radius:4px;border:0.5px solid #993556;background:#12060f;font-size:9px;color:#D4537E;font-weight:500">Ghost Step</div>
+              <div style="padding:5px 10px;border-radius:4px;border:0.5px solid #993556;background:#12060f;font-size:9px;color:#D4537E;font-weight:500">Unbroken Will</div>
+              <div style="padding:5px 10px;border-radius:4px;border:0.5px solid #993556;background:#12060f;font-size:9px;color:#ED93B1;font-weight:500">The Undying ★</div>
+            </div>
+          </div>
+          <div style="background:#0e050c;border:0.5px solid #2a0828;border-radius:8px;overflow:hidden">
+            <div style="padding:8px 12px;border-bottom:0.5px solid #1a0820;display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:9px;color:#D4537E;text-transform:uppercase;letter-spacing:0.1em">Monarch missions</div>
+              <div style="background:#1a0820;border:0.5px solid #993556;border-radius:3px;padding:2px 7px;font-size:9px;color:#D4537E;font-family:monospace">S-Class</div>
+            </div>
+            <div style="padding:10px 12px;border-bottom:0.5px solid #120610">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:#F4C0D1;font-weight:500">Transcendence protocol</span><span style="font-size:10px;color:#D4537E;font-family:monospace">95%</span></div>
+              <div style="font-size:10px;color:#2a0828;margin-bottom:5px">Complete 50 sessions this month · 47 / 50</div>
+              <div style="height:3px;background:#080408;border-radius:1px;overflow:hidden"><div style="width:95%;height:100%;background:#D4537E;border-radius:1px"></div></div>
+            </div>
+            <div style="padding:10px 12px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="flex:1"><div style="font-size:12px;color:#F4C0D1;font-weight:500;margin-bottom:2px">Hidden condition active</div><div style="font-size:10px;color:#2a0828">Something is awakening...</div></div>
+                <div style="width:7px;height:7px;border-radius:50%;background:#D4537E;animation:pulse 1.5s ease-in-out infinite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bnav rs" style="z-index:2">
+        <div class="bni active"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1" stroke-width="1.2"/></svg><span>Home</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="14" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="8" width="10" height="2" rx="1" stroke-width="1.2"/><rect x="2" y="12" width="12" height="2" rx="1" stroke-width="1.2"/></svg><span>Missions</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3.5" stroke-width="1.2"/><path d="M2 16c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke-width="1.2"/></svg><span>Profile</span></div>
+        <div class="bni"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2l1.8 5.4H17l-4.9 3.6 1.8 5.4L9 13l-4.9 3.4 1.8-5.4L1 7.4h6.2z" stroke-width="1.2"/></svg><span>Skills</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Rank E</strong> — Flat, near-black, muted purple. Minimal geometry. The UI feels like a blank slate waiting to be earned. <strong>Rank D</strong> — Teal tint emerges, circular geometry suggests growth. Stats become visible. <strong>Rank C</strong> — Blue system aesthetic, corner brackets appear, monospace IDs introduced. <strong>Rank B</strong> — Purple hex sigil badge, full geometric background, skills panel appears, cinematic XP bar. <strong>Rank A</strong> — Amber gold, triple diamond polygon layers, named title displayed, skill tags replace slots. <strong>Rank S</strong> — Pink-crimson monarch theme, rotating outer ring, full skill loadout, "hidden condition active" pulse — the UI feels alive.
+  </div>
+</div>
+
+<style>
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+</style>
+
+<script>
+const ranks=[
+  {id:'s-e',cls:'re',label:'Rank E · Unranked Hunter',tab:'E',tc:'#3a3a60',bc:'#09090f'},
+  {id:'s-d',cls:'rd',label:'Rank D · Initiate',tab:'D',tc:'#1D9E75',bc:'#080c08'},
+  {id:'s-c',cls:'rc',label:'Rank C · Hunter',tab:'C',tc:'#378ADD',bc:'#07080f'},
+  {id:'s-b',cls:'rb',label:'Rank B · Elite Hunter',tab:'B',tc:'#7F77DD',bc:'#070710'},
+  {id:'s-a',cls:'ra',label:'Rank A · Apex Hunter',tab:'A',tc:'#EF9F27',bc:'#0a0800'},
+  {id:'s-s',cls:'rs',label:'Rank S · Monarch',tab:'S',tc:'#D4537E',bc:'#080608'},
+];
+let cur=0;
+const phone=document.getElementById('phone');
+const tabs=document.getElementById('tabs');
+ranks.forEach((r,i)=>{
+  const t=document.createElement('button');
+  t.className='rtab';
+  t.textContent=r.tab;
+  t.id='tab-'+i;
+  t.style.color=i===0?r.tc:'#333';
+  t.style.borderColor=i===0?r.tc+'40':'transparent';
+  t.style.background=i===0?r.bc:'transparent';
+  t.onclick=()=>jump(i);
+  tabs.appendChild(t);
+});
+function jump(i){
+  document.getElementById(ranks[cur].id).classList.remove('on');
+  document.getElementById('tab-'+cur).style.color='#333';
+  document.getElementById('tab-'+cur).style.borderColor='transparent';
+  document.getElementById('tab-'+cur).style.background='transparent';
+  cur=i;
+  const r=ranks[cur];
+  document.getElementById(r.id).classList.add('on');
+  phone.className='phone '+r.cls;
+  document.getElementById('rank-label').textContent=r.label;
+  document.getElementById('rank-label').style.color=r.tc;
+  document.getElementById('tab-'+cur).style.color=r.tc;
+  document.getElementById('tab-'+cur).style.borderColor=r.tc+'50';
+  document.getElementById('tab-'+cur).style.background=r.bc;
+  document.getElementById('pb').disabled=cur===0;
+  document.getElementById('nb').disabled=cur===ranks.length-1;
+}
+function go(d){jump(Math.max(0,Math.min(ranks.length-1,cur+d)));}
+</script>

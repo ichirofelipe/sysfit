@@ -1,0 +1,62 @@
+.btn {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  border: 1px solid transparent;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+  transition: opacity var(--transition-fast), background 0.18s, color 0.18s;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  border-radius: 0;
+}
+
+.btn:active {
+  opacity: 0.85;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--color-accent);
+  color: var(--color-bg0);
+  text-shadow: 0 0 10px rgba(0, 184, 255, 0.4);
+  box-shadow: 0 0 24px rgba(0, 184, 255, 0.25);
+}
+
+.primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.18);
+  transform: skewX(-20deg);
+  animation: shimmer 3s infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0% { left: -60%; }
+  100% { left: 160%; }
+}
+
+.ghost {
+  background: transparent;
+  border-color: rgba(0, 184, 255, 0.35);
+  color: var(--color-accent);
+}
+
+.ghost:hover {
+  border-color: var(--color-accent);
+  background: rgba(0, 184, 255, 0.08);
+  color: var(--color-text-0);
+}

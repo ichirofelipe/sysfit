@@ -1,0 +1,12 @@
+.tl, .tr, .bl, .br {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.tl { top: 12px; left: 12px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.tr { top: 12px; right: 12px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.bl { bottom: 12px; left: 12px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.br { bottom: 12px; right: 12px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
