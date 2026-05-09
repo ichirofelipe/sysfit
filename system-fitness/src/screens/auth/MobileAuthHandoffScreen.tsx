@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { buildAppAuthUrl, getSafeAuthNextPath } from '../../lib/authRedirects';
 
 function getSafeTargetPath(value: string | null): string {
@@ -9,11 +9,20 @@ function getSafeTargetPath(value: string | null): string {
   return '/auth/callback';
 }
 
+function buildAndroidIntentUrl(appUrl: string): string {
+  try {
+    const parsed = new URL(appUrl);
+    const scheme = parsed.protocol.replace(':', '');
+    return `intent://${parsed.host}${parsed.pathname}${parsed.search}#Intent;scheme=${scheme};package=com.sysfit.app;end`;
+  } catch {
+    return appUrl;
+  }
+}
+
 export function MobileAuthHandoffScreen() {
   const location = useLocation();
-  const navigate = useNavigate();
 
-  const { appUrl, fallbackUrl } = useMemo(() => {
+  const { appUrl, intentUrl } = useMemo(() => {
     const params = new URLSearchParams(location.search);
     const target = getSafeTargetPath(params.get('target'));
     const next = getSafeAuthNextPath(params.get('next'));
@@ -26,21 +35,16 @@ export function MobileAuthHandoffScreen() {
     }
 
     const search = params.toString() ? `?${params.toString()}` : '';
+    const nextAppUrl = buildAppAuthUrl(target, search, location.hash);
     return {
-      appUrl: buildAppAuthUrl(target, search, location.hash),
-      fallbackUrl: `${target}${search}${location.hash}`,
+      appUrl: nextAppUrl,
+      intentUrl: buildAndroidIntentUrl(nextAppUrl),
     };
   }, [location.hash, location.search]);
 
   useEffect(() => {
-    window.location.replace(appUrl);
-
-    const fallbackTimer = window.setTimeout(() => {
-      navigate(fallbackUrl, { replace: true });
-    }, 3000);
-
-    return () => window.clearTimeout(fallbackTimer);
-  }, [appUrl, fallbackUrl, navigate]);
+    window.location.href = intentUrl;
+  }, [intentUrl]);
 
   return (
     <div
@@ -71,7 +75,7 @@ export function MobileAuthHandoffScreen() {
           Your email is confirmed. If the app does not open automatically, tap the button below.
         </p>
         <a
-          href={appUrl}
+          href={intentUrl}
           style={{
             display: 'inline-block',
             padding: '12px 18px',
@@ -86,6 +90,21 @@ export function MobileAuthHandoffScreen() {
           }}
         >
           Open SysFit App
+        </a>
+        <p style={{ margin: '14px 0 0', fontSize: 11, lineHeight: 1.5, color: 'var(--color-text-muted)' }}>
+          If nothing happens, make sure the latest SysFit Android build is installed on this device.
+        </p>
+        <a
+          href={appUrl}
+          style={{
+            display: 'inline-block',
+            marginTop: 12,
+            color: 'var(--color-text-muted)',
+            fontSize: 11,
+            textDecoration: 'underline',
+          }}
+        >
+          Try direct app link
         </a>
       </div>
     </div>

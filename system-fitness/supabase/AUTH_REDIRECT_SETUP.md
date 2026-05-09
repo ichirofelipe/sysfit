@@ -41,6 +41,7 @@ VITE_AUTH_NATIVE_REDIRECT_ORIGIN=com.sysfit.app://auth
 ```
 
 Email verification uses the Render URL first, then `/auth/mobile-callback` opens the installed app through `VITE_AUTH_APP_REDIRECT_ORIGIN`.
+The handoff page uses an Android `intent://` link first and keeps a manual direct app-link fallback on screen. It should not redirect to the web auth flow automatically.
 
 Email verification and password reset use `VITE_AUTH_EMAIL_REDIRECT_ORIGIN` for the HTTPS handoff page.
 If `VITE_AUTH_EMAIL_REDIRECT_ORIGIN` is not set, email links fall back to the current browser origin.
@@ -48,6 +49,7 @@ If `VITE_AUTH_WEB_REDIRECT_ORIGIN` is not set, web OAuth redirects fall back to 
 If `VITE_AUTH_NATIVE_REDIRECT_ORIGIN` is not set, installed Android builds use `com.sysfit.app://auth`.
 
 If verification links still point to localhost, `/auth/mobile-callback` for the Render URL is probably missing from the Supabase allowlist, or Supabase Site URL/email template is still set to a localhost URL.
+If the handoff page opens but the app does not, install a fresh Android build generated after the custom-scheme intent filter was added.
 
 ## Google Provider Checklist
 
