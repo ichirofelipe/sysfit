@@ -1,16 +1,32 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { CornerBrackets } from '../../components';
 import styles from './SplashScreen.module.css';
 
 export function SplashScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const isReady = useAuthStore((state) => state.isReady);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const currentUser = useAuthStore((state) => state.currentUser);
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const hasAuthPayload =
+      params.has('code')
+      || params.has('error')
+      || params.has('error_code')
+      || hashParams.has('access_token')
+      || hashParams.has('error')
+      || hashParams.has('error_code');
+
+    if (hasAuthPayload) {
+      navigate(`/auth/mobile-callback${location.search}${location.hash}`, { replace: true });
+      return undefined;
+    }
+
     if (!isReady) {
       return undefined;
     }
@@ -26,7 +42,7 @@ export function SplashScreen() {
     }, 1800);
 
     return () => clearTimeout(timeout);
-  }, [currentUser?.onboardingComplete, isAuthenticated, isReady, navigate]);
+  }, [currentUser?.onboardingComplete, isAuthenticated, isReady, location.hash, location.search, navigate]);
 
   return (
     <div className={styles.screen}>
