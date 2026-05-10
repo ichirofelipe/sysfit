@@ -1,6 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Rank } from '../../domain/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getRankTheme } from '../../lib/rankColors';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import {
+  fetchChatMessages,
+  sendChatMessage,
+  subscribeToChatChannel,
+  unsubscribeFromChatChannel,
+  type ChatChannelType,
+  type ChatMessage,
+} from '../../services/supabaseChat';
+import { useAuthStore } from '../../stores/useAuthStore';
 import { RankSigil } from '../RankSigil/RankSigil';
 import styles from './FloatingChat.module.css';
 
@@ -19,58 +28,118 @@ interface ChatTabConfig {
   sub: string;
 }
 
-interface ThreadMessage {
-  hunter: string;
-  rankKey: Rank;
-  time: string;
-  text: string;
-  mine: boolean;
-}
-
 const TABS: ChatTabConfig[] = [
-  { id: 'clan', label: 'Clan', color: '#ffc040', sub: 'Iron Republic' },
-  { id: 'friends', label: 'Friends', color: '#00b8ff', sub: '4 online' },
-  { id: 'public', label: 'Public', color: '#9040d0', sub: 'Global \u00B7 Rank C+' },
+  { id: 'clan', label: 'Clan', color: '#ffc040', sub: 'Clan chat' },
+  { id: 'friends', label: 'Friends', color: '#00b8ff', sub: 'Direct messages' },
+  { id: 'public', label: 'Public', color: '#9040d0', sub: 'Global chat' },
 ];
 
-const THREADS: Record<ChatTab, ThreadMessage[]> = {
-  clan: [
-    { hunter: 'Kael', rankKey: 'D', time: '12:42', text: 'Weekly volume target \u2014 we need 15k more by Sunday.', mine: false },
-    { hunter: 'Mira Sol', rankKey: 'A', time: '12:44', text: 'Got 90 min in the gym now. Pulling some of it.', mine: false },
-    { hunter: 'Zara Voss', rankKey: 'B', time: '12:46', text: "War prep tomorrow 8pm. Confirm if you're in.", mine: false },
-    { hunter: 'You', rankKey: 'C', time: '12:51', text: 'Confirmed. I can do 2 sessions tomorrow.', mine: true },
-    { hunter: 'Kael', rankKey: 'D', time: '12:53', text: '\u{1F525}', mine: false },
-  ],
-  friends: [
-    { hunter: 'Mira Sol', rankKey: 'A', time: '11:20', text: "How's your B exam prep going?", mine: false },
-    { hunter: 'You', rankKey: 'C', time: '11:34', text: 'Strength is solid, my mobility is the bottleneck.', mine: true },
-    { hunter: 'Mira Sol', rankKey: 'A', time: '11:36', text: 'Try the ankle flow before every session for 2 weeks.', mine: false },
-  ],
-  public: [
-    { hunter: 'IronBjorn', rankKey: 'D', time: '08:02', text: 'anyone else getting matched against B+ in war queue?', mine: false },
-    { hunter: 'Hunter_V9', rankKey: 'C', time: '08:04', text: "Yeah it's broken since last patch", mine: false },
-    { hunter: 'Tatsu', rankKey: 'B', time: '08:10', text: "It's not broken, you're queuing during peak.", mine: false },
-  ],
-};
+/** Channels that are fully implemented. Others show a "coming soon" state. */
+const LIVE_CHANNELS: Set<ChatTab> = new Set(['public']);
+
+function getChannelId(tab: ChatTab, _userId?: string): string {
+  // Public uses a single global channel
+  if (tab === 'public') return 'global';
+  // Clan and friends channels require additional context (clan ID, friend pair)
+  // For now, return placeholder — these will be connected once clan/friend systems are ready
+  return `${tab}-placeholder`;
+}
 
 export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps) {
   const [open, setOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<ChatTab>('clan');
+  const [activeTab, setActiveTab] = useState<ChatTab>('public');
   const [draft, setDraft] = useState('');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const messageListRef = useRef<HTMLDivElement | null>(null);
+  const channelRef = useRef<ReturnType<typeof subscribeToChatChannel>>(null);
 
+  const currentUser = useAuthStore((state) => state.currentUser);
   const headColor = rankColor || getRankTheme(rankKey).c;
   const activeTabConfig = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
-  const activeMessages = THREADS[activeTab];
-  const canSend = draft.trim().length > 0;
+  const canSend = draft.trim().length > 0 && !sending;
+  const isLive = LIVE_CHANNELS.has(activeTab) && isSupabaseConfigured();
 
+  // Scroll to bottom when messages change
   useEffect(() => {
     if (!open) return;
     const list = messageListRef.current;
     if (list) {
       list.scrollTop = list.scrollHeight;
     }
-  }, [activeMessages.length, activeTab, open]);
+  }, [messages.length, activeTab, open]);
+
+  // Load messages + subscribe when tab changes or panel opens
+  const loadAndSubscribe = useCallback(async () => {
+    if (!open || !isLive) return;
+
+    setLoading(true);
+    const channelId = getChannelId(activeTab, currentUser?.id);
+
+    try {
+      const fetched = await fetchChatMessages(activeTab as ChatChannelType, channelId);
+      setMessages(fetched);
+    } catch {
+      setMessages([]);
+    }
+    setLoading(false);
+
+    // Subscribe to real-time
+    const sub = subscribeToChatChannel(
+      activeTab as ChatChannelType,
+      channelId,
+      (newMsg) => {
+        setMessages((prev) => {
+          // Avoid duplicates
+          if (prev.some((m) => m.id === newMsg.id)) return prev;
+          return [...prev, newMsg];
+        });
+        if (!newMsg.isMine) {
+          setUnreadCount((prev) => prev + 1);
+        }
+      },
+    );
+    channelRef.current = sub;
+  }, [open, activeTab, isLive, currentUser?.id]);
+
+  useEffect(() => {
+    loadAndSubscribe();
+    return () => {
+      unsubscribeFromChatChannel(channelRef.current);
+      channelRef.current = null;
+    };
+  }, [loadAndSubscribe]);
+
+  // Clear unread when opening
+  useEffect(() => {
+    if (open) setUnreadCount(0);
+  }, [open]);
+
+  async function handleSend() {
+    if (!canSend || !isLive) return;
+    const text = draft.trim();
+    setDraft('');
+    setSending(true);
+
+    const channelId = getChannelId(activeTab, currentUser?.id);
+    const sent = await sendChatMessage(activeTab as ChatChannelType, channelId, text);
+    if (sent) {
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === sent.id)) return prev;
+        return [...prev, sent];
+      });
+    }
+    setSending(false);
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  }
 
   if (!visible) return null;
 
@@ -105,7 +174,9 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
             <path d="M8 10 H17 M8 13 H14" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
           </svg>
         </span>
-        <span className={styles.unreadBadge}>3</span>
+        {unreadCount > 0 && (
+          <span className={styles.unreadBadge}>{unreadCount > 9 ? '9+' : unreadCount}</span>
+        )}
       </button>
     );
   }
@@ -145,7 +216,10 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
                   borderBottomColor: selected ? tab.color : 'transparent',
                   background: selected ? `${tab.color}12` : undefined,
                 }}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setMessages([]);
+                }}
               >
                 <span className={styles.tabLabel}>{tab.label}</span>
                 <span className={styles.tabSub}>{tab.sub}</span>
@@ -155,60 +229,89 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
         </nav>
 
         <div ref={messageListRef} className={styles.messageList}>
-          {activeMessages.map((message, index) => {
-            const rankTheme = getRankTheme(message.rankKey);
-            return (
-              <div
-                key={`${message.hunter}-${message.time}-${index}`}
-                className={`${styles.messageRow} ${message.mine ? styles.messageMine : styles.messageOther}`}
-              >
-                {!message.mine && (
-                  <div className={styles.messageAvatar}>
-                    <RankSigil rank={message.rankKey} size={26} animated={false} />
-                  </div>
-                )}
-                <div className={styles.messageStack}>
-                  {!message.mine && (
-                    <div className={styles.sender} style={{ color: rankTheme.c }}>
-                      {message.hunter}
+          {!isLive ? (
+            /* Coming soon state for channels not yet connected */
+            <div className={styles.emptyState}>
+              <div className={styles.emptyIcon}>
+                {activeTab === 'clan' ? '\u{2694}️' : '\u{1F465}'}
+              </div>
+              <div className={styles.emptyTitle}>
+                {activeTab === 'clan' ? 'Clan chat' : 'Friends chat'}
+              </div>
+              <div className={styles.emptySub}>
+                {activeTab === 'clan'
+                  ? 'Join or create a clan to start chatting with your team.'
+                  : 'Friend messaging is coming soon. Stay tuned!'}
+              </div>
+            </div>
+          ) : loading ? (
+            <div className={styles.emptyState}>
+              <div className={styles.emptySub}>Loading messages...</div>
+            </div>
+          ) : messages.length === 0 ? (
+            <div className={styles.emptyState}>
+              <div className={styles.emptyIcon}>{'\u{1F4AC}'}</div>
+              <div className={styles.emptyTitle}>No messages yet</div>
+              <div className={styles.emptySub}>Be the first to say something.</div>
+            </div>
+          ) : (
+            messages.map((message) => {
+              const rankTheme = getRankTheme(message.senderRank);
+              return (
+                <div
+                  key={message.id}
+                  className={`${styles.messageRow} ${message.isMine ? styles.messageMine : styles.messageOther}`}
+                >
+                  {!message.isMine && (
+                    <div className={styles.messageAvatar}>
+                      <RankSigil rank={message.senderRank} size={26} animated={false} />
                     </div>
                   )}
-                  <div
-                    className={`${styles.bubble} ${message.mine ? styles.bubbleMine : styles.bubbleOther}`}
-                    style={
-                      message.mine
-                        ? {
-                            background: `linear-gradient(135deg, ${activeTabConfig.color}cc, ${activeTabConfig.color}77)`,
-                            boxShadow: `0 0 16px ${activeTabConfig.color}22`,
-                          }
-                        : { borderColor: `${rankTheme.c}20` }
-                    }
-                  >
-                    {message.text}
+                  <div className={styles.messageStack}>
+                    {!message.isMine && (
+                      <div className={styles.sender} style={{ color: rankTheme.c }}>
+                        {message.senderName}
+                      </div>
+                    )}
+                    <div
+                      className={`${styles.bubble} ${message.isMine ? styles.bubbleMine : styles.bubbleOther}`}
+                      style={
+                        message.isMine
+                          ? {
+                              background: `linear-gradient(135deg, ${activeTabConfig.color}cc, ${activeTabConfig.color}77)`,
+                              boxShadow: `0 0 16px ${activeTabConfig.color}22`,
+                            }
+                          : { borderColor: `${rankTheme.c}20` }
+                      }
+                    >
+                      {message.message}
+                    </div>
+                    <div className={styles.time}>
+                      {new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </div>
                   </div>
-                  <div className={styles.time}>{message.time}</div>
                 </div>
-              </div>
-            );
-          })}
-
-          <div className={styles.typingRow}>
-            <span className={styles.typingDot} />
-            <span className={`${styles.typingDot} ${styles.typingDot2}`} />
-            <span className={`${styles.typingDot} ${styles.typingDot3}`} />
-          </div>
+              );
+            })
+          )}
         </div>
 
         <footer className={styles.composer}>
-          <button type="button" className={styles.attachBtn} aria-label="Attach">
+          <button type="button" className={styles.attachBtn} aria-label="Attach" disabled={!isLive}>
             +
           </button>
           <div className={styles.inputWrap}>
             <input
               className={styles.input}
               value={draft}
-              placeholder={`Message ${activeTabConfig.label.toLowerCase()}...`}
+              placeholder={
+                isLive
+                  ? `Message ${activeTabConfig.label.toLowerCase()}...`
+                  : 'Channel not available yet'
+              }
               onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={handleKeyDown}
+              disabled={!isLive}
             />
           </div>
           <button
@@ -223,7 +326,7 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
                 : undefined
             }
             disabled={!canSend}
-            onClick={() => setDraft('')}
+            onClick={handleSend}
             aria-label="Send message"
           >
             <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">

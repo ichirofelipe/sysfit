@@ -21,11 +21,15 @@ export interface UserProfile {
   sex: 'male' | 'female' | 'other';
   heightCm: number;
   weightKg: number;
+  bio?: string;
+  pronoun?: 'he/him' | 'she/her' | 'they/them' | 'custom';
+  preferredFocus?: FitnessGoal;
   trainingTier?: ExperienceTier;
   fitnessGoal: FitnessGoal;
   bodyProfile: BodyProfile;
   createdAt: string;
   onboardingComplete?: boolean;
+  hasSeenSRankPreview?: boolean;
 }
 
 export interface CalibrationInput {

@@ -5,8 +5,13 @@ import { getSafeAuthNextPath } from '../../lib/authRedirects';
 import { services } from '../../services';
 import { useAuthStore } from '../../stores/useAuthStore';
 
-function resolveAuthenticatedPath(onboardingComplete: boolean | undefined) {
-  return onboardingComplete ? '/home' : '/onboarding/profile';
+function resolveAuthenticatedPath(
+  onboardingComplete: boolean | undefined,
+  hasSeenSRankPreview: boolean | undefined,
+) {
+  if (onboardingComplete) return '/home';
+  if (!hasSeenSRankPreview) return '/onboarding/s-rank-preview';
+  return '/onboarding/profile';
 }
 
 export function AuthCallbackScreen() {
@@ -40,7 +45,7 @@ export function AuthCallbackScreen() {
         setReady(true);
 
         if (user) {
-          navigate(resolveAuthenticatedPath(user.onboardingComplete), { replace: true });
+          navigate(resolveAuthenticatedPath(user.onboardingComplete, user.hasSeenSRankPreview), { replace: true });
           return;
         }
 

@@ -423,15 +423,26 @@ export const supabaseSocialRepository: SocialRepository = {
       throw new Error('You need to be signed in to create a clan.');
     }
 
+    // ── Rank gate: Rank A+ required (GDD v7 Section 11) ──
+    const currentUserSummary = await getCurrentUserSummary();
+    const leaderName = currentUserSummary?.name ?? currentUser.name ?? 'Hunter';
+    const leaderRank = currentUserSummary?.rank ?? 'E';
+    const leaderRankIndex = RANK_ORDER.indexOf(normalizeRank(leaderRank));
+    const rankAIndex = RANK_ORDER.indexOf('A');
+
+    if (leaderRankIndex < rankAIndex) {
+      throw new Error(`Rank A required to create a clan. Your current rank is ${leaderRank}.`);
+    }
+
+    // ── Trust badge gate: Silver+ required (GDD v7) ──
+    // Trust badge check is deferred until trust service is fully wired.
+    // For now, the rank gate is the primary enforcement.
+
     const clanId = `clan-${Date.now().toString(36)}`;
     const normalizedName = name.trim() || 'New Clan';
     const normalizedTag = (tag.trim().toUpperCase() || 'NEW').slice(0, 4);
     const normalizedDescription = description.trim() || 'A newly founded clan.';
     const joinedAt = new Date().toISOString();
-
-    const currentUserSummary = await getCurrentUserSummary();
-    const leaderName = currentUserSummary?.name ?? currentUser.name ?? 'Hunter';
-    const leaderRank = currentUserSummary?.rank ?? 'E';
 
     const supabase = getSupabaseBrowserClient();
 

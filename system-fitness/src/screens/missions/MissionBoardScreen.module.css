@@ -414,3 +414,171 @@
   color: var(--color-text-muted);
   font-family: var(--font-mono);
 }
+
+/* ═══════════════════════════════════════════
+   RANK EXAM CARD — animated danger card
+   ═══════════════════════════════════════════ */
+.examOuter {
+  position: relative;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.examSweepBorder {
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(90deg, #ff3a5c00 0%, #ff3a5c 30%, #ff8a40 50%, #ff3a5c 70%, #ff3a5c00 100%);
+  background-size: 200% 100%;
+  animation: dangerSweep 2.4s linear infinite;
+  filter: blur(0.5px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  z-index: 0;
+}
+
+.examInner {
+  position: relative;
+  z-index: 1;
+  margin: 1px;
+  background: linear-gradient(160deg, #1a0510 0%, #0d0306 100%);
+  padding: 14px 14px 12px;
+  animation: dangerPulse 2.4s ease-in-out infinite;
+  clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+}
+
+.examCornerTag {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 9px;
+  color: #ff3a5c;
+  font-family: var(--font-mono);
+  letter-spacing: 0.18em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.examDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff3a5c;
+  box-shadow: 0 0 8px #ff3a5c;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.examHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.examHexIcon {
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(circle, #ff3a5c55, #ff3a5c15);
+  border: 0.5px solid #ff3a5c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #ff3a5c;
+  font-weight: 700;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  text-shadow: 0 0 8px #ff3a5c;
+}
+
+.examHeaderLabel {
+  font-size: 9px;
+  color: #ff3a5c;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+
+.examTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffd0d8;
+  margin-bottom: 4px;
+  text-shadow: 0 0 12px #ff3a5c80;
+  letter-spacing: 0.02em;
+}
+
+.examSub {
+  font-size: 10px;
+  color: #ff8a9c;
+  margin-bottom: 10px;
+  line-height: 1.65;
+}
+
+.examTags {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.examTag {
+  padding: 2px 7px;
+  background: #ff3a5c18;
+  border: 0.5px solid #ff3a5c80;
+  font-size: 8px;
+  color: #ffb0b8;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+.examFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 0.5px dashed #ff3a5c40;
+}
+
+.examRewardLabel {
+  font-size: 8px;
+  color: #ff8a9c;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
+.examRewardValue {
+  font-size: 11px;
+  color: #ff3a5c;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  text-shadow: 0 0 6px #ff3a5c80;
+}
+
+.examEnterBtn {
+  padding: 7px 14px;
+  background: linear-gradient(135deg, #ff3a5cdd, #ff5070);
+  font-size: 9px;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 0 16px #ff3a5c80, 0 0 0 1px #ff3a5c inset;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+
+@keyframes dangerSweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes dangerPulse {
+  0%, 100% { box-shadow: 0 0 12px #ff3a5c10 inset; }
+  50% { box-shadow: 0 0 24px #ff3a5c25 inset; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}

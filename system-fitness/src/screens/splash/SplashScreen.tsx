@@ -32,11 +32,16 @@ export function SplashScreen() {
     }
 
     const timeout = setTimeout(() => {
-      const nextRoute = !isAuthenticated
-        ? '/welcome'
-        : currentUser?.onboardingComplete
-          ? '/home'
-          : '/onboarding/profile';
+      let nextRoute: string;
+      if (!isAuthenticated) {
+        nextRoute = '/welcome';
+      } else if (currentUser?.onboardingComplete) {
+        nextRoute = '/home';
+      } else if (!currentUser?.hasSeenSRankPreview) {
+        nextRoute = '/onboarding/s-rank-preview';
+      } else {
+        nextRoute = '/onboarding/profile';
+      }
 
       navigate(nextRoute, { replace: true });
     }, 1800);

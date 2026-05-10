@@ -69,12 +69,18 @@ import { StaminaOptionScreen } from '../screens/onboarding/StaminaOptionScreen';
 import { StaminaHighKneesScreen } from '../screens/onboarding/StaminaHighKneesScreen';
 import { StaminaOutdoorRunScreen } from '../screens/onboarding/StaminaOutdoorRunScreen';
 import { StaminaStepTestScreen } from '../screens/onboarding/StaminaStepTestScreen';
+import { SRankPreviewScreen } from '../screens/onboarding/SRankPreviewScreen';
 import { TitleModifierScreen } from '../screens/profile/TitleModifierScreen';
 import { StoreScreen } from '../screens/store/StoreScreen';
 import { MainAppLayout } from './MainAppLayout';
 
-function resolveAuthenticatedPath(onboardingComplete: boolean | undefined) {
-  return onboardingComplete ? '/home' : '/onboarding/profile';
+function resolveAuthenticatedPath(
+  onboardingComplete: boolean | undefined,
+  hasSeenSRankPreview: boolean | undefined,
+) {
+  if (onboardingComplete) return '/home';
+  if (!hasSeenSRankPreview) return '/onboarding/s-rank-preview';
+  return '/onboarding/profile';
 }
 
 function AuthPendingScreen() {
@@ -100,13 +106,14 @@ function PublicOnlyGate() {
   const isReady = useAuthStore((state) => state.isReady);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const onboardingComplete = useAuthStore((state) => state.currentUser?.onboardingComplete);
+  const hasSeenSRankPreview = useAuthStore((state) => state.currentUser?.hasSeenSRankPreview);
 
   if (!isReady) {
     return <AuthPendingScreen />;
   }
 
   if (isAuthenticated) {
-    return <Navigate to={resolveAuthenticatedPath(onboardingComplete)} replace />;
+    return <Navigate to={resolveAuthenticatedPath(onboardingComplete, hasSeenSRankPreview)} replace />;
   }
 
   return <Outlet />;
@@ -131,6 +138,7 @@ function RequireCompletedOnboardingGate() {
   const isReady = useAuthStore((state) => state.isReady);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const onboardingComplete = useAuthStore((state) => state.currentUser?.onboardingComplete);
+  const hasSeenSRankPreview = useAuthStore((state) => state.currentUser?.hasSeenSRankPreview);
 
   if (!isReady) {
     return <AuthPendingScreen />;
@@ -141,7 +149,7 @@ function RequireCompletedOnboardingGate() {
   }
 
   if (!onboardingComplete) {
-    return <Navigate to="/onboarding/profile" replace />;
+    return <Navigate to={hasSeenSRankPreview ? '/onboarding/profile' : '/onboarding/s-rank-preview'} replace />;
   }
 
   return <Outlet />;
@@ -164,6 +172,7 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuthGate />,
     children: [
+      { path: '/onboarding/s-rank-preview', element: <SRankPreviewScreen /> },
       { path: '/onboarding/profile', element: <ProfileSetupScreen /> },
       { path: '/onboarding/training-history', element: <TrainingHistoryScreen /> },
       { path: '/onboarding/equipment', element: <EquipmentSelectScreen /> },

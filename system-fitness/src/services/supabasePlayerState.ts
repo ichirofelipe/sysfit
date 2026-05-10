@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import type { AssessmentResult, BodyProfile, EquipmentItemId, FitnessGoal, MovementRestriction, Rank, TrainingAdaptationProfile, UserProfile, WorkoutType } from '../domain/types';
 import { DEFAULT_EQUIPMENT_INVENTORY, normalizeMissionLoadoutItemIds, normalizeOwnedEquipmentItemIds } from '../lib/equipmentCatalog';
 import { applyPassiveFatigueRecovery } from '../lib/fatigueRecovery';
-import { getSupabaseBrowserClient } from '../lib/supabase';
+import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase';
 import {
   hydrateLocalCompatibilityState,
   resetLocalCompatibilityState,
@@ -21,6 +21,10 @@ type ProfileRow = {
   fitness_goal: string;
   body_profile: string;
   onboarding_completed_at: string | null;
+  has_seen_s_rank_preview: boolean | null;
+  bio: string | null;
+  pronoun: string | null;
+  preferred_focus: string | null;
   created_at: string;
 };
 
@@ -121,6 +125,12 @@ function normalizeFitnessGoal(value: unknown): FitnessGoal {
   return value === 'strength' || value === 'endurance' || value === 'weight-loss' || value === 'general'
     ? value
     : 'general';
+}
+
+function normalizePronoun(value: unknown): UserProfile['pronoun'] {
+  return value === 'he/him' || value === 'she/her' || value === 'they/them' || value === 'custom'
+    ? value
+    : undefined;
 }
 
 function normalizeBodyProfile(value: unknown): BodyProfile {
@@ -236,10 +246,14 @@ function mapProfileRowToUser(user: User, profile: ProfileRow): UserProfile {
     sex: normalizeSex(profile.sex),
     heightCm: profile.height_cm,
     weightKg: Number(profile.weight_kg),
+    bio: profile.bio ?? undefined,
+    pronoun: normalizePronoun(profile.pronoun),
+    preferredFocus: normalizeFitnessGoal(profile.preferred_focus),
     fitnessGoal: normalizeFitnessGoal(profile.fitness_goal),
     bodyProfile: normalizeBodyProfile(profile.body_profile),
     createdAt: profile.created_at ?? user.created_at,
     onboardingComplete: Boolean(profile.onboarding_completed_at),
+    hasSeenSRankPreview: Boolean(profile.has_seen_s_rank_preview),
   };
 }
 
@@ -253,7 +267,7 @@ export async function readSupabaseUserProfile(user: User): Promise<UserProfile> 
   const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, created_at')
+    .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, created_at')
     .eq('id', user.id)
     .maybeSingle<ProfileRow>();
 
@@ -286,7 +300,7 @@ export async function syncSupabasePlayerCompatibilityState(userId: string): Prom
   ] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, created_at')
+      .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, created_at')
       .eq('id', userId)
       .maybeSingle<ProfileRow>(),
     supabase
@@ -690,6 +704,61 @@ export async function promoteSupabaseRank(userId: string, targetRank: Rank): Pro
   }
 
   await syncSupabasePlayerCompatibilityState(userId);
+}
+
+export async function markSRankPreviewSeen(userId: string): Promise<void> {
+  const supabase = getSupabaseBrowserClient();
+  const { error } = await supabase
+    .from('profiles')
+    .update({ has_seen_s_rank_preview: true })
+    .eq('id', userId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+/**
+ * Update editable profile fields in Supabase.
+ * Fields: name, height_cm, weight_kg, fitness_goal, bio, pronoun, preferred_focus.
+ * Non-destructive: only provided fields are updated.
+ */
+export async function updateProfileFields(
+  userId: string,
+  fields: {
+    name?: string;
+    heightCm?: number;
+    weightKg?: number;
+    fitnessGoal?: string;
+    bio?: string;
+    pronoun?: string;
+    preferredFocus?: string;
+  },
+): Promise<void> {
+  if (!isSupabaseConfigured()) return;
+
+  const supabase = getSupabaseBrowserClient();
+  const updatePayload: Record<string, unknown> = {};
+
+  if (fields.name !== undefined) updatePayload.name = fields.name.trim() || 'Hunter';
+  if (fields.heightCm !== undefined) updatePayload.height_cm = fields.heightCm;
+  if (fields.weightKg !== undefined) updatePayload.weight_kg = fields.weightKg;
+  if (fields.fitnessGoal !== undefined) updatePayload.fitness_goal = fields.fitnessGoal;
+  if (fields.bio !== undefined) updatePayload.bio = fields.bio;
+  if (fields.pronoun !== undefined) updatePayload.pronoun = fields.pronoun;
+  if (fields.preferredFocus !== undefined) updatePayload.preferred_focus = fields.preferredFocus;
+
+  if (Object.keys(updatePayload).length === 0) return;
+
+  const { error } = await supabase
+    .from('profiles')
+    .update(updatePayload)
+    .eq('id', userId);
+
+  if (error) {
+    console.error('[profile] updateProfileFields error:', error.message);
+    throw new Error(error.message);
+  }
 }
 
 export { mapMetadataUser as mapSupabaseMetadataUser };

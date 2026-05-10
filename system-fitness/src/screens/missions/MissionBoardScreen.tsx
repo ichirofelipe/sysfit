@@ -203,23 +203,49 @@ export function MissionBoardScreen() {
               }
 
               if (mission.type === 'exam') {
+                const examTitle = examTarget
+                  ? `${currentRank} → ${examTarget} Ascension Exam`
+                  : 'Elite promotion exam';
+                const examDesc = examTarget
+                  ? `12-block trial · time-locked · no retries for 7 days`
+                  : 'No higher rank exam available. Monarch rank is the terminal state.';
+
                 return (
-                  <div key="exam" className={`${styles.mcard} ${styles.mcardExam}`} onClick={() => navigate('/exam/intro')}>
-                    <div className={styles.stripe} style={{ background: '#ff7a20' }} />
-                    <div className={styles.mbody}>
-                      <p className={styles.mcTag} style={{ color: '#ff7a20' }}>Rank exam - Available</p>
-                      <p className={styles.mcName}>{mission.title}</p>
-                      <p className={styles.mcDesc}>
-                        {examTarget
-                          ? `All stat thresholds met. Rank ${examTarget} exam is now unlocked. Complete to advance.`
-                          : 'No higher rank exam available. Monarch rank is the terminal state.'}
-                      </p>
-                      <div className={styles.mcFoot}>
-                        <div className={styles.pills}>
-                          <span className={`${styles.rp} ${styles.rpEx}`}>Rank {examTargetLabel} unlock</span>
-                          <span className={`${styles.rp} ${styles.rpCoin}`}>+{mission.coinReward} coins</span>
+                  <div key="exam" className={styles.examOuter} onClick={() => navigate('/exam/intro')}>
+                    <div className={styles.examSweepBorder} />
+                    <div className={styles.examInner}>
+                      {/* Corner danger tag */}
+                      <div className={styles.examCornerTag}>
+                        <span className={styles.examDot} />
+                        <span>⚠ EXAM</span>
+                      </div>
+
+                      {/* Header row */}
+                      <div className={styles.examHeader}>
+                        <div className={styles.examHexIcon}>!</div>
+                        <div className={styles.examHeaderLabel}>RANK ASCENSION EXAM</div>
+                      </div>
+
+                      {/* Title */}
+                      <div className={styles.examTitle}>{examTitle}</div>
+                      <div className={styles.examSub}>{examDesc}</div>
+
+                      {/* Tags */}
+                      <div className={styles.examTags}>
+                        {['HIGH RISK', 'TIMED', 'EXAM'].map((tag) => (
+                          <span key={tag} className={styles.examTag}>{tag}</span>
+                        ))}
+                      </div>
+
+                      {/* Footer */}
+                      <div className={styles.examFooter}>
+                        <div>
+                          <div className={styles.examRewardLabel}>REWARD</div>
+                          <div className={styles.examRewardValue}>
+                            +2,400 XP · Rank {examTargetLabel}
+                          </div>
                         </div>
-                        <span className={styles.attemptLink} style={{ color: '#ff7a20' }}>Attempt →</span>
+                        <div className={styles.examEnterBtn}>ENTER EXAM</div>
                       </div>
                     </div>
                   </div>
