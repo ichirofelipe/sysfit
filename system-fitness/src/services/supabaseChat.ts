@@ -32,6 +32,7 @@
 import type { Rank } from '../domain/types';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
+import { readHunterIdentities } from './profileIdentity';
 import { readProgression } from './sessionPersistence';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
@@ -42,6 +43,8 @@ export interface ChatMessage {
   senderId: string;
   senderName: string;
   senderRank: Rank;
+  avatarUrl?: string;
+  displayMode?: 'rank' | 'avatar';
   message: string;
   createdAt: string;
   isMine: boolean;
@@ -80,6 +83,20 @@ function mapRowToMessage(row: ChatMessageRow, currentUserId: string): ChatMessag
   };
 }
 
+async function attachMessageIdentities(messages: ChatMessage[]): Promise<ChatMessage[]> {
+  const identities = await readHunterIdentities(messages.map((message) => message.senderId));
+  return messages.map((message) => {
+    const identity = identities[message.senderId];
+    return {
+      ...message,
+      senderName: identity?.name ?? message.senderName,
+      senderRank: identity?.rank ?? message.senderRank,
+      avatarUrl: identity?.avatarUrl,
+      displayMode: identity?.displayMode,
+    };
+  });
+}
+
 /**
  * Fetch recent messages for a given channel.
  */
@@ -108,7 +125,7 @@ export async function fetchChatMessages(
     return [];
   }
 
-  return (data ?? []).map((row) => mapRowToMessage(row, userId));
+  return attachMessageIdentities((data ?? []).map((row) => mapRowToMessage(row, userId)));
 }
 
 /**
@@ -158,7 +175,8 @@ export async function sendChatMessage(
 
   if (!data) return null;
 
-  return mapRowToMessage(data, currentUser.id);
+  const [message] = await attachMessageIdentities([mapRowToMessage(data, currentUser.id)]);
+  return message ?? null;
 }
 
 /**
@@ -190,7 +208,10 @@ export function subscribeToChatChannel(
       },
       (payload) => {
         const row = payload.new as ChatMessageRow;
-        onMessage(mapRowToMessage(row, userId));
+        const message = mapRowToMessage(row, userId);
+        void attachMessageIdentities([message]).then(([nextMessage]) => {
+          onMessage(nextMessage ?? message);
+        });
       },
     )
     .subscribe();

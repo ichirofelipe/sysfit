@@ -18,6 +18,7 @@ export { SkillBadge } from './SkillBadge/SkillBadge';
 export { TrustBadge } from './TrustBadge/TrustBadge';
 export { RankSigil } from './RankSigil/RankSigil';
 export { RankBadgeImg } from './RankBadgeImg/RankBadgeImg';
+export { HunterIdentityBadge } from './HunterIdentityBadge/HunterIdentityBadge';
 export { StatBar } from './StatBar/StatBar';
 export { HighTierStatsPanel } from './HighTierStatsPanel/HighTierStatsPanel';
 export { RankUpCinematic } from './RankUpCinematic/RankUpCinematic';

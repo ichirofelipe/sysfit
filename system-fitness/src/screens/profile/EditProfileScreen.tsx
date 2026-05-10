@@ -1,17 +1,17 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CornerBrackets, RankBadgeImg, ScanLines } from '../../components';
 import type { FitnessGoal, Rank } from '../../domain/types';
 import { getRankTheme } from '../../lib/rankColors';
 import { readProgression } from '../../services/sessionPersistence';
-import { updateProfileFields } from '../../services/supabasePlayerState';
+import { updateProfileFields, uploadAvatar } from '../../services/supabasePlayerState';
 import { useAuthStore } from '../../stores/useAuthStore';
 import styles from './EditProfileScreen.module.css';
 
 const PROFILE_DISPLAY_KEY = 'sysfit-profile-display';
 const BIO_MAX_LENGTH = 180;
 
-type Pronoun = 'he/him' | 'she/her' | 'they/them' | 'custom';
+type Pronoun = 'he/him' | 'she/her' | 'they/them';
 
 interface FocusOption {
   id: FitnessGoal;
@@ -27,7 +27,7 @@ const FOCUS_OPTIONS: FocusOption[] = [
   { id: 'general', label: 'General', icon: '⭐', color: '#00b8ff' },
 ];
 
-const PRONOUN_OPTIONS: Pronoun[] = ['he/him', 'she/her', 'they/them', 'custom'];
+const PRONOUN_OPTIONS: Pronoun[] = ['he/him', 'she/her', 'they/them'];
 
 interface TrackerConfig {
   id: string;
@@ -48,6 +48,7 @@ interface ProfileDisplay {
   pronoun?: Pronoun;
   focus?: FitnessGoal;
   tracking?: Record<string, boolean>;
+  displayMode?: 'rank' | 'avatar';
 }
 
 function readProfile(): ProfileDisplay {
@@ -80,6 +81,53 @@ export function EditProfileScreen() {
     profile.tracking ?? { motion: false, gps: false, smartwatch: false },
   );
   const [saving, setSaving] = useState(false);
+  const [displayMode, setDisplayMode] = useState<'rank' | 'avatar'>(
+    profile.displayMode ?? currentUser?.displayMode ?? 'rank',
+  );
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(currentUser?.avatarUrl);
+  const [avatarPreview, setAvatarPreview] = useState<string | undefined>(undefined);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function handleAvatarClick() {
+    fileInputRef.current?.click();
+  }
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !currentUser?.id) return;
+
+    // Validate file type
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      alert('Please select a JPG, PNG, or WebP image.');
+      return;
+    }
+    // Validate file size (5 MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image must be under 5 MB.');
+      return;
+    }
+
+    // Show local preview immediately
+    const previewUrl = URL.createObjectURL(file);
+    setAvatarPreview(previewUrl);
+
+    setUploading(true);
+    try {
+      const publicUrl = await uploadAvatar(currentUser.id, file);
+      setAvatarUrl(publicUrl);
+      setDisplayMode('avatar');
+      await updateProfileFields(currentUser.id, { avatarUrl: publicUrl, displayMode: 'avatar' });
+    } catch (err) {
+      console.warn('[EditProfile] Avatar upload failed:', err);
+      setAvatarPreview(undefined);
+    }
+    setUploading(false);
+
+    // Reset file input so same file can be re-selected
+    e.target.value = '';
+  }
 
   async function handleSave() {
     setSaving(true);
@@ -87,7 +135,7 @@ export function EditProfileScreen() {
     try {
       localStorage.setItem(
         PROFILE_DISPLAY_KEY,
-        JSON.stringify({ name, title, bio, pronoun, focus, tracking }),
+      JSON.stringify({ name, title, bio, pronoun, focus, tracking, avatarUrl, displayMode }),
       );
     } catch { /* ignore */ }
 
@@ -101,11 +149,16 @@ export function EditProfileScreen() {
           bio,
           pronoun,
           preferredFocus: focus,
+          avatarUrl,
+          displayMode,
         });
       } catch (err) {
         console.warn('[EditProfile] Supabase save failed, localStorage only:', err);
       }
     }
+
+    // Clean up preview blob URL
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
 
     setSaving(false);
     navigate(-1);
@@ -165,19 +218,69 @@ export function EditProfileScreen() {
       <div className={styles.scrollArea}>
         {/* Avatar */}
         <div className={styles.avatarSection}>
-          <div className={styles.avatarWrap}>
-            <RankBadgeImg rankKey={rankKey} size={84} />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            style={{ display: 'none' }}
+            onChange={handleFileChange}
+          />
+          <div className={styles.avatarWrap} onClick={handleAvatarClick} role="button" tabIndex={0}>
+            {(avatarPreview || avatarUrl) && displayMode === 'avatar' ? (
+              <img
+                src={avatarPreview || avatarUrl}
+                alt="Profile"
+                className={styles.avatarImg}
+                onError={() => { setAvatarPreview(undefined); setAvatarUrl(undefined); setDisplayMode('rank'); }}
+              />
+            ) : (
+              <RankBadgeImg rankKey={rankKey} size={84} />
+            )}
             <div
               className={styles.avatarEditBtn}
               style={{ background: theme.c, boxShadow: `0 0 10px ${theme.c}` }}
             >
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M2 9 L9 2 L10 3 L3 10 H2 V9Z M7 4 L8 5" stroke="#fff" strokeWidth="1.2" fill="none" />
-              </svg>
+              {uploading ? (
+                <span style={{ fontSize: 10, color: '#fff', fontWeight: 700 }}>...</span>
+              ) : (
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M2 9 L9 2 L10 3 L3 10 H2 V9Z M7 4 L8 5" stroke="#fff" strokeWidth="1.2" fill="none" />
+                </svg>
+              )}
             </div>
           </div>
           <div className={styles.avatarHint} style={{ color: theme.c }}>
-            TAP TO REPLACE
+            {uploading ? 'UPLOADING...' : 'TAP TO REPLACE'}
+          </div>
+
+          {/* Display mode toggle */}
+          <div className={styles.displayToggle}>
+            <button
+              type="button"
+              className={`${styles.togglePill} ${displayMode === 'rank' ? styles.togglePillActive : ''}`}
+              style={{
+                color: displayMode === 'rank' ? '#fff' : undefined,
+                background: displayMode === 'rank' ? `linear-gradient(135deg, ${theme.c}cc, ${theme.c}77)` : undefined,
+                borderColor: displayMode === 'rank' ? theme.c : undefined,
+              }}
+              onClick={() => setDisplayMode('rank')}
+            >
+              Rank badge
+            </button>
+            <button
+              type="button"
+              className={`${styles.togglePill} ${displayMode === 'avatar' ? styles.togglePillActive : ''}`}
+              style={{
+                color: displayMode === 'avatar' ? '#fff' : undefined,
+                background: displayMode === 'avatar' ? `linear-gradient(135deg, ${theme.c}cc, ${theme.c}77)` : undefined,
+                borderColor: displayMode === 'avatar' ? theme.c : undefined,
+                opacity: avatarUrl ? 1 : 0.4,
+              }}
+              onClick={() => avatarUrl && setDisplayMode('avatar')}
+              disabled={!avatarUrl}
+            >
+              Profile pic
+            </button>
           </div>
         </div>
 

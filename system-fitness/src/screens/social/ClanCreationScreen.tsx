@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppShell, BottomNav, ScanLines, CornerBrackets } from '../../components';
 import { services } from '../../services';
-import type { ClanMembership, Rank } from '../../domain/types';
+import type { ClanMembership, ClanSummary, Rank } from '../../domain/types';
 import { computeSocialUnlocks } from '../../lib/formulas';
+import { CLAN_CREATION_COIN_COST } from '../../lib/clanConfig';
 import { readProgression } from '../../services/sessionPersistence';
 import styles from './Social.module.css';
 
@@ -15,10 +16,26 @@ export function ClanCreationScreen() {
   const [membership, setMembership] = useState<ClanMembership>('open');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
+  const [myClan, setMyClan] = useState<ClanSummary | null>(null);
 
   const progression = readProgression();
   const rank = (progression.rank ?? 'E') as Rank;
+  const coins = progression.coins ?? 0;
   const socialUnlocks = computeSocialUnlocks(rank);
+
+  useEffect(() => {
+    let cancelled = false;
+    services.social.getMyClanSummary()
+      .then((clan) => {
+        if (!cancelled) setMyClan(clan);
+      })
+      .catch(() => {
+        if (!cancelled) setMyClan(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleCreate = async () => {
     if (creating) return;
@@ -29,19 +46,33 @@ export function ClanCreationScreen() {
       return;
     }
 
+    if (myClan) {
+      setError(`You are already in ${myClan.name}. Leave your current clan before creating another.`);
+      return;
+    }
+
+    if (coins < CLAN_CREATION_COIN_COST) {
+      setError(`Insufficient coins. Clan creation costs ${CLAN_CREATION_COIN_COST} coins.`);
+      return;
+    }
+
     setCreating(true);
     setError('');
 
     try {
       await services.social.createClan(name, tag, description, membership);
-      navigate('/social/clans');
+      navigate('/social/my-clan');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create clan.');
       setCreating(false);
     }
   };
 
-  const canCreate = socialUnlocks.canCreateClan && name.trim().length > 0 && tag.trim().length >= 2;
+  const canCreate = socialUnlocks.canCreateClan
+    && !myClan
+    && coins >= CLAN_CREATION_COIN_COST
+    && name.trim().length > 0
+    && tag.trim().length >= 2;
 
   return (
     <AppShell bottomNav={<BottomNav />}>
@@ -66,6 +97,38 @@ export function ClanCreationScreen() {
               letterSpacing: '0.04em',
             }}>
               Rank A (Apex Hunter) required to create a clan. Your current rank is {rank}.
+            </div>
+          )}
+
+          {myClan && (
+            <div style={{
+              padding: '10px 14px',
+              background: '#ffc04015',
+              border: '0.5px solid #ffc04040',
+              marginBottom: 14,
+              fontSize: 11,
+              color: '#ffc040',
+              lineHeight: 1.6,
+              fontFamily: 'var(--font-mono)',
+              letterSpacing: '0.04em',
+            }}>
+              You are already assigned to {myClan.name}. One hunter can only belong to one clan.
+            </div>
+          )}
+
+          {coins < CLAN_CREATION_COIN_COST && (
+            <div style={{
+              padding: '10px 14px',
+              background: '#ff3a5c15',
+              border: '0.5px solid #ff3a5c40',
+              marginBottom: 14,
+              fontSize: 11,
+              color: '#ff8a9c',
+              lineHeight: 1.6,
+              fontFamily: 'var(--font-mono)',
+              letterSpacing: '0.04em',
+            }}>
+              Clan creation costs {CLAN_CREATION_COIN_COST} coins. Current balance: {coins}.
             </div>
           )}
 
@@ -98,9 +161,16 @@ export function ClanCreationScreen() {
             </div>
           </div>
 
-          <div className={styles.premiumNote}>
+          <div className={styles.premiumNote} style={{ display: 'none' }}>
             <p className={styles.premiumNoteTag}>Premium — clan creation</p>
             <p className={styles.premiumNoteText}>Creating a clan is a one-time purchase. Joining any clan is always free.</p>
+          </div>
+
+          <div className={styles.premiumNote}>
+            <p className={styles.premiumNoteTag}>Clan creation cost</p>
+            <p className={styles.premiumNoteText}>
+              Creating a clan costs {CLAN_CREATION_COIN_COST} in-game coins. Coins are deducted only after the clan is created successfully.
+            </p>
           </div>
 
           {error && (
@@ -121,8 +191,9 @@ export function ClanCreationScreen() {
             className={styles.ctaPremium}
             onClick={handleCreate}
             disabled={!canCreate || creating}
-            style={{ opacity: canCreate && !creating ? 1 : 0.5 }}
+            style={{ opacity: canCreate && !creating ? 1 : 0.5, fontSize: 0 }}
           >
+            <span style={{ fontSize: 11 }}>{creating ? 'Creating...' : `Create for ${CLAN_CREATION_COIN_COST} coins`}</span>
             {creating ? 'Creating...' : 'Create for ₱299'}
             <div className={styles.shimmer} />
           </button>

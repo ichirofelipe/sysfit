@@ -9,8 +9,9 @@ import {
   type ChatChannelType,
   type ChatMessage,
 } from '../../services/supabaseChat';
+import { services } from '../../services';
 import { useAuthStore } from '../../stores/useAuthStore';
-import { RankSigil } from '../RankSigil/RankSigil';
+import { HunterIdentityBadge } from '../HunterIdentityBadge/HunterIdentityBadge';
 import styles from './FloatingChat.module.css';
 
 interface FloatingChatProps {
@@ -35,11 +36,12 @@ const TABS: ChatTabConfig[] = [
 ];
 
 /** Channels that are fully implemented. Others show a "coming soon" state. */
-const LIVE_CHANNELS: Set<ChatTab> = new Set(['public']);
+const LIVE_CHANNELS: Set<ChatTab> = new Set(['public', 'clan']);
 
-function getChannelId(tab: ChatTab, _userId?: string): string {
+function getChannelId(tab: ChatTab, clanId?: string | null): string {
   // Public uses a single global channel
   if (tab === 'public') return 'global';
+  if (tab === 'clan' && clanId) return clanId;
   // Clan and friends channels require additional context (clan ID, friend pair)
   // For now, return placeholder — these will be connected once clan/friend systems are ready
   return `${tab}-placeholder`;
@@ -53,6 +55,7 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [clanChannelId, setClanChannelId] = useState<string | null>(null);
   const messageListRef = useRef<HTMLDivElement | null>(null);
   const channelRef = useRef<ReturnType<typeof subscribeToChatChannel>>(null);
 
@@ -60,7 +63,29 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
   const headColor = rankColor || getRankTheme(rankKey).c;
   const activeTabConfig = TABS.find((tab) => tab.id === activeTab) ?? TABS[0];
   const canSend = draft.trim().length > 0 && !sending;
-  const isLive = LIVE_CHANNELS.has(activeTab) && isSupabaseConfigured();
+  const isLive = LIVE_CHANNELS.has(activeTab)
+    && isSupabaseConfigured()
+    && (activeTab !== 'clan' || Boolean(clanChannelId));
+
+  useEffect(() => {
+    if (!visible || !currentUser?.id) {
+      setClanChannelId(null);
+      return;
+    }
+
+    let cancelled = false;
+    services.social.getMyClanSummary()
+      .then((clan) => {
+        if (!cancelled) setClanChannelId(clan?.id ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setClanChannelId(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser?.id, visible]);
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -76,7 +101,7 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
     if (!open || !isLive) return;
 
     setLoading(true);
-    const channelId = getChannelId(activeTab, currentUser?.id);
+    const channelId = getChannelId(activeTab, clanChannelId);
 
     try {
       const fetched = await fetchChatMessages(activeTab as ChatChannelType, channelId);
@@ -102,7 +127,7 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
       },
     );
     channelRef.current = sub;
-  }, [open, activeTab, isLive, currentUser?.id]);
+  }, [open, activeTab, isLive, clanChannelId]);
 
   useEffect(() => {
     loadAndSubscribe();
@@ -123,7 +148,7 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
     setDraft('');
     setSending(true);
 
-    const channelId = getChannelId(activeTab, currentUser?.id);
+    const channelId = getChannelId(activeTab, clanChannelId);
     const sent = await sendChatMessage(activeTab as ChatChannelType, channelId, text);
     if (sent) {
       setMessages((prev) => {
@@ -264,7 +289,14 @@ export function FloatingChat({ rankColor, rankKey, visible }: FloatingChatProps)
                 >
                   {!message.isMine && (
                     <div className={styles.messageAvatar}>
-                      <RankSigil rank={message.senderRank} size={26} animated={false} />
+                      <HunterIdentityBadge
+                        rank={message.senderRank}
+                        avatarUrl={message.avatarUrl}
+                        displayMode={message.displayMode}
+                        size={26}
+                        animated={false}
+                        alt={`${message.senderName} avatar`}
+                      />
                     </div>
                   )}
                   <div className={styles.messageStack}>

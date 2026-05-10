@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AppShell, BottomNav, ScanLines, CornerBrackets, OrnateCard } from '../../components';
+import { AppShell, BottomNav, ScanLines, CornerBrackets, HunterIdentityBadge, OrnateCard } from '../../components';
 import { computeSocialUnlocks } from '../../lib/formulas';
 import { getRankTheme } from '../../lib/rankColors';
 import { services } from '../../services';
@@ -12,6 +12,8 @@ export function ClanProfileScreen() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [clan, setClan] = useState<ClanProfile | null>(null);
+  const [joining, setJoining] = useState(false);
+  const [joinError, setJoinError] = useState('');
 
   useEffect(() => {
     if (id) services.social.getClanProfile(id).then(setClan);
@@ -25,6 +27,20 @@ export function ClanProfileScreen() {
   const socialUnlocks = computeSocialUnlocks(progression.rank);
   const canAccessClanWars = socialUnlocks.canAccessLeaderboard;
   const color = getRankTheme(progression.rank).c;
+  const clanId = clan.id;
+
+  async function handleJoinClan() {
+    if (joining) return;
+    setJoining(true);
+    setJoinError('');
+    try {
+      await services.social.joinClan(clanId);
+      navigate('/social/my-clan');
+    } catch (err) {
+      setJoinError(err instanceof Error ? err.message : 'Unable to join clan.');
+      setJoining(false);
+    }
+  }
 
   return (
     <AppShell bottomNav={<BottomNav rankColor={color} />}>
@@ -85,6 +101,14 @@ export function ClanProfileScreen() {
                   <div key={i} className={styles.row}>
                     <div className={styles.memberRow}>
                       <span className={styles.memberRank} style={{ color: i === 0 ? '#ffc040' : '#7ec8e8' }}>{i + 1}</span>
+                      <HunterIdentityBadge
+                        rank={m.rank}
+                        avatarUrl={m.avatarUrl}
+                        displayMode={m.displayMode}
+                        size={24}
+                        animated={false}
+                        alt={`${m.name} avatar`}
+                      />
                       <span className={styles.memberName}>{m.name}</span>
                       <span className={styles.memberBadge} style={{ background: `${memberColor}18`, border: `0.5px solid ${memberColor}`, color: memberColor }}>
                         {m.rank}
@@ -136,8 +160,14 @@ export function ClanProfileScreen() {
             </div>
           </OrnateCard>
 
-          <button className={styles.cta} onClick={() => services.social.joinClan(clan.id)}>
-            Join clan
+          {joinError && (
+            <div style={{ color: '#ff3a5c', fontSize: 11, fontFamily: 'var(--font-mono)', marginTop: 12 }}>
+              {joinError}
+            </div>
+          )}
+
+          <button className={styles.cta} onClick={handleJoinClan} disabled={joining}>
+            {joining ? 'Joining...' : 'Join clan'}
             <div className={styles.shimmer} />
           </button>
         </div>

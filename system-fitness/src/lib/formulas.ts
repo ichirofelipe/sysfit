@@ -52,8 +52,8 @@ export const calculateDiscipline = (
  */
 export const rawToStatValue = (testId: string, rawValue: number): number => {
   const caps: Record<string, number> = {
-    strength: 40,  // max pushups in 30s for an average person
-    squat: 40,     // max squats in 30s
+    strength: 40,  // manual max push-up count that maps to full baseline stat
+    squat: 40,     // manual max squat count that maps to full baseline stat
     stamina: 720,  // 12-minute distance in meters
     core: 180,     // plank seconds
   };

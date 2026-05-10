@@ -16,8 +16,8 @@ interface TestConfig {
   color: string;
   name: string;
   stat: string;
-  maxTime: number;       // 0 = unlimited (count-up)
-  timerType: 'countdown' | 'countup';
+  maxTime: number;       // 0 = unlimited (count-up), -1 = manual input only (no timer)
+  timerType: 'countdown' | 'countup' | 'manual';
   instruction: string;
   inputLabel: string;
   inputUnit: string;
@@ -27,17 +27,17 @@ interface TestConfig {
 const TEST_CONFIG: Record<CalibrationTestId, TestConfig> = {
   strength: {
     color: '#00b8ff', name: 'Strength test', stat: 'Strength stat',
-    maxTime: 30, timerType: 'countdown',
-    instruction: 'Perform as many strict pushups as possible before the timer runs out.',
-    inputLabel: 'Pushup reps completed', inputUnit: 'reps',
-    validationMode: 'thirty-second-reps',
+    maxTime: -1, timerType: 'manual',
+    instruction: 'How many strict push-ups can you do in one set? Enter your best effort or estimate.',
+    inputLabel: 'Maximum push-up count', inputUnit: 'reps',
+    validationMode: 'max-reps',
   },
   squat: {
     color: '#00ff88', name: 'Lower body test', stat: 'Speed stat',
-    maxTime: 30, timerType: 'countdown',
-    instruction: 'Perform as many bodyweight squats as possible before the timer runs out.',
-    inputLabel: 'Squat reps completed', inputUnit: 'reps',
-    validationMode: 'thirty-second-reps',
+    maxTime: -1, timerType: 'manual',
+    instruction: 'How many bodyweight squats can you do in one set? Enter your best effort or estimate.',
+    inputLabel: 'Maximum squat count', inputUnit: 'reps',
+    validationMode: 'max-reps',
   },
   stamina: {
     color: '#ffc040', name: 'Stamina test', stat: 'Stamina stat',
@@ -73,21 +73,24 @@ export function CalibrationActiveScreen() {
     ? '/onboarding/stamina-option'
     : `/onboarding/calibration/${nextTestId}`;
 
-  const [phase, setPhase] = useState<'active' | 'input'>('active');
+  // Manual tests skip the timer phase entirely
+  const isManual = config.timerType === 'manual';
+  const [phase, setPhase] = useState<'active' | 'input'>(isManual ? 'input' : 'active');
   const [elapsed, setElapsed] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
 
   // Reset when testId changes
   useEffect(() => {
-    setPhase('active');
+    const manual = TEST_CONFIG[(testId ?? 'strength') as CalibrationTestId]?.timerType === 'manual';
+    setPhase(manual ? 'input' : 'active');
     setElapsed(0);
     setInputValue('');
     setInputError(null);
   }, [testId]);
 
   useEffect(() => {
-    if (phase !== 'active') return;
+    if (phase !== 'active' || isManual) return;
     const interval = setInterval(() => {
       setElapsed(prev => {
         const next = prev + 1;
@@ -99,7 +102,7 @@ export function CalibrationActiveScreen() {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [phase, config.timerType, config.maxTime]);
+  }, [phase, config.timerType, config.maxTime, isManual]);
 
   const handleEnd = () => {
     if (config.timerType === 'countup') {
@@ -177,7 +180,9 @@ export function CalibrationActiveScreen() {
           <div className={styles.inputPhase}>
             <p className={styles.inputPhaseTitle} style={{ color }}>{config.name}</p>
             <p className={styles.inputPhaseSubtitle}>
-              {config.timerType === 'countup'
+              {config.timerType === 'manual'
+                ? 'Enter your best strict max for this assessment.'
+                : config.timerType === 'countup'
                 ? `You held for ${fmtTime(elapsed)}`
                 : 'Timer complete — enter your result'}
             </p>

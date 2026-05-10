@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, BottomNav, OrnateCard, ScanLines, CornerBrackets, RankSigil } from '../../components';
+import { AppShell, BottomNav, HunterIdentityBadge, OrnateCard, ScanLines, CornerBrackets } from '../../components';
 import type { Rank, SystemNotification } from '../../domain/types';
 import { getRankTheme } from '../../lib/rankColors';
 import {
@@ -25,6 +25,8 @@ interface FeedPostItem {
   userId?: string;
   hunter: string;
   rankKey: Rank;
+  avatarUrl?: string;
+  displayMode?: 'rank' | 'avatar';
   time: string;
   content: string;
   likes: number;
@@ -38,6 +40,8 @@ interface FeedCommentView {
   userId?: string;
   hunter: string;
   rankKey: Rank;
+  avatarUrl?: string;
+  displayMode?: 'rank' | 'avatar';
   time: string;
   text: string;
 }
@@ -112,6 +116,8 @@ export function HomeScreen() {
   const currentUser = useAuthStore((state) => state.currentUser);
   const userId = currentUser?.id ?? 'guest';
   const currentUserName = currentUser?.name?.trim() || 'Anonymous Hunter';
+  const currentUserAvatarUrl = currentUser?.avatarUrl;
+  const currentUserDisplayMode = currentUser?.displayMode;
   const [postOpen, setPostOpen] = useState(false);
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [composerText, setComposerText] = useState('');
@@ -196,6 +202,8 @@ export function HomeScreen() {
         userId: comment.userId,
         hunter: comment.hunter,
         rankKey: comment.rankKey,
+        avatarUrl: comment.avatarUrl,
+        displayMode: comment.displayMode,
         time: comment.time,
         text: comment.text,
       })),
@@ -299,6 +307,8 @@ export function HomeScreen() {
       const nextPost = await appendSupabaseFeedPost(userId, {
         hunter: currentUserName,
         rankKey: rank,
+        avatarUrl: currentUserAvatarUrl,
+        displayMode: currentUserDisplayMode,
         content: trimmed,
         likes: 0,
         comments: 0,
@@ -319,6 +329,8 @@ export function HomeScreen() {
         postId: selectedPost.id,
         hunter: currentUserName,
         rankKey: rank,
+        avatarUrl: currentUserAvatarUrl,
+        displayMode: currentUserDisplayMode,
         text: trimmed,
       });
       setPersistedComments((prev) => [...prev, nextComment]);
@@ -532,7 +544,14 @@ export function HomeScreen() {
                       tabIndex={0}
                       aria-label={`View ${post.hunter}'s profile`}
                     >
-                      <RankSigil rank={post.rankKey} size={34} animated={false} />
+                      <HunterIdentityBadge
+                        rank={post.rankKey}
+                        avatarUrl={post.avatarUrl}
+                        displayMode={post.displayMode}
+                        size={34}
+                        animated={false}
+                        alt={`${post.hunter} avatar`}
+                      />
                     </div>
                     <div className={styles.postMeta}>
                       <div className={styles.postNameRow}>
@@ -643,7 +662,14 @@ export function HomeScreen() {
                     tabIndex={0}
                     aria-label={`View ${selectedPost.hunter}'s profile`}
                   >
-                    <RankSigil rank={selectedPost.rankKey} size={34} animated={false} />
+                    <HunterIdentityBadge
+                      rank={selectedPost.rankKey}
+                      avatarUrl={selectedPost.avatarUrl}
+                      displayMode={selectedPost.displayMode}
+                      size={34}
+                      animated={false}
+                      alt={`${selectedPost.hunter} avatar`}
+                    />
                   </div>
                   <div className={styles.postMeta}>
                     <div className={styles.postNameRow}>
@@ -685,7 +711,14 @@ export function HomeScreen() {
                           tabIndex={0}
                           aria-label={`View ${comment.hunter}'s profile`}
                         >
-                          <RankSigil rank={comment.rankKey} size={28} animated={false} />
+                          <HunterIdentityBadge
+                            rank={comment.rankKey}
+                            avatarUrl={comment.avatarUrl}
+                            displayMode={comment.displayMode}
+                            size={28}
+                            animated={false}
+                            alt={`${comment.hunter} avatar`}
+                          />
                         </div>
                         <div className={styles.commentBody}>
                           <div className={styles.commentMeta}>

@@ -160,8 +160,11 @@ export interface FatigueRepository {
  */
 export interface SocialRepository {
   getClans(): Promise<ClanSummary[]>;
+  getMyClanSummary(): Promise<ClanSummary | null>;
+  getMyClanProfile(): Promise<ClanProfile | null>;
   getClanProfile(clanId: string): Promise<ClanProfile>;
   joinClan(clanId: string): Promise<void>;
+  leaveClan(): Promise<void>;
   createClan(name: string, tag: string, description: string, membership: 'open' | 'invite-only'): Promise<ClanProfile>;
   getLeaderboard(period: LeaderboardPeriod): Promise<LeaderboardEntry[]>;
   getFriendProfile(userId: string): Promise<FriendProfile>;

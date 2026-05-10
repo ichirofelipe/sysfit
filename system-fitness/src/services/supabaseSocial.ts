@@ -14,6 +14,7 @@ import type {
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
 import { mockSocialRepository } from './mockSocial';
+import { readHunterIdentities } from './profileIdentity';
 
 const MOCK_DELAY = 300;
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -88,6 +89,11 @@ type SessionRunRow = {
   created_at: string;
 };
 
+type CreateClanRpcRow = {
+  clan_id: string;
+  remaining_coins: number;
+};
+
 function normalizeRank(value: unknown): Rank {
   return RANK_ORDER.includes(value as Rank) ? (value as Rank) : 'E';
 }
@@ -99,6 +105,11 @@ function rankToScore(rank: Rank): number {
 function scoreToRank(score: number): Rank {
   const bounded = Math.max(0, Math.min(RANK_ORDER.length - 1, Math.round(score)));
   return RANK_ORDER[bounded] ?? 'E';
+}
+
+function normalizeRpcError(message: string): string {
+  const cleaned = message.replace(/^ERROR:\s*/i, '').trim();
+  return cleaned || 'Unable to complete clan action.';
 }
 
 function formatMonthYear(iso: string): string {
@@ -168,7 +179,7 @@ function mapClanSummary(row: ClanRow, members: ClanMemberRow[]): ClanSummary {
 
 function mapClanProfile(row: ClanRow, members: ClanMemberRow[]): ClanProfile {
   const summary = mapClanSummary(row, members);
-  const sortedMembers = [...members].sort((a, b) => b.sessions - a.sessions).slice(0, 3);
+  const sortedMembers = [...members].sort((a, b) => b.sessions - a.sessions);
   const leaderMember = members.find((member) => member.is_leader) ?? null;
   const weeklySessions = members.reduce((sum, member) => sum + member.sessions, 0);
 
@@ -185,12 +196,31 @@ function mapClanProfile(row: ClanRow, members: ClanMemberRow[]): ClanProfile {
       target: row.weekly_goal_target,
     },
     topMembers: sortedMembers.map((member) => ({
+      userId: member.user_id ?? undefined,
       name: member.display_name,
       rank: normalizeRank(member.hunter_rank),
       sessions: member.sessions,
+      isLeader: member.is_leader,
     })),
     weekRank: row.week_rank,
     clanRank: buildClanRank(row),
+  };
+}
+
+async function attachClanProfileIdentities(profile: ClanProfile): Promise<ClanProfile> {
+  const identities = await readHunterIdentities(profile.topMembers.map((member) => member.userId));
+  return {
+    ...profile,
+    topMembers: profile.topMembers.map((member) => {
+      const identity = member.userId ? identities[member.userId] : undefined;
+      return {
+        ...member,
+        name: identity?.name ?? member.name,
+        rank: identity?.rank ?? member.rank,
+        avatarUrl: identity?.avatarUrl,
+        displayMode: identity?.displayMode,
+      };
+    }),
   };
 }
 
@@ -329,8 +359,46 @@ export const supabaseSocialRepository: SocialRepository = {
       const { clans, members } = await readClanRows();
       return clans.map((clan) => mapClanSummary(clan, members.filter((member) => member.clan_id === clan.id)));
     } catch {
+      return [];
+    }
+  },
+
+  async getMyClanSummary(): Promise<ClanSummary | null> {
+    if (!isSupabaseConfigured()) {
       await delay(MOCK_DELAY);
-      return mockSocialRepository.getClans();
+      return mockSocialRepository.getMyClanSummary();
+    }
+
+    const currentUser = useAuthStore.getState().currentUser;
+    if (!currentUser) return null;
+
+    try {
+      const { clans, members } = await readClanRows();
+      const membership = members.find((member) => member.user_id === currentUser.id);
+      const clan = membership ? clans.find((entry) => entry.id === membership.clan_id) : undefined;
+      return clan ? mapClanSummary(clan, members.filter((member) => member.clan_id === clan.id)) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  async getMyClanProfile(): Promise<ClanProfile | null> {
+    if (!isSupabaseConfigured()) {
+      await delay(MOCK_DELAY);
+      return mockSocialRepository.getMyClanProfile();
+    }
+
+    const currentUser = useAuthStore.getState().currentUser;
+    if (!currentUser) return null;
+
+    try {
+      const { clans, members } = await readClanRows();
+      const membership = members.find((member) => member.user_id === currentUser.id);
+      const clan = membership ? clans.find((entry) => entry.id === membership.clan_id) : undefined;
+      if (!clan) return null;
+      return attachClanProfileIdentities(mapClanProfile(clan, members.filter((member) => member.clan_id === clan.id)));
+    } catch {
+      return null;
     }
   },
 
@@ -344,12 +412,11 @@ export const supabaseSocialRepository: SocialRepository = {
       const { clans, members } = await readClanRows();
       const clan = clans.find((entry) => entry.id === clanId);
       if (!clan) {
-        return mockSocialRepository.getClanProfile(clanId);
+        throw new Error('Clan not found.');
       }
-      return mapClanProfile(clan, members.filter((member) => member.clan_id === clan.id));
+      return attachClanProfileIdentities(mapClanProfile(clan, members.filter((member) => member.clan_id === clan.id)));
     } catch {
-      await delay(MOCK_DELAY);
-      return mockSocialRepository.getClanProfile(clanId);
+      throw new Error('Unable to load clan profile.');
     }
   },
 
@@ -364,52 +431,11 @@ export const supabaseSocialRepository: SocialRepository = {
       throw new Error('You need to be signed in to join a clan.');
     }
 
-    const supabase = getSupabaseBrowserClient();
-    const [profileResult, progressionResult] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select('id, name')
-        .eq('id', currentUser.id)
-        .maybeSingle<ProfileRow>(),
-      supabase
-        .from('progression_state')
-        .select('user_id, rank')
-        .eq('user_id', currentUser.id)
-        .maybeSingle<Pick<ProgressionRow, 'user_id' | 'rank'>>(),
-    ]);
+    const joinClient = getSupabaseBrowserClient();
+    const joinResult = await joinClient.rpc('join_clan_checked', { p_clan_id: clanId });
+    if (joinResult.error) throw new Error(normalizeRpcError(joinResult.error.message));
+    return;
 
-    if (profileResult.error) throw new Error(profileResult.error.message);
-    if (progressionResult.error) throw new Error(progressionResult.error.message);
-
-    const displayName = profileResult.data?.name?.trim() || currentUser.name || 'Hunter';
-    const rank = normalizeRank(progressionResult.data?.rank);
-
-    const { error: deleteMembershipError } = await supabase
-      .from('clan_members')
-      .delete()
-      .eq('user_id', currentUser.id);
-
-    if (deleteMembershipError) throw new Error(deleteMembershipError.message);
-
-    const { error: insertMembershipError } = await supabase
-      .from('clan_members')
-      .insert({
-        clan_id: clanId,
-        user_id: currentUser.id,
-        display_name: displayName,
-        hunter_rank: rank,
-        sessions: 0,
-        is_leader: false,
-      });
-
-    if (insertMembershipError) throw new Error(insertMembershipError.message);
-
-    const { error: progressionError } = await supabase
-      .from('progression_state')
-      .update({ has_interacted_with_clan: true })
-      .eq('user_id', currentUser.id);
-
-    if (progressionError) throw new Error(progressionError.message);
   },
 
   async createClan(name: string, tag: string, description: string, membership: ClanMembership): Promise<ClanProfile> {
@@ -423,8 +449,29 @@ export const supabaseSocialRepository: SocialRepository = {
       throw new Error('You need to be signed in to create a clan.');
     }
 
+    const createClient = getSupabaseBrowserClient();
+    const createResult = await createClient
+      .rpc('create_clan_with_cost', {
+        p_name: name,
+        p_tag: tag,
+        p_description: description,
+        p_membership: membership,
+      })
+      .returns<CreateClanRpcRow[]>();
+
+    if (createResult.error) throw new Error(normalizeRpcError(createResult.error.message));
+
+    const createdRows = createResult.data as CreateClanRpcRow[] | null;
+    const createdClanId = createdRows?.[0]?.clan_id;
+    if (!createdClanId) {
+      throw new Error('Clan creation completed without a clan id.');
+    }
+
+    return supabaseSocialRepository.getClanProfile(createdClanId);
+    /*
+
     // ── Rank gate: Rank A+ required (GDD v7 Section 11) ──
-    const currentUserSummary = await getCurrentUserSummary();
+    const supabase = getSupabaseBrowserClient();
     const leaderName = currentUserSummary?.name ?? currentUser.name ?? 'Hunter';
     const leaderRank = currentUserSummary?.rank ?? 'E';
     const leaderRankIndex = RANK_ORDER.indexOf(normalizeRank(leaderRank));
@@ -501,6 +548,23 @@ export const supabaseSocialRepository: SocialRepository = {
     if (progressionError) throw new Error(progressionError.message);
 
     return supabaseSocialRepository.getClanProfile(clanId);
+    */
+  },
+
+  async leaveClan(): Promise<void> {
+    if (!isSupabaseConfigured()) {
+      await delay(MOCK_DELAY);
+      return mockSocialRepository.leaveClan();
+    }
+
+    const currentUser = useAuthStore.getState().currentUser;
+    if (!currentUser) {
+      throw new Error('You need to be signed in to leave a clan.');
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.rpc('leave_clan_checked');
+    if (error) throw new Error(normalizeRpcError(error.message));
   },
 
   async getLeaderboard(period: LeaderboardPeriod): Promise<LeaderboardEntry[]> {

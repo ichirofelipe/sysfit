@@ -9,6 +9,7 @@ import {
   type PersistedFeedPost,
   updateAllUserFeedRank,
 } from './sessionPersistence';
+import { readHunterIdentities } from './profileIdentity';
 
 type FeedPostRow = {
   id: string;
@@ -82,6 +83,34 @@ function mapFeedComment(row: FeedCommentRow): PersistedFeedComment {
   };
 }
 
+async function attachPostIdentities(posts: PersistedFeedPost[]): Promise<PersistedFeedPost[]> {
+  const identities = await readHunterIdentities(posts.map((post) => post.userId));
+  return posts.map((post) => {
+    const identity = post.userId ? identities[post.userId] : undefined;
+    return {
+      ...post,
+      hunter: identity?.name ?? post.hunter,
+      rankKey: identity?.rank ?? post.rankKey,
+      avatarUrl: identity?.avatarUrl,
+      displayMode: identity?.displayMode,
+    };
+  });
+}
+
+async function attachCommentIdentities(comments: PersistedFeedComment[]): Promise<PersistedFeedComment[]> {
+  const identities = await readHunterIdentities(comments.map((comment) => comment.userId));
+  return comments.map((comment) => {
+    const identity = comment.userId ? identities[comment.userId] : undefined;
+    return {
+      ...comment,
+      hunter: identity?.name ?? comment.hunter,
+      rankKey: identity?.rank ?? comment.rankKey,
+      avatarUrl: identity?.avatarUrl,
+      displayMode: identity?.displayMode,
+    };
+  });
+}
+
 export async function readSupabaseFeedPosts(userId: string): Promise<PersistedFeedPost[]> {
   if (!isSupabaseConfigured() || !userId || userId === 'guest') {
     return readFeedPosts();
@@ -98,7 +127,7 @@ export async function readSupabaseFeedPosts(userId: string): Promise<PersistedFe
     throw new Error(error.message);
   }
 
-  return (data ?? []).map(mapFeedPost);
+  return attachPostIdentities((data ?? []).map(mapFeedPost));
 }
 
 export async function readSupabaseFeedPostsByUser(userId: string): Promise<PersistedFeedPost[]> {
@@ -118,7 +147,7 @@ export async function readSupabaseFeedPostsByUser(userId: string): Promise<Persi
     throw new Error(error.message);
   }
 
-  return (data ?? []).map(mapFeedPost);
+  return attachPostIdentities((data ?? []).map(mapFeedPost));
 }
 
 export async function readSupabaseFeedLikeState(userId: string, postIds: string[]): Promise<Record<string, boolean>> {
@@ -170,6 +199,8 @@ export async function appendSupabaseFeedPost(
   post: {
     hunter: string;
     rankKey: Rank;
+    avatarUrl?: string;
+    displayMode?: 'rank' | 'avatar';
     content: string;
     likes: number;
     comments: number;
@@ -199,7 +230,7 @@ export async function appendSupabaseFeedPost(
     throw new Error(error.message);
   }
 
-  return mapFeedPost(data);
+  return { ...mapFeedPost(data), avatarUrl: post.avatarUrl, displayMode: post.displayMode };
 }
 
 export async function readSupabaseFeedComments(userId: string, postId?: string): Promise<PersistedFeedComment[]> {
@@ -223,7 +254,7 @@ export async function readSupabaseFeedComments(userId: string, postId?: string):
     throw new Error(error.message);
   }
 
-  return (data ?? []).map(mapFeedComment);
+  return attachCommentIdentities((data ?? []).map(mapFeedComment));
 }
 
 export async function appendSupabaseFeedComment(
@@ -232,6 +263,8 @@ export async function appendSupabaseFeedComment(
     postId: string;
     hunter: string;
     rankKey: Rank;
+    avatarUrl?: string;
+    displayMode?: 'rank' | 'avatar';
     text: string;
   },
 ): Promise<PersistedFeedComment> {
@@ -256,7 +289,7 @@ export async function appendSupabaseFeedComment(
     throw new Error(error.message);
   }
 
-  return mapFeedComment(data);
+  return { ...mapFeedComment(data), avatarUrl: comment.avatarUrl, displayMode: comment.displayMode };
 }
 
 /**

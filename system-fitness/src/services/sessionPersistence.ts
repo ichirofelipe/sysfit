@@ -80,6 +80,8 @@ interface StoredFeedPost {
   userId?: string;
   hunter: string;
   rankKey: Rank;
+  avatarUrl?: string;
+  displayMode?: 'rank' | 'avatar';
   createdAt: string;
   content: string;
   likes: number;
@@ -97,6 +99,8 @@ interface StoredFeedComment {
   userId?: string;
   hunter: string;
   rankKey: Rank;
+  avatarUrl?: string;
+  displayMode?: 'rank' | 'avatar';
   createdAt: string;
   text: string;
 }

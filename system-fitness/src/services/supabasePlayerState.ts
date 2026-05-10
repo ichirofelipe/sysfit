@@ -25,6 +25,8 @@ type ProfileRow = {
   bio: string | null;
   pronoun: string | null;
   preferred_focus: string | null;
+  avatar_url: string | null;
+  display_mode: string | null;
   created_at: string;
 };
 
@@ -128,7 +130,7 @@ function normalizeFitnessGoal(value: unknown): FitnessGoal {
 }
 
 function normalizePronoun(value: unknown): UserProfile['pronoun'] {
-  return value === 'he/him' || value === 'she/her' || value === 'they/them' || value === 'custom'
+  return value === 'he/him' || value === 'she/her' || value === 'they/them'
     ? value
     : undefined;
 }
@@ -251,6 +253,8 @@ function mapProfileRowToUser(user: User, profile: ProfileRow): UserProfile {
     preferredFocus: normalizeFitnessGoal(profile.preferred_focus),
     fitnessGoal: normalizeFitnessGoal(profile.fitness_goal),
     bodyProfile: normalizeBodyProfile(profile.body_profile),
+    avatarUrl: profile.avatar_url ?? undefined,
+    displayMode: profile.display_mode === 'avatar' ? 'avatar' : 'rank',
     createdAt: profile.created_at ?? user.created_at,
     onboardingComplete: Boolean(profile.onboarding_completed_at),
     hasSeenSRankPreview: Boolean(profile.has_seen_s_rank_preview),
@@ -267,7 +271,7 @@ export async function readSupabaseUserProfile(user: User): Promise<UserProfile> 
   const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, created_at')
+    .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, avatar_url, display_mode, created_at')
     .eq('id', user.id)
     .maybeSingle<ProfileRow>();
 
@@ -300,7 +304,7 @@ export async function syncSupabasePlayerCompatibilityState(userId: string): Prom
   ] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, created_at')
+      .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, avatar_url, display_mode, created_at')
       .eq('id', userId)
       .maybeSingle<ProfileRow>(),
     supabase
@@ -733,6 +737,8 @@ export async function updateProfileFields(
     bio?: string;
     pronoun?: string;
     preferredFocus?: string;
+    avatarUrl?: string;
+    displayMode?: 'rank' | 'avatar';
   },
 ): Promise<void> {
   if (!isSupabaseConfigured()) return;
@@ -747,6 +753,8 @@ export async function updateProfileFields(
   if (fields.bio !== undefined) updatePayload.bio = fields.bio;
   if (fields.pronoun !== undefined) updatePayload.pronoun = fields.pronoun;
   if (fields.preferredFocus !== undefined) updatePayload.preferred_focus = fields.preferredFocus;
+  if (fields.avatarUrl !== undefined) updatePayload.avatar_url = fields.avatarUrl;
+  if (fields.displayMode !== undefined) updatePayload.display_mode = fields.displayMode;
 
   if (Object.keys(updatePayload).length === 0) return;
 
@@ -759,6 +767,33 @@ export async function updateProfileFields(
     console.error('[profile] updateProfileFields error:', error.message);
     throw new Error(error.message);
   }
+}
+
+/**
+ * Upload avatar image to Supabase Storage and return the public URL.
+ */
+export async function uploadAvatar(
+  userId: string,
+  file: File,
+): Promise<string> {
+  const supabase = getSupabaseBrowserClient();
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const filePath = `${userId}/avatar.${ext}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from('avatars')
+    .upload(filePath, file, { upsert: true, contentType: file.type });
+
+  if (uploadError) {
+    throw new Error(`Avatar upload failed: ${uploadError.message}`);
+  }
+
+  const { data: urlData } = supabase.storage
+    .from('avatars')
+    .getPublicUrl(filePath);
+
+  // Append cache-buster so the browser shows the updated image
+  return `${urlData.publicUrl}?t=${Date.now()}`;
 }
 
 export { mapMetadataUser as mapSupabaseMetadataUser };

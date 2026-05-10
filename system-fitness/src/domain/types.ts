@@ -22,7 +22,9 @@ export interface UserProfile {
   heightCm: number;
   weightKg: number;
   bio?: string;
-  pronoun?: 'he/him' | 'she/her' | 'they/them' | 'custom';
+  pronoun?: 'he/him' | 'she/her' | 'they/them';
+  avatarUrl?: string;
+  displayMode?: 'rank' | 'avatar';
   preferredFocus?: FitnessGoal;
   trainingTier?: ExperienceTier;
   fitnessGoal: FitnessGoal;
@@ -198,7 +200,15 @@ export interface ClanProfile extends ClanSummary {
   foundedDate: string;
   leader: { name: string; rank: Rank };
   weeklyGoal: { label: string; current: number; target: number };
-  topMembers: { name: string; rank: Rank; sessions: number }[];
+  topMembers: {
+    name: string;
+    rank: Rank;
+    sessions: number;
+    userId?: string;
+    avatarUrl?: string;
+    displayMode?: 'rank' | 'avatar';
+    isLeader?: boolean;
+  }[];
   weekRank: number;
   clanRank?: ClanRank;
 }

@@ -4,8 +4,8 @@ import {
   AppShell,
   BottomNav,
   CornerBrackets,
+  HunterIdentityBadge,
   OrnateCard,
-  RankSigil,
   ScanLines,
   SocialSheet,
   TrustBadge,
@@ -55,7 +55,8 @@ const FATIGUE_COLORS: Record<string, string> = {
 
 export function ProfileScreen() {
   const navigate = useNavigate();
-  const userId = useAuthStore((state) => state.currentUser?.id ?? 'guest');
+  const currentUser = useAuthStore((state) => state.currentUser);
+  const userId = currentUser?.id ?? 'guest';
 
   const [profile, setProfile] = useState<HunterProfileCard | null>(null);
   const [rankState, setRankState] = useState<RankState | null>(null);
@@ -88,9 +89,9 @@ export function ProfileScreen() {
         if (!cancelled) setSocialData(EMPTY_SOCIAL_DATA);
       });
 
-    services.social.getClans()
-      .then((clans) => {
-        if (!cancelled && clans.length > 0) setUserClan(clans[0]);
+    services.social.getMyClanSummary()
+      .then((clan) => {
+        if (!cancelled) setUserClan(clan);
       })
       .catch(() => {
         // Hide the clan card if clan lookup fails.
@@ -165,7 +166,14 @@ export function ProfileScreen() {
           <OrnateCard accent={color} style={{ marginBottom: 18 }}>
             <div className={styles.heroRow}>
               <div className={styles.sigilWrap}>
-                <RankSigil rank={rank} size={64} animated={true} />
+                <HunterIdentityBadge
+                  rank={rank}
+                  avatarUrl={currentUser?.avatarUrl}
+                  displayMode={currentUser?.displayMode}
+                  size={64}
+                  animated={true}
+                  alt={`${profile.name} avatar`}
+                />
               </div>
               <div className={styles.heroInfo}>
                 <div className={styles.heroSubLabel} style={{ color: `${color}80` }}>

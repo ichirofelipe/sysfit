@@ -14,6 +14,16 @@ export const mockSocialRepository: SocialRepository = {
     ];
   },
 
+  async getMyClanSummary(): Promise<ClanSummary | null> {
+    await delay(MOCK_DELAY);
+    return null;
+  },
+
+  async getMyClanProfile(): Promise<ClanProfile | null> {
+    await delay(MOCK_DELAY);
+    return null;
+  },
+
   async getClanProfile(clanId: string): Promise<ClanProfile> {
     await delay(MOCK_DELAY);
     return {
@@ -44,6 +54,10 @@ export const mockSocialRepository: SocialRepository = {
   },
 
   async joinClan(_clanId: string): Promise<void> {
+    await delay(MOCK_DELAY);
+  },
+
+  async leaveClan(): Promise<void> {
     await delay(MOCK_DELAY);
   },
 

@@ -3,8 +3,8 @@ import { CornerBrackets } from '../../components';
 import styles from './CalibrationIntroScreen.module.css';
 
 const TESTS = [
-  { id: 'strength', name: 'Strength', desc: 'Max pushup reps in 30 seconds', icon: 'STR', color: '#00b8ff', duration: '0:30' },
-  { id: 'squat', name: 'Lower body', desc: 'Max squat reps in 30 seconds', icon: 'LWR', color: '#00ff88', duration: '0:30' },
+  { id: 'strength', name: 'Strength', desc: 'Manual max push-up count', icon: 'STR', color: '#00b8ff', duration: 'MAX' },
+  { id: 'squat', name: 'Lower body', desc: 'Manual max squat count', icon: 'LWR', color: '#00ff88', duration: 'MAX' },
   { id: 'stamina', name: 'Stamina', desc: 'Choose a 3-minute stamina test that fits your environment', icon: 'STA', color: '#ffc040', duration: '3:00' },
 ];
 
