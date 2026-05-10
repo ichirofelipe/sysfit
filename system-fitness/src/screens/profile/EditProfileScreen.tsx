@@ -119,6 +119,7 @@ export function EditProfileScreen() {
       setAvatarUrl(publicUrl);
       setDisplayMode('avatar');
       await updateProfileFields(currentUser.id, { avatarUrl: publicUrl, displayMode: 'avatar' });
+      useAuthStore.getState().syncUser({ ...currentUser, avatarUrl: publicUrl, displayMode: 'avatar' });
     } catch (err) {
       console.warn('[EditProfile] Avatar upload failed:', err);
       setAvatarPreview(undefined);
@@ -149,6 +150,18 @@ export function EditProfileScreen() {
           bio,
           pronoun,
           preferredFocus: focus,
+          avatarUrl,
+          displayMode,
+        });
+        useAuthStore.getState().syncUser({
+          ...currentUser,
+          name,
+          bio,
+          pronoun,
+          fitnessGoal: focus,
+          preferredFocus: focus,
+          heightCm,
+          weightKg,
           avatarUrl,
           displayMode,
         });

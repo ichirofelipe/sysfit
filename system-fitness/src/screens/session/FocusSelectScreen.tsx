@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { EquipmentItemId, FitnessGoal, SessionArchetype } from '../../domain/types';
-import { buildDefaultMissionInventory, normalizeMissionLoadoutItemIds } from '../../lib/equipmentCatalog';
+import { buildDefaultMissionInventory, normalizeMissionLoadoutItemIds, getEquipmentIdsForArchetype, EQUIPMENT_CATALOG, EQUIPMENT_ORDER } from '../../lib/equipmentCatalog';
 import { services } from '../../services';
 import { useSessionStore } from '../../stores/useSessionStore';
 import { AnteriorBodyDiagram, PosteriorBodyDiagram, getFocusDiagramConfig } from '../../lib/bodyDiagrams';
@@ -26,7 +26,7 @@ interface LocationState {
   loadoutItemIds?: EquipmentItemId[];
 }
 
-type Step = 'archetype' | 'sub-focus';
+type Step = 'archetype' | 'equipment' | 'sub-focus';
 
 export function FocusSelectScreen() {
   const navigate = useNavigate();
@@ -51,6 +51,12 @@ export function FocusSelectScreen() {
   const [selectedSubFocus, setSelectedSubFocus] = useState<SubFocusOption | null>(
     getFocusOption(initialArchetype.id, initialFocusTarget.focusId) ?? getBalancedFocusOption(initialArchetype.id),
   );
+  const [selectedEquipment, setSelectedEquipment] = useState<EquipmentItemId[]>(
+    () => {
+      const owned = buildDefaultMissionInventory(progression.ownedEquipmentItemIds).ownedEquipmentItemIds;
+      return owned.slice(0, 2);
+    },
+  );
   const [submitting, setSubmitting] = useState(false);
   const [showFocusUnlock, setShowFocusUnlock] = useState(() => {
     return progression.rank === 'C' && !progression.hasSeenFocusUnlockNotification;
@@ -73,22 +79,44 @@ export function FocusSelectScreen() {
   }
 
   function handleContinueToSubFocus() {
-    setStep('sub-focus');
+    const needsEquipmentStep = !state.loadoutItemIds || state.loadoutItemIds.length === 0;
+    if (needsEquipmentStep) {
+      setStep('equipment');
+    } else {
+      setStep('sub-focus');
+    }
   }
 
   function handleSubFocusSelect(option: SubFocusOption) {
     setSelectedSubFocus(option);
   }
 
+  function toggleEquipmentItem(itemId: EquipmentItemId) {
+    setSelectedEquipment((prev) => {
+      if (prev.includes(itemId)) {
+        return prev.filter((e) => e !== itemId);
+      }
+      if (prev.length >= 2) {
+        return [...prev.slice(1), itemId];
+      }
+      return [...prev, itemId];
+    });
+  }
+
   async function handleConfirm() {
     const focusOption = selectedSubFocus ?? getBalancedFocusOption(archetypeConfig.id);
     const focusTarget = buildFocusTarget(archetypeConfig.id, focusOption.id);
     const inventoryBase = buildDefaultMissionInventory(progression.ownedEquipmentItemIds);
+    const loadoutIds = (state.loadoutItemIds && state.loadoutItemIds.length > 0)
+      ? state.loadoutItemIds
+      : selectedEquipment.length > 0
+        ? selectedEquipment
+        : inventoryBase.preferredMissionLoadoutItemIds;
     const inventory = {
       ...inventoryBase,
       preferredMissionLoadoutItemIds: normalizeMissionLoadoutItemIds(
         inventoryBase.ownedEquipmentItemIds,
-        state.loadoutItemIds ?? inventoryBase.preferredMissionLoadoutItemIds,
+        loadoutIds,
       ),
     };
     const goal = presetGoal ?? deriveGoalFromArchetype(archetypeConfig.id);
@@ -124,8 +152,14 @@ export function FocusSelectScreen() {
     }
 
     if (step === 'sub-focus') {
-      setStep('archetype');
+      const needsEquipmentStep = !state.loadoutItemIds || state.loadoutItemIds.length === 0;
+      setStep(needsEquipmentStep ? 'equipment' : 'archetype');
       setSelectedSubFocus(selectRememberedOrBalanced(selectedArchetype.id));
+      return;
+    }
+
+    if (step === 'equipment') {
+      setStep('archetype');
       return;
     }
 
@@ -144,7 +178,7 @@ export function FocusSelectScreen() {
       <div className={styles.scroll}>
         <div className={styles.pad}>
           <button className={styles.backBtn} onClick={handleBack}>
-            {presetArchetype ? '← Back' : `← ${step === 'sub-focus' ? 'Change session type' : 'Back'}`}
+            {presetArchetype ? '← Back' : step === 'archetype' ? '← Back' : '← Change session type'}
           </button>
 
           {step === 'archetype' ? (
@@ -197,6 +231,86 @@ export function FocusSelectScreen() {
               </div>
 
               <button className={styles.primaryBtn} onClick={handleContinueToSubFocus}>
+                Choose focus area →
+                <span className={styles.shimmer} />
+              </button>
+            </>
+          ) : step === 'equipment' ? (
+            <>
+              <p className={styles.sysTag}>// Choose equipment</p>
+              <h1 className={styles.heading}>What equipment are you using?</h1>
+              <p className={styles.sub}>Select up to 2 items. Selecting a 3rd replaces the oldest choice.</p>
+
+              <p style={{ fontSize: 10, color: 'var(--color-text-secondary)', marginBottom: 12, fontFamily: 'var(--font-mono)' }}>
+                {selectedEquipment.length} / 2 selected
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+                {(() => {
+                  const ownedIds = buildDefaultMissionInventory(progression.ownedEquipmentItemIds).ownedEquipmentItemIds;
+                  const archetypeIds = getEquipmentIdsForArchetype(selectedArchetype.id);
+                  return EQUIPMENT_ORDER
+                    .filter((id) => ownedIds.includes(id) && archetypeIds.includes(id))
+                    .map((itemId) => {
+                      const item = EQUIPMENT_CATALOG[itemId];
+                      const isSelected = selectedEquipment.includes(itemId);
+                      return (
+                        <button
+                          key={itemId}
+                          type="button"
+                          onClick={() => toggleEquipmentItem(itemId)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 12,
+                            width: '100%',
+                            padding: '12px 14px',
+                            borderRadius: 12,
+                            background: isSelected ? `${item.accentColor}14` : '#050e1a',
+                            border: `0.5px solid ${isSelected ? `${item.accentColor}80` : '#0d2a46'}`,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <span style={{
+                            fontSize: 10,
+                            fontFamily: 'var(--font-mono)',
+                            color: item.accentColor,
+                            letterSpacing: '0.08em',
+                            border: `0.5px solid ${item.accentColor}40`,
+                            borderRadius: 4,
+                            padding: '4px 8px',
+                            flexShrink: 0,
+                          }}>
+                            {item.code}
+                          </span>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <p style={{ fontSize: 12, color: 'var(--color-text-primary)', marginBottom: 2 }}>{item.name}</p>
+                            <p style={{ fontSize: 10, color: 'var(--color-text-muted)', lineHeight: 1.4 }}>
+                              {item.category} · {item.description}
+                            </p>
+                          </div>
+                          <span style={{
+                            fontSize: 9,
+                            fontFamily: 'var(--font-mono)',
+                            color: isSelected ? item.accentColor : 'var(--color-text-muted)',
+                            letterSpacing: '0.08em',
+                            textTransform: 'uppercase',
+                            flexShrink: 0,
+                          }}>
+                            {isSelected ? 'selected' : 'optional'}
+                          </span>
+                        </button>
+                      );
+                    });
+                })()}
+              </div>
+
+              <button
+                className={styles.primaryBtn}
+                style={{ background: accent }}
+                onClick={() => setStep('sub-focus')}
+              >
                 Choose focus area →
                 <span className={styles.shimmer} />
               </button>

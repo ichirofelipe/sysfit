@@ -45,6 +45,15 @@ const EXAM_CARD = {
   coinReward: 75,
 };
 
+const GENERAL_TRAINING_CARD = {
+  id: '__general_training__',
+  title: 'General Training',
+  type: 'general',
+  progress: 0,
+  xpReward: 0,
+  coinReward: 0,
+};
+
 const CALIBRATION_CARD = {
   id: '__calibration__',
   title: 'Stat Calibration',
@@ -94,7 +103,7 @@ export function MissionBoardScreen() {
     pendingCalibration
       ? [CALIBRATION_CARD]
       : tab === 'all'
-        ? [...missions, EXAM_CARD]
+        ? [GENERAL_TRAINING_CARD, ...missions, EXAM_CARD]
         : tab === 'exam'
           ? [EXAM_CARD]
           : missions.filter((mission) => mission.type === tab);
@@ -174,6 +183,34 @@ export function MissionBoardScreen() {
         ) : (
           <div className={styles.cardList}>
             {list.map((mission) => {
+              if (mission.id === '__general_training__') {
+                return (
+                  <div
+                    key={mission.id}
+                    className={styles.mcard}
+                    onClick={() => navigate('/session/focus', {
+                      state: { missionId: 'general-training', archetype: undefined, loadoutItemIds: [] },
+                    })}
+                    style={{ cursor: 'pointer', borderStyle: 'dashed' }}
+                  >
+                    <div className={styles.stripe} style={{ background: currentTheme.c, opacity: 0.4 }} />
+                    <div className={styles.mbody}>
+                      <p className={styles.mcTag} style={{ color: currentTheme.c }}>
+                        Free session — no mission required
+                      </p>
+                      <p className={styles.mcName}>General Training</p>
+                      <p className={styles.mcDesc}>
+                        Choose your session type and focus area. No mission progress tracked.
+                      </p>
+                      <div className={styles.mcFoot}>
+                        <div className={styles.pills} />
+                        <span className={styles.progNum} style={{ color: currentTheme.c }}>Start →</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               if (mission.id === '__calibration__') {
                 return (
                   <div

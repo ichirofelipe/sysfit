@@ -244,3 +244,12 @@ export function buildDefaultMissionInventory(ownedIds: EquipmentItemId[] | undef
     preferredMissionLoadoutItemIds: normalizeMissionLoadoutItemIds(owned, BODYWEIGHT_ONLY),
   };
 }
+
+export function getEquipmentIdsForArchetype(archetype: string | undefined): EquipmentItemId[] {
+  if (archetype === 'cardio-endurance') {
+    return EQUIPMENT_ORDER.filter(
+      (id) => EQUIPMENT_CATALOG[id].category === 'Cardio' || id === 'bodyweight',
+    );
+  }
+  return EQUIPMENT_ORDER.filter((id) => EQUIPMENT_CATALOG[id].category !== 'Cardio');
+}

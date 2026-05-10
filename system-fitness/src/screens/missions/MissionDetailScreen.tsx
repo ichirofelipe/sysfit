@@ -24,12 +24,13 @@ import {
   EQUIPMENT_ORDER,
   EQUIPMENT_RARITY_COLORS,
   buildDefaultMissionInventory,
+  getEquipmentIdsForArchetype,
   normalizeMissionLoadoutItemIds,
 } from '../../lib/equipmentCatalog';
 import { TIER_LABELS } from '../../lib/formulas';
 import { lookupExerciseMedia, lookupExercisePosePreviewAsset } from '../../lib/exerciseMedia';
 import { getRankTheme } from '../../lib/rankColors';
-import { deriveGoalFromArchetype, resolveInitialFocusTarget } from '../../lib/sessionFocus';
+import { buildFocusTarget, deriveGoalFromArchetype, getArchetypeConfig, getBalancedFocusOption, resolveInitialFocusTarget, type SubFocusOption } from '../../lib/sessionFocus';
 import { services } from '../../services';
 import {
   computeTrainingDebt,
@@ -101,6 +102,9 @@ export function MissionDetailScreen() {
   const [resolvedTemplate, setResolvedTemplate] = useState<SessionTemplate | null>(null);
   const [prescriptionReasoning, setPrescriptionReasoning] = useState<string | null>(null);
   const [loadoutOpen, setLoadoutOpen] = useState(false);
+  const [bodyFocusOpen, setBodyFocusOpen] = useState(false);
+  const [pendingLaunchLoadout, setPendingLaunchLoadout] = useState<EquipmentItemId[]>([]);
+  const [selectedBodyFocus, setSelectedBodyFocus] = useState<SubFocusOption | null>(null);
 
   const progression = readProgression();
   const defaultInventory = useMemo(
@@ -108,7 +112,7 @@ export function MissionDetailScreen() {
     [progression.ownedEquipmentItemIds],
   );
   const [selectedLoadout, setSelectedLoadout] = useState<EquipmentItemId[]>(
-    () => [...defaultInventory.preferredMissionLoadoutItemIds],
+    () => defaultInventory.preferredMissionLoadoutItemIds.slice(0, 2),
   );
 
   const normalizedSelectedLoadout = normalizeMissionLoadoutItemIds(
@@ -206,20 +210,24 @@ export function MissionDetailScreen() {
   }, [id, normalizedSelectedLoadout.join('|'), progression.rank, rememberedFocusByArchetype, restrictions, userId]);
 
   function toggleLoadoutItem(itemId: EquipmentItemId) {
-    if (itemId === 'bodyweight') return;
     setSelectedLoadout((prev) => {
-      const next = prev.includes(itemId)
-        ? prev.filter((entry) => entry !== itemId)
-        : [...prev, itemId];
-      return normalizeMissionLoadoutItemIds(defaultInventory.ownedEquipmentItemIds, next);
+      if (prev.includes(itemId)) {
+        return prev.filter((entry) => entry !== itemId);
+      }
+      if (prev.length >= 2) {
+        // FIFO: drop oldest selection, append new
+        return [...prev.slice(1), itemId];
+      }
+      return [...prev, itemId];
     });
   }
 
   async function handleLaunch(loadoutItemIds: EquipmentItemId[]) {
     if (!mission) return;
     setStarting(true);
-    const inventory = buildMissionInventory(loadoutItemIds);
-    persistPreferredMissionLoadout(loadoutItemIds);
+    const effectiveLoadout = loadoutItemIds.length > 0 ? loadoutItemIds : (['bodyweight'] as EquipmentItemId[]);
+    const inventory = buildMissionInventory(effectiveLoadout);
+    persistPreferredMissionLoadout(effectiveLoadout);
 
     try {
       const goal = resolveMissionGoal(mission);
@@ -227,34 +235,50 @@ export function MissionDetailScreen() {
       const playerRank = readProgression().rank;
 
       if (RANK_ORDER[playerRank] >= RANK_ORDER.C) {
-        navigate('/session/focus', {
-          state: {
-            missionId: mission.id,
-            archetype: mission.workoutType ?? 'full-body',
-            goal,
-            loadoutItemIds,
-          },
-        });
+        if (!mission.workoutType) {
+          navigate('/session/focus', {
+            state: { missionId: mission.id, archetype: 'full-body', goal, loadoutItemIds: effectiveLoadout },
+          });
+          return;
+        }
+        if (mission.workoutType === 'full-body') {
+          setPendingLaunchLoadout(effectiveLoadout);
+          setSelectedBodyFocus(null);
+          setBodyFocusOpen(true);
+          setStarting(false);
+          return;
+        }
+        // Specific typed mission: prescribe directly with the mission's archetype
+        const score = await services.prescription.computeLiveScore(userId, goal, inventory, restrictions);
+        const rx = await services.prescription.prescribeSession(score, goal, inventory, restrictions, focusTarget);
+        const template = [rx.primary, ...rx.alternatives].find((t) => t.workoutType === mission.workoutType) ?? rx.primary;
+        navigate(`/session/${mission.id}`, { state: { template } });
         return;
       }
 
-      const score = await services.prescription.computeLiveScore(
-        userId,
-        goal,
-        inventory,
-        restrictions,
-      );
-      const rx = await services.prescription.prescribeSession(
-        score,
-        goal,
-        inventory,
-        restrictions,
-        focusTarget,
-      );
+      const score = await services.prescription.computeLiveScore(userId, goal, inventory, restrictions);
+      const rx = await services.prescription.prescribeSession(score, goal, inventory, restrictions, focusTarget);
       const template = (mission.workoutType
         ? [rx.primary, ...rx.alternatives].find((entry) => entry.workoutType === mission.workoutType)
         : undefined) ?? rx.primary;
+      navigate(`/session/${mission.id}`, { state: { template } });
+    } catch {
+      setStarting(false);
+    }
+  }
 
+  async function handleBodyFocusConfirm() {
+    if (!mission) return;
+    setBodyFocusOpen(false);
+    setStarting(true);
+    const focusOption = selectedBodyFocus ?? getBalancedFocusOption('full-body');
+    const focusTarget = buildFocusTarget('full-body', focusOption.id);
+    const inventory = buildMissionInventory(pendingLaunchLoadout);
+    const goal = resolveMissionGoal(mission);
+    try {
+      const score = await services.prescription.computeLiveScore(userId, goal, inventory, restrictions);
+      const rx = await services.prescription.prescribeSession(score, goal, inventory, restrictions, focusTarget);
+      const template = [rx.primary, ...rx.alternatives].find((t) => t.workoutType === 'full-body') ?? rx.primary;
       navigate(`/session/${mission.id}`, { state: { template } });
     } catch {
       setStarting(false);
@@ -642,11 +666,19 @@ export function MissionDetailScreen() {
               ))}
             </div>
 
+            <p style={{ fontSize: 10, color: 'var(--color-text-secondary)', marginBottom: 10, fontFamily: 'var(--font-mono)' }}>
+              {selectedLoadout.length} / 2 selected{selectedLoadout.length >= 2 ? ' — selecting more replaces oldest' : ''}
+            </p>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
-              {EQUIPMENT_ORDER.filter((itemId) => defaultInventory.ownedEquipmentItemIds.includes(itemId)).map((itemId) => {
+              {EQUIPMENT_ORDER
+                .filter((itemId) =>
+                  defaultInventory.ownedEquipmentItemIds.includes(itemId) &&
+                  getEquipmentIdsForArchetype(mission?.workoutType).includes(itemId),
+                )
+                .map((itemId) => {
                 const item = EQUIPMENT_CATALOG[itemId];
-                const isSelected = normalizedSelectedLoadout.includes(itemId);
-                const isLocked = itemId === 'bodyweight';
+                const isSelected = selectedLoadout.includes(itemId);
                 return (
                   <button
                     key={itemId}
@@ -661,7 +693,7 @@ export function MissionDetailScreen() {
                       borderRadius: 12,
                       background: isSelected ? `${item.accentColor}14` : '#050e1a',
                       border: `0.5px solid ${isSelected ? `${item.accentColor}80` : '#0d2a46'}`,
-                      cursor: isLocked ? 'default' : 'pointer',
+                      cursor: 'pointer',
                       textAlign: 'left',
                     }}
                   >
@@ -693,7 +725,7 @@ export function MissionDetailScreen() {
                       textTransform: 'uppercase',
                       flexShrink: 0,
                     }}>
-                      {isLocked ? 'required' : isSelected ? 'selected' : 'optional'}
+                      {isSelected ? 'selected' : 'optional'}
                     </span>
                   </button>
                 );
@@ -708,6 +740,100 @@ export function MissionDetailScreen() {
             >
               <div className={styles.btnShimmer} />
               {starting ? 'Generating session...' : 'Confirm loadout'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {bodyFocusOpen && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 120,
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'center',
+        }}>
+          <div
+            style={{ position: 'absolute', inset: 0, background: 'rgba(2, 5, 9, 0.78)' }}
+            onClick={() => setBodyFocusOpen(false)}
+          />
+          <div style={{
+            position: 'relative',
+            width: '100%',
+            maxWidth: 460,
+            maxHeight: '84vh',
+            overflowY: 'auto',
+            background: '#090812',
+            borderTop: '1px solid #3a9aff50',
+            borderRadius: '18px 18px 0 0',
+            padding: '18px 18px 28px',
+          }}>
+            <p style={{ fontSize: 10, color: '#3a9aff', fontFamily: 'var(--font-mono)', letterSpacing: '0.12em', marginBottom: 8 }}>
+              // Full body session
+            </p>
+            <h2 style={{ fontSize: 18, color: 'var(--color-text-primary)', marginBottom: 6 }}>
+              Choose your focus area
+            </h2>
+            <p style={{ fontSize: 11, color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: 16 }}>
+              The system will prioritize your chosen area while keeping the session balanced.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+              {getArchetypeConfig('full-body').subFocusOptions.map((option) => {
+                const isSelected = selectedBodyFocus
+                  ? selectedBodyFocus.id === option.id
+                  : Boolean(option.systemPick);
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setSelectedBodyFocus(option)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      width: '100%',
+                      padding: '12px 14px',
+                      borderRadius: 12,
+                      background: isSelected ? '#3a9aff14' : '#050e1a',
+                      border: `0.5px solid ${isSelected ? '#3a9aff80' : '#0d2a46'}`,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ fontSize: 12, color: isSelected ? '#7ec8e8' : 'var(--color-text-primary)', marginBottom: 2 }}>
+                        {option.label}
+                        {option.systemPick && (
+                          <span style={{ fontSize: 9, color: '#00ff88', marginLeft: 8, fontFamily: 'var(--font-mono)' }}>
+                            System pick
+                          </span>
+                        )}
+                      </p>
+                      <p style={{ fontSize: 10, color: 'var(--color-text-muted)', lineHeight: 1.4 }}>
+                        {option.detail}
+                      </p>
+                    </div>
+                    {isSelected && (
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
+                        <circle cx="7" cy="7" r="6" stroke="#3a9aff" strokeWidth="1" />
+                        <path d="M4 7 L6 9 L10 5" stroke="#3a9aff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              className={styles.startBtn}
+              style={{ background: '#3a9aff', opacity: starting ? 0.7 : 1 }}
+              disabled={starting}
+              onClick={() => void handleBodyFocusConfirm()}
+            >
+              <div className={styles.btnShimmer} />
+              {starting
+                ? 'Generating session...'
+                : `Start — ${(selectedBodyFocus ?? getBalancedFocusOption('full-body')).label}`}
             </button>
           </div>
         </div>
