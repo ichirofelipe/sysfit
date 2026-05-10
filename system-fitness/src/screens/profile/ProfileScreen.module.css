@@ -320,8 +320,10 @@
 
 /* ── Profile action tiles ── */
 .actionTileRow {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .actionTile {
@@ -359,6 +361,50 @@
 .actionTileSub {
   font-size: 8px;
   letter-spacing: 0.08em;
+}
+
+.clanEntry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+}
+
+.clanEntryInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.clanEntryTag {
+  font-size: 8px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.clanEntryName {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-0);
+  margin-top: 2px;
+}
+
+.clanEntrySub {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  margin-top: 1px;
+}
+
+.clanEntryChevron {
+  font-size: 11px;
 }
 
 /* ── Inventory modal ── */

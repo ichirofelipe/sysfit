@@ -42,6 +42,16 @@ interface FeedCommentView {
   text: string;
 }
 
+type FeedFilter = 'all' | 'events' | 'clan' | 'public' | 'mine';
+
+const FEED_FILTERS: Array<{ id: FeedFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'events', label: 'Events' },
+  { id: 'clan', label: 'Clan' },
+  { id: 'public', label: 'Hunters' },
+  { id: 'mine', label: 'Mine' },
+];
+
 function buildEvents(rank: Rank, examEligible: boolean, daysOffline: number, recalibrationDue: boolean) {
   const events = [];
   if (examEligible) {
@@ -112,6 +122,11 @@ export function HomeScreen() {
   const [selectedPost, setSelectedPost] = useState<FeedPostItem | null>(null);
   const [commentInput, setCommentInput] = useState('');
   const [persistedComments, setPersistedComments] = useState<PersistedFeedComment[]>([]);
+  const [feedFilter, setFeedFilter] = useState<FeedFilter>('all');
+  const [deletedPosts, setDeletedPosts] = useState<Set<string>>(new Set());
+  const [deletedComments, setDeletedComments] = useState<Set<string>>(new Set());
+  const [postMenuFor, setPostMenuFor] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<ReturnType<typeof buildEvents>[number] | null>(null);
 
   const progression = readProgression();
   const rank = progression.rank as Rank;
@@ -122,6 +137,20 @@ export function HomeScreen() {
   const recalibrationDue = progression.lastCalibrationDate ? Math.floor((Date.now() - new Date(progression.lastCalibrationDate).getTime()) / 86400000) >= 30 : false;
   const events = buildEvents(rank, false, daysOffline, recalibrationDue);
   const allPosts: FeedPostItem[] = SHOW_DEMO_FEED ? [...feedPosts, ...STATIC_POSTS] : feedPosts;
+  const filteredPosts = allPosts.filter((post) => {
+    if (deletedPosts.has(post.id)) return false;
+    if (feedFilter === 'clan') return post.isClan;
+    if (feedFilter === 'public') return !post.isClan && post.userId !== userId;
+    if (feedFilter === 'mine') return post.userId === userId;
+    return true;
+  });
+  const showEvents = feedFilter === 'all' || feedFilter === 'events';
+  const showPosts = feedFilter === 'all' || feedFilter === 'clan' || feedFilter === 'public' || feedFilter === 'mine';
+  const postSectionLabel =
+    feedFilter === 'clan' ? 'Clan Posts' :
+    feedFilter === 'public' ? 'Public Hunter Posts' :
+    feedFilter === 'mine' ? 'My Posts' :
+    'Clan & Hunter Posts';
 
   useEffect(() => {
     let cancelled = false;
@@ -298,6 +327,14 @@ export function HomeScreen() {
       // Ignore comment failures for now and leave the text in place.
     }
   }
+  function deletePost(id: string) {
+    setDeletedPosts((prev) => new Set([...prev, id]));
+    setPostMenuFor(null);
+    setSelectedPost(null);
+  }
+  function deleteComment(commentId: string) {
+    setDeletedComments((prev) => new Set([...prev, commentId]));
+  }
 
   if (isLocked) {
     return (
@@ -369,35 +406,98 @@ export function HomeScreen() {
         </div>
 
         <div className={styles.feedScroll}>
-          <div className={styles.feedSectionLabel} style={{ color }}>
-            <span style={{ opacity: 0.5 }}>{'\u25A0'}</span> Events &amp; Updates
+          <div className={styles.filterRow} aria-label="Feed filters">
+            {FEED_FILTERS.map((filter) => {
+              const active = feedFilter === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  className={`${styles.filterPill} ${active ? styles.filterPillActive : ''}`}
+                  onClick={() => setFeedFilter(filter.id)}
+                  style={active
+                    ? {
+                      background: `linear-gradient(135deg, ${color}cc, ${color}77)`,
+                      color: '#fff',
+                      boxShadow: `0 0 14px ${color}55`,
+                      border: `0.5px solid ${color}`,
+                    }
+                    : {
+                      background: `${color}10`,
+                      color: `${color}aa`,
+                      border: `0.5px solid ${color}40`,
+                    }}
+                  type="button"
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
           </div>
-          {events.map((ev) => (
-            <OrnateCard key={ev.id} accent={ev.accent} style={{ marginBottom: 14 }}>
-              <div className={styles.eventRow}>
-                <div className={styles.eventIcon} style={{ background: `${ev.accent}18`, border: `0.5px solid ${ev.accent}50`, color: ev.accent }}>
-                  {ev.art}
-                </div>
-                <div className={styles.eventBody}>
-                  <div className={styles.eventMeta}>
-                    <span className={styles.eventType} style={{ color: ev.accent }}>{ev.type}</span>
-                    <span className={styles.eventBadge} style={{ background: `${ev.badgeColor}25`, border: `0.5px solid ${ev.badgeColor}`, color: ev.badgeColor }}>{ev.badge}</span>
-                  </div>
-                  <div className={styles.eventTitle}>{ev.title}</div>
-                  <div className={styles.eventSub} style={{ color: ev.accent }}>{ev.sub}</div>
-                  <div className={styles.eventDesc}>{ev.body}</div>
-                </div>
-              </div>
-            </OrnateCard>
-          ))}
 
-          <div className={styles.feedSectionLabel} style={{ color, marginTop: 4 }}>
-            <span style={{ opacity: 0.5 }}>{'\u25A0'}</span> Clan &amp; Hunter Posts
-          </div>
-          {allPosts.map((post) => {
+          {showEvents && (
+            <>
+              <div className={styles.feedSectionLabel} style={{ color }}>
+                <span style={{ opacity: 0.5 }}>{'\u25A0'}</span> Events &amp; Updates
+              </div>
+              {events.map((ev) => (
+                <div
+                  key={ev.id}
+                  className={styles.eventCardTap}
+                  onClick={() => {
+                    setNotifOpen(false);
+                    setSelectedNotif(null);
+                    setSelectedPost(null);
+                    setPostOpen(false);
+                    setSelectedEvent(ev);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      setNotifOpen(false);
+                      setSelectedNotif(null);
+                      setSelectedPost(null);
+                      setPostOpen(false);
+                      setSelectedEvent(ev);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                >
+                  <OrnateCard accent={ev.accent} style={{ marginBottom: 14, cursor: 'pointer' }}>
+                    <div className={styles.eventRow}>
+                      <div className={styles.eventIcon} style={{ background: `${ev.accent}18`, border: `0.5px solid ${ev.accent}50`, color: ev.accent }}>
+                        {ev.art}
+                      </div>
+                      <div className={styles.eventBody}>
+                        <div className={styles.eventMeta}>
+                          <span className={styles.eventType} style={{ color: ev.accent }}>{ev.type}</span>
+                          <span className={styles.eventBadge} style={{ background: `${ev.badgeColor}25`, border: `0.5px solid ${ev.badgeColor}`, color: ev.badgeColor }}>{ev.badge}</span>
+                          <span style={{ marginLeft: 'auto', fontSize: 14, color: `${ev.accent}80` }}>{'\u203A'}</span>
+                        </div>
+                        <div className={styles.eventTitle}>{ev.title}</div>
+                        <div className={styles.eventSub} style={{ color: ev.accent }}>{ev.sub}</div>
+                        <div className={styles.eventDesc}>{ev.body}</div>
+                      </div>
+                    </div>
+                  </OrnateCard>
+                </div>
+              ))}
+            </>
+          )}
+
+          {showPosts && (
+            <div className={styles.feedSectionLabel} style={{ color, marginTop: showEvents ? 4 : 0 }}>
+              <span style={{ opacity: 0.5 }}>{'\u25A0'}</span> {postSectionLabel}
+            </div>
+          )}
+          {showPosts && filteredPosts.map((post) => {
             const pr = getRankTheme(post.rankKey);
-            const comments = commentMap[post.id] ?? [];
-            const commentCount = comments.length > 0 ? comments.length : post.comments;
+            const rawComments = commentMap[post.id] ?? [];
+            const comments = rawComments.filter((comment) => !deletedComments.has(comment.id));
+            const commentCount = rawComments.length > 0 ? comments.length : post.comments;
+            const isOwnPost = post.userId === userId;
+            const postTypeLabel = isOwnPost ? 'YOU' : post.isClan ? 'CLAN' : 'HUNTER';
+            const postTypeColor = isOwnPost ? '#ffc040' : post.isClan ? pr.c : color;
             return (
               <div
                 key={post.id}
@@ -407,6 +507,7 @@ export function HomeScreen() {
                   setSelectedNotif(null);
                   setSelectedPost(post);
                   setCommentInput('');
+                  setPostMenuFor(null);
                 }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
@@ -415,12 +516,13 @@ export function HomeScreen() {
                     setSelectedNotif(null);
                     setSelectedPost(post);
                     setCommentInput('');
+                    setPostMenuFor(null);
                   }
                 }}
                 role="button"
                 tabIndex={0}
               >
-                <OrnateCard accent={pr.c} style={{ marginBottom: 14 }}>
+                <OrnateCard accent={pr.c} style={{ marginBottom: 14, position: 'relative' }}>
                   <div className={styles.postHeader}>
                     <div
                       className={styles.postSigil}
@@ -435,11 +537,39 @@ export function HomeScreen() {
                     <div className={styles.postMeta}>
                       <div className={styles.postNameRow}>
                         <span className={styles.postHunterName}>{post.hunter}</span>
-                        {post.isClan && <span className={styles.clanBadge} style={{ color: pr.c, borderColor: `${pr.c}50` }}>CLAN</span>}
+                        <span
+                          className={styles.postTypeTag}
+                          style={{ color: postTypeColor, borderColor: `${postTypeColor}50` }}
+                        >
+                          {postTypeLabel}
+                        </span>
                       </div>
                       <div className={styles.postTime}>{post.time}</div>
                     </div>
+                    {isOwnPost && (
+                      <button
+                        className={styles.postMenuTrigger}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setPostMenuFor(postMenuFor === post.id ? null : post.id);
+                        }}
+                        type="button"
+                        aria-label="Open post menu"
+                      >
+                        {'\u22EF'}
+                      </button>
+                    )}
                   </div>
+                  {postMenuFor === post.id && (
+                    <div className={styles.postDeleteMenu} onClick={(event) => event.stopPropagation()}>
+                      <button className={styles.postDeleteBtn} onClick={() => deletePost(post.id)} type="button">
+                        <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+                          <path d="M2 3 L9 3 M4 3 V2 H7 V3 M3 3 L3.5 9 H7.5 L8 3" stroke="#ff3a5c" strokeWidth="1.1" fill="none" />
+                        </svg>
+                        Delete post
+                      </button>
+                    </div>
+                  )}
                   <div className={styles.postContent}>{post.content}</div>
                   <div className={styles.postFooter} style={{ borderTopColor: `${pr.c}20` }}>
                     <button className={styles.postAction} onClick={(event) => { event.stopPropagation(); void toggleLike(post.id); }} type="button">
@@ -535,14 +665,16 @@ export function HomeScreen() {
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                       <path d="M2 2 L12 2 L12 9 L7 9 L4 12 L4 9 L2 9 Z" stroke="var(--color-accent-br)" strokeWidth="1.2" fill="none" />
                     </svg>
-                    <span>{(commentMap[selectedPost.id] ?? []).length} comments</span>
+                    <span>{(commentMap[selectedPost.id] ?? []).filter((comment) => !deletedComments.has(comment.id)).length} comments</span>
                   </div>
                 </div>
                 <div className={styles.commentSectionTag} style={{ color: getRankTheme(selectedPost.rankKey).c }}>
                   <span style={{ opacity: 0.5 }}>{'\u25A0'}</span> Discussion
                 </div>
                 <div className={styles.commentList}>
-                  {(commentMap[selectedPost.id] ?? []).map((comment) => {
+                  {(commentMap[selectedPost.id] ?? [])
+                    .filter((comment) => !deletedComments.has(comment.id))
+                    .map((comment) => {
                     return (
                       <div key={comment.id} className={styles.commentRow}>
                         <div
@@ -559,6 +691,15 @@ export function HomeScreen() {
                           <div className={styles.commentMeta}>
                             <span className={styles.commentHunter}>{comment.hunter}</span>
                             <span className={styles.commentTime}>{comment.time}</span>
+                            {comment.userId === userId && (
+                              <button
+                                className={styles.deleteCommentBtn}
+                                onClick={() => deleteComment(comment.id)}
+                                type="button"
+                              >
+                                DELETE
+                              </button>
+                            )}
                           </div>
                           <p className={styles.commentText}>{comment.text}</p>
                         </div>
@@ -591,6 +732,75 @@ export function HomeScreen() {
             </div>
           </div>
         )}
+
+        {selectedEvent && (() => {
+          const ev = selectedEvent;
+          return (
+            <div className={styles.eventDetailOverlay}>
+              <div className={styles.eventDetailScrim} onClick={() => setSelectedEvent(null)} />
+              <div
+                className={styles.eventDetailPanel}
+                style={{
+                  borderColor: `${ev.accent}55`,
+                  backgroundImage: `linear-gradient(180deg, ${ev.accent}22 0%, var(--color-bg2) 50%, var(--color-bg2) 100%)`,
+                }}
+              >
+                <div className={styles.eventDetailHeader} style={{ borderBottomColor: `${ev.accent}30` }}>
+                  <div className={styles.eventDetailHandle} />
+                  <button className={styles.eventDetailClose} onClick={() => setSelectedEvent(null)} type="button">x</button>
+                </div>
+                <div className={styles.eventDetailBody}>
+                  <div className={styles.eventDetailHero}>
+                    <div
+                      className={styles.eventDetailHeroIcon}
+                      style={{
+                        background: `linear-gradient(135deg, ${ev.accent}30, ${ev.accent}10)`,
+                        border: `0.5px solid ${ev.accent}80`,
+                        color: ev.accent,
+                        boxShadow: `0 0 30px ${ev.accent}40 inset`,
+                      }}
+                    >
+                      {ev.art}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className={styles.eventDetailMeta}>
+                        <span className={styles.eventType} style={{ color: ev.accent }}>{ev.type}</span>
+                        <span className={styles.eventBadge} style={{ background: `${ev.badgeColor}25`, border: `0.5px solid ${ev.badgeColor}`, color: ev.badgeColor }}>{ev.badge}</span>
+                      </div>
+                      <div className={styles.eventDetailTitle} style={{ textShadow: `0 0 18px ${ev.accent}50` }}>{ev.title}</div>
+                      <div className={styles.eventSub} style={{ color: ev.accent }}>{ev.sub}</div>
+                    </div>
+                  </div>
+                  <p className={styles.eventDetailText}>{ev.body}</p>
+                  <div className={styles.eventStatsGrid}>
+                    {[
+                      ['DURATION', ev.type === 'EVENT' ? '7D' : '24H'],
+                      ['REWARD', ev.type === 'EVENT' ? '1.8x' : '+XP'],
+                      ['TIER', 'S+'],
+                    ].map(([label, value]) => (
+                      <div
+                        key={label}
+                        className={styles.eventStatCell}
+                        style={{ background: `${ev.accent}10`, border: `0.5px solid ${ev.accent}40` }}
+                      >
+                        <div className={styles.eventStatValue} style={{ color: ev.accent }}>{value}</div>
+                        <div className={styles.eventStatLabel}>{label}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    className={styles.eventDetailCta}
+                    style={{ background: `linear-gradient(135deg, ${ev.accent}cc, ${ev.accent}77)`, boxShadow: `0 0 24px ${ev.accent}60` }}
+                    onClick={() => setSelectedEvent(null)}
+                    type="button"
+                  >
+                    ACKNOWLEDGED
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {notifOpen && (
           <div className={styles.notificationOverlay}>

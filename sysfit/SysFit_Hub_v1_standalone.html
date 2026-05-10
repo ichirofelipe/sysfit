@@ -3,50 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SysFit — System Hub v3</title>
-
-<!-- ext-resource-dependency meta tags — bundler inlines these into window.__resources -->
-<meta name="ext-resource-dependency" content="trust-badges.png"  data-resource-id="trustBadges"/>
-<meta name="ext-resource-dependency" content="ranks/rank-e.png"  data-resource-id="rankE"/>
-<meta name="ext-resource-dependency" content="ranks/rank-d.png"  data-resource-id="rankD"/>
-<meta name="ext-resource-dependency" content="ranks/rank-c.png"  data-resource-id="rankC"/>
-<meta name="ext-resource-dependency" content="ranks/rank-a.png"  data-resource-id="rankA"/>
-<meta name="ext-resource-dependency" content="ranks/rank-s.png"  data-resource-id="rankS"/>
-
-<!-- Bundler splash thumbnail -->
-<template id="__bundler_thumbnail" data-bg-color="#020509">
-  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
-    <!-- Dark bg -->
-    <rect width="400" height="300" fill="#020509"/>
-    <!-- Circuit grid lines -->
-    <line x1="0" y1="75" x2="400" y2="75" stroke="#00b8ff" stroke-opacity="0.07" stroke-width="1"/>
-    <line x1="0" y1="150" x2="400" y2="150" stroke="#00b8ff" stroke-opacity="0.07" stroke-width="1"/>
-    <line x1="0" y1="225" x2="400" y2="225" stroke="#00b8ff" stroke-opacity="0.07" stroke-width="1"/>
-    <line x1="100" y1="0" x2="100" y2="300" stroke="#00b8ff" stroke-opacity="0.07" stroke-width="1"/>
-    <line x1="200" y1="0" x2="200" y2="300" stroke="#00b8ff" stroke-opacity="0.07" stroke-width="1"/>
-    <line x1="300" y1="0" x2="300" y2="300" stroke="#00b8ff" stroke-opacity="0.07" stroke-width="1"/>
-    <!-- Ambient glow -->
-    <radialGradient id="g1" cx="50%" cy="40%" r="50%">
-      <stop offset="0%" stop-color="#00b8ff" stop-opacity="0.15"/>
-      <stop offset="100%" stop-color="#020509" stop-opacity="0"/>
-    </radialGradient>
-    <rect width="400" height="300" fill="url(#g1)"/>
-    <!-- Hexagon rank badge silhouette -->
-    <polygon points="200,80 240,103 240,149 200,172 160,149 160,103" fill="none" stroke="#00b8ff" stroke-width="2" stroke-opacity="0.8"/>
-    <polygon points="200,92 228,108 228,140 200,156 172,140 172,108" fill="#00b8ff" fill-opacity="0.08" stroke="#00b8ff" stroke-width="1" stroke-opacity="0.4"/>
-    <!-- SF letters -->
-    <text x="200" y="136" text-anchor="middle" font-size="22" font-weight="700" fill="#00b8ff" font-family="monospace" opacity="0.9">SF</text>
-    <!-- Corner HUD ticks -->
-    <path d="M20 20 L20 35 M20 20 L35 20" fill="none" stroke="#00b8ff" stroke-width="1.5" stroke-opacity="0.5"/>
-    <path d="M380 20 L380 35 M380 20 L365 20" fill="none" stroke="#00b8ff" stroke-width="1.5" stroke-opacity="0.5"/>
-    <path d="M20 280 L20 265 M20 280 L35 280" fill="none" stroke="#00b8ff" stroke-width="1.5" stroke-opacity="0.5"/>
-    <path d="M380 280 L380 265 M380 280 L365 280" fill="none" stroke="#00b8ff" stroke-width="1.5" stroke-opacity="0.5"/>
-    <!-- Logo text -->
-    <text x="200" y="208" text-anchor="middle" font-size="13" font-weight="700" fill="#d8f0ff" font-family="monospace" letter-spacing="6">SYSFIT</text>
-    <text x="200" y="224" text-anchor="middle" font-size="8" fill="#00b8ff" font-family="monospace" letter-spacing="3" opacity="0.5">SYSTEM HUB v3</text>
-  </svg>
-</template>
-
+<title>SysFit — System Hub v1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
 <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
@@ -101,6 +58,9 @@
   @keyframes spinR{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
   @keyframes bgPulse{0%,100%{opacity:0.5}50%{opacity:1}}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+  @keyframes dangerPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,58,92,0.55),0 0 14px rgba(255,58,92,0.35) inset}50%{box-shadow:0 0 18px 2px rgba(255,58,92,0.55),0 0 28px rgba(255,58,92,0.55) inset}}
+  @keyframes dangerSweep{0%{background-position:0% 0%}100%{background-position:200% 0%}}
+  @keyframes chatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @keyframes popIn{0%{opacity:0;transform:scale(0.88)}100%{opacity:1;transform:scale(1)}}
   @keyframes riseUp{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
   @keyframes glitch1{0%,88%,100%{transform:translateX(0)}91%{transform:translateX(-3px)}94%{transform:translateX(3px)}}
@@ -424,12 +384,7 @@ const RANKS = {
 const RankBadgeImg = ({rankKey, size=64, spinRing=false, glowIntensity=0, extraStyle={}}) => {
   const r = RANKS[rankKey] || RANKS.E;
   const key = rankKey === 'Monarch' ? 'monarch' : rankKey.toLowerCase();
-  // Use bundled resource URLs when available (standalone mode), fallback to path
-  const resourceMap = {e:'rankE', d:'rankD', c:'rankC', a:'rankA', s:'rankS'};
-  const resId = resourceMap[key];
-  const src = (resId && window.__resources && window.__resources[resId])
-    ? window.__resources[resId]
-    : `ranks/rank-${key}.png`;
+  const src = `ranks/rank-${key}.png`;
   const glowPx = Math.round(size * glowIntensity * 1.6);
   return (
     <div style={{position:'relative', width:size, height:size, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', ...extraStyle}}>
@@ -1019,7 +974,7 @@ const TrustBadge = ({tier='none', size=32}) => {
       <div style={{
         width: displayW,
         height: displayH,
-        backgroundImage: `url(${(window.__resources && window.__resources.trustBadges) || 'trust-badges.png'})`,
+        backgroundImage: 'url(trust-badges.png)',
         backgroundSize: `${bgW}px ${displayH}px`,
         backgroundPosition: `${offsetX}px 0px`,
         backgroundRepeat: 'no-repeat',
@@ -1058,7 +1013,14 @@ const HomeFeedScreen = ({rankKey='C'}) => {
   const [liked, setLiked] = React.useState({});
   const dismissNotif = id => setNotifications(prev => prev.filter(n => n.id !== id));
   const [selectedPost, setSelectedPost] = React.useState(null);
+  const [selectedEvent, setSelectedEvent] = React.useState(null);
   const [commentInput, setCommentInput] = React.useState('');
+  const [feedFilter, setFeedFilter] = React.useState('all'); // all|events|clan|public|mine
+  const [postMenuFor, setPostMenuFor] = React.useState(null);
+  const [deletedPosts, setDeletedPosts] = React.useState(new Set());
+  const [deletedComments, setDeletedComments] = React.useState(new Set());
+  const deletePost = (id) => { setDeletedPosts(p=>new Set([...p,id])); setPostMenuFor(null); setSelectedPost(null); };
+  const deleteComment = (cid) => setDeletedComments(p=>new Set([...p,cid]));
   const [postComments, setPostComments] = React.useState({
     p1:[
       {id:'c1',hunter:'Kael',rankKey:'D',rankColor:RANKS.D.c,time:'10m ago',text:"Let's go! Iron Republic represents 💪"},
@@ -1084,6 +1046,7 @@ const HomeFeedScreen = ({rankKey='C'}) => {
   ];
 
   const posts = [
+    {id:'p0',hunter:'You',rankKey:rankKey==='E'?'D':rankKey,rankColor:r.c,time:'just now',content:'Cleared a 65-min mobility flow + 30 strict push-ups. System granted +0.6 Vit / +0.4 Str. The grind is real.',likes:5,comments:1,hasImg:false,own:true},
     {id:'p1',hunter:'Zara Voss',rankKey:'B',rankColor:RANKS.B.c,time:'18 min ago',content:'Just hit 80 on all core stats 🔥 B→A exam is unlocked. Iron Republic clan is pushing hard this week — if anyone wants to war, we\'re ready.',likes:24,comments:7,hasImg:false},
     {id:'p2',hunter:'Iron Republic',rankKey:'C',rankColor:RANKS.C.c,time:'1h ago',content:'Clan Weekly: 4/5 members completed strength sessions. One more and we hit the weekly goal. Let\'s go 💪 @Kael you\'re the last one',likes:12,comments:3,hasImg:false,isClan:true},
     {id:'p3',hunter:'Mira Sol',rankKey:'A',rankColor:RANKS.A.c,time:'3h ago',content:'Ghost Step III just unlocked after my 10th night session. The system left me a message I\'ve never seen before. Worth grinding.',likes:61,comments:19,hasImg:false},
@@ -1150,12 +1113,38 @@ const HomeFeedScreen = ({rankKey='C'}) => {
 
       <div style={{flex:1,overflowY:'auto',overflowX:'hidden',scrollbarWidth:'none',position:'relative',zIndex:5,padding:'10px 14px 10px'}}>
 
+        {/* ── FEED FILTER PILLS ── */}
+        <div style={{display:'flex',gap:6,marginBottom:14,overflowX:'auto',scrollbarWidth:'none',paddingBottom:2}}>
+          {[
+            {id:'all',    label:'All'},
+            {id:'events', label:'Events'},
+            {id:'clan',   label:'Clan'},
+            {id:'public', label:'Hunters'},
+            {id:'mine',   label:'Mine'},
+          ].map(f=>{
+            const sel = feedFilter===f.id;
+            return (
+              <div key={f.id} onClick={()=>setFeedFilter(f.id)} style={{
+                padding:'5px 14px',fontSize:10,fontWeight:600,letterSpacing:'0.1em',
+                fontFamily:'var(--font-mono)',textTransform:'uppercase',cursor:'pointer',
+                color: sel?'#fff':r.c+'aa',
+                background: sel?`linear-gradient(135deg,${r.c}cc,${r.c}77)`:`${r.c}10`,
+                border:`0.5px solid ${sel?r.c:r.c+'40'}`,
+                boxShadow: sel?`0 0 14px ${r.c}55`:'none',
+                clipPath:'polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%)',
+                whiteSpace:'nowrap',transition:'all 0.15s',flexShrink:0,
+              }}>{f.label}</div>
+            );
+          })}
+        </div>
+
         {/* ── EVENTS STRIP ── */}
+        {(feedFilter==='all'||feedFilter==='events') && <>
         <div style={{fontSize:9,color:r.c,fontFamily:'var(--font-mono)',textTransform:'uppercase',letterSpacing:'0.16em',marginBottom:8,display:'flex',alignItems:'center',gap:6}}>
           <span style={{opacity:0.5}}>■</span> Events &amp; Updates
         </div>
         {events.map(ev=>(
-          <OrnateCard key={ev.id} accent={ev.accent} style={{marginBottom:14}}>
+          <OrnateCard key={ev.id} accent={ev.accent} style={{marginBottom:14,cursor:'pointer'}} onClick={()=>setSelectedEvent(ev)}>
             <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
               <div style={{
                 width:42,height:42,flexShrink:0,
@@ -1168,34 +1157,56 @@ const HomeFeedScreen = ({rankKey='C'}) => {
                 <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:3}}>
                   <div style={{fontSize:9,color:ev.accent,fontFamily:'var(--font-mono)',textTransform:'uppercase',letterSpacing:'0.1em'}}>{ev.type}</div>
                   <div style={{padding:'1px 7px',background:`${ev.badgeColor}25`,border:`0.5px solid ${ev.badgeColor}`,fontSize:8,color:ev.badgeColor,fontFamily:'var(--font-mono)',fontWeight:700,letterSpacing:'0.1em',animation:ev.badge==='LIVE'?'pulse 1.5s ease-in-out infinite':''}}>{ev.badge}</div>
+                  <div style={{marginLeft:'auto',fontSize:14,color:ev.accent+'80'}}>›</div>
                 </div>
                 <div style={{fontSize:13,fontWeight:700,color:C.t0,marginBottom:3,lineHeight:1.2}}>{ev.title}</div>
                 <div style={{fontSize:9,color:ev.accent,fontFamily:'var(--font-mono)',marginBottom:6}}>{ev.sub}</div>
-                <div style={{fontSize:10,color:C.label,lineHeight:1.6}}>{ev.body}</div>
+                <div style={{fontSize:10,color:C.label,lineHeight:1.6,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{ev.body}</div>
               </div>
             </div>
           </OrnateCard>
         ))}
+        </>}
 
         {/* ── POSTS ── */}
+        {(feedFilter==='all'||feedFilter==='clan'||feedFilter==='public'||feedFilter==='mine') && <>
         <div style={{fontSize:9,color:r.c,fontFamily:'var(--font-mono)',textTransform:'uppercase',letterSpacing:'0.16em',marginBottom:8,marginTop:4,display:'flex',alignItems:'center',gap:6}}>
-          <span style={{opacity:0.5}}>■</span> Clan &amp; Hunter Posts
+          <span style={{opacity:0.5}}>■</span> {feedFilter==='clan'?'Clan Posts':feedFilter==='public'?'Public Hunter Posts':feedFilter==='mine'?'My Posts':'Clan & Hunter Posts'}
         </div>
-        {posts.map(post=>{
+        {posts.filter(p=>{
+          if(deletedPosts.has(p.id)) return false;
+          if(feedFilter==='clan')   return p.isClan;
+          if(feedFilter==='public') return !p.isClan && !p.own;
+          if(feedFilter==='mine')   return p.own;
+          return true;
+        }).map(post=>{
           const pr = RANKS[post.rankKey];
+          const postTypeLabel = post.own?'YOU':post.isClan?'CLAN':'HUNTER';
+          const postTypeColor = post.own?C.gold:post.isClan?post.rankColor:r.c;
           return (
-            <OrnateCard key={post.id} accent={post.rankColor} style={{marginBottom:14}} onClick={()=>setSelectedPost(post)}>
+            <OrnateCard key={post.id} accent={post.rankColor} style={{marginBottom:14,position:'relative'}} onClick={()=>setSelectedPost(post)}>
               {/* post header */}
               <div style={{display:'flex',alignItems:'center',gap:9,marginBottom:10}}>
                 <RankBadgeImg rankKey={post.rankKey} size={34} glowIntensity={0.06}/>
-                <div style={{flex:1}}>
-                  <div style={{display:'flex',alignItems:'center',gap:6}}>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
                     <div style={{fontSize:12,fontWeight:700,color:C.t1}}>{post.hunter}</div>
-                    {post.isClan && <div style={{fontSize:8,color:post.rankColor,border:`0.5px solid ${post.rankColor}50`,padding:'1px 5px',fontFamily:'var(--font-mono)',letterSpacing:'0.06em'}}>CLAN</div>}
+                    <div style={{fontSize:8,color:postTypeColor,border:`0.5px solid ${postTypeColor}50`,padding:'1px 5px',fontFamily:'var(--font-mono)',letterSpacing:'0.06em'}}>{postTypeLabel}</div>
                   </div>
                   <div style={{fontSize:9,color:C.accentBr,marginTop:1}}>{post.time}</div>
                 </div>
+                {post.own && (
+                  <div onClick={e=>{e.stopPropagation();setPostMenuFor(postMenuFor===post.id?null:post.id);}} style={{padding:'4px 8px',cursor:'pointer',color:C.t3,fontSize:14,lineHeight:1}}>⋯</div>
+                )}
               </div>
+              {postMenuFor===post.id && (
+                <div onClick={e=>e.stopPropagation()} style={{position:'absolute',top:42,right:10,zIndex:5,background:C.bg2,border:`0.5px solid ${C.red}50`,boxShadow:`0 6px 20px rgba(0,0,0,0.6)`,clipPath:'polygon(6px 0%,100% 0%,100% calc(100% - 6px),calc(100% - 6px) 100%,0% 100%,0% 6px)'}}>
+                  <div onClick={()=>deletePost(post.id)} style={{padding:'8px 14px',fontSize:10,color:C.red,fontFamily:'var(--font-mono)',letterSpacing:'0.1em',textTransform:'uppercase',cursor:'pointer',display:'flex',alignItems:'center',gap:6}}>
+                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2 3 L9 3 M4 3 V2 H7 V3 M3 3 L3.5 9 H7.5 L8 3" stroke={C.red} strokeWidth="1.1" fill="none"/></svg>
+                    Delete post
+                  </div>
+                </div>
+              )}
               {/* post body */}
               <div style={{fontSize:11,color:C.label,lineHeight:1.7,marginBottom:10}}>{post.content}</div>
               {/* post footer */}
@@ -1208,12 +1219,13 @@ const HomeFeedScreen = ({rankKey='C'}) => {
                 </div>
                 <div onClick={e=>{e.stopPropagation();setSelectedPost(post);}} style={{display:'flex',alignItems:'center',gap:5,cursor:'pointer'}}>
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2 L12 2 L12 9 L7 9 L4 12 L4 9 L2 9 Z" stroke={C.accentBr} strokeWidth="1.2" fill="none"/></svg>
-                  <span style={{fontSize:10,color:C.accentBr,fontFamily:'var(--font-mono)'}}>{(postComments[post.id]||[]).length||post.comments}</span>
+                  <span style={{fontSize:10,color:C.accentBr,fontFamily:'var(--font-mono)'}}>{(postComments[post.id]||[]).filter(c=>!deletedComments.has(c.id)).length||post.comments}</span>
                 </div>
               </div>
             </OrnateCard>
           );
         })}
+        </>}
         <div style={{height:12}}/>
       </div>
 
@@ -1245,8 +1257,8 @@ const HomeFeedScreen = ({rankKey='C'}) => {
         const comments = postComments[sp.id] || [];
         return (
           <div style={{position:'absolute',inset:0,zIndex:80,display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
-            <div style={{position:'absolute',inset:0,background:'rgba(2,5,9,0.75)'}} onClick={()=>setSelectedPost(null)}/>
-            <div style={{position:'relative',height:'90%',display:'flex',flexDirection:'column',background:`linear-gradient(180deg,${C.bg3} 0%,${C.bg2} 100%)`,borderRadius:'16px 16px 0 0',border:`0.5px solid ${sp.rankColor}40`,borderBottom:'none',overflow:'hidden',animation:'riseUp 0.22s cubic-bezier(0.22,1,0.36,1)'}}>
+            <div style={{position:'absolute',inset:0,background:'rgba(2,5,9,0.92)',backdropFilter:'blur(6px)',WebkitBackdropFilter:'blur(6px)'}} onClick={()=>setSelectedPost(null)}/>
+            <div style={{position:'relative',height:'90%',display:'flex',flexDirection:'column',background:C.bg2,backgroundImage:`linear-gradient(180deg,${C.bg3} 0%,${C.bg2} 100%)`,borderRadius:'16px 16px 0 0',border:`0.5px solid ${sp.rankColor}40`,borderBottom:'none',overflow:'hidden',animation:'riseUp 0.22s cubic-bezier(0.22,1,0.36,1)'}}>
               {/* handle + close */}
               <div style={{padding:'10px 16px 8px',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom:`0.5px solid ${sp.rankColor}20`}}>
                 <div style={{width:28,height:3,borderRadius:2,background:C.b2}}/>
@@ -1284,15 +1296,20 @@ const HomeFeedScreen = ({rankKey='C'}) => {
                 <div style={{marginTop:14}}>
                   <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase',marginBottom:12,textAlign:'center'}}>— COMMENTS —</div>
                   {comments.length === 0 && <div style={{textAlign:'center',fontSize:11,color:C.t3,padding:'20px 0'}}>No comments yet. Be the first.</div>}
-                  {comments.map(cm=>{
+                  {comments.filter(c=>!deletedComments.has(c.id)).map(cm=>{
                     const cr = RANKS[cm.rankKey];
+                    const isMine = cm.hunter==='You';
                     return (
                       <div key={cm.id} style={{display:'flex',gap:8,marginBottom:14}}>
                         <RankBadgeImg rankKey={cm.rankKey} size={26}/>
-                        <div style={{flex:1}}>
+                        <div style={{flex:1,minWidth:0}}>
                           <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:3}}>
                             <span style={{fontSize:11,fontWeight:600,color:C.t0}}>{cm.hunter}</span>
+                            {isMine && <span style={{fontSize:8,color:C.gold,border:`0.5px solid ${C.gold}50`,padding:'1px 4px',fontFamily:'var(--font-mono)',letterSpacing:'0.06em'}}>YOU</span>}
                             <span style={{fontSize:8,color:C.t3,fontFamily:'var(--font-mono)'}}>{cm.time}</span>
+                            {isMine && (
+                              <span onClick={()=>deleteComment(cm.id)} style={{marginLeft:'auto',fontSize:9,color:C.red+'aa',cursor:'pointer',fontFamily:'var(--font-mono)',letterSpacing:'0.08em'}}>DELETE</span>
+                            )}
                           </div>
                           <div style={{fontSize:11,color:C.t2,lineHeight:1.65}}>{cm.text}</div>
                         </div>
@@ -1318,6 +1335,59 @@ const HomeFeedScreen = ({rankKey='C'}) => {
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                     <path d="M2 7 L12 7 M8 3 L12 7 L8 11" stroke={commentInput.trim()?'#fff':C.t3} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* event detail modal */}
+      {selectedEvent && (()=>{
+        const ev = selectedEvent;
+        return (
+          <div style={{position:'absolute',inset:0,zIndex:80,display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
+            <div style={{position:'absolute',inset:0,background:'rgba(2,5,9,0.92)',backdropFilter:'blur(6px)',WebkitBackdropFilter:'blur(6px)'}} onClick={()=>setSelectedEvent(null)}/>
+            <div style={{position:'relative',height:'82%',display:'flex',flexDirection:'column',background:C.bg2,backgroundImage:`linear-gradient(180deg,${ev.accent}22 0%,${C.bg2} 50%,${C.bg2} 100%)`,borderRadius:'16px 16px 0 0',border:`0.5px solid ${ev.accent}55`,boxShadow:`0 -8px 40px ${ev.accent}30`,animation:'riseUp 0.32s cubic-bezier(0.22,1,0.36,1)',overflow:'hidden'}}>
+              <div style={{padding:'10px 16px 8px',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom:`0.5px solid ${ev.accent}30`}}>
+                <div style={{width:28,height:3,borderRadius:2,background:C.b2}}/>
+                <button onClick={()=>setSelectedEvent(null)} style={{background:'none',border:'none',color:C.t2,fontSize:20,cursor:'pointer',padding:0,lineHeight:1}}>×</button>
+              </div>
+              <div style={{flex:1,overflowY:'auto',scrollbarWidth:'none',padding:'18px 18px 24px'}}>
+                {/* hero */}
+                <div style={{display:'flex',gap:14,alignItems:'flex-start',marginBottom:18}}>
+                  <div style={{
+                    width:72,height:72,flexShrink:0,
+                    background:`linear-gradient(135deg,${ev.accent}30,${ev.accent}10)`,
+                    border:`0.5px solid ${ev.accent}80`,
+                    display:'flex',alignItems:'center',justifyContent:'center',
+                    fontSize:32,color:ev.accent,
+                    clipPath:'polygon(10px 0%,100% 0%,100% calc(100% - 10px),calc(100% - 10px) 100%,0% 100%,0% 10px)',
+                    boxShadow:`0 0 30px ${ev.accent}40 inset`,
+                  }}>{ev.art}</div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:5}}>
+                      <div style={{fontSize:9,color:ev.accent,fontFamily:'var(--font-mono)',textTransform:'uppercase',letterSpacing:'0.18em'}}>{ev.type}</div>
+                      <div style={{padding:'1px 7px',background:`${ev.badgeColor}25`,border:`0.5px solid ${ev.badgeColor}`,fontSize:8,color:ev.badgeColor,fontFamily:'var(--font-mono)',fontWeight:700,letterSpacing:'0.1em',animation:ev.badge==='LIVE'?'pulse 1.5s ease-in-out infinite':''}}>{ev.badge}</div>
+                    </div>
+                    <div style={{fontSize:18,fontWeight:700,color:C.t0,marginBottom:4,lineHeight:1.15,textShadow:`0 0 18px ${ev.accent}50`}}>{ev.title}</div>
+                    <div style={{fontSize:10,color:ev.accent,fontFamily:'var(--font-mono)'}}>{ev.sub}</div>
+                  </div>
+                </div>
+                {/* body */}
+                <div style={{fontSize:12,color:C.t1,lineHeight:1.75,marginBottom:18}}>{ev.body}</div>
+                {/* fake stats grid */}
+                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:6,marginBottom:18}}>
+                  {[['DURATION',ev.type==='RAID'?'48H':ev.type==='EVENT'?'7D':'24H'],['REWARD',ev.type==='RAID'?'2.5×':ev.type==='EVENT'?'1.8×':'+XP'],['TIER','S+']].map(([l,v])=>(
+                    <div key={l} style={{background:`${ev.accent}10`,border:`0.5px solid ${ev.accent}40`,padding:'10px 6px',textAlign:'center',clipPath:'polygon(5px 0%,100% 0%,100% calc(100% - 5px),calc(100% - 5px) 100%,0% 100%,0% 5px)'}}>
+                      <div style={{fontSize:13,fontWeight:700,color:ev.accent,fontFamily:'var(--font-mono)'}}>{v}</div>
+                      <div style={{fontSize:8,color:C.t3,textTransform:'uppercase',letterSpacing:'0.08em',marginTop:2}}>{l}</div>
+                    </div>
+                  ))}
+                </div>
+                {/* CTA */}
+                <div style={{padding:'12px 0',background:`linear-gradient(135deg,${ev.accent}cc,${ev.accent}77)`,textAlign:'center',cursor:'pointer',clipPath:'polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%)',boxShadow:`0 0 24px ${ev.accent}60`}}>
+                  <span style={{fontSize:11,fontWeight:700,color:'#fff',fontFamily:'var(--font-mono)',letterSpacing:'0.18em',textTransform:'uppercase'}}>{ev.type==='RAID'?'Join Raid':ev.type==='EVENT'?'Enter Event':'Acknowledge'}</span>
                 </div>
               </div>
             </div>
@@ -1661,13 +1731,13 @@ const ProfileScreen = ({rankKey='C'}) => {
         </div>
 
         {/* ── PROFILE ACTIONS ── */}
-        <div style={{display:'flex',gap:10}}>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:10}}>
           <div onClick={()=>mockNav.go?.('skills')} style={actionTileStyle}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <path d="M8 1.5l1.8 4.5 4.7.4-3.6 2.9 1.1 4.7L8 11.5 4 14l1.1-4.7-3.6-2.9 4.7-.4L8 1.5Z" stroke={r.c} strokeWidth="1.1" strokeLinejoin="round"/>
             </svg>
-            <span>Open Skill Tree</span>
-            <div style={{fontSize:8,color:r.c+"50",letterSpacing:'0.08em'}}>Builds and passives</div>
+            <span>Skill Tree</span>
+            <div style={{fontSize:8,color:r.c+"50",letterSpacing:'0.08em'}}>Builds · passives</div>
             <div style={{position:'absolute',top:0,left:'-60%',width:'40%',height:'100%',background:'rgba(255,255,255,0.07)',transform:'skewX(-20deg)',animation:'shimmer 3s ease-in-out infinite'}}/>
           </div>
           <div onClick={()=>setInvOpen(true)} style={actionTileStyle}>
@@ -1675,10 +1745,49 @@ const ProfileScreen = ({rankKey='C'}) => {
               <polygon points="8,0.5 15,4 15,12 8,15.5 1,12 1,4" fill="none" stroke={r.c} strokeWidth="1.2"/>
               <polygon points="8,3 12,5.5 12,10.5 8,13 4,10.5 4,5.5" fill={r.c+'20'} stroke={r.c} strokeWidth="0.6"/>
             </svg>
-            <span>Open Inventory</span>
+            <span>Inventory</span>
             <div style={{fontSize:8,color:r.c+"50",letterSpacing:'0.08em'}}>Owned equipment</div>
             <div style={{position:'absolute',top:0,left:'-60%',width:'40%',height:'100%',background:'rgba(255,255,255,0.07)',transform:'skewX(-20deg)',animation:'shimmer 3s ease-in-out infinite'}}/>
           </div>
+          <div onClick={()=>mockNav.go?.('editProfile')} style={actionTileStyle}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2.5 13.5 L2.5 11 L11 2.5 L13.5 5 L5 13.5 Z" stroke={r.c} strokeWidth="1.1" strokeLinejoin="round" fill="none"/>
+              <path d="M9.5 4 L12 6.5" stroke={r.c} strokeWidth="1.1"/>
+            </svg>
+            <span>Edit Profile</span>
+            <div style={{fontSize:8,color:r.c+"50",letterSpacing:'0.08em'}}>Bio · stats · privacy</div>
+            <div style={{position:'absolute',top:0,left:'-60%',width:'40%',height:'100%',background:'rgba(255,255,255,0.07)',transform:'skewX(-20deg)',animation:'shimmer 3s ease-in-out infinite'}}/>
+          </div>
+          <div onClick={()=>mockNav.go?.('logout')} style={{...actionTileStyle,background:`linear-gradient(135deg,${C.red||'#ff4060'}18,${C.red||'#ff4060'}08)`,border:`1px solid ${C.red||'#ff4060'}40`,color:C.red||'#ff4060',boxShadow:`0 0 18px ${C.red||'#ff4060'}10`}}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M9 2.5 L4 2.5 L4 13.5 L9 13.5" stroke={C.red||'#ff4060'} strokeWidth="1.2" strokeLinecap="round" fill="none"/>
+              <path d="M7.5 8 L13.5 8 M11 5.5 L13.5 8 L11 10.5" stroke={C.red||'#ff4060'} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+            </svg>
+            <span>Log Out</span>
+            <div style={{fontSize:8,color:(C.red||'#ff4060')+"60",letterSpacing:'0.08em'}}>End session</div>
+            <div style={{position:'absolute',top:0,left:'-60%',width:'40%',height:'100%',background:'rgba(255,255,255,0.05)',transform:'skewX(-20deg)',animation:'shimmer 4s ease-in-out infinite'}}/>
+          </div>
+        </div>
+
+        {/* ── CLAN ENTRY ── */}
+        <div onClick={()=>mockNav.go?.('clan')} style={{
+          display:'flex',alignItems:'center',gap:12,padding:'12px 14px',
+          background:`linear-gradient(135deg,${r.c}15,${r.c}05)`,
+          border:`0.5px solid ${r.c}40`, borderRadius:6, cursor:'pointer',
+          clipPath:'polygon(8px 0%,100% 0%,100% calc(100% - 8px),calc(100% - 8px) 100%,0% 100%,0% 8px)',
+          position:'relative', overflow:'hidden',
+        }}>
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill={r.c+'20'} stroke={r.c} strokeWidth="1.4"/>
+            <polygon points="16,7 23,11 23,21 16,25 9,21 9,11" fill="none" stroke={r.c} strokeWidth="1"/>
+            <text x="16" y="19" textAnchor="middle" fontSize="9" fontWeight="700" fill={r.c} fontFamily="var(--font-mono)">IR</text>
+          </svg>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:8,color:r.c+'80',fontFamily:'var(--font-mono)',textTransform:'uppercase',letterSpacing:'0.12em'}}>// Your Clan</div>
+            <div style={{fontSize:13,fontWeight:700,color:C.t0,marginTop:2}}>Iron Republic</div>
+            <div style={{fontSize:9,color:r.c,marginTop:1,fontFamily:'var(--font-mono)'}}>Rank A · 24 / 30 hunters</div>
+          </div>
+          <div style={{fontSize:11,color:r.c}}>›</div>
         </div>
       </div>
 
@@ -3585,6 +3694,594 @@ const AppScreens = [
     </ScrollArea>
   </div>
 )},
+
+// ── S5.5: MISSIONS LIST ───────────────────────────────────────────────────────
+{name:'Missions list (with rank exam)', render:()=>{
+  const missions = [
+    {id:'m1',type:'DAILY',color:C.green,title:'Mobility flow',sub:'15 min · ankle + hip',xp:'+45 XP',tags:['Recovery'],progress:'0/1'},
+    {id:'m2',type:'DAILY',color:C.green,title:'Upper body push',sub:'40 min · 3 blocks',xp:'+240 XP',tags:['Strength','Push'],progress:'0/1'},
+    {id:'m3',type:'WEEKLY',color:C.accent,title:'Volume target — 18,000 kg',sub:'Strength volume across the week',xp:'+520 XP',tags:['Strength'],progress:'12,840 / 18,000'},
+    {id:'m4',type:'CLAN',color:C.gold,title:'Iron Republic — 5 sessions',sub:'4 of 5 members complete',xp:'+300 XP shared',tags:['Clan'],progress:'4/5'},
+    {id:'mEx',type:'RANK EXAM',color:C.red,title:'C → B Ascension Exam',sub:'12-block trial · time-locked · no retries for 7 days',xp:'+2,400 XP · Rank reassignment',tags:['HIGH RISK','TIMED','EXAM'],progress:'Eligibility 92%',isExam:true},
+    {id:'m5',type:'EVENT',color:'#9040d0',title:'Clan War prep — sparring',sub:'Optional · counts toward war readiness',xp:'+180 XP',tags:['Event'],progress:'optional'},
+  ];
+  return (
+    <div style={{flex:1,display:'flex',flexDirection:'column',position:'relative',overflow:'hidden'}}>
+      <ScreenBg rankColor={C.accent}/>
+      <ScanLines/><CornerBrackets color={C.b1}/>
+      <ScrollArea>
+        <Tag>// Mission queue</Tag>
+        <div style={{fontSize:18,fontWeight:700,color:C.t0,marginBottom:4}}>Today's missions</div>
+        <div style={{fontSize:10,color:C.accent,marginBottom:16}}>6 active · 1 high-risk · 0 expired</div>
+        {missions.map(m=>{
+          if(m.isExam){
+            return (
+              <div key={m.id} style={{position:'relative',marginBottom:12}}>
+                {/* sweeping border */}
+                <div style={{
+                  position:'absolute',inset:-1,
+                  background:`linear-gradient(90deg,${C.red}00 0%,${C.red} 30%,#ff8a40 50%,${C.red} 70%,${C.red}00 100%)`,
+                  backgroundSize:'200% 100%',
+                  animation:'dangerSweep 2.4s linear infinite',
+                  filter:'blur(0.5px)',
+                  clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)',
+                  zIndex:0,
+                }}/>
+                <div style={{
+                  position:'relative',zIndex:1,
+                  margin:1,
+                  background:`linear-gradient(160deg,#1a0510 0%,#0d0306 100%)`,
+                  padding:'14px 14px 12px',
+                  animation:'dangerPulse 2.4s ease-in-out infinite',
+                  clipPath:'polygon(8px 0%,100% 0%,100% calc(100% - 8px),calc(100% - 8px) 100%,0% 100%,0% 8px)',
+                }}>
+                  {/* corner danger marks */}
+                  <div style={{position:'absolute',top:6,right:8,fontSize:9,color:C.red,fontFamily:'var(--font-mono)',letterSpacing:'0.18em',display:'flex',alignItems:'center',gap:5}}>
+                    <span style={{width:6,height:6,borderRadius:'50%',background:C.red,boxShadow:`0 0 8px ${C.red}`,animation:'pulse 1s ease-in-out infinite'}}/>
+                    <span>⚠ EXAM</span>
+                  </div>
+                  <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
+                    <div style={{
+                      width:34,height:34,
+                      background:`radial-gradient(circle,${C.red}55,${C.red}15)`,
+                      border:`0.5px solid ${C.red}`,
+                      display:'flex',alignItems:'center',justifyContent:'center',
+                      fontSize:16,color:C.red,fontWeight:700,
+                      clipPath:'polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)',
+                      textShadow:`0 0 8px ${C.red}`,
+                    }}>!</div>
+                    <div style={{fontSize:9,color:C.red,fontFamily:'var(--font-mono)',textTransform:'uppercase',letterSpacing:'0.2em',fontWeight:700}}>RANK ASCENSION EXAM</div>
+                  </div>
+                  <div style={{fontSize:16,fontWeight:700,color:'#ffd0d8',marginBottom:4,textShadow:`0 0 12px ${C.red}80`,letterSpacing:'0.02em'}}>{m.title}</div>
+                  <div style={{fontSize:10,color:'#ff8a9c',marginBottom:10,lineHeight:1.65}}>{m.sub}</div>
+                  <div style={{display:'flex',gap:5,marginBottom:10,flexWrap:'wrap'}}>
+                    {m.tags.map(t=>(
+                      <div key={t} style={{padding:'2px 7px',background:`${C.red}18`,border:`0.5px solid ${C.red}80`,fontSize:8,color:'#ffb0b8',fontFamily:'var(--font-mono)',letterSpacing:'0.1em',fontWeight:600}}>{t}</div>
+                    ))}
+                  </div>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',paddingTop:8,borderTop:`0.5px dashed ${C.red}40`}}>
+                    <div>
+                      <div style={{fontSize:8,color:'#ff8a9c',fontFamily:'var(--font-mono)',letterSpacing:'0.1em'}}>REWARD</div>
+                      <div style={{fontSize:11,color:C.red,fontWeight:700,fontFamily:'var(--font-mono)',textShadow:`0 0 6px ${C.red}80`}}>{m.xp}</div>
+                    </div>
+                    <div style={{
+                      padding:'7px 14px',
+                      background:`linear-gradient(135deg,${C.red}dd,#ff5070)`,
+                      fontSize:9,color:'#fff',fontFamily:'var(--font-mono)',fontWeight:700,letterSpacing:'0.15em',
+                      cursor:'pointer',
+                      boxShadow:`0 0 16px ${C.red}80, 0 0 0 1px ${C.red} inset`,
+                      clipPath:'polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%)',
+                    }}>ENTER EXAM</div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+          return (
+            <Card key={m.id} accent={m.color} style={{marginBottom:9,cursor:'pointer'}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:5}}>
+                <div style={{fontSize:8,color:m.color,fontFamily:'var(--font-mono)',letterSpacing:'0.16em'}}>{m.type}</div>
+                <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)'}}>{m.progress}</div>
+              </div>
+              <div style={{fontSize:13,fontWeight:600,color:C.t1,marginBottom:3}}>{m.title}</div>
+              <div style={{fontSize:10,color:C.t3,marginBottom:8,lineHeight:1.55}}>{m.sub}</div>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
+                  {m.tags.map(t=>(
+                    <div key={t} style={{padding:'2px 6px',background:`${m.color}15`,border:`0.5px solid ${m.color}40`,fontSize:8,color:m.color,fontFamily:'var(--font-mono)',letterSpacing:'0.06em'}}>{t}</div>
+                  ))}
+                </div>
+                <div style={{fontSize:10,color:m.color,fontFamily:'var(--font-mono)',fontWeight:700}}>{m.xp}</div>
+              </div>
+            </Card>
+          );
+        })}
+        <div style={{height:24}}/>
+      </ScrollArea>
+    </div>
+  );
+}},
+
+// ── S5.6: CLAN SCREEN ─────────────────────────────────────────────────────────
+{name:'Clan — Iron Republic', render:()=>{
+  const clan = {
+    name:'Iron Republic',
+    sigil:'⚔',
+    rank:'B',
+    rankColor:RANKS.B.c,
+    tier:'Tier III · Battalion',
+    motto:'"Forged. Tested. Unbroken."',
+    xp:48720,
+    xpMax:60000,
+    rankProgress:81,
+    membersTotal:12,
+    membersOnline:7,
+    weeklyVolume:'184,200 kg',
+    weeklySessions:42,
+    warRecord:'14W · 3L',
+    foundedAgo:'8 months ago',
+  };
+  const members = [
+    {name:'Kael',rankKey:'D',role:'Founder',status:'online',contribution:9420},
+    {name:'Mira Sol',rankKey:'A',role:'Officer',status:'online',contribution:7880},
+    {name:'Zara Voss',rankKey:'B',role:'Officer',status:'online',contribution:7210},
+    {name:'You',rankKey:'C',role:'Member',status:'online',contribution:4860,isYou:true},
+    {name:'Hunter_V9',rankKey:'C',role:'Member',status:'online',contribution:3920},
+    {name:'IronBjorn',rankKey:'D',role:'Member',status:'online',contribution:2410},
+    {name:'Rio_S',rankKey:'C',role:'Member',status:'online',contribution:2100},
+    {name:'Tatsu',rankKey:'B',role:'Member',status:'offline',contribution:1880},
+    {name:'Vex',rankKey:'D',role:'Member',status:'offline',contribution:1240},
+  ];
+  const clanMissions = [
+    {id:'cm1',title:'Weekly volume — 200,000 kg',sub:'Group strength target',progress:92,reward:'+1,200 clan XP',color:C.gold,active:true},
+    {id:'cm2',title:'5 members complete strength',sub:'4 of 5 done — 1 remaining',progress:80,reward:'+800 clan XP',color:C.green,active:true},
+    {id:'cm3',title:'Clan War Season 3 prep',sub:'Sparring sessions · optional',progress:35,reward:'+2,400 clan XP',color:'#9040d0',active:true},
+    {id:'cm4',title:'Recruit a Rank C+ hunter',sub:'Locked — officers only',progress:0,reward:'+500 clan XP',color:C.t3,active:false},
+  ];
+  return (
+    <div style={{flex:1,display:'flex',flexDirection:'column',position:'relative',overflow:'hidden',background:`radial-gradient(ellipse 80% 60% at 50% 0%, ${clan.rankColor}18 0%,transparent 65%),${C.bg1}`}}>
+      <ScanLines/><CornerBrackets color={clan.rankColor+'40'}/>
+      <ScrollArea>
+        {/* Header / Banner */}
+        <div style={{position:'relative',marginBottom:14,padding:'18px 16px 14px',background:`linear-gradient(160deg,${clan.rankColor}25 0%,${clan.rankColor}08 50%,transparent 100%)`,border:`0.5px solid ${clan.rankColor}55`,clipPath:'polygon(12px 0%,100% 0%,100% calc(100% - 12px),calc(100% - 12px) 100%,0% 100%,0% 12px)',boxShadow:`0 0 30px ${clan.rankColor}25 inset`}}>
+          <div style={{position:'absolute',top:0,left:0,right:0,height:'1px',background:`linear-gradient(90deg,transparent,${clan.rankColor},transparent)`}}/>
+          <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:12}}>
+            {/* sigil */}
+            <div style={{
+              width:64,height:64,
+              background:`radial-gradient(circle,${clan.rankColor}55,${clan.rankColor}10)`,
+              border:`1px solid ${clan.rankColor}`,
+              display:'flex',alignItems:'center',justifyContent:'center',
+              fontSize:32,color:clan.rankColor,fontWeight:700,
+              clipPath:'polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)',
+              textShadow:`0 0 16px ${clan.rankColor}`,
+              flexShrink:0,
+            }}>{clan.sigil}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:9,color:clan.rankColor,fontFamily:'var(--font-mono)',letterSpacing:'0.18em',textTransform:'uppercase',marginBottom:3}}>{clan.tier}</div>
+              <div style={{fontSize:20,fontWeight:700,color:C.t0,letterSpacing:'0.01em',textShadow:`0 0 16px ${clan.rankColor}50`}}>{clan.name}</div>
+              <div style={{fontSize:10,color:clan.rankColor+'cc',fontStyle:'italic',marginTop:3}}>{clan.motto}</div>
+            </div>
+          </div>
+          {/* Rank XP bar */}
+          <div style={{marginBottom:6}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:5}}>
+              <div style={{display:'flex',alignItems:'center',gap:6}}>
+                <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.1em'}}>CLAN RANK</div>
+                <div style={{padding:'1px 7px',background:`${clan.rankColor}30`,border:`0.5px solid ${clan.rankColor}`,fontSize:10,color:clan.rankColor,fontFamily:'var(--font-mono)',fontWeight:700,letterSpacing:'0.1em'}}>{clan.rank}</div>
+              </div>
+              <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)'}}>{clan.xp.toLocaleString()} / {clan.xpMax.toLocaleString()}</div>
+            </div>
+            <div style={{height:5,background:C.b0,border:`0.5px solid ${clan.rankColor}30`,position:'relative',overflow:'hidden'}}>
+              <div style={{position:'absolute',top:0,left:0,bottom:0,width:`${clan.rankProgress}%`,background:`linear-gradient(90deg,${clan.rankColor}aa,${clan.rankColor})`,boxShadow:`0 0 8px ${clan.rankColor}`}}/>
+              {/* tick marks */}
+              {[25,50,75].map(p=>(<div key={p} style={{position:'absolute',top:0,bottom:0,left:`${p}%`,width:'1px',background:'rgba(0,0,0,0.5)'}}/>))}
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:3}}>
+              <span style={{fontSize:8,color:clan.rankColor,fontFamily:'var(--font-mono)'}}>{clan.rankProgress}% to A</span>
+              <span style={{fontSize:8,color:C.t3,fontFamily:'var(--font-mono)'}}>+11,280 to ascend</span>
+            </div>
+          </div>
+        </div>
+        {/* Stats row */}
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:6,marginBottom:14}}>
+          {[['MEMBERS',`${clan.membersOnline}/${clan.membersTotal}`,clan.rankColor],['SESSIONS','42',C.green],['VOLUME','184k',C.accent],['W-L','14-3',C.gold]].map(([l,v,col])=>(
+            <div key={l} style={{background:`${col}10`,border:`0.5px solid ${col}40`,padding:'9px 4px',textAlign:'center',clipPath:'polygon(4px 0%,100% 0%,100% calc(100% - 4px),calc(100% - 4px) 100%,0% 100%,0% 4px)'}}>
+              <div style={{fontSize:13,fontWeight:700,color:col,fontFamily:'var(--font-mono)'}}>{v}</div>
+              <div style={{fontSize:7,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.08em',marginTop:2}}>{l}</div>
+            </div>
+          ))}
+        </div>
+        {/* Clan missions */}
+        <Tag color={clan.rankColor}>// Clan missions · weekly</Tag>
+        {clanMissions.map(m=>(
+          <div key={m.id} style={{
+            marginBottom:8,
+            background:m.active?`linear-gradient(145deg,${C.bg2},${C.bg1})`:C.bg1+'80',
+            border:`0.5px solid ${m.color}${m.active?'40':'20'}`,
+            padding:'10px 12px',
+            position:'relative',
+            opacity:m.active?1:0.5,
+            clipPath:'polygon(5px 0%,100% 0%,100% calc(100% - 5px),calc(100% - 5px) 100%,0% 100%,0% 5px)',
+          }}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:4}}>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:12,fontWeight:600,color:C.t1,marginBottom:2}}>{m.title}</div>
+                <div style={{fontSize:9,color:C.t3,lineHeight:1.55}}>{m.sub}</div>
+              </div>
+              <div style={{fontSize:9,color:m.color,fontFamily:'var(--font-mono)',fontWeight:700,whiteSpace:'nowrap',marginLeft:8}}>{m.reward}</div>
+            </div>
+            <div style={{height:3,background:C.b0,marginTop:8,position:'relative',overflow:'hidden'}}>
+              <div style={{position:'absolute',top:0,left:0,bottom:0,width:`${m.progress}%`,background:`linear-gradient(90deg,${m.color}aa,${m.color})`,boxShadow:m.active?`0 0 6px ${m.color}80`:'none'}}/>
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:3}}>
+              <span style={{fontSize:8,color:m.color,fontFamily:'var(--font-mono)'}}>{m.progress}%</span>
+              <span style={{fontSize:8,color:C.t3,fontFamily:'var(--font-mono)'}}>{m.active?'ACTIVE':'LOCKED'}</span>
+            </div>
+          </div>
+        ))}
+        <div style={{height:10}}/>
+        {/* Members */}
+        <Tag color={clan.rankColor}>// Roster · {clan.membersOnline} online</Tag>
+        <div style={{background:C.bg2,border:`0.5px solid ${C.b1}`,clipPath:'polygon(5px 0%,100% 0%,100% calc(100% - 5px),calc(100% - 5px) 100%,0% 100%,0% 5px)'}}>
+          {members.map((m,i)=>{
+            const mr = RANKS[m.rankKey];
+            return (
+              <div key={m.name} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 12px',borderBottom:i<members.length-1?`0.5px solid ${C.b1}`:'none',background:m.isYou?`${clan.rankColor}10`:'transparent'}}>
+                <RankBadgeImg rankKey={m.rankKey} size={28} glowIntensity={0.05}/>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{display:'flex',alignItems:'center',gap:6}}>
+                    <span style={{fontSize:12,fontWeight:600,color:C.t0}}>{m.name}</span>
+                    {m.isYou && <span style={{fontSize:8,color:clan.rankColor,border:`0.5px solid ${clan.rankColor}`,padding:'1px 4px',fontFamily:'var(--font-mono)',letterSpacing:'0.08em'}}>YOU</span>}
+                    <span style={{width:5,height:5,borderRadius:'50%',background:m.status==='online'?C.green:C.t3,boxShadow:m.status==='online'?`0 0 6px ${C.green}`:'none'}}/>
+                  </div>
+                  <div style={{fontSize:9,color:C.t3,marginTop:1,fontFamily:'var(--font-mono)',letterSpacing:'0.06em'}}>{m.role.toUpperCase()}</div>
+                </div>
+                <div style={{textAlign:'right'}}>
+                  <div style={{fontSize:11,fontWeight:700,color:mr.c,fontFamily:'var(--font-mono)'}}>{m.contribution.toLocaleString()}</div>
+                  <div style={{fontSize:8,color:C.t3,marginTop:1,fontFamily:'var(--font-mono)',letterSpacing:'0.06em'}}>CLAN XP</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{height:14}}/>
+        <div style={{display:'flex',gap:6}}>
+          <div style={{flex:1,padding:'11px 0',background:`linear-gradient(135deg,${clan.rankColor}cc,${clan.rankColor}77)`,textAlign:'center',cursor:'pointer',clipPath:'polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)',boxShadow:`0 0 18px ${clan.rankColor}40`}}>
+            <span style={{fontSize:10,fontWeight:700,color:'#fff',fontFamily:'var(--font-mono)',letterSpacing:'0.15em'}}>CLAN CHAT</span>
+          </div>
+          <div style={{flex:1,padding:'11px 0',background:'transparent',border:`0.5px solid ${clan.rankColor}50`,textAlign:'center',cursor:'pointer',clipPath:'polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)'}}>
+            <span style={{fontSize:10,fontWeight:600,color:clan.rankColor,fontFamily:'var(--font-mono)',letterSpacing:'0.15em'}}>WAR ROOM</span>
+          </div>
+        </div>
+        <div style={{height:24}}/>
+      </ScrollArea>
+    </div>
+  );
+}},
+
+// ── S5.7: EDIT PROFILE ────────────────────────────────────────────────────────
+{name:'Edit profile', render:()=>{
+  function EditProfileInner(){
+    const r = RANKS.C;
+    const [name,setName] = React.useState('Kael');
+    const [bio,setBio] = React.useState('Mid-tier hunter pushing toward Rank B. Strength-focused, recovering from a 3-week deload. Iron Republic clan.');
+    const [weight,setWeight] = React.useState(78);
+    const [height,setHeight] = React.useState(180);
+    const [focus,setFocus] = React.useState('strength');
+    const [tracking,setTracking] = React.useState({hr:true,gps:true,sleep:false,nutrition:true,calendar:false});
+    const [pronoun,setPronoun] = React.useState('they/them');
+    const focuses = [
+      {id:'strength',label:'Strength',icon:'⬢',color:C.accent},
+      {id:'endurance',label:'Endurance',icon:'◇',color:C.green},
+      {id:'weight-loss',label:'Weight loss',icon:'△',color:'#ff8a40'},
+      {id:'mobility',label:'Mobility',icon:'◯',color:'#9040d0'},
+      {id:'hybrid',label:'Hybrid',icon:'✦',color:C.gold},
+    ];
+    const trackers = [
+      {id:'hr',label:'Heart rate',sub:'Live BPM during sessions'},
+      {id:'gps',label:'GPS / Location',sub:'Outdoor cardio routes'},
+      {id:'sleep',label:'Sleep stages',sub:'Recovery + readiness scoring'},
+      {id:'nutrition',label:'Nutrition log',sub:'Macros + hydration syncing'},
+      {id:'calendar',label:'Calendar',sub:'Schedule auto-fit sessions'},
+    ];
+    return (
+      <div style={{flex:1,display:'flex',flexDirection:'column',position:'relative',overflow:'hidden',background:C.bg1}}>
+        <ScanLines/><CornerBrackets color={r.c+'30'}/>
+        {/* Top bar */}
+        <div style={{padding:'12px 14px',display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom:`0.5px solid ${r.c}25`,background:`linear-gradient(180deg,${r.c}10,transparent)`,flexShrink:0,position:'relative',zIndex:5}}>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <div style={{width:24,height:24,border:`0.5px solid ${r.c}50`,display:'flex',alignItems:'center',justifyContent:'center',color:r.c,fontSize:14,cursor:'pointer'}}>‹</div>
+            <span style={{fontSize:11,color:r.c,fontFamily:'var(--font-mono)',letterSpacing:'0.18em',textTransform:'uppercase'}}>Edit Profile</span>
+          </div>
+          <div style={{padding:'5px 12px',background:`linear-gradient(135deg,${r.c}cc,${r.c}77)`,fontSize:9,color:'#fff',fontFamily:'var(--font-mono)',letterSpacing:'0.15em',cursor:'pointer',clipPath:'polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%)'}}>SAVE</div>
+        </div>
+        <ScrollArea style={{padding:'14px 14px 24px'}}>
+          {/* Avatar */}
+          <div style={{display:'flex',flexDirection:'column',alignItems:'center',marginBottom:18}}>
+            <div style={{position:'relative',marginBottom:8}}>
+              <RankBadgeImg rankKey="C" size={84}/>
+              <div style={{position:'absolute',bottom:-2,right:-2,width:26,height:26,borderRadius:'50%',background:r.c,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',boxShadow:`0 0 10px ${r.c}`,border:`1.5px solid ${C.bg1}`}}>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 9 L9 2 L10 3 L3 10 H2 V9Z M7 4 L8 5" stroke="#fff" strokeWidth="1.2" fill="none"/></svg>
+              </div>
+            </div>
+            <div style={{fontSize:9,color:r.c,fontFamily:'var(--font-mono)',letterSpacing:'0.12em'}}>TAP TO REPLACE</div>
+          </div>
+          {/* Name */}
+          <div style={{marginBottom:14}}>
+            <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase',marginBottom:5}}>HUNTER NAME</div>
+            <input value={name} onChange={e=>setName(e.target.value)} style={{width:'100%',padding:'11px 12px',background:C.bg2,border:`0.5px solid ${r.c}40`,color:C.t0,fontSize:14,fontWeight:600,fontFamily:'var(--font-ui)',outline:'none',letterSpacing:'0.01em'}}/>
+          </div>
+          {/* Pronouns */}
+          <div style={{marginBottom:14}}>
+            <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase',marginBottom:5}}>PRONOUNS</div>
+            <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
+              {['he/him','she/her','they/them','custom'].map(p=>(
+                <div key={p} onClick={()=>setPronoun(p)} style={{
+                  padding:'6px 12px',fontSize:10,fontFamily:'var(--font-mono)',cursor:'pointer',
+                  color:pronoun===p?'#fff':C.t2,
+                  background:pronoun===p?`linear-gradient(135deg,${r.c}cc,${r.c}77)`:C.bg2,
+                  border:`0.5px solid ${pronoun===p?r.c:C.b1}`,
+                  letterSpacing:'0.08em',
+                }}>{p}</div>
+              ))}
+            </div>
+          </div>
+          {/* Bio */}
+          <div style={{marginBottom:14}}>
+            <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}>
+              <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase'}}>BIO</div>
+              <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)'}}>{bio.length}/180</div>
+            </div>
+            <textarea value={bio} onChange={e=>e.target.value.length<=180&&setBio(e.target.value)} rows={4} style={{width:'100%',padding:'11px 12px',background:C.bg2,border:`0.5px solid ${r.c}40`,color:C.t1,fontSize:11,fontFamily:'var(--font-ui)',outline:'none',resize:'none',lineHeight:1.6,boxSizing:'border-box'}}/>
+          </div>
+          {/* Height & weight */}
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
+            <div>
+              <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase',marginBottom:5}}>HEIGHT</div>
+              <div style={{display:'flex',alignItems:'center',background:C.bg2,border:`0.5px solid ${r.c}40`,padding:'2px 4px 2px 12px'}}>
+                <input type="number" value={height} onChange={e=>setHeight(+e.target.value||0)} style={{flex:1,padding:'9px 0',background:'transparent',border:'none',color:C.t0,fontSize:14,fontWeight:600,fontFamily:'var(--font-num)',outline:'none',width:0,minWidth:0}}/>
+                <span style={{fontSize:9,color:r.c,fontFamily:'var(--font-mono)',padding:'0 8px'}}>cm</span>
+              </div>
+            </div>
+            <div>
+              <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase',marginBottom:5}}>WEIGHT</div>
+              <div style={{display:'flex',alignItems:'center',background:C.bg2,border:`0.5px solid ${r.c}40`,padding:'2px 4px 2px 12px'}}>
+                <input type="number" value={weight} onChange={e=>setWeight(+e.target.value||0)} style={{flex:1,padding:'9px 0',background:'transparent',border:'none',color:C.t0,fontSize:14,fontWeight:600,fontFamily:'var(--font-num)',outline:'none',width:0,minWidth:0}}/>
+                <span style={{fontSize:9,color:r.c,fontFamily:'var(--font-mono)',padding:'0 8px'}}>kg</span>
+              </div>
+            </div>
+          </div>
+          {/* Preferred focus */}
+          <div style={{marginBottom:18}}>
+            <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase',marginBottom:8}}>PREFERRED FOCUS</div>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
+              {focuses.map(f=>{
+                const sel = focus===f.id;
+                return (
+                  <div key={f.id} onClick={()=>setFocus(f.id)} style={{
+                    display:'flex',alignItems:'center',gap:9,padding:'10px 12px',cursor:'pointer',
+                    background:sel?`${f.color}18`:C.bg2,
+                    border:`0.5px solid ${sel?f.color:C.b1}`,
+                    boxShadow:sel?`0 0 14px ${f.color}30 inset`:'none',
+                    clipPath:'polygon(4px 0%,100% 0%,100% calc(100% - 4px),calc(100% - 4px) 100%,0% 100%,0% 4px)',
+                  }}>
+                    <div style={{fontSize:18,color:sel?f.color:C.t3,textShadow:sel?`0 0 10px ${f.color}`:'none'}}>{f.icon}</div>
+                    <div style={{fontSize:11,fontWeight:600,color:sel?f.color:C.t2,letterSpacing:'0.02em'}}>{f.label}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          {/* Tracking permissions */}
+          <div style={{marginBottom:14}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
+              <div style={{fontSize:9,color:C.t3,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase'}}>TRACKING & DATA</div>
+              <div style={{fontSize:9,color:r.c,fontFamily:'var(--font-mono)',letterSpacing:'0.06em'}}>{Object.values(tracking).filter(v=>v).length} of {trackers.length} ON</div>
+            </div>
+            <div style={{background:C.bg2,border:`0.5px solid ${C.b1}`,clipPath:'polygon(4px 0%,100% 0%,100% calc(100% - 4px),calc(100% - 4px) 100%,0% 100%,0% 4px)'}}>
+              {trackers.map((t,i)=>{
+                const on = tracking[t.id];
+                return (
+                  <div key={t.id} onClick={()=>setTracking(p=>({...p,[t.id]:!p[t.id]}))} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 14px',cursor:'pointer',borderBottom:i<trackers.length-1?`0.5px solid ${C.b1}`:'none'}}>
+                    <div style={{flex:1,minWidth:0}}>
+                      <div style={{fontSize:12,fontWeight:600,color:on?C.t0:C.t2,marginBottom:2}}>{t.label}</div>
+                      <div style={{fontSize:9,color:C.t3,lineHeight:1.5}}>{t.sub}</div>
+                    </div>
+                    <div style={{width:36,height:20,borderRadius:10,padding:2,background:on?r.c:C.b0,border:`0.5px solid ${on?r.c:C.b1}`,position:'relative',transition:'all 0.18s',boxShadow:on?`0 0 10px ${r.c}60`:'none',flexShrink:0}}>
+                      <div style={{width:14,height:14,borderRadius:'50%',background:'#fff',position:'absolute',top:2,left:on?20:2,transition:'all 0.18s'}}/>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{fontSize:9,color:C.t3,marginTop:6,lineHeight:1.6,fontStyle:'italic'}}>The system only collects data you explicitly authorize. Settings can be revoked anytime.</div>
+          </div>
+          {/* Danger zone */}
+          <div style={{marginTop:18,padding:'12px 14px',border:`0.5px dashed ${C.red}40`,clipPath:'polygon(5px 0%,100% 0%,100% calc(100% - 5px),calc(100% - 5px) 100%,0% 100%,0% 5px)'}}>
+            <div style={{fontSize:9,color:C.red,fontFamily:'var(--font-mono)',letterSpacing:'0.15em',textTransform:'uppercase',marginBottom:6}}>DANGER ZONE</div>
+            <div style={{display:'flex',gap:6}}>
+              <div style={{flex:1,fontSize:10,padding:'8px 0',textAlign:'center',color:C.red,border:`0.5px solid ${C.red}50`,fontFamily:'var(--font-mono)',letterSpacing:'0.1em',cursor:'pointer'}}>RESET CALIBRATION</div>
+              <div style={{flex:1,fontSize:10,padding:'8px 0',textAlign:'center',color:C.red,background:`${C.red}15`,border:`0.5px solid ${C.red}`,fontFamily:'var(--font-mono)',letterSpacing:'0.1em',cursor:'pointer'}}>DELETE ACCOUNT</div>
+            </div>
+          </div>
+        </ScrollArea>
+      </div>
+    );
+  }
+  return <EditProfileInner/>;
+}},
+
+// ── S5.8: CHAT (floating head + panel) ───────────────────────────────────────
+{name:'Chat — floating head + panel', render:()=>{
+  function ChatDemo(){
+    const r = RANKS.C;
+    const [open,setOpen] = React.useState(false);
+    const [tab,setTab] = React.useState('clan');
+    const [draft,setDraft] = React.useState('');
+    const tabs = [
+      {id:'clan',   label:'Clan',    color:C.gold,    sub:'Iron Republic'},
+      {id:'friends',label:'Friends', color:C.accent,  sub:'4 online'},
+      {id:'public', label:'Public',  color:'#9040d0', sub:'Global · Rank C+'},
+    ];
+    const threads = {
+      clan:[
+        {hunter:'Kael',rankKey:'D',time:'12:42',text:'Weekly volume target — we need 15k more by Sunday. Whoever\'s free tonight, hit me.',mine:false},
+        {hunter:'Mira Sol',rankKey:'A',time:'12:44',text:'Got 90 min in the gym now. Pulling some of it.',mine:false},
+        {hunter:'Zara Voss',rankKey:'B',time:'12:46',text:'War prep tomorrow 8pm. Confirm if you\'re in.',mine:false},
+        {hunter:'You',rankKey:'C',time:'12:51',text:'Confirmed. I can do 2 sessions tomorrow.',mine:true},
+        {hunter:'Kael',rankKey:'D',time:'12:53',text:'🔥',mine:false},
+      ],
+      friends:[
+        {hunter:'Mira Sol',rankKey:'A',time:'11:20',text:'How\'s your B exam prep going?',mine:false},
+        {hunter:'You',rankKey:'C',time:'11:34',text:'Strength is solid, my mobility is the bottleneck.',mine:true},
+        {hunter:'Mira Sol',rankKey:'A',time:'11:36',text:'I had the same problem at C. Try the ankle flow before every session for 2 weeks.',mine:false},
+      ],
+      public:[
+        {hunter:'IronBjorn',rankKey:'D',time:'08:02',text:'anyone else getting matched against B+ in war queue lol',mine:false},
+        {hunter:'Hunter_V9',rankKey:'C',time:'08:04',text:'Yeah it\'s broken since last patch',mine:false},
+        {hunter:'Tatsu',rankKey:'B',time:'08:10',text:'It\'s not broken, you\'re queuing during peak. Off-hours is fine.',mine:false},
+      ],
+    };
+    const msgs = threads[tab];
+    const tabInfo = tabs.find(t=>t.id===tab);
+    return (
+      <div style={{flex:1,display:'flex',flexDirection:'column',position:'relative',overflow:'hidden',background:C.bg1}}>
+        <ScreenBg rankColor={r.c}/>
+        <ScanLines/><CornerBrackets color={C.b1}/>
+        {/* fake screen content under chat */}
+        <ScrollArea style={{padding:'18px 14px'}}>
+          <Tag>// Home — recent</Tag>
+          <div style={{fontSize:18,fontWeight:700,color:C.t0,marginBottom:6}}>Welcome back, Kael.</div>
+          <div style={{fontSize:11,color:C.t2,lineHeight:1.7,marginBottom:14}}>Your clan is preparing for Season 3. Three hunters messaged you while you were out.</div>
+          {[1,2,3].map(i=>(
+            <Card key={i} style={{marginBottom:8}}>
+              <div style={{fontSize:10,color:r.c,fontFamily:'var(--font-mono)',marginBottom:4}}>SESSION {i} · COMPLETE</div>
+              <div style={{fontSize:12,fontWeight:600,color:C.t1}}>Upper body · 42 min · +268 XP</div>
+              <div style={{fontSize:10,color:C.t3,marginTop:3}}>Yesterday</div>
+            </Card>
+          ))}
+        </ScrollArea>
+        {/* Floating chat head */}
+        {!open && (
+          <div onClick={()=>setOpen(true)} style={{
+            position:'absolute',bottom:18,right:18,zIndex:60,
+            width:54,height:54,
+            cursor:'pointer',
+            animation:'chatBob 2.6s ease-in-out infinite',
+          }}>
+            <div style={{
+              position:'absolute',inset:-6,
+              background:`radial-gradient(circle,${r.c}40,transparent 65%)`,
+              filter:'blur(8px)',
+              animation:'pulse 2.4s ease-in-out infinite',
+            }}/>
+            <div style={{
+              position:'relative',
+              width:'100%',height:'100%',
+              background:`linear-gradient(135deg,${r.c}ee,${r.c}88)`,
+              border:`1px solid ${r.c}`,
+              clipPath:'polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)',
+              display:'flex',alignItems:'center',justifyContent:'center',
+              boxShadow:`0 6px 20px ${r.c}60, 0 0 0 1px ${C.bg1}`,
+            }}>
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M3 5 L19 5 L19 14 L11 14 L7 18 L7 14 L3 14 Z" stroke="#fff" strokeWidth="1.4" fill="none" strokeLinejoin="round"/>
+                <circle cx="8" cy="9.5" r="0.9" fill="#fff"/>
+                <circle cx="11" cy="9.5" r="0.9" fill="#fff"/>
+                <circle cx="14" cy="9.5" r="0.9" fill="#fff"/>
+              </svg>
+            </div>
+            {/* unread dot */}
+            <div style={{
+              position:'absolute',top:-2,right:-2,
+              minWidth:18,height:18,padding:'0 5px',borderRadius:9,
+              background:C.red,border:`1.5px solid ${C.bg1}`,
+              display:'flex',alignItems:'center',justifyContent:'center',
+              fontSize:9,fontWeight:700,color:'#fff',fontFamily:'var(--font-mono)',
+              boxShadow:`0 0 10px ${C.red}`,
+            }}>3</div>
+          </div>
+        )}
+        {/* Chat panel */}
+        {open && (
+          <div style={{position:'absolute',inset:0,zIndex:90,display:'flex',flexDirection:'column',justifyContent:'flex-end'}}>
+            <div style={{position:'absolute',inset:0,background:'rgba(2,5,9,0.92)',backdropFilter:'blur(6px)',WebkitBackdropFilter:'blur(6px)'}} onClick={()=>setOpen(false)}/>
+            <div style={{position:'relative',height:'88%',display:'flex',flexDirection:'column',background:C.bg2,backgroundImage:`linear-gradient(180deg,${tabInfo.color}22 0%,${C.bg2} 25%,${C.bg2} 100%)`,borderRadius:'16px 16px 0 0',border:`0.5px solid ${tabInfo.color}55`,boxShadow:`0 -8px 40px ${tabInfo.color}30`,animation:'riseUp 0.3s cubic-bezier(0.22,1,0.36,1)',overflow:'hidden'}}>
+              {/* Header */}
+              <div style={{padding:'10px 14px 0',flexShrink:0}}>
+                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'4px 0 8px'}}>
+                  <div style={{width:28,height:3,borderRadius:2,background:C.b2}}/>
+                  <button onClick={()=>setOpen(false)} style={{background:'none',border:'none',color:C.t2,fontSize:18,cursor:'pointer',padding:0,lineHeight:1}}>×</button>
+                </div>
+                {/* Tabs */}
+                <div style={{display:'flex',gap:4,marginBottom:0}}>
+                  {tabs.map(t=>{
+                    const sel = tab===t.id;
+                    return (
+                      <div key={t.id} onClick={()=>setTab(t.id)} style={{
+                        flex:1,padding:'9px 6px 8px',textAlign:'center',cursor:'pointer',
+                        background:sel?`${t.color}20`:'transparent',
+                        borderBottom:`2px solid ${sel?t.color:'transparent'}`,
+                        transition:'all 0.15s',
+                      }}>
+                        <div style={{fontSize:11,fontWeight:700,color:sel?t.color:C.t2,letterSpacing:'0.06em'}}>{t.label}</div>
+                        <div style={{fontSize:8,color:sel?t.color+'cc':C.t3,fontFamily:'var(--font-mono)',marginTop:2,letterSpacing:'0.06em'}}>{t.sub}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              {/* Messages */}
+              <div style={{flex:1,overflowY:'auto',scrollbarWidth:'none',padding:'14px',display:'flex',flexDirection:'column',gap:10}}>
+                {msgs.map((m,i)=>{
+                  const mr = RANKS[m.rankKey];
+                  return (
+                    <div key={i} style={{display:'flex',gap:8,flexDirection:m.mine?'row-reverse':'row',alignItems:'flex-end'}}>
+                      {!m.mine && <RankBadgeImg rankKey={m.rankKey} size={26}/>}
+                      <div style={{maxWidth:'72%',display:'flex',flexDirection:'column',alignItems:m.mine?'flex-end':'flex-start',minWidth:0}}>
+                        {!m.mine && <div style={{fontSize:9,color:mr.c,fontFamily:'var(--font-mono)',marginBottom:3,letterSpacing:'0.06em'}}>{m.hunter}</div>}
+                        <div style={{
+                          padding:'8px 12px',
+                          fontSize:11,lineHeight:1.55,
+                          color:m.mine?'#fff':C.t1,
+                          background:m.mine?`linear-gradient(135deg,${tabInfo.color}cc,${tabInfo.color}88)`:`${C.bg3}`,
+                          border:`0.5px solid ${m.mine?tabInfo.color:C.b1}`,
+                          borderRadius:m.mine?'10px 10px 2px 10px':'10px 10px 10px 2px',
+                          boxShadow:m.mine?`0 0 12px ${tabInfo.color}40`:'none',
+                          wordBreak:'break-word',
+                        }}>{m.text}</div>
+                        <div style={{fontSize:8,color:C.t3,marginTop:3,fontFamily:'var(--font-mono)'}}>{m.time}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+                {/* typing */}
+                <div style={{display:'flex',gap:8,alignItems:'center'}}>
+                  <RankBadgeImg rankKey={msgs[0].rankKey} size={22}/>
+                  <div style={{padding:'8px 12px',background:C.bg3,border:`0.5px solid ${C.b1}`,borderRadius:'10px 10px 10px 2px',display:'flex',gap:3}}>
+                    {[0,0.2,0.4].map(d=>(<div key={d} style={{width:5,height:5,borderRadius:'50%',background:tabInfo.color,animation:`pulse 1.2s ease-in-out infinite`,animationDelay:`${d}s`}}/>))}
+                  </div>
+                </div>
+              </div>
+              {/* Composer */}
+              <div style={{flexShrink:0,padding:'10px 12px',borderTop:`0.5px solid ${tabInfo.color}30`,background:C.bg1,display:'flex',gap:8,alignItems:'center'}}>
+                <div style={{width:32,height:32,border:`0.5px solid ${C.b1}`,display:'flex',alignItems:'center',justifyContent:'center',color:C.t3,fontSize:18,cursor:'pointer'}}>+</div>
+                <div style={{flex:1,background:C.bg2,border:`0.5px solid ${tabInfo.color}40`,padding:'8px 12px',display:'flex',alignItems:'center'}}>
+                  <input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={`Message ${tabInfo.label.toLowerCase()}…`} style={{flex:1,background:'none',border:'none',outline:'none',color:C.t1,fontSize:11,fontFamily:'var(--font-ui)',width:0,minWidth:0}}/>
+                </div>
+                <div style={{width:36,height:36,borderRadius:'50%',background:draft.trim()?`linear-gradient(135deg,${tabInfo.color}dd,${tabInfo.color}88)`:C.b1,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',transition:'all 0.15s',boxShadow:draft.trim()?`0 0 14px ${tabInfo.color}60`:'none'}}>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7 L12 2 L8 12 L7 8 L2 7Z" stroke="#fff" strokeWidth="1.2" fill={draft.trim()?'#fff':'none'}/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+  return <ChatDemo/>;
+}},
 
 // ── S6: SESSION PRE-OVERVIEW ──────────────────────────────────────────────────
 {name:'Session pre-overview', render:()=>(

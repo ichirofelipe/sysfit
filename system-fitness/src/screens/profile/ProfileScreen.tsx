@@ -10,7 +10,7 @@ import {
   SocialSheet,
   TrustBadge,
 } from '../../components';
-import type { EquipmentItemId, FatigueSnapshot, HunterProfileCard, Rank, RankState } from '../../domain/types';
+import type { ClanSummary, EquipmentItemId, FatigueSnapshot, HunterProfileCard, Rank, RankState } from '../../domain/types';
 import { EMPTY_SOCIAL_DATA, type ProfileSocialData, type SocialTab } from '../../lib/socialTypes';
 import {
   EQUIPMENT_CATALOG,
@@ -64,6 +64,7 @@ export function ProfileScreen() {
   const [selectedInventoryItemId, setSelectedInventoryItemId] = useState<EquipmentItemId>('bodyweight');
   const [socialSheet, setSocialSheet] = useState<SocialTab | null>(null);
   const [socialData, setSocialData] = useState<ProfileSocialData>(EMPTY_SOCIAL_DATA);
+  const [userClan, setUserClan] = useState<ClanSummary | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +86,14 @@ export function ProfileScreen() {
       })
       .catch(() => {
         if (!cancelled) setSocialData(EMPTY_SOCIAL_DATA);
+      });
+
+    services.social.getClans()
+      .then((clans) => {
+        if (!cancelled && clans.length > 0) setUserClan(clans[0]);
+      })
+      .catch(() => {
+        // Hide the clan card if clan lookup fails.
       });
 
     return () => {
@@ -351,7 +360,74 @@ export function ProfileScreen() {
               <span>Open Inventory</span>
               <span className={styles.actionTileSub} style={{ color: `${color}50` }}>Owned equipment</span>
             </button>
+            <button
+              className={styles.actionTile}
+              style={{
+                background: `linear-gradient(135deg, ${color}22, ${color}10)`,
+                border: `1px solid ${color}45`,
+                color,
+                boxShadow: `0 0 20px ${color}12`,
+              }}
+              onClick={() => navigate('/profile/edit')}
+            >
+              <div className={styles.actionTileShimmer} />
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2.5 13.5 L2.5 11 L11 2.5 L13.5 5 L5 13.5 Z" stroke={color} strokeWidth="1.1" strokeLinejoin="round" fill="none" />
+                <path d="M9.5 4 L12 6.5" stroke={color} strokeWidth="1.1" />
+              </svg>
+              <span>Edit Profile</span>
+              <span className={styles.actionTileSub} style={{ color: `${color}50` }}>Bio - stats - privacy</span>
+            </button>
+            <button
+              className={styles.actionTile}
+              style={{
+                background: 'linear-gradient(135deg, #ff3a5c18, #ff3a5c08)',
+                border: '1px solid #ff3a5c40',
+                color: '#ff3a5c',
+                boxShadow: '0 0 18px #ff3a5c10',
+              }}
+              onClick={async () => {
+                await services.auth.logOut();
+                navigate('/welcome');
+              }}
+            >
+              <div className={styles.actionTileShimmer} />
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M9 2.5 L4 2.5 L4 13.5 L9 13.5" stroke="#ff3a5c" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+                <path d="M7.5 8 L13.5 8 M11 5.5 L13.5 8 L11 10.5" stroke="#ff3a5c" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </svg>
+              <span>Log Out</span>
+              <span className={styles.actionTileSub} style={{ color: '#ff3a5c60' }}>End session</span>
+            </button>
           </div>
+
+          {userClan && (
+            <button
+              className={styles.clanEntry}
+              style={{
+                background: `linear-gradient(135deg, ${color}15, ${color}05)`,
+                border: `0.5px solid ${color}40`,
+              }}
+              onClick={() => navigate('/social/my-clan')}
+              type="button"
+            >
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill={`${color}20`} stroke={color} strokeWidth="1.4" />
+                <polygon points="16,7 23,11 23,21 16,25 9,21 9,11" fill="none" stroke={color} strokeWidth="1" />
+                <text x="16" y="19" textAnchor="middle" fontSize="9" fontWeight="700" fill={color} fontFamily="var(--font-mono)">
+                  {userClan.tag.substring(0, 2).toUpperCase()}
+                </text>
+              </svg>
+              <div className={styles.clanEntryInfo}>
+                <div className={styles.clanEntryTag} style={{ color: `${color}80` }}>// Your Clan</div>
+                <div className={styles.clanEntryName}>{userClan.name}</div>
+                <div className={styles.clanEntrySub} style={{ color }}>
+                  {userClan.avgRank ? `Rank ${userClan.avgRank}` : ''} - {userClan.memberCount} hunters
+                </div>
+              </div>
+              <span className={styles.clanEntryChevron} style={{ color }}>{'\u203A'}</span>
+            </button>
+          )}
         </div>
 
         {inventoryOpen && (

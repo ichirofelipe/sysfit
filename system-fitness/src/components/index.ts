@@ -25,3 +25,4 @@ export { HRMonitor } from './HRMonitor/HRMonitor';
 export { SocialSheet } from './SocialSheet/SocialSheet';
 export { FocusBadge } from './FocusBadge/FocusBadge';
 export { MentorBadge } from './MentorBadge/MentorBadge';
+export { FloatingChat } from './FloatingChat/FloatingChat';

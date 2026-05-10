@@ -16,7 +16,7 @@ function renderWithRouter(element: React.ReactElement, initialEntry: string) {
 describe('Routes', () => {
   it('renders WelcomeScreen at /welcome', () => {
     renderWithRouter(<WelcomeScreen />, '/welcome');
-    expect(screen.getByText(/leveling system/i)).toBeInTheDocument();
+    expect(screen.getByText(/this is where/i)).toBeInTheDocument();
   });
 
   it('renders HomeScreen at /home', () => {

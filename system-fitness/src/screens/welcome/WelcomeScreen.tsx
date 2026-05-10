@@ -1,69 +1,84 @@
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets } from '../../components';
+import { CornerBrackets, HighTierStatsPanel, RankSigil, ScanLines } from '../../components';
+import { getRankTheme } from '../../lib/rankColors';
 import styles from './WelcomeScreen.module.css';
-
-const RANK_CHIPS = [
-  { label: 'E \u2014 Initiate', color: '#00b8ff' },
-  { label: 'D \u2014 Tracker', color: '#00ff88' },
-  { label: 'C \u2014 Hunter', color: '#3a9aff' },
-  { label: 'B \u2014 Elite', color: '#7ec8e8' },
-  { label: 'A \u2014 Apex', color: '#ffc040' },
-  { label: 'S \u2014 Sovereign', color: '#ff3a5c' },
-];
 
 export function WelcomeScreen() {
   const navigate = useNavigate();
+  const sRank = getRankTheme('S');
 
   return (
-    <div className={styles.screen}>
-      {/* Hero art */}
-      <div className={styles.heroArt}>
-        <svg viewBox="0 0 430 280" width="100%" height="100%" aria-hidden="true" fill="none">
-          <circle cx="215" cy="140" r="180" stroke="#0d0d22" strokeWidth="0.5" />
-          <circle cx="215" cy="140" r="120" stroke="#0d0d22" strokeWidth="0.5" />
-          <circle cx="215" cy="140" r="60" stroke="#141425" strokeWidth="0.5" />
-          <line x1="35" y1="140" x2="395" y2="140" stroke="#0d0d22" strokeWidth="0.4" />
-          <line x1="215" y1="-40" x2="215" y2="320" stroke="#0d0d22" strokeWidth="0.4" />
-          <polygon points="215,60 260,100 260,180 215,220 170,180 170,100" stroke="#1a1a35" strokeWidth="0.5" />
-          {/* S sigil */}
-          <circle cx="215" cy="140" r="38" stroke="#ff3a5c" strokeWidth="1" opacity="0.4" />
-          <circle cx="215" cy="140" r="28" stroke="#ff3a5c" strokeWidth="0.5" opacity="0.25" />
-          <text x="215" y="148" textAnchor="middle" dominantBaseline="middle"
-            fill="#ff3a5c" fontSize="24" fontWeight="700" opacity="0.6"
-            fontFamily="monospace">S</text>
-        </svg>
-        <div className={styles.scanOverlay} />
-        <CornerBrackets color="#00b8ff" />
-      </div>
+    <div
+      className={styles.screen}
+      style={{ background: `linear-gradient(170deg, ${sRank.bg} 0%, #060408 100%)` }}
+    >
+      <ScanLines color="212,83,126" opacity={0.01} />
+      <CornerBrackets color={`${sRank.c}35`} />
+      <div
+        className={styles.radialGlow}
+        style={{ background: `radial-gradient(ellipse 80% 60% at 50% 30%, ${sRank.glow} 0%, transparent 70%)` }}
+      />
 
-      {/* Scrollable content */}
       <div className={styles.content}>
-        <div className={styles.spacer} />
+        <div className={styles.badgeWrap}>
+          <RankSigil rank="S" size={84} animated={true} />
+        </div>
 
-        {/* Rank chips */}
-        <div className={styles.rankStrip}>
-          {RANK_CHIPS.map(c => (
-            <span key={c.label} className={styles.rchip} style={{ color: c.color }}>
-              {c.label}
-            </span>
-          ))}
+        <div className={styles.rankLabel} style={{ color: sRank.c }}>
+          {sRank.label ?? 'Apex Sovereign'}
         </div>
 
         <h1 className={styles.headline}>
-          Your body is a<br />
-          <span className={styles.accent}>leveling system.</span>
+          This is where<br />you're going.
         </h1>
-        <p className={styles.sub}>
-          Train in real life. Earn stats. Unlock hidden skills.
-          The system tracks everything.
+
+        <p className={styles.sub} style={{ color: sRank.c }}>
+          Every session. Every rep. Every day you show up. The system tracks it all and rewards you for it.
         </p>
 
-        <button className={styles.btnPrimary} onClick={() => navigate('/auth/signup')}>
-          Begin assessment
+        <HighTierStatsPanel
+          accent={sRank.c}
+          mode="S"
+          title="Projected S-class stats"
+          rows={[
+            { label: 'Strength', value: 99 },
+            { label: 'Speed', value: 94 },
+            { label: 'Stamina', value: 100 },
+          ]}
+          footerLabel="Recovery"
+          footerValue="HIDDEN"
+          style={{ marginBottom: 22, maxWidth: 318, width: '100%' }}
+        />
+
+        <button
+          className={styles.btnPrimary}
+          style={{
+            background: `linear-gradient(135deg, ${sRank.c}dd, ${sRank.c}88)`,
+            boxShadow: `0 0 24px ${sRank.c}50`,
+          }}
+          onClick={() => navigate('/auth/signup')}
+          type="button"
+        >
+          Begin your assessment
         </button>
-        <button className={styles.btnGhost} onClick={() => navigate('/auth/login')}>
-          I already have an account
-        </button>
+        <div className={styles.loginLink}>
+          Already a hunter?{' '}
+          <span
+            className={styles.loginLinkAccent}
+            style={{ color: sRank.c }}
+            onClick={() => navigate('/auth/login')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                navigate('/auth/login');
+              }
+            }}
+            role="button"
+            tabIndex={0}
+          >
+            Log in
+          </span>
+        </div>
       </div>
     </div>
   );

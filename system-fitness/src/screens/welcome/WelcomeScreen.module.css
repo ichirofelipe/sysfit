@@ -1,11 +1,13 @@
 .screen {
   position: relative;
-  background: var(--color-bg-primary);
-  display: flex;
-  flex-direction: column;
   min-height: 100dvh;
   overflow: hidden;
   overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
   max-width: var(--phone-max-width);
   width: 100%;
   margin: 0 auto;
@@ -13,171 +15,92 @@
   border-right: 1px solid var(--color-border-default);
 }
 
-/* Hero art block */
-.heroArt {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: clamp(180px, 38vh, 280px);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.scanOverlay {
+.radialGlow {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
-  background: repeating-linear-gradient(
-    0deg, transparent, transparent 3px,
-    rgba(0, 184, 255,0.025) 3px, rgba(0, 184, 255,0.025) 4px
-  );
 }
 
-/* Content scrolls over the hero */
 .content {
   position: relative;
-  z-index: 2;
+  z-index: 5;
   display: flex;
   flex-direction: column;
-  flex: 1;
-  padding: 0 20px 32px;
+  align-items: center;
   width: 100%;
-  box-sizing: border-box;
-  overflow-x: hidden;
-  min-width: 0;
+  max-width: 390px;
 }
 
-.spacer {
-  min-height: clamp(130px, 34vh, 240px);
-  flex: 1;
+.badgeWrap {
+  margin-bottom: 18px;
 }
 
-/* Rank chip strip */
-.rankStrip {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 16px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  max-width: 100%;
-  /* Contain scroll strictly inside strip — never bleeds to viewport */
-  position: relative;
-}
-
-.rankStrip::-webkit-scrollbar { display: none; }
-
-.rchip {
-  flex-shrink: 0;
-  padding: 5px 10px;
-  border-radius: 0;
+.rankLabel {
   font-size: 9px;
-  font-weight: 600;
-  font-family: var(--font-mono);
-  letter-spacing: 0.16em;
   text-transform: uppercase;
-  border-left: 2px solid currentColor;
-  background: rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
+  letter-spacing: 0.2em;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
 }
 
-/* Big headline */
 .headline {
-  font-size: clamp(24px, 7vw, 32px);
+  font-size: 24px;
   font-weight: 700;
-  font-family: var(--font-ui);
   color: var(--color-text-0);
-  letter-spacing: 0.02em;
-  line-height: 1.15;
+  text-align: center;
+  line-height: 1.2;
   margin-bottom: 8px;
-}
-
-.accent {
-  color: var(--color-accent);
-  text-shadow: 0 0 12px rgba(0, 184, 255, 0.4);
 }
 
 .sub {
-  font-size: 12px;
-  color: var(--color-text-1);
+  font-size: 11px;
+  text-align: center;
   line-height: 1.7;
-  margin-bottom: 20px;
-  font-family: var(--font-mono);
-  letter-spacing: 0.04em;
+  margin-bottom: 26px;
+  max-width: 260px;
 }
 
-/* CTA buttons */
 .btnPrimary {
   width: 100%;
-  padding: 14px;
-  background: var(--color-accent);
-  color: var(--color-bg0);
+  padding: 14px 0;
+  border: none;
+  color: #fff;
   font-size: 12px;
   font-weight: 700;
   font-family: var(--font-mono);
-  cursor: pointer;
-  border: none;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  margin-bottom: 8px;
+  cursor: pointer;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
   position: relative;
   overflow: hidden;
-  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-  box-shadow: 0 0 24px rgba(0, 184, 255, 0.3);
-  overflow: hidden;
+  margin-bottom: 12px;
 }
 
-.btnPrimary::before {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%;
-  width: 40%; height: 100%;
-  background: rgba(255,255,255,0.08);
-  transform: skewX(-20deg);
-  animation: shimmer 3s infinite;
+.loginLink {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--color-text-muted);
+  text-align: center;
 }
 
-@keyframes shimmer {
-  0% { left: -100%; }
-  100% { left: 200%; }
-}
-
-.btnGhost {
-  width: 100%;
-  padding: 14px;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: 12px;
-  font-weight: 700;
-  font-family: var(--font-mono);
+.loginLinkAccent {
   cursor: pointer;
-  border: 1px solid rgba(0, 184, 255, 0.35);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
 }
 
-.btnGhost:hover {
-  background: rgba(0, 184, 255, 0.08);
-  border-color: var(--color-accent);
-  color: var(--color-text-0);
-}
-
-/* ── Small-screen chip wrapping (≤340px — iPhone SE and narrower) ── */
 @media (max-width: 340px) {
-  .rankStrip {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
-
-  .rchip {
-    font-size: 9px;
-    padding: 4px 8px;
+  .screen {
+    padding: 20px 16px;
   }
 
   .headline {
-    font-size: clamp(18px, 6vw, 22px);
+    font-size: 22px;
+  }
+
+  .sub {
+    margin-bottom: 22px;
   }
 }

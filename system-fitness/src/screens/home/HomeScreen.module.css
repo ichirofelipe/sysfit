@@ -150,6 +150,47 @@
   z-index: 5;
 }
 
+.filterRow {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.filterRow::-webkit-scrollbar {
+  display: none;
+}
+
+.filterPill {
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border: 0.5px solid;
+  cursor: pointer;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.filterPill:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.filterPill:active {
+  transform: translateY(0);
+}
+
+.filterPillActive {
+  font-weight: 700;
+}
+
 .feedSectionLabel,
 .commentSectionTag {
   margin-bottom: 8px;
@@ -168,6 +209,10 @@
 
 .eventRow {
   gap: 10px;
+}
+
+.eventCardTap {
+  outline: none;
 }
 
 .eventIcon {
@@ -256,6 +301,151 @@
   font-size: 10px;
 }
 
+.eventDetailOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.eventDetailScrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 5, 9, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.eventDetailPanel {
+  position: relative;
+  height: 82%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg2);
+  border-radius: 16px 16px 0 0;
+  border: 0.5px solid;
+  overflow: hidden;
+  animation: riseUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eventDetailHeader {
+  padding: 10px 16px 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.5px solid;
+}
+
+.eventDetailHandle {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-b2);
+}
+
+.eventDetailClose {
+  background: none;
+  border: none;
+  color: var(--color-text-2);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.eventDetailBody {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 18px 18px 24px;
+}
+
+.eventDetailBody::-webkit-scrollbar {
+  display: none;
+}
+
+.eventDetailHero {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.eventDetailHeroIcon {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
+}
+
+.eventDetailMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.eventDetailTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-0);
+  margin-bottom: 4px;
+  line-height: 1.15;
+}
+
+.eventDetailText {
+  font-size: 12px;
+  color: var(--color-text-1);
+  line-height: 1.75;
+  margin-bottom: 18px;
+}
+
+.eventStatsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.eventStatCell {
+  padding: 10px 6px;
+  text-align: center;
+  clip-path: polygon(5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%, 0% 5px);
+}
+
+.eventStatValue {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.eventStatLabel {
+  font-size: 8px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+.eventDetailCta {
+  width: 100%;
+  padding: 12px 0;
+  text-align: center;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  font-family: var(--font-mono);
+  letter-spacing: 0.15em;
+  border: none;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+
 .postCardTap {
   outline: none;
 }
@@ -267,6 +457,42 @@
 
 .postMeta {
   flex: 1;
+}
+
+.postMenuTrigger {
+  padding: 4px 8px;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1;
+  background: none;
+  border: none;
+}
+
+.postDeleteMenu {
+  position: absolute;
+  top: 42px;
+  right: 10px;
+  z-index: 5;
+  background: var(--color-bg2);
+  border: 0.5px solid rgba(255, 58, 92, 0.5);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
+}
+
+.postDeleteBtn {
+  padding: 8px 14px;
+  font-size: 10px;
+  color: #ff3a5c;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
 }
 
 .postSigil {
@@ -310,6 +536,14 @@
 }
 
 .clanBadge {
+  font-size: 8px;
+  border: 0.5px solid;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.postTypeTag {
   font-size: 8px;
   border: 0.5px solid;
   padding: 1px 5px;
@@ -587,6 +821,17 @@
 .commentHunter {
   font-size: 11px;
   font-weight: 700;
+}
+
+.deleteCommentBtn {
+  margin-left: auto;
+  font-size: 9px;
+  color: #ff3a5caa;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  background: none;
+  border: none;
 }
 
 .commentText {
