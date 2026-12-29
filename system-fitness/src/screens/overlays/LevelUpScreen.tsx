@@ -1,23 +1,16 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { ScanLines, CornerBrackets } from '../../components';
+import { useAuthStore } from '../../stores/useAuthStore';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+
 import { getRankTheme } from '../../lib/rankColors';
-import { readProgression, unlockTitleModifier } from '../../services/sessionPersistence';
+import { LEVEL_TITLES } from '../../lib/levelRewards';
+import type { SessionReceipt } from '../../services/supabaseSessionCompletion';
+import { readProgression } from '../../services/sessionPersistence';
 import styles from './LevelUpScreen.module.css';
 
 interface LocationState {
-  newLevel?: number;
-  prevLevel?: number;
-  rankColor?: string;
-  returnTo?: string;
-  returnState?: unknown;
-}
-
-interface Milestone {
-  type: 'lore' | 'xp-bonus' | 'title' | 'emote';
-  heading: string;
-  body: string;
-  accentColor: string;
+  userId?: string;
+  returnState?: {userId:string; receipt:SessionReceipt};
 }
 
 const PARTICLES = [
@@ -27,71 +20,18 @@ const PARTICLES = [
   { x: 32, y: -12, delay: '0.2s', dur: '3.0s', size: 3, op: 0.4, anim: 'particleDrift2' },
 ] as const;
 
-const MILESTONES: Record<number, Milestone> = {
-  5: {
-    type: 'xp-bonus',
-    heading: 'System bonus activated',
-    body: '+10% XP gain for the next 48 hours. Your early consistency has been noted by the system.',
-    accentColor: '#ffc040',
-  },
-  10: {
-    type: 'lore',
-    heading: 'System log - fragment 001',
-    body: 'Signal detected at outlier threshold. Subject shows deviation from baseline projections. Continued monitoring protocol engaged. Anomaly classification: pending.',
-    accentColor: '#00b8ff',
-  },
-  15: {
-    type: 'xp-bonus',
-    heading: 'System bonus activated',
-    body: '+10% XP gain for the next 48 hours. Consistency is the rarest currency in this system.',
-    accentColor: '#ffc040',
-  },
-  20: {
-    type: 'title',
-    heading: 'Title modifier unlocked',
-    body: 'Prefix "Relentless" is now available. Apply it to your title from your profile page.',
-    accentColor: '#7ec8e8',
-  },
-  25: {
-    type: 'emote',
-    heading: 'Emote unlocked',
-    body: '"System acknowledged" - now available in clan chat reactions.',
-    accentColor: '#00ff88',
-  },
-  30: {
-    type: 'lore',
-    heading: 'System log - fragment 002',
-    body: 'Biological adaptation confirmed. Performance ceiling has shifted beyond projection model. Recalibrating subject classification. Status: non-standard.',
-    accentColor: '#00b8ff',
-  },
-  40: {
-    type: 'xp-bonus',
-    heading: 'System bonus activated',
-    body: '+10% XP gain for the next 48 hours. Forty levels. The system did not expect this.',
-    accentColor: '#ffc040',
-  },
-  50: {
-    type: 'lore',
-    heading: 'System log - fragment 003',
-    body: 'Subject has exceeded all classification boundaries. Initiating new monitoring protocol. The system is watching. The system is learning.',
-    accentColor: '#ff3a5c',
-  },
-};
-
-function getMilestone(level: number): Milestone | null {
-  return MILESTONES[level] ?? null;
-}
-
 export function LevelUpScreen() {
   const navigate = useNavigate();
   const location = useLocation();
+  const owner = useAuthStore(s => s.currentUser?.id);
   const state = (location.state as LocationState) ?? {};
 
   const prog = readProgression();
-  const newLevel = state.newLevel ?? prog.level;
-  const rankColor = state.rankColor ?? getRankTheme(prog.rank).c;
-  const milestone = getMilestone(newLevel);
-
+  const receipt = state.returnState?.receipt;
+  const newLevel = receipt?.newLevel ?? prog.level;
+  const rankColor = getRankTheme(prog.rank).c;
+  const titles = LEVEL_TITLES.filter(t => t.level > (receipt?.prevLevel ?? newLevel)
+    && t.level <= newLevel && prog.unlockedTitleModifiers.includes(t.name));
   const [visible, setVisible] = useState(false);
   const [particlesVisible, setParticlesVisible] = useState(false);
   useEffect(() => {
@@ -104,11 +44,12 @@ export function LevelUpScreen() {
     return () => clearTimeout(timer);
   }, []);
 
+  if (!owner || state.userId !== owner || state.returnState?.userId !== owner || !receipt?.leveledUp) return <Navigate to="/missions" replace />;
+
   return (
     <div className={styles.screen} style={{ '--rank-color': rankColor } as CSSProperties}>
       <div className={styles.bg} />
-      <ScanLines />
-      <CornerBrackets color={rankColor} />
+
 
       <div className={styles.glowRing} style={{ background: `radial-gradient(circle, ${rankColor}18 0%, transparent 70%)` }} />
       <div
@@ -135,7 +76,7 @@ export function LevelUpScreen() {
       ))}
 
       <div className={`${styles.content} ${visible ? styles.visible : ''}`}>
-        <p className={`${styles.sysTag} ${styles.delay0}`} style={{ color: rankColor }}>// SYSTEM EVENT</p>
+        <p className={`${styles.sysTag} ${styles.delay0}`} style={{ color: rankColor }}>Hunter level up</p>
 
         <div className={`${styles.levelBlock} ${styles.levelRevealWrap} ${styles.delay1}`}>
           <p className={styles.levelPre}>LEVEL</p>
@@ -148,49 +89,24 @@ export function LevelUpScreen() {
 
         <div className={`${styles.divider} ${styles.delay2}`} style={{ background: `${rankColor}30` }} />
 
-        {milestone ? (
-          <div
-            className={`${styles.milestoneCard} ${styles.delay3}`}
-            style={{ borderColor: `${milestone.accentColor}40`, background: `${milestone.accentColor}08` }}
-          >
-            <div className={styles.milestoneTag} style={{ color: milestone.accentColor }}>
-              {milestone.type === 'lore' && '// LORE FRAGMENT'}
-              {milestone.type === 'xp-bonus' && '// XP BONUS WINDOW'}
-              {milestone.type === 'title' && '// TITLE MODIFIER UNLOCKED'}
-              {milestone.type === 'emote' && '// EMOTE UNLOCKED'}
-            </div>
-            <p className={styles.milestoneHeading} style={{ color: milestone.accentColor }}>
-              {milestone.heading}
-            </p>
-            <p className={styles.milestoneBody}>{milestone.body}</p>
-          </div>
-        ) : (
-          <div className={`${styles.genericCard} ${styles.delay3}`}>
-            <p className={styles.genericText}>
-              Each level is earned - not granted. The system records your progress.
-            </p>
-          </div>
-        )}
+        <div className={`${styles.milestoneCard} ${styles.delay3}`}>
+          <div className={styles.milestoneTag}>Level {receipt.prevLevel} → {newLevel}</div>
+          <p className={styles.milestoneHeading}>+{receipt.awardedXp} XP
+            {receipt.awardedCoins > 0 && <span> · +{receipt.awardedCoins} Gold</span>}
+          </p>
+          {titles.length > 0 ? <>
+            <p className={styles.milestoneHeading}>Title unlocked · {titles.map(t=>t.name).join(' · ')}</p>
+            <p className={styles.milestoneBody}>Equip your new title in Titles and emotes.</p>
+          </> : <p className={styles.milestoneBody}>Your training level increased. Clear a rank exam in Arena to advance your hunter rank.</p>}
+        </div>
 
         <button
           className={`${styles.ackBtn} ${styles.delay4}`}
           style={{ borderColor: `${rankColor}60`, color: rankColor }}
-          onClick={() => {
-            if (milestone?.type === 'title') {
-              const match = milestone.body.match(/"([^"]+)"/);
-              if (match) unlockTitleModifier(match[1]);
-            }
-
-            if (state.returnTo) {
-              navigate(state.returnTo, { replace: true, state: state.returnState });
-              return;
-            }
-
-            navigate('/home', { replace: true });
-          }}
+          onClick={() => navigate('/session/complete', { replace: true, state: state.returnState })}
         >
           <span className={styles.ackShimmer} style={{ background: `${rankColor}15` }} />
-          Acknowledged
+          View workout summary
         </button>
 
         <p className={styles.footNote}>Level {newLevel} · Progress archived</p>

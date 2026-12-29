@@ -1,107 +1,124 @@
-import { useEffect, useState } from 'react';
-import { AppShell, BottomNav, ScanLines, CornerBrackets } from '../../components';
-import { EQUIPMENT_CATALOG as SHARED_EQUIPMENT_CATALOG, EQUIPMENT_ORDER } from '../../lib/equipmentCatalog';
-import { PREMIUM_STORE_COSMETICS, PREMIUM_STORE_EMOTES } from '../../lib/premiumCatalog';
-import type { EquipmentItemId, PremiumState } from '../../domain/types';
-import { readProgression } from '../../services/sessionPersistence';
-import { purchaseSupabaseEquipmentItem, readSupabaseStoreState, type StoreEconomyState } from '../../services/supabaseStore';
+import { ItemArt as ForgeArt } from '../../components/HunterKit';
+import fs from './ForgeScreen.module.css';
+import { EquipmentInventory } from './ForgeScreen';
+import { MessageBody } from '../../components/Stickers';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Hub, Subpage } from '../../components/Hub/Hub';
+import { Frame, Gem, Type, Mountain, UserRound, LayoutGrid, Backpack, Coins, Smile, LockKeyhole, Check, Sparkles } from 'lucide-react';
+import { portraits,isSet,setArt,variantFor,variants,type Variant } from '../../lib/hunterArt';
+import { restartDemo, savePreferences, setHunterArt } from '../../services/arena';
+import { useRecord } from '../arena/useRecord';
+import { Popup } from '../../components/Popup/Popup';
+import controls from '../../components/Popup/Controls.module.css';
+import { HunterBanner } from '../profile/HunterBanner';
+import { RANK_TITLES } from '../../services/supabaseProgression';
+import { PREMIUM_STORE_COSMETICS, PREMIUM_STORE_EMOTES, shopImage, isEmote, outfitWith, type PremiumStoreListing as StoreItem } from '../../lib/premiumCatalog';
+import type { PremiumState } from '../../domain/types';
+import { readDisplayName, readProgression } from '../../services/sessionPersistence';
+import { readSupabaseStoreState } from '../../services/supabaseStore';
 import { services } from '../../services';
 import { useAuthStore } from '../../stores/useAuthStore';
 import styles from './StoreScreen.module.css';
 
-type StoreTab = 'equipment' | 'cosmetics' | 'emotes';
+type StoreTab = 'cosmetics' | 'emotes' | 'inventory';
 
-const RARITY_COLOR: Record<string, string> = {
-  starter: '#6a7aaa',
-  common: '#00b8ff',
-  uncommon: '#ffc040',
-  rare: '#ff3a5c',
-};
+const filters = [
+  ['all','All',LayoutGrid],['frame','Frame',Frame],['sigil','Sigil',Gem],
+  ['name','Name',Type],['bg','Background',Mountain],['portrait','Profile',UserRound],['em','Emote',Smile],
+] as const;
 
-const RARITY_LABEL: Record<string, string> = {
-  starter: 'STARTER',
-  common: 'COMMON',
-  uncommon: 'UNCOMMON',
-  rare: 'RARE',
-};
-
-interface StoreItem {
-  id: string;
-  name: string;
-  rarity: string;
-  cat: string;
-  price: number;
-  col: string;
-  desc: string;
-  icon?: string;
+function ItemArt({item,name}: {item:StoreItem;name:string}) {
+  const id=item.id;
+  const slot=id.split('-')[0];
+  return <span className={styles.art} data-slot={slot} data-item={item.id} aria-hidden="true">
+    {isSet(id) ? variants.map(v=><img key={v} src={portraits[setArt(id,v)]} alt="" decoding="async"/>)
+      :<img src={shopImage(item.id)} alt="" decoding="async" />}
+    {slot==='name' && <strong data-effect={id}>{name}</strong>}
+  </span>;
 }
 
-const EQUIPMENT_CATALOG: StoreItem[] = EQUIPMENT_ORDER.map((id) => {
-  const item = SHARED_EQUIPMENT_CATALOG[id];
-  return {
-    id: item.id,
-    name: item.name,
-    rarity: item.rarity,
-    cat: item.category,
-    price: item.priceCoins,
-    col: item.accentColor,
-    desc: item.description,
-  };
-});
-
-const COSMETICS_CATALOG: StoreItem[] = PREMIUM_STORE_COSMETICS.map((item) => ({
-  id: item.id,
-  name: item.name,
-  rarity: item.rarity,
-  cat: item.cat,
-  price: item.priceCoins,
-  col: item.col,
-  desc: item.desc,
-}));
-
-const EMOTES_CATALOG: StoreItem[] = PREMIUM_STORE_EMOTES.map((item) => ({
-  id: item.id,
-  name: item.name,
-  rarity: item.rarity,
-  cat: item.cat,
-  price: item.priceCoins,
-  col: item.col,
-  desc: item.desc,
-  icon: item.icon,
-}));
-
-function renderStoreIcon(item: StoreItem, emote = false) {
-  if (emote) return <span className={styles.emoteIcon} style={{ color: item.col }}>{item.icon}</span>;
-  return (
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
-      <polygon points="12,1 22,6.5 22,17.5 12,23 2,17.5 2,6.5" fill={`${item.col}18`} stroke={item.col} strokeWidth="1.2" />
-      <polygon points="12,5 19,9 19,15 12,19 5,15 5,9" fill="none" stroke={`${item.col}50`} strokeWidth="0.6" />
-    </svg>
-  );
+export function MyGearScreen(){
+  return <Subpage title="My gear" back="/profile"><StoreContent personal/></Subpage>;
 }
 
-export function StoreScreen() {
-  const currentUserId = useAuthStore((state) => state.currentUser?.id ?? 'guest');
-  const [tab, setTab] = useState<StoreTab>('equipment');
-  const [selected, setSelected] = useState<StoreItem | null>(null);
+export function StoreScreen(){
+  return <Hub><StoreContent personal={false}/></Hub>;
+}
+
+function StoreContent({personal}:{personal:boolean}) {
+  const user = useAuthStore(state=>state.currentUser);
+  const currentUserId = user?.id ?? 'guest';
+  const {rank,equippedTitleModifier} = readProgression();
+  const name = readDisplayName() ?? (user?.name || 'Hunter');
+  const title = [equippedTitleModifier,RANK_TITLES[rank]].filter(Boolean).join(' ');
+  const [params, setParams] = useSearchParams();
+  const requested = personal?'inventory':params.get('tab');
+  const tab: StoreTab = requested === 'emotes' || requested === 'inventory' ? requested : 'cosmetics';
+  const [selected, setSelected] = useState<StoreItem | null>(()=>
+    personal ? null : PREMIUM_STORE_COSMETICS.find(item=>isSet(item.id)&&item.id===params.get('portrait'))??null);
+  const [variant,setVariant]=useState<Variant>(()=>params.get('variant')==='female'?'female':
+    params.get('variant')==='male'?'male':variantFor(undefined,user?.sex));
   const [purchasePendingId, setPurchasePendingId] = useState<string | null>(null);
   const [storeMessage, setStoreMessage] = useState('');
-  const [storeState, setStoreState] = useState<StoreEconomyState>(() => {
+  const [storeState, setStoreState] = useState<{coins:number}>(() => {
     const progression = readProgression();
     return {
       coins: progression.coins ?? 0,
-      ownedEquipmentItemIds: progression.ownedEquipmentItemIds ?? ['bodyweight'],
     };
   });
   const [premiumState, setPremiumState] = useState<PremiumState>({
     activePlanId: null,
     ownedItemIds: [],
   });
-  const tabAccent = tab === 'equipment' ? '#00ff88' : tab === 'cosmetics' ? '#00b8ff' : '#ffc040';
-  const catalog = tab === 'equipment' ? EQUIPMENT_CATALOG : tab === 'cosmetics' ? COSMETICS_CATALOG : EMOTES_CATALOG;
   const coins = storeState.coins ?? 0;
-  const ownedEquipment = new Set<string>(storeState.ownedEquipmentItemIds ?? ['bodyweight']);
+  const {record,error:recordError,reload}=useRecord();
+  const outfit=record?.outfit.filter(id=>!isEmote(id))??[];
+  const equipment=tab==='inventory' && !params.has('filter');
+  function openChat(){
+    setSelected(null);
+    window.dispatchEvent(new Event('sysfit:chat'));
+  }
+  const equippedItem=(id:string)=>isSet(id)? record?.art?.startsWith(id+'-')===true:outfit.includes(id);
+  function previewItem(item:StoreItem) {
+    setVariant(variantFor(record?.art,user?.sex));
+    setSelected(item);
+  }
+  async function wear(id:string) {
+    if(isEmote(id))return;
+    if (isSet(id)) {
+      setPurchasePendingId(id);
+      const choice=setArt(id,variant);
+      const remove=record?.art===choice;
+      try {
+        await setHunterArt(currentUserId,remove?`auto-${variant}`:choice);
+        setSelected(null);
+        setStoreMessage(remove?'Banner now follows your rank.':'Hunter banner equipped.');
+        reload();
+      } catch {setStoreMessage('Unable to update your banner.');setSelected(null);}
+      finally {setPurchasePendingId(null);}
+      return;
+    }
+    setPurchasePendingId(id);
+    const next=outfitWith(outfit,id,outfit.includes(id));
+    try {
+      await savePreferences({outfit:next});
+      setSelected(null);
+      setStoreMessage('Profile updated.');
+      reload();
+    } catch {setSelected(null);setStoreMessage('Unable to update profile.');}
+    finally {setPurchasePendingId(null);}
+  }
   const ownedPremium = new Set<string>(premiumState.ownedItemIds ?? []);
+
+  const collection=record?.stats?.collection;
+  const items = tab === 'inventory' ? [...PREMIUM_STORE_COSMETICS,...(personal?[]:PREMIUM_STORE_EMOTES)]
+    .filter(item=>ownedPremium.has(item.id))
+    .sort((a,b)=>Number(equippedItem(b.id))-Number(equippedItem(a.id)))
+    : tab==='cosmetics'?PREMIUM_STORE_COSMETICS:PREMIUM_STORE_EMOTES;
+  const categories=filters.filter(([slot])=>slot!=='em'||(!personal && tab==='inventory'));
+  const filter=tab==='emotes'?'all':categories.find(([slot])=>slot===params.get('filter'))?.[0]??'all';
+  const catalog=filter==='all'?items:items.filter(item=>item.id.startsWith(filter+'-'));
 
   useEffect(() => {
     let cancelled = false;
@@ -133,186 +150,163 @@ export function StoreScreen() {
     setPurchasePendingId(itemId);
     setStoreMessage('');
     try {
-      if (tab === 'equipment') {
-        const nextState = await purchaseSupabaseEquipmentItem(currentUserId, itemId as EquipmentItemId);
-        setStoreState(nextState);
-      } else {
-        await services.premium.purchaseCosmetic(itemId);
-        const [nextState, nextPremiumState] = await Promise.all([
-          readSupabaseStoreState(currentUserId),
-          services.premium.getPremiumState(currentUserId),
-        ]);
-        setStoreState(nextState);
-        setPremiumState(nextPremiumState);
-      }
-      setSelected(null);
-      setStoreMessage(tab === 'equipment' ? 'Equipment purchased and synced.' : 'Cosmetic purchase synced.');
+      await services.premium.purchaseCosmetic(itemId);
+      const [nextState, nextPremiumState] = await Promise.all([
+        readSupabaseStoreState(currentUserId),
+        services.premium.getPremiumState(currentUserId),
+      ]);
+      setStoreState(nextState);
+      setPremiumState(nextPremiumState);
+      if (!isSet(itemId)) setSelected(null);
+      setStoreMessage(isEmote(itemId)?(rank==='E'?'Emote unlocked. Chat opens at Rank D.':'Emote unlocked. Select it in chat.') : isSet(itemId)?'Both portraits unlocked.':'Purchased. Equip it to update your profile.');
     } catch (error) {
+      setSelected(null);
       setStoreMessage(error instanceof Error ? error.message : 'Purchase failed.');
     } finally {
       setPurchasePendingId(null);
     }
   }
 
+  const pending=purchasePendingId!==null;
+  function locked(item:StoreItem) {
+    if (ownedPremium.has(item.id)) return false;
+    if (item.id==='em-ranked') return !record?.stats?.promotions.length;
+    return item.id==='em-monarch' && (record?.stats?.clears??0)<10;
+  }
+  const chatOnly=selected && isEmote(selected.id);
+  const previewOwned = selected && ownedPremium.has(selected.id);
+  const previewArt=selected && isSet(selected.id)?setArt(selected.id,variant):undefined;
+  const previewEquipped = selected && (previewArt ? record?.art===previewArt:outfit.includes(selected.id));
+
   return (
-    <AppShell bottomNav={<BottomNav accentColor={tabAccent} />}>
       <div className={styles.screen}>
-        <ScanLines opacity={0.008} />
-        <CornerBrackets color="#0d2a46" />
-        <div className={styles.radialBg} style={{ background: `radial-gradient(ellipse 80% 50% at 50% -5%, ${tabAccent}12 0%, transparent 60%)` }} />
         <div className={styles.header}>
-          <p className={styles.sysTag} style={{ color: tabAccent }}>{'\u25A0'} STORE</p>
+          {!personal && <>
           <div className={styles.headerRow}>
-            <h1 className={styles.heading}>System Store</h1>
+            <h1 className={styles.heading}>Hunter store</h1>
             <div className={styles.coinBadge}>
-              <span className={styles.coinIcon}>{'\u25C8'}</span>
+              <Coins size={17} color="var(--amber)" aria-hidden/>
               <span className={styles.coinValue}>{coins}</span>
-              <span className={styles.coinLabel}>COINS</span>
+              <span className={styles.coinLabel}>GOLD</span>
             </div>
           </div>
+          {tab!=='inventory' && <>
+          <Link className={fs.portal} to="/store/forge">
+            <span><strong>Hunter forge</strong><small>Companions · Gear · Crafting · Wallet</small></span>
+            <span aria-hidden="true">{[0,14].map(n=><ForgeArt key={n} piece={{art:n}}/>)}</span>
+          </Link>
+          <p className={styles.intro}>{tab==='emotes'?(rank==='E'?'Chat emotes unlock for use at Rank D.':'Send owned emotes in clan, friend and public chats.'):<>
+            Tap an item to preview it on your <Link to="/profile">hunter card</Link>.</>}</p>
+          </>}
           <div className={styles.tabs}>
-            {(['equipment', 'cosmetics', 'emotes'] as StoreTab[]).map((nextTab) => {
-              const accent = nextTab === 'equipment' ? '#00ff88' : nextTab === 'cosmetics' ? '#00b8ff' : '#ffc040';
-              const icon = nextTab === 'equipment' ? '\u2699' : nextTab === 'cosmetics' ? '\u25C8' : '\u25C6';
+            {(['cosmetics', 'emotes','inventory'] as StoreTab[]).map((nextTab) => {
+              const Icon = nextTab==='cosmetics'?Sparkles:nextTab==='inventory'?Backpack:Smile;
               return (
                 <button
                   key={nextTab}
-                  className={`${styles.tabBtn} ${tab === nextTab ? styles.tabBtnActive : ''}`}
-                  style={tab === nextTab ? { color: accent, borderBottomColor: accent } : undefined}
+                  aria-pressed={tab === nextTab}
+                  className={styles.tabBtn}
                   onClick={() => {
-                    setTab(nextTab);
-                    setSelected(null);
+                    setParams({ tab: nextTab }, { replace: true });
+                    setSelected(null);setStoreMessage('');
                   }}
                 >
-                  <span>{icon}</span>
+                  <Icon size={17} aria-hidden/>
                   {nextTab.charAt(0).toUpperCase() + nextTab.slice(1)}
                 </button>
               );
             })}
           </div>
-          {storeMessage && (
-            <p className={styles.sysTag} style={{ color: storeMessage.toLowerCase().includes('failed') || storeMessage.toLowerCase().includes('unable') || storeMessage.toLowerCase().includes('not enough') ? '#ff7a20' : tabAccent, marginTop: 8 }}>
-              {storeMessage}
-            </p>
-          )}
+          </>}
+          {tab==='inventory' && <div className={styles.inventoryTabs} role="group" aria-label="Inventory">
+            <button aria-pressed={equipment} onClick={()=>{setParams(personal?{}:{tab},{replace:true});setStoreMessage('');}}>Equipment</button>
+            <button aria-pressed={!equipment} onClick={()=>{setParams({tab,filter:'all'},{replace:true});setStoreMessage('');}}>{personal?'Cosmetics':'Cosmetics & emotes'}</button>
+          </div>}
+          {!equipment && recordError && <button className={styles.equip} onClick={reload}>Couldn’t load hunter card. Retry</button>}
+          {!equipment && record?.legacy && <p>{restartDemo}</p>}
+          {!equipment && storeMessage && <p className={styles.sysTag} role="status">{storeMessage}</p>}
         </div>
-
-        <div className={styles.itemList}>
-          <div className={styles.rarityLegend}>
-            {Object.entries(RARITY_LABEL).map(([key, label]) => (
-              <div key={key} className={styles.rarityPill} style={{ background: `${RARITY_COLOR[key]}10`, border: `0.5px solid ${RARITY_COLOR[key]}35` }}>
-                <div className={styles.rarityDot} style={{ background: RARITY_COLOR[key] }} />
-                <span style={{ color: RARITY_COLOR[key] }}>{label}</span>
+        {equipment?<div className={styles.equipment}><EquipmentInventory/></div>:<>
+        {tab==='inventory' && <>
+          <h2>Owned items · {items.length}</h2>
+          {!items.length && <p className={styles.note}>{personal?'Your purchased cosmetics will appear here.':'Your purchased cosmetics and emotes will appear here.'}</p>}
+        </>}
+        {tab!=='emotes' && <div className={styles.filters} role="group" aria-label="Filter cosmetics">
+          {categories.map(([slot,label,Icon])=>
+            <button key={slot} type="button" aria-pressed={filter===slot}
+              onClick={()=>setParams({tab,filter:slot},{replace:true})}>
+              <Icon aria-hidden size={15}/>{label}
+            </button>)}
+        </div>}
+        {!!items.length && !catalog.length && <p className={styles.note} role="status">
+          No items owned in this category. <Link to={filter==='em'?'/store?tab=emotes':'/store?filter='+filter}>Browse store</Link>
+        </p>}
+        <div className={styles.catalogGrid}>
+          {catalog.map(item => {
+            const owned=ownedPremium.has(item.id);
+            const equipped=equippedItem(item.id);
+            const restricted=locked(item);
+            const affordable=coins>=item.priceCoins;
+            return <article key={item.id} className={styles.storeCard} data-rarity={item.rarity}
+              data-rare-emote={item.rarity==='rare' && item.id.startsWith('em-')?item.id:undefined}
+              style={{'--accent':item.col} as CSSProperties}>
+              <button type="button" className={styles.preview} aria-haspopup="dialog" aria-label={'Preview '+item.name}
+                onClick={()=>previewItem(item)}>
+                <ItemArt item={item} name={name} />
+                <span className={styles.meta}>
+                  <span className={styles.tier}>{item.rarity==='rare' && item.id.startsWith('em-') && <Gem size={12} aria-hidden/>}{item.rarity}</span>
+                  {restricted ? <LockKeyhole size={14} aria-label="Locked"/> :
+                    owned ? <span className={styles.owned}><Check size={14} />{equipped?'On':'Owned'}</span> :
+                    <span className={styles.category}>{item.cat}</span>}
+                </span>
+                <span className={styles.itemName}>{item.name}</span>
+              </button>
+              <div className={styles.cardFooter}>
+                {owned && isEmote(item.id)?<button className={styles.equip} disabled={pending}
+                    onClick={()=>rank==='E'?previewItem(item):openChat()}>{rank==='E'?'Preview':'Open chat'}</button>:
+                  owned ? <button className={styles.equip} disabled={!record || record.legacy || pending}
+                    onClick={()=>isSet(item.id)?previewItem(item):void wear(item.id)}>{isSet(item.id)?'Choose':equipped?'Remove':'Equip'}</button> : <>
+                  <span className={styles.price}><Coins size={15} aria-hidden />{item.priceCoins}</span>
+                  <button className={styles.buy} disabled={pending} onClick={()=>previewItem(item)}
+                    aria-haspopup="dialog">{restricted || !affordable?'View':'BUY'}</button>
+                </>}
               </div>
-            ))}
-          </div>
-
-          <div className={styles.catalogGrid}>
-            {catalog.map((item) => {
-              const isOwned = tab === 'equipment'
-                ? item.id === 'bodyweight' || ownedEquipment.has(item.id)
-                : ownedPremium.has(item.id);
-              const canAfford = coins >= item.price;
-              const canInteract = isOwned || item.price === 0 || canAfford;
-              const rarityColor = RARITY_COLOR[item.rarity];
-              const isSelected = selected?.id === item.id;
-              const isPurchasing = purchasePendingId === item.id;
-              const ctaLabel = isSelected ? 'CONFIRM' : canAfford ? 'BUY' : 'NOT ENOUGH';
-
-              return (
-                <div
-                  key={item.id}
-                  className={`${styles.storeCard} ${isSelected ? styles.storeCardSelected : ''}`}
-                  style={{
-                    borderColor: isSelected ? rarityColor : `${rarityColor}35`,
-                    borderLeftColor: rarityColor,
-                    boxShadow: isSelected ? `0 0 18px ${rarityColor}28` : '',
-                    cursor: canInteract ? 'pointer' : 'default',
-                  }}
-                  onClick={canInteract ? () => setSelected(isSelected ? null : item) : undefined}
-                >
-                  <div
-                    className={styles.cardMedia}
-                    style={{
-                      background: `radial-gradient(circle, ${rarityColor}15 0%, transparent 70%)`,
-                      borderBottomColor: `${rarityColor}18`,
-                    }}
-                  >
-                    {isOwned && (
-                      <div className={styles.ownedCheck}>
-                        <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                          <path d="M2 6 L5 9 L10 3" stroke="var(--color-green)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        <span>OWNED</span>
-                      </div>
-                    )}
-                    {renderStoreIcon(item, tab === 'emotes')}
-                  </div>
-
-                  <div className={styles.cardCopy}>
-                    <div className={styles.itemName}>{item.name}</div>
-                    <div className={styles.itemChips}>
-                      <span
-                        className={styles.rarityBadge}
-                        style={{ background: `${rarityColor}18`, borderColor: `${rarityColor}55`, color: rarityColor }}
-                      >
-                        {RARITY_LABEL[item.rarity]}
-                      </span>
-                      <span className={styles.catBadge}>{item.cat}</span>
-                    </div>
-                    <div className={styles.itemDesc}>{item.desc}</div>
-                    <div className={styles.cardFooter}>
-                      {isOwned ? (
-                        <span className={styles.ownedLabel}>&mdash;</span>
-                      ) : item.price === 0 ? (
-                        <span className={styles.freeLabel}>FREE</span>
-                      ) : (
-                        <div className={styles.priceGroup}>
-                          <span className={styles.priceIcon} style={{ color: canAfford ? 'var(--color-gold)' : 'var(--color-text-muted)' }}>
-                            {'\u25C8'}
-                          </span>
-                          <span className={styles.priceValue} style={{ color: canAfford ? 'var(--color-gold)' : 'var(--color-text-muted)' }}>
-                            {item.price}
-                          </span>
-                        </div>
-                      )}
-
-                      {!isOwned && item.price > 0 && (
-                        <button
-                          type="button"
-                          className={`${styles.buyBtn} ${isSelected ? styles.buyBtnSelected : ''}`}
-                          disabled={!canAfford}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            if (!canAfford || isPurchasing) return;
-                            if (!isSelected) {
-                              setSelected(item);
-                              return;
-                            }
-                            if (tab === 'equipment' && canAfford) {
-                              void handleBuy(item.id);
-                            }
-                          }}
-                          style={{
-                            background: isSelected ? `${tabAccent}dd` : canAfford ? `${tabAccent}22` : 'transparent',
-                            borderColor: canAfford ? tabAccent : 'var(--color-b1)',
-                            color: isSelected ? '#fff' : canAfford ? tabAccent : 'var(--color-text-muted)',
-                            boxShadow: isSelected ? `0 0 12px ${tabAccent}40` : '',
-                            cursor: canAfford && !isPurchasing ? 'pointer' : 'default',
-                          }}
-                        >
-                          {isPurchasing ? 'BUYING...' : ctaLabel}
-                          {isSelected && <span className={styles.buyBtnShimmer} />}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+            </article>;
+          })}
         </div>
+        </>}
+      {selected && <Popup title={selected.name} eyebrow={selected.rarity+' · '+selected.cat}
+        onClose={()=>setSelected(null)} footer={
+          previewOwned && chatOnly ? <button className={controls.primary} onClick={()=>rank==='E'?setSelected(null):openChat()}>
+            {rank==='E'?'Done':'Open chat'}</button> :
+          previewOwned ? <button className={controls.primary} disabled={pending || !record || record.legacy}
+            onClick={()=>void wear(selected.id)}>{previewArt?(previewEquipped?'Follow my rank':'Equip banner'):previewEquipped?'Remove':'Equip'}</button> :
+          <div className={styles.confirm}>
+            <span className={styles.price}><Coins size={18}/>{selected.priceCoins} Gold</span>
+            {locked(selected) ? <span className={styles.lock}><LockKeyhole size={15}/>Locked</span> :
+            selected.priceCoins>coins ? <span className={styles.lock}>Need {selected.priceCoins-coins} more</span> :
+            <button className={controls.primary} disabled={pending || !record || record.legacy}
+              onClick={()=>void handleBuy(selected.id)}>{pending?'Buying…':'CONFIRM'}</button>}
+          </div>
+        }>
+        <div className={styles.detail}>
+          {chatOnly?<div className={styles.chatPreview} style={{'--accent':selected.col} as CSSProperties}>
+            <div><small>Chat preview</small><MessageBody text={':'+selected.id+':'}/></div>
+            <p>{rank==='E'?'Chat opens at Rank D.':'Select this emote in chat, then tap Send.'}</p>
+          </div>:<HunterBanner preview pins={collection?.pins} name={name} title={title} art={previewArt??record?.art} icon={record?.icon} outfit={previewArt?outfit:outfitWith(outfit,selected.id)}/>}
+          {previewArt && <div className={styles.tabs} aria-label="Portrait preview">
+            {variants.map(v=><button className={styles.tabBtn} key={v} aria-pressed={variant===v} onClick={()=>setVariant(v)}>
+              {v==='male'?'Male':'Female'}</button>)}
+          </div>}
+          <div className={styles.caption} style={{'--accent':selected.col} as CSSProperties}>
+            {selected.cat==='Sigil' &&
+              <ItemArt item={selected} name={name}/>}
+            <p className={controls.description}>{selected.desc}</p>
+          </div>
+          {!previewOwned && !locked(selected) && coins>=selected.priceCoins &&
+            <p className={styles.balance}>Balance after purchase · {coins-selected.priceCoins} Gold</p>}
+        </div>
+      </Popup>}
       </div>
-    </AppShell>
   );
 }

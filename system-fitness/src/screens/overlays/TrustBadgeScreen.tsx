@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, ScanLines, CornerBrackets, TrustBadge } from '../../components';
+import { AppShell, TrustBadge } from '../../components';
 import { readTrustBadge, writeTrustBadge } from '../../services/sessionPersistence';
 import type { TrustBadgeTier } from '../../domain/types';
 import styles from './TrustBadgeScreen.module.css';
 
 const TIER_COLORS: Record<TrustBadgeTier, string> = {
-  none:   '#0d2a46',
+  none:   '#91abcb',
   bronze: '#C8762A',
   silver: '#A0A0C0',
   gold:   '#DAA520',
@@ -15,15 +15,15 @@ const TIER_COLORS: Record<TrustBadgeTier, string> = {
 const TIER_LABELS: Record<TrustBadgeTier, string> = {
   none:   'Unverified',
   bronze: 'Tracked Hunter',
-  silver: 'Verified Hunter',
-  gold:   'Elite Verified',
+  silver: 'Motion and location',
+  gold:   'All sensors selected',
 };
 
 const TIER_DESCS: Record<TrustBadgeTier, string> = {
   none:   'No sensors active. Sessions are self-reported only.',
   bronze: 'Motion sensors or GPS active. Rep patterns and location tracked during sessions.',
-  silver: 'GPS + motion sensors active. Full movement verification enabled.',
-  gold:   'Smartwatch connected. Real-time biometric and rep-count verification active.',
+  silver: 'Motion and location selected.',
+  gold:   'Watch data depends on device support and permissions.',
 };
 
 /** Derive tier from individual permission toggles — mirrors writeTrustBadge logic */
@@ -93,15 +93,11 @@ export function TrustBadgeScreen() {
   return (
     <AppShell>
       <div className={styles.screen}>
-        <ScanLines />
-        <CornerBrackets color={color} />
-
         <div className={styles.content}>
-          <p className={styles.sysTag}>// TRUST VERIFICATION SYSTEM</p>
-          <h1 className={styles.title}>Data trust badge</h1>
+          <p className={styles.sysTag}>TRUST VERIFICATION SYSTEM</p>
+          <h1 className={styles.title}>Training sensors</h1>
           <p className={styles.subtitle}>
-            Enable sensors to verify your training data. Higher trust tiers unlock rank exams
-            and reduce false-positive flags on logged weight and rep data.
+            These preferences control optional training features. Rank exams use separate camera checks.
           </p>
 
           {/* Live badge visual */}
@@ -139,31 +135,6 @@ export function TrustBadgeScreen() {
             />
           </div>
 
-          {/* Tier requirement table */}
-          <div className={styles.tierTable}>
-            <p className={styles.tierTableLabel}>// Rank exam requirements</p>
-            {(
-              [
-                { tier: 'none'   as TrustBadgeTier, req: 'No sensors needed', gates: 'E→D · D→C' },
-                { tier: 'bronze' as TrustBadgeTier, req: 'Motion sensors OR GPS', gates: 'C→B' },
-                { tier: 'silver' as TrustBadgeTier, req: 'Motion sensors AND GPS', gates: 'B→A · A→S' },
-                { tier: 'gold'   as TrustBadgeTier, req: 'All three sensors', gates: 'S→SS' },
-              ] as const
-            ).map(row => (
-              <div
-                key={row.tier}
-                className={`${styles.tierRow} ${tier === row.tier ? styles.tierRowActive : ''}`}
-                style={tier === row.tier ? { borderColor: `${TIER_COLORS[row.tier]}50` } : undefined}
-              >
-                <span className={styles.tierRowName} style={{ color: TIER_COLORS[row.tier] }}>
-                  {TIER_LABELS[row.tier]}
-                </span>
-                <span className={styles.tierRowReq}>{row.req}</span>
-                <span className={styles.tierRowGates}>{row.gates}</span>
-              </div>
-            ))}
-          </div>
-
           <button
             className={styles.doneBtn}
             style={{ background: color === TIER_COLORS.none ? '#00b8ff' : color }}
@@ -174,7 +145,7 @@ export function TrustBadgeScreen() {
           </button>
 
           <p className={styles.note}>
-            Sensor data is processed on-device only. No biometric data leaves your phone.
+            For a camera trial, the server scores joint angles and timestamps. Video stays on your device.
           </p>
         </div>
       </div>

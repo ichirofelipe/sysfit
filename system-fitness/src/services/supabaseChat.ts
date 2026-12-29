@@ -1,40 +1,17 @@
-/**
- * Chat Service — Supabase Real-Time Chat
- *
- * Provides real-time messaging for clan, friends, and public channels.
- * Uses Supabase Realtime for live message delivery.
- *
- * Required Supabase table: `chat_messages`
- *
- * CREATE TABLE chat_messages (
- *   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
- *   channel_type TEXT NOT NULL CHECK (channel_type IN ('clan', 'friends', 'public')),
- *   channel_id TEXT NOT NULL,           -- clan ID, friendship pair key, or 'global'
- *   sender_id UUID NOT NULL REFERENCES auth.users(id),
- *   sender_name TEXT NOT NULL,
- *   sender_rank TEXT NOT NULL DEFAULT 'E',
- *   message TEXT NOT NULL,
- *   created_at TIMESTAMPTZ DEFAULT now() NOT NULL
- * );
- *
- * CREATE INDEX idx_chat_channel ON chat_messages(channel_type, channel_id, created_at DESC);
- *
- * -- RLS: Users can read messages in channels they belong to, insert their own
- * ALTER TABLE chat_messages ENABLE ROW LEVEL SECURITY;
- *
- * CREATE POLICY "Users can read chat messages"
- *   ON chat_messages FOR SELECT USING (true);
- *
- * CREATE POLICY "Users can send chat messages"
- *   ON chat_messages FOR INSERT WITH CHECK (auth.uid() = sender_id);
- */
-
 import type { Rank } from '../domain/types';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
 import { readHunterIdentities } from './profileIdentity';
 import { readProgression } from './sessionPersistence';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+
+export interface ChatContact { id: string; name: string; channel_id: string }
+
+export async function fetchChatContacts(): Promise<ChatContact[]> {
+  const { data, error } = await getSupabaseBrowserClient().rpc('chat_contacts');
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
 
 export interface ChatMessage {
   id: string;
@@ -84,7 +61,8 @@ function mapRowToMessage(row: ChatMessageRow, currentUserId: string): ChatMessag
 }
 
 async function attachMessageIdentities(messages: ChatMessage[]): Promise<ChatMessage[]> {
-  const identities = await readHunterIdentities(messages.map((message) => message.senderId));
+  const identities = await readHunterIdentities(messages.map((message) => message.senderId)).catch(() => null);
+  if (!identities) return messages;
   return messages.map((message) => {
     const identity = identities[message.senderId];
     return {
@@ -103,29 +81,15 @@ async function attachMessageIdentities(messages: ChatMessage[]): Promise<ChatMes
 export async function fetchChatMessages(
   channelType: ChatChannelType,
   channelId: string,
-  limit = 50,
+  cursor?: Pick<ChatMessage,'id'|'createdAt'>,
 ): Promise<ChatMessage[]> {
   if (!isSupabaseConfigured()) return [];
-
-  const currentUser = useAuthStore.getState().currentUser;
-  const userId = currentUser?.id ?? '';
-
-  const supabase = getSupabaseBrowserClient();
-  const { data, error } = await supabase
-    .from('chat_messages')
-    .select('id, channel_type, channel_id, sender_id, sender_name, sender_rank, message, created_at')
-    .eq('channel_type', channelType)
-    .eq('channel_id', channelId)
-    .order('created_at', { ascending: true })
-    .limit(limit)
-    .returns<ChatMessageRow[]>();
-
-  if (error) {
-    console.error('[chat] fetchChatMessages error:', error.message);
-    return [];
-  }
-
-  return attachMessageIdentities((data ?? []).map((row) => mapRowToMessage(row, userId)));
+  const userId = useAuthStore.getState().currentUser?.id ?? '';
+  const {data,error}=await getSupabaseBrowserClient().rpc('chat_history',{payload:{
+    type:channelType,channel:channelId,before:cursor?.createdAt,id:cursor?.id,
+  }});
+  if(error || !Array.isArray(data)) throw new Error('Chat history unavailable.');
+  return attachMessageIdentities(data.map((row:ChatMessageRow)=>mapRowToMessage(row,userId)));
 }
 
 /**
@@ -204,14 +168,15 @@ export function subscribeToChatChannel(
         event: 'INSERT',
         schema: 'public',
         table: 'chat_messages',
-        filter: `channel_type=eq.${channelType},channel_id=eq.${channelId}`,
+        filter: `channel_id=eq.${channelId}`,
       },
       (payload) => {
         const row = payload.new as ChatMessageRow;
+        if (row.channel_type !== channelType || row.channel_id !== channelId) return;
         const message = mapRowToMessage(row, userId);
         void attachMessageIdentities([message]).then(([nextMessage]) => {
           onMessage(nextMessage ?? message);
-        });
+        }).catch(() => onMessage(message));
       },
     )
     .subscribe();

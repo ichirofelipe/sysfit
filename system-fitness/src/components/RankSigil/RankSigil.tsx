@@ -1,6 +1,12 @@
-import { useState } from 'react';
+import { crest } from '../../lib/hunterArt';
+import { useId } from 'react';
 import type { Rank } from '../../domain/types';
 import styles from './RankSigil.module.css';
+
+const colors: Record<Rank,string> = {
+  E:'#a7b9d3', D:'#50e4bb', C:'#50cfff', B:'#b49aff', A:'#ffc449', S:'#ff697f',
+  SS:'#ff9947', SSS:'#ffda79', Monarch:'#db87ff',
+};
 
 interface RankSigilProps {
   rank: Rank;
@@ -8,158 +14,32 @@ interface RankSigilProps {
   animated?: boolean;
 }
 
-const SIGIL_COLORS: Record<Rank, { primary: string; inner: string; body: string }> = {
-  E:       { primary: '#6a7aaa', inner: '#10182a', body: '#040608' },
-  D:       { primary: '#3a9aff', inner: '#081838', body: '#04091c' },
-  C:       { primary: '#00ff88', inner: '#062018', body: '#030e08' },
-  B:       { primary: '#00e8d0', inner: '#061c18', body: '#030e0c' },
-  A:       { primary: '#ffc040', inner: '#241c04', body: '#0c0a02' },
-  S:       { primary: '#ff3a5c', inner: '#280608', body: '#0e0204' },
-  SS:      { primary: '#c8d0ff', inner: '#14162a', body: '#06060e' },
-  SSS:     { primary: '#c8d0ff', inner: '#14162a', body: '#06060e' },
-  Monarch: { primary: '#b060ff', inner: '#160830', body: '#060210' },
-};
-
-const IMAGE_SIGILS: Partial<Record<Rank, string>> = {
-  E:       '/ranks/rank-e.png',
-  D:       '/ranks/rank-d.png',
-  C:       '/ranks/rank-c.png',
-  B:       '/ranks/rank-b.png',
-  A:       '/ranks/rank-a.png',
-  S:       '/ranks/rank-s.png',
-  SS:      '/ranks/rank-ss.png',
-  SSS:     '/ranks/rank-sss.png',
-  Monarch: '/ranks/rank-monarch.png',
-};
-
-/** Compute flat-top hexagon point string at radius r centered on (cx, cy). */
-function hexPoints(cx: number, cy: number, r: number): string {
-  return Array.from({ length: 6 }, (_, i) => {
-    const angle = (Math.PI / 180) * (60 * i - 30);
-    return `${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`;
-  }).join(' ');
-}
-
 export function RankSigil({ rank, size = 58, animated = true }: RankSigilProps) {
-  const [imgError, setImgError] = useState(false);
-  const imageSigil = IMAGE_SIGILS[rank];
-  const colors = SIGIL_COLORS[rank] ?? SIGIL_COLORS.E;
-
-  if (imageSigil && !imgError) {
-    const glowPx = Math.round(size * 0.18);
-    return (
-      <div
-        className={styles.sigil}
-        style={{ width: size, height: size }}
-        aria-label={`Rank ${rank} sigil`}
-      >
-        {/* Ambient glow — separate from the masked img so it bleeds outside cleanly */}
-        <div
-          className={styles.sigilGlow}
-          style={{
-            boxShadow: `0 0 ${glowPx}px ${colors.primary}55, 0 0 ${glowPx * 2}px ${colors.primary}22`,
-            backgroundColor: colors.body,
-          }}
-        />
-        <img
-          src={imageSigil}
-          alt={`Rank ${rank} sigil`}
-          className={styles.sigilImage}
-          draggable={false}
-          onError={() => setImgError(true)}
-        />
-      </div>
-    );
-  }
-  const cx = size / 2;
-  const cy = size / 2;
-
-  // Ranks B, A, S get a second counter-rotating ring for a more dramatic look
-  const hasDualRing = rank === 'B' || rank === 'A' || rank === 'S' || rank === 'SS' || rank === 'SSS' || rank === 'Monarch';
-  // Monarch gets 5 concentric spinning rings
-  const isMonarch = rank === 'Monarch';
-  // SS gets glitch class
-  const isGlitch = rank === 'SS';
-  // SSS shows ??? instead of rank letter
-  const displayLetter = rank === 'SSS' ? '???' : rank;
-
-  const outerR  = size * 0.47;
-  const ring2R  = size * 0.41;
-  const bodyR   = size * 0.35;
-  const innerR  = size * 0.27;
-  const fontSize = size * 0.28;
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      fill="none"
-      className={styles.sigil}
-      data-glitch={isGlitch || undefined}
-      aria-label={`Rank ${rank} sigil`}
-    >
-      {/* Layer 1 — Outer dashed ring (slow rotation) */}
-      <polygon
-        points={hexPoints(cx, cy, outerR)}
-        stroke={colors.primary}
-        strokeWidth="0.8"
-        strokeDasharray="4 3"
-        strokeOpacity="0.5"
-        className={animated ? styles.rotateSlow : undefined}
-      />
-
-      {/* Layer 2 — Second ring (only B / A / S+, counter-rotates) */}
-      {hasDualRing && (
-        <polygon
-          points={hexPoints(cx, cy, ring2R)}
-          stroke={colors.primary}
-          strokeWidth="0.6"
-          strokeDasharray="3 4"
-          strokeOpacity="0.35"
-          className={animated ? styles.rotateReverse : undefined}
-        />
-      )}
-
-      {/* Monarch extra spinning rings */}
-      {isMonarch && [0.44, 0.38, 0.32].map((scale, i) => (
-        <polygon
-          key={i}
-          points={hexPoints(cx, cy, size * scale)}
-          stroke={colors.primary}
-          strokeWidth="0.4"
-          strokeDasharray="2 3"
-          strokeOpacity={0.2 + i * 0.1}
-          className={animated ? (i % 2 === 0 ? styles.rotateSlow : styles.rotateReverse) : undefined}
-        />
-      ))}
-
-      {/* Layer 3 — Solid body hex */}
-      <polygon
-        points={hexPoints(cx, cy, bodyR)}
-        fill={colors.body}
-        stroke={colors.primary}
-        strokeWidth="1.5"
-      />
-
-      {/* Layer 4 — Inner detail hex */}
-      <polygon
-        points={hexPoints(cx, cy, innerR)}
-        fill="none"
-        stroke={colors.inner}
-        strokeWidth="0.5"
-      />
-
-      {/* Layer 5 — Rank letter */}
-      <text
-        x={cx}
-        y={cy}
-        fontSize={fontSize}
-        fill={colors.primary}
-        className={styles.rankLetter}
-      >
-        {displayLetter}
-      </text>
-    </svg>
-  );
+  const id = useId();
+  const label = rank === 'Monarch' ? 'M' : rank;
+  const small = size < 48;
+  if(size>=56)return <svg role="img" aria-label={'Rank '+rank+' badge'} width={size} height={size} viewBox="0 0 100 100"
+    color={colors[rank]} className={styles.sigil}>
+    <image href={crest(rank)} width="100" height="100" className={animated?styles.aura:undefined}/>
+    <text x="50" y="51" textAnchor="middle" dominantBaseline="central" fill="white"
+      fontFamily="var(--font-num)" fontWeight="800" fontSize={label.length===3?20:label.length===2?25:36}>{label}</text>
+  </svg>;
+  return <svg role="img" aria-label={'Rank ' + rank + ' badge'} viewBox="0 0 64 68"
+    className={styles.sigil} width={size} height={size} color={colors[rank]}>
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2=".25" y2="1">
+        <stop stopColor="white"/>
+        <stop offset=".38" stopColor="currentColor"/>
+        <stop offset=".72" stopColor="currentColor" stopOpacity=".66"/>
+        <stop offset="1" stopColor="white"/>
+      </linearGradient>
+    </defs>
+    <path d="M32 2 60 18V50L32 66 4 50V18Z" fill="#061329" stroke={'url(#'+id+')'} strokeWidth={small?4:2.5}/>
+    <path d="M32 5 57 20V48L32 63 7 48V20Z" fill="currentColor" opacity=".14"/>
+    <path d="M7 20 32 5 57 20 32 13Z M7 48 32 63 57 48 32 55Z" fill="currentColor" opacity=".7"/>
+    {!small && <path d="M32 11 53 23V45L32 57 11 45V23Z" fill="none" stroke="currentColor" opacity=".7"/>}
+    <text x="32" y="35" textAnchor="middle" dominantBaseline="central" fontFamily="var(--font-num)"
+      fontWeight="700" fontSize={label.length===3?22:label.length===2?30:small?42:36} fill="#f6fcff">{label}</text>
+    {animated && <path className={styles.shine} d="M5 28V18L15 12M49 56 59 50V40" stroke="white" strokeWidth="3" fill="none"/>}
+  </svg>;
 }

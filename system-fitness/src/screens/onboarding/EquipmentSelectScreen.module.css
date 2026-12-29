@@ -25,7 +25,7 @@
 }
 
 .stepLabel {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -34,8 +34,8 @@
 }
 
 .heading {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
   letter-spacing: 0.04em;
   margin-bottom: 4px;
@@ -49,7 +49,7 @@
 }
 
 .sectionLabel {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
@@ -109,7 +109,7 @@
 }
 
 .equipDesc {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-text-muted);
   text-align: center;
   line-height: 1.4;
@@ -126,7 +126,7 @@
 }
 
 .noticeGlyph {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--color-rank-e);
   flex-shrink: 0;
@@ -135,7 +135,7 @@
 }
 
 .noticeText {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-secondary);
   line-height: 1.6;
 }
@@ -149,12 +149,12 @@
   background: var(--color-rank-e);
   color: var(--color-text-primary);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: 700;
   font-family: var(--font-sans);
   cursor: pointer;
   border: none;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   position: relative;
   overflow: hidden;
 }
@@ -165,10 +165,11 @@
 }
 
 .sysTag {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-rank-e);
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 4px;
 }

@@ -34,12 +34,12 @@ export async function readHunterIdentities(userIds: Array<string | undefined | n
   const supabase = getSupabaseBrowserClient();
   const [profilesResult, progressionResult] = await Promise.all([
     supabase
-      .from('profiles')
+      .from('hunter_directory')
       .select('id, name, avatar_url, display_mode')
       .in('id', ids)
       .returns<ProfileIdentityRow[]>(),
     supabase
-      .from('progression_state')
+      .from('hunter_directory')
       .select('user_id, rank')
       .in('user_id', ids)
       .returns<ProgressionIdentityRow[]>(),
@@ -61,4 +61,22 @@ export async function readHunterIdentities(userIds: Array<string | undefined | n
     };
     return acc;
   }, {});
+}
+
+export interface PublicStyle {
+  crest?:string|null;
+  kit?:import('./forge').Piece[];
+  pins?:string[];
+  id:string;
+  hunter_art:import('../lib/hunterArt').HunterArt|null;
+  outfit:string[];
+}
+
+export async function publicStyles(ids:string[]) {
+  const result=new Map<string,PublicStyle>();
+  if(!ids.length || !isSupabaseConfigured())return result;
+  const {data}=await getSupabaseBrowserClient().from('hunter_styles')
+    .select('*').in('id',[...new Set(ids)]).returns<PublicStyle[]>();
+  for(const entry of data??[])result.set(entry.id,entry);
+  return result;
 }

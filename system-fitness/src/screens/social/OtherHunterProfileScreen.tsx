@@ -1,15 +1,9 @@
+import { ModerationMenu } from '../../components/Moderation';
+import { DirectoryStrip } from '../../components/HunterStrip';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import {
-  AppShell,
-  BottomNav,
-  ScanLines,
-  CornerBrackets,
-  OrnateCard,
-  TrustBadge,
-  RankBadgeImg,
-} from '../../components';
-import type { Rank, TrustBadgeTier } from '../../domain/types';
+import { AppShell, OrnateCard, TrustBadge, RankBadgeImg } from '../../components';
+import type { Rank } from '../../domain/types';
 import { getRankTheme } from '../../lib/rankColors';
 import { EMPTY_SOCIAL_DATA, type OtherHunterProfileData } from '../../lib/socialTypes';
 import {
@@ -26,44 +20,27 @@ interface LocationState {
   hunterName?: string;
 }
 
-const TRUST_TIER_BY_RANK: Record<Rank, TrustBadgeTier> = {
-  E: 'none',
-  D: 'bronze',
-  C: 'silver',
-  B: 'silver',
-  A: 'gold',
-  S: 'gold',
-  SS: 'gold',
-  SSS: 'gold',
-  Monarch: 'gold',
-};
-
-const FALLBACK_STATS: Record<Rank, Array<number | null>> = {
-  E: [38, 31, 44, null],
-  D: [52, 46, 58, null],
-  C: [72, 58, 81, null],
-  B: [82, 72, 86, 62],
-  A: [90, 85, 91, 74],
-  S: [96, 94, 99, 88],
-  SS: [99, 97, 100, 94],
-  SSS: [99, 97, 100, 94],
-  Monarch: [null, null, null, null],
-};
-
 function isHighTier(rank: Rank) {
   return ['S', 'SS', 'SSS', 'Monarch'].includes(rank);
 }
 
 export function OtherHunterProfileScreen() {
+  const {id}=useParams();
+  return <ProfileView key={id}/>;
+}
+
+function ProfileView() {
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams<{ id: string }>();
   const currentUserId = useAuthStore((state) => state.currentUser?.id ?? null);
   const state = (location.state as LocationState | null) ?? null;
 
-  const fallbackRank: Rank = state?.rankKey ?? 'A';
+  const fallbackRank: Rank = state?.rankKey ?? 'E';
   const fallbackName = state?.hunterName ?? 'Hunter';
   const [profileData, setProfileData] = useState<OtherHunterProfileData | null>(null);
+  const [status,setStatus]=useState<'loading'|'ready'|'error'>('loading');
+  const [attempt,retry]=useState(0);
   const [following, setFollowing] = useState(false);
 
   useEffect(() => {
@@ -74,11 +51,11 @@ export function OtherHunterProfileScreen() {
       try {
         const data = await readOtherHunterProfileData(targetId, currentUserId);
         if (cancelled) return;
-        setProfileData(data);
+        setStatus('ready');setProfileData(data);
         setFollowing(data?.social.isFollowing ?? false);
       } catch {
         if (cancelled) return;
-        setProfileData(null);
+        setStatus('error');setProfileData(null);
         setFollowing(false);
       }
     }
@@ -87,30 +64,27 @@ export function OtherHunterProfileScreen() {
     return () => {
       cancelled = true;
     };
-  }, [currentUserId, params.id]);
+  }, [currentUserId, params.id,attempt]);
 
   const rankKey = profileData?.rankKey ?? fallbackRank;
   const hunterName = profileData?.name ?? fallbackName;
-  const stealthMode = profileData?.stealthMode ?? state?.stealthMode ?? false;
+  const stealthMode = !profileData || profileData.stealthMode;
   const social = profileData?.social ?? EMPTY_SOCIAL_DATA;
   const isSelf = profileData?.isSelf ?? currentUserId === params.id;
   const theme = getRankTheme(rankKey);
-  const trustTier = profileData?.trustBadge ?? TRUST_TIER_BY_RANK[rankKey];
+  const trustTier = profileData?.trustBadge ?? 'none';
   const statValues = profileData
     ? [profileData.stats.strength, profileData.stats.speed, profileData.stats.stamina, profileData.stats.discipline]
-    : FALLBACK_STATS[rankKey];
+    : [null, null, null, null];
   const statCards = [
     { label: 'Strength', value: statValues[0] ?? null, accent: 'var(--color-accent)' },
     { label: 'Speed', value: statValues[1] ?? null, accent: 'var(--color-gold)' },
     { label: 'Stamina', value: statValues[2] ?? null, accent: 'var(--color-green)' },
-    { label: 'Recovery', value: statValues[3] ?? null, accent: 'var(--color-teal, #00e8d0)' },
+    { label: 'Arena activity', value: statValues[3] ?? null, accent: 'var(--color-teal, #00e8d0)' },
   ];
 
   async function handleFollowToggle() {
-    if (!profileData || !currentUserId || isSelf) {
-      setFollowing((value) => !value);
-      return;
-    }
+    if (!profileData || !currentUserId || isSelf) return;
 
     const nextOptimistic = !following;
     setFollowing(nextOptimistic);
@@ -158,14 +132,16 @@ export function OtherHunterProfileScreen() {
     }
   }
 
-  const followLabel = isSelf ? 'Your Profile' : following ? 'Following' : stealthMode ? 'Follow' : '+ Follow';
+  if(status==='loading')return <p role="status">Loading hunter…</p>;
+  if(status==='error')return <section role="alert">Unable to load hunter.
+    <button onClick={()=>{setStatus('loading');retry(n=>n+1);}}>Retry</button>
+    <button onClick={()=>navigate(-1)}>Back</button>
+  </section>;
+  const followLabel = isSelf ? 'Your Profile' : !profileData ? 'Unavailable' : following ? 'Following' : stealthMode ? 'Follow' : '+ Follow';
 
   return (
-    <AppShell bottomNav={<BottomNav rankColor={theme.c} />}>
+    <AppShell>
       <div className={styles.screen} style={{ background: theme.bg }}>
-        <ScanLines opacity={0.008} />
-        <CornerBrackets color={theme.border} />
-
         {stealthMode ? (
           <div className={styles.centeredContent}>
             <button type="button" className={styles.msgBtn} style={{ alignSelf: 'flex-start' }} onClick={() => navigate(-1)} aria-label="Go back">
@@ -176,22 +152,22 @@ export function OtherHunterProfileScreen() {
               className={styles.stealthBadge}
               style={{ background: `${theme.c}10`, border: `0.5px solid ${theme.c}30`, color: `${theme.c}70` }}
             >
-              {'\u25A0'} Stealth active
+              {'\u25A0'} Private profile
             </div>
 
             <RankBadgeImg rankKey={rankKey} size={90} spinRing={isHighTier(rankKey)} glowIntensity={0.14} />
 
             <div style={{ textAlign: 'center' }}>
               <div className={styles.hunterName}>{hunterName}</div>
-              <div style={{ fontSize: 11, color: theme.c, fontFamily: 'var(--font-mono)', marginBottom: 2 }}>
+              <div style={{ fontSize: 13, color: theme.c, fontFamily: 'var(--font-mono)', marginBottom: 2 }}>
                 Rank {rankKey} - {theme.label}
               </div>
-              <div style={{ fontSize: 9, color: 'var(--color-text-muted, var(--color-text-3))', fontFamily: 'var(--font-mono)' }}>
-                Trust badge visible - all other data hidden
+              <div style={{ fontSize: 13, color: 'var(--color-text-muted, var(--color-text-3))', fontFamily: 'var(--font-mono)' }}>
+                Game stats unavailable
               </div>
             </div>
 
-            <TrustBadge tier={trustTier} size="full" />
+            {profileData && <TrustBadge tier={trustTier} size="full" />}
 
             <OrnateCard accent={theme.border} style={{ width: '100%', textAlign: 'center' }}>
               <div className={styles.lockNotice}>
@@ -200,7 +176,7 @@ export function OtherHunterProfileScreen() {
                   <path d="M9 13 Q9 7 14 7 Q19 7 19 13" stroke={theme.c} strokeWidth="1.4" fill="none" />
                   <circle cx="14" cy="18.5" r="1.8" fill={theme.c} />
                 </svg>
-                <div style={{ fontSize: 11, color: 'var(--color-text-muted, var(--color-text-3))', lineHeight: 1.6 }}>
+                <div style={{ fontSize: 13, color: 'var(--color-text-muted, var(--color-text-3))', lineHeight: 1.6 }}>
                   This hunter has <span style={{ color: 'var(--color-accent)' }}>Stealth</span> equipped.
                   <br />
                   Stats, skills and activity are hidden.
@@ -223,11 +199,12 @@ export function OtherHunterProfileScreen() {
                       }
                 }
                 onClick={() => { void handleFollowToggle(); }}
-                disabled={isSelf}
+                disabled={isSelf || !profileData || !currentUserId}
               >
                 {followLabel}
               </button>
-              <button type="button" className={styles.msgBtn}>MSG</button>
+              <button type="button" className={styles.msgBtn} onClick={()=>window.dispatchEvent(new Event('sysfit:friends'))}>Friends chat</button>
+              {!isSelf && params.id && <ModerationMenu kind="hunter" id={params.id} author={params.id} name={hunterName} onBlock={()=>navigate('/feed',{replace:true})}/>}
             </div>
           </div>
         ) : (
@@ -236,6 +213,7 @@ export function OtherHunterProfileScreen() {
               {'<-'}
             </button>
 
+            <DirectoryStrip id={params.id??''} name={hunterName} rank={rankKey}/>
             <OrnateCard accent={theme.c} style={{ marginBottom: 14 }}>
               <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'center' }}>
                 <RankBadgeImg rankKey={rankKey} size={64} spinRing={isHighTier(rankKey)} glowIntensity={isHighTier(rankKey) ? 0.18 : 0.08} />
@@ -243,7 +221,7 @@ export function OtherHunterProfileScreen() {
                   <div
                     style={{
                       fontFamily: 'var(--font-mono)',
-                      fontSize: 9,
+                      fontSize: 13,
                       color: `${theme.c}80`,
                       textTransform: 'uppercase',
                       letterSpacing: '0.1em',
@@ -255,13 +233,13 @@ export function OtherHunterProfileScreen() {
                   <div className={styles.hunterName} style={{ textAlign: 'left', fontSize: 18 }}>
                     {hunterName}
                   </div>
-                  <div style={{ fontSize: 10, color: theme.c, marginBottom: 4 }}>
+                  <div style={{ fontSize: 13, color: theme.c, marginBottom: 4 }}>
                     {profileData?.title ?? theme.label} -{' '}
                     <span style={{ color: 'var(--color-text-muted, var(--color-text-3))' }}>
                       Lv. {profileData?.level ?? 1}
                     </span>
                   </div>
-                  <div style={{ fontSize: 10, color: 'var(--color-gold)', fontFamily: 'var(--font-mono)' }}>
+                  <div style={{ fontSize: 13, color: 'var(--color-gold)', fontFamily: 'var(--font-mono)' }}>
                     streak: <span style={{ fontWeight: 700 }}>{profileData?.streakDays ?? 0} days</span>
                   </div>
                 </div>
@@ -287,8 +265,8 @@ export function OtherHunterProfileScreen() {
                 <svg width="12" height="12" viewBox="0 0 12 12">
                   <polygon points="6,0.5 11,3 11,9 6,11.5 1,9 1,3" fill="none" stroke={theme.c} strokeWidth="1.2" />
                 </svg>
-                <span style={{ fontSize: 10, color: theme.c, fontFamily: 'var(--font-mono)', flex: 1 }}>No clan linked</span>
-                <span style={{ fontSize: 8, color: 'var(--color-text-muted, var(--color-text-3))', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: 13, color: theme.c, fontFamily: 'var(--font-mono)', flex: 1 }}>No clan linked</span>
+                <span style={{ fontSize: 13, color: 'var(--color-text-muted, var(--color-text-3))', fontFamily: 'var(--font-mono)' }}>
                   Social profile
                 </span>
               </div>
@@ -309,12 +287,12 @@ export function OtherHunterProfileScreen() {
                         }
                   }
                   onClick={() => { void handleFollowToggle(); }}
-                  disabled={isSelf}
+                  disabled={isSelf || !profileData || !currentUserId}
                 >
                   {followLabel}
                 </button>
-                <button type="button" className={styles.challengeBtn}>Challenge</button>
-                <button type="button" className={styles.msgBtn}>MSG</button>
+                <button type="button" className={styles.msgBtn} onClick={()=>window.dispatchEvent(new Event('sysfit:friends'))}>Friends chat</button>
+              {!isSelf && params.id && <ModerationMenu kind="hunter" id={params.id} author={params.id} name={hunterName} onBlock={()=>navigate('/feed',{replace:true})}/>}
               </div>
             </OrnateCard>
 

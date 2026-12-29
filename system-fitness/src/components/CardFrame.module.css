@@ -1,0 +1,17 @@
+.mount {position:relative;isolation:isolate;min-width:0}
+.mount[data-frame] {padding:3%}
+.mount[data-frame=frame-carbon] {padding:4% 3.5%}
+.mount[data-frame=frame-neon] {padding:3.8%}
+.rim {position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:-1}
+.mount[data-frame] > :last-child {clip-path:inset(0 round 4px);border-radius:4px}
+@media(prefers-reduced-motion:no-preference) {
+  .mount[data-frame=frame-neon] .rim {animation:neonPulse 2.8s ease-in-out infinite alternate}
+}
+@keyframes neonPulse {to {filter:brightness(1.28) drop-shadow(0 0 4px #00f8de80)}}
+
+
+/* Fade just the scenery on the left of the full, opaque portrait. */
+.subject {mask-image:linear-gradient(90deg,transparent 40%,black 54%)}
+[data-effect=name-solar] {color:#ffecae;text-shadow:0 1px 2px #8b3805,0 0 10px #ffac11}
+[data-effect=name-frost] {color:#affff5;text-shadow:0 1px 3px #025e6f,0 0 10px #14efde}
+[data-effect=name-oni] {color:#ffb6bd;text-shadow:1px 2px 0 #ac0020,0 0 10px #ff1033}

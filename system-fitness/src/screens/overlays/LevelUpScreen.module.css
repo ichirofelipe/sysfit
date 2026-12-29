@@ -3,12 +3,13 @@
 .screen {
   position: fixed;
   inset: 0;
-  background: var(--color-bg0);
+  background: var(--night);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  justify-content: safe center;
+  overflow-y: auto;
+  overflow-x: hidden;
   z-index: 200;
 }
 
@@ -38,7 +39,8 @@
   z-index: 10;
   width: 100%;
   max-width: 360px;
-  padding: 32px 24px 48px;
+  flex-shrink: 0;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -57,9 +59,10 @@
 }
 
 .sysTag {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 28px;
 }
@@ -79,7 +82,7 @@
 }
 
 .levelPre {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.25em;
   text-transform: uppercase;
   font-family: var(--font-mono);
@@ -95,7 +98,7 @@
 }
 
 .levelPost {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.25em;
   text-transform: uppercase;
   font-family: var(--font-mono);
@@ -112,15 +115,17 @@
 
 .milestoneCard {
   width: 100%;
-  border: 0.5px solid;
-  border-radius: 8px;
+  border: 1px solid #34567f;
+  background: linear-gradient(130deg,#182e51,#101d35);
+  text-align: center;
+  border-radius: 12px;
   padding: 16px;
   margin-bottom: 32px;
 }
 
 .milestoneTag {
-  font-size: 8px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: .08em;
   text-transform: uppercase;
   font-family: var(--font-mono);
   margin-bottom: 8px;
@@ -133,36 +138,16 @@
 }
 
 .milestoneBody {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-secondary);
   line-height: 1.7;
   font-style: italic;
 }
 
-/* Generic (non-milestone level) */
-.genericCard {
-  width: 100%;
-  margin-bottom: 32px;
-  padding: 14px;
-  background: #050e1a;
-  border: 0.5px solid var(--color-b1);
-  border-radius: 8px;
-}
-
-.genericText {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-  text-align: center;
-  font-style: italic;
-}
-
-/* ── CTA ── */
-
 .ackBtn {
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
   border: 0.5px solid;
   font-size: 13px;
@@ -183,7 +168,7 @@
 }
 
 .footNote {
-  font-size: 9px;
+  font-size: 12px;
   font-family: var(--font-mono);
   letter-spacing: 0.1em;
   color: var(--color-text-muted);
@@ -290,4 +275,9 @@
 @keyframes contentRiseLvl {
   0%, 45% { opacity: 0; transform: translateY(18px); }
   100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen *, .content.visible { animation: none; transition: none; }
+  .screen .content { opacity: 1; transform: none; }
 }

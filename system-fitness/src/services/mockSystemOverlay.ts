@@ -32,25 +32,25 @@ function buildMockNotifications(): SystemNotification[] {
 }
 
 export const mockSystemOverlayRepository: SystemOverlayRepository = {
-  async getNotifications(_userId: string) {
+  async getNotifications() {
     await delay(MOCK_DELAY);
     return buildMockNotifications();
   },
 
-  async getLatestAchievement(_userId: string) {
+  async getLatestAchievement() {
     await delay(MOCK_DELAY);
     return buildDefaultAchievement();
   },
 
-  async markNotificationRead(_userId: string, _notificationId: string) {
+  async markNotificationRead() {
     await delay(MOCK_DELAY);
   },
 
-  async dismissNotification(_userId: string, _notificationId: string) {
+  async dismissNotification() {
     await delay(MOCK_DELAY);
   },
 
-  async clearNotifications(_userId: string) {
+  async clearNotifications() {
     await delay(MOCK_DELAY);
   },
 };

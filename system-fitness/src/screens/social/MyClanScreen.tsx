@@ -1,6 +1,9 @@
+import {ClanOffice} from './ClanOffice';
+import { getSupabaseBrowserClient } from '../../lib/supabase';
+import { computeSocialUnlocks } from '../../lib/formulas';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, BottomNav, CornerBrackets, HunterIdentityBadge, OrnateCard, ScanLines } from '../../components';
+import { AppShell, HunterIdentityBadge, OrnateCard } from '../../components';
 import type { ClanProfile, Rank } from '../../domain/types';
 import { CLAN_MEMBER_LIMIT } from '../../lib/clanConfig';
 import { getRankTheme } from '../../lib/rankColors';
@@ -34,7 +37,7 @@ function buildRoster(clan: ClanProfile, currentUserId: string | undefined): Rost
   return clan.topMembers.map((member) => ({
     name: member.name,
     rank: member.rank,
-    role: member.isLeader ? 'Founder' : 'Member',
+    role: member.isLeader ? 'Leader' : 'Member',
     sessions: member.sessions,
     userId: member.userId,
     avatarUrl: member.avatarUrl,
@@ -48,11 +51,15 @@ export function MyClanScreen() {
   const currentUser = useAuthStore((state) => state.currentUser);
   const progression = readProgression();
   const playerRank = progression.rank as Rank;
+  const unlocks = computeSocialUnlocks(playerRank);
   const bottomNavColor = getRankTheme(playerRank).c;
 
+  const [emblemStatus,setEmblemStatus]=useState('');
   const [clan, setClan] = useState<ClanProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [failure,setFailure]=useState(false);
+  const [revision,setRevision]=useState(0);
   useEffect(() => {
     let cancelled = false;
 
@@ -65,7 +72,7 @@ export function MyClanScreen() {
         }
       } catch {
         if (!cancelled) {
-          setClan(null);
+          setFailure(true);setClan(null);
           setLoading(false);
         }
       }
@@ -75,14 +82,13 @@ export function MyClanScreen() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [revision]);
+  if(failure)return <button className={styles.backLink} onClick={()=>{setFailure(false);setLoading(true);setRevision(n=>n+1);}}>Unable to load your clan · Retry</button>;
 
   if (loading) {
     return (
-      <AppShell bottomNav={<BottomNav rankColor={bottomNavColor} />}>
+      <AppShell>
         <div className={styles.screen}>
-          <ScanLines />
-          <CornerBrackets color={`${bottomNavColor}40`} />
           <div className={styles.content}>
             <OrnateCard accent={bottomNavColor}>
               <div className={styles.loadingText}>Loading clan uplink...</div>
@@ -95,10 +101,8 @@ export function MyClanScreen() {
 
   if (!clan) {
     return (
-      <AppShell bottomNav={<BottomNav rankColor={bottomNavColor} />}>
+      <AppShell>
         <div className={styles.screen}>
-          <ScanLines />
-          <CornerBrackets color={`${bottomNavColor}40`} />
           <div className={styles.content}>
             <button className={styles.backLink} onClick={() => navigate('/profile')} type="button">{'<-'} Profile</button>
             <OrnateCard accent={bottomNavColor}>
@@ -107,9 +111,9 @@ export function MyClanScreen() {
                 <button className={styles.warButton} style={{ borderColor: `${bottomNavColor}50`, color: bottomNavColor }} onClick={() => navigate('/social/clans')} type="button">
                   Browse Clans
                 </button>
-                <button className={styles.chatButton} style={{ background: `linear-gradient(135deg, ${bottomNavColor}cc, ${bottomNavColor}77)` }} onClick={() => navigate('/social/clan/create')} type="button">
+                {unlocks.canCreateClan && <button className={styles.chatButton} style={{ background: `linear-gradient(135deg, ${bottomNavColor}cc, ${bottomNavColor}77)` }} onClick={() => navigate('/social/clan/create')} type="button">
                   Create Clan
-                </button>
+                </button>}
               </div>
             </OrnateCard>
           </div>
@@ -122,7 +126,7 @@ export function MyClanScreen() {
   const color = clan.accentColor || getRankTheme(clan.avgRank).c;
   const rankProgress = clampPercent((clanRank.xp / Math.max(1, clanRank.xpToNext)) * 100);
   const xpRemaining = Math.max(0, clanRank.xpToNext - clanRank.xp);
-  const weeklySessions = clan.weeklyGoal.current || clan.topMembers.reduce((sum, member) => sum + member.sessions, 0);
+  const weeklySessions = clan.weeklyGoal.current;
   const roster = buildRoster(clan, currentUser?.id);
   const motto = clan.focus ? `"${clan.focus}"` : '"Forged. Tested. Unbroken."';
 
@@ -134,15 +138,13 @@ export function MyClanScreen() {
   ] as const;
 
   return (
-    <AppShell bottomNav={<BottomNav rankColor={bottomNavColor} />}>
+    <AppShell>
       <div
         className={styles.screen}
         style={{
           background: `radial-gradient(ellipse 80% 60% at 50% 0%, ${color}18 0%, transparent 65%), var(--color-bg1)`,
         }}
       >
-        <ScanLines />
-        <CornerBrackets color={`${color}40`} />
         <div className={styles.content}>
           <button className={styles.backLink} onClick={() => navigate('/profile')} type="button">{'<-'} Profile</button>
 
@@ -158,17 +160,33 @@ export function MyClanScreen() {
                   textShadow: `0 0 16px ${color}`,
                 }}
               >
-                {clan.tag.substring(0, 2).toUpperCase()}
+                <img width="58" src={'/arena/icon-'+(clan.emblem??4)+'.webp'} alt={clan.tag}/>
               </div>
               <div className={styles.bannerCopy}>
                 <div className={styles.tierLabel} style={{ color }}>
-                  Tier III - {clanRank.tier}
+                  {clanRank.tier}
                 </div>
                 <h1 className={styles.clanName} style={{ textShadow: `0 0 16px ${color}50` }}>{clan.name}</h1>
                 <div className={styles.motto} style={{ color: `${color}cc` }}>{motto}</div>
               </div>
             </div>
 
+            <ClanOffice clan={clan} refresh={()=>{setLoading(true);setRevision(n=>n+1);}}/>
+            {currentUser && clan.leaderId===currentUser.id && <details>
+              <summary>Choose clan emblem</summary>
+              <div style={{display:'flex',flexWrap:'wrap',gap:5,marginBlock:12}}>
+                {['Wolf','Dragon','Serpent','Falcon','Lion','Raven','Stag','Phoenix'].map((name,i)=>
+                  <button key={name} aria-pressed={clan.emblem===i+4} aria-label={name} disabled={emblemStatus==='Saving…'}
+                    style={{background:'#102342',border:clan.emblem===i+4?'1px solid cyan':'1px solid #345',borderRadius:9}}
+                    onClick={async()=>{
+                      setEmblemStatus('Saving…');
+                      const {error}=await getSupabaseBrowserClient().rpc('set_clan_emblem',{icon:i+4});
+                      if(!error)setClan({...clan,emblem:i+4});
+                      setEmblemStatus(error?'Unable to change emblem. Try again.':'Emblem saved.');
+                    }}><img width="48" src={'/arena/icon-'+(i+4)+'.webp'} alt=""/></button>)}
+              </div>
+              <p role="status">{emblemStatus}</p>
+            </details>}
             <div className={styles.rankBlock}>
               <div className={styles.rankMeta}>
                 <div className={styles.rankLabelRow}>
@@ -206,12 +224,14 @@ export function MyClanScreen() {
           <div className={styles.missionCard} style={{ borderColor: `${color}30`, opacity: 0.9 }}>
             <div className={styles.missionTop}>
               <div className={styles.missionCopy}>
-                <div className={styles.missionTitle}>Clan missions coming soon</div>
+                <div className={styles.missionTitle}>{clan.weeklyGoal.label}</div>
                 <div className={styles.missionSub}>
-                  Real clan mission progress needs a dedicated backend table/RPC. This screen now avoids showing fake mission progress.
+                  {unlocks.clanWeeklyGoalsActive
+                    ? weeklySessions >= clan.weeklyGoal.target ? 'Weekly goal complete' : 'Your first full session each day counts. Resets Monday at 00:00 UTC+8.'
+                    : 'Reach Rank C to contribute.'}
                 </div>
               </div>
-              <div className={styles.missionReward} style={{ color }}>MVP</div>
+              <div className={styles.missionReward} style={{ color }}>{weeklySessions} / {clan.weeklyGoal.target}</div>
             </div>
           </div>
 
@@ -253,16 +273,17 @@ export function MyClanScreen() {
           </div>
 
           <div className={styles.actions}>
-            <button className={styles.chatButton} style={{ background: `linear-gradient(135deg, ${color}cc, ${color}77)`, boxShadow: `0 0 18px ${color}40` }} type="button">
+            <button className={styles.chatButton} style={{ background: `linear-gradient(135deg, ${color}cc, ${color}77)`, boxShadow: `0 0 18px ${color}40` }} type="button" onClick={() => window.dispatchEvent(new Event('sysfit:clan-chat'))}>
               CLAN CHAT
             </button>
             <button
               className={styles.warButton}
               style={{ borderColor: `${color}50`, color }}
+              disabled={!unlocks.canAccessLeaderboard}
               onClick={() => navigate(`/social/clan/${clan.id}/wars`)}
               type="button"
             >
-              WAR ROOM
+              {unlocks.canAccessLeaderboard ? 'WAR ROOM' : 'RANK B REQUIRED'}
             </button>
           </div>
 

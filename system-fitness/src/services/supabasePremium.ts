@@ -11,6 +11,7 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type PremiumSubscriptionRow = {
   plan_id: string;
+  expires_at: string | null;
   status: 'active' | 'canceled' | 'expired';
 };
 
@@ -32,7 +33,7 @@ export async function readSupabasePremiumState(userId: string): Promise<PremiumS
   const [subscriptionResult, ownershipResult] = await Promise.all([
     supabase
       .from('premium_subscriptions')
-      .select('plan_id, status')
+      .select('plan_id, status, expires_at')
       .eq('user_id', userId)
       .maybeSingle<PremiumSubscriptionRow>(),
     supabase
@@ -48,7 +49,9 @@ export async function readSupabasePremiumState(userId: string): Promise<PremiumS
   }
 
   return {
-    activePlanId: subscriptionResult.data?.status === 'active' ? subscriptionResult.data.plan_id : null,
+    activePlanId: subscriptionResult.data?.status === 'active'
+      && (!subscriptionResult.data.expires_at || Date.parse(subscriptionResult.data.expires_at) > Date.now())
+      ? subscriptionResult.data.plan_id : null,
     ownedItemIds: (ownershipResult.data ?? []).map((row) => row.item_id),
   };
 }
@@ -84,21 +87,8 @@ export const supabasePremiumRepository: PremiumRepository = {
     return getPremiumCosmeticsByCategory(category);
   },
 
-  async purchasePlan(planId: string) {
-    const resolvedUserId = resolvePremiumUserId();
-    if (!isSupabaseConfigured() || !resolvedUserId) {
-      await delay(MOCK_DELAY);
-      return mockPremiumRepository.purchasePlan(planId);
-    }
-
-    const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase.rpc('activate_premium_plan', {
-      requested_plan: planId,
-    });
-
-    if (error) {
-      throw new Error(error.message);
-    }
+  async purchasePlan() {
+    throw new Error('Billing is unavailable.');
   },
 
   async purchaseCosmetic(cosmeticId: string) {

@@ -8,17 +8,18 @@
 }
 
 .sysTag {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-rank-e);
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 8px;
 }
 
 .heading {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
   letter-spacing: 0.04em;
   margin-bottom: 4px;
@@ -42,7 +43,7 @@
 }
 
 .noticeGlyph {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--color-rank-e);
   flex-shrink: 0;
@@ -84,7 +85,7 @@
 .missionInfo { flex: 1; }
 
 .missionType {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-family: var(--font-mono);
@@ -118,7 +119,7 @@
 }
 
 .pill {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 3px 7px;

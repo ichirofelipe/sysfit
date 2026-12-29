@@ -1,0 +1,32 @@
+.sprite{display:block;width:100%;aspect-ratio:1;background:url('/shop/forge.png') no-repeat;background-size:400% 400%;mix-blend-mode:screen;pointer-events:none}
+.icons{display:flex;gap:4px;min-width:0;align-items:center}
+.icons>span{display:block;width:clamp(26px,8vw,36px);border-radius:8px;background:#071329;border:1px solid #3b5473;isolation:isolate}
+.icons [data-stage=Ascended]{border-color:#ffcf66;box-shadow:0 0 10px #ffcf665e}
+.showcase{isolation:isolate;position:relative;overflow:hidden;width:100%;aspect-ratio:1.92;border-radius:15px;border:1px solid #345580;background:radial-gradient(ellipse at 52% 38%,#18427f77,#060f20ee),url('/arena/gate-daily.webp') center/cover}
+.halo{position:absolute;left:28%;top:6%;width:44%;aspect-ratio:1;border:1px solid #77cfff51;border-radius:50%;box-shadow:0 0 0 6px #7fceff12,inset 0 0 30px #328fff33}
+.halo:after{content:"";position:absolute;inset:-10%;border:2px dashed #67dcff38;border-radius:inherit}
+.form,.layer{position:absolute;top:6%;width:36%;left:32%;mix-blend-mode:screen}
+.form{opacity:.78}
+.showcase:has([data-slot=Armor]) .form{opacity:.28}
+.layer[data-slot=Back]{left:8%;width:84%;top:-17%;opacity:.78;z-index:-1}
+.layer[data-slot=Head]{width:22%;left:39%;top:2%;z-index:2}
+.layer[data-slot=Armor]{width:38%;left:31%;top:30%}
+.layer[data-slot=Weapon]{width:35%;left:61%;top:12%;transform:rotate(-21deg)}
+.layer[data-slot=Aura]{width:49%;left:25.5%;top:0%;animation:orbit 24s linear infinite}
+.layer[data-slot=Companion]{width:20%;top:38%;left:7%;animation:hoverPet 4s ease-in-out infinite}
+.layer[data-slot=Companion][data-stage=Juvenile]{width:23%;top:32%;left:5%;filter:drop-shadow(0 0 4px #66c4ee88)}
+.layer[data-slot=Companion][data-stage=Awakened]{width:27%;top:26%;left:3%;filter:drop-shadow(0 0 7px #af77ff)}
+.layer[data-slot=Companion][data-stage=Ascended]{width:30%;top:20%;left:2%;filter:drop-shadow(0 0 8px #ffc869)}
+.layer[data-stage=Ascended]::after{content:'✦ ✧ ✦';position:absolute;inset:-16% 0 auto;text-align:center;font-size:clamp(12px,3vw,19px);color:#ffda8e}
+.pet{position:absolute;bottom:4%;left:3%;background:#050e22d9;border-radius:7px;padding:4px 8px;font:700 12px var(--font-num);color:#deedff}
+.details{display:grid;gap:8px;font-size:14px;color:#c1d7ed}
+.details div{display:flex;justify-content:space-between;gap:8px}
+.details time{color:#79dafa}
+.inspect{display:grid;gap:12px;margin-bottom:20px}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:6px}
+.pieces button{display:flex;align-items:center;gap:6px;font-size:13px;text-align:left;color:#e2f4ff;background:#111f39;border:1px solid #304665;border-radius:10px;padding:7px}
+.pieces .sprite{width:38px;flex:none}
+.focus{width:150px;margin:0 auto 16px}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes hoverPet{50%{transform:translateY(-5%)}}
+@media(prefers-reduced-motion:reduce){.showcase .layer{animation:none}}

@@ -4,7 +4,7 @@
   max-width: var(--phone-max-width);
   height: 100dvh;
   margin: 0 auto;
-  background: var(--color-bg-primary);
+  background: radial-gradient(circle at center,#123264,#081326 46%,#070f23);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -90,25 +90,6 @@
   to { transform: rotate(360deg); }
 }
 
-.title {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--color-text-0);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  font-family: var(--font-ui);
-  text-shadow: 0 0 18px rgba(0, 184, 255, 0.4);
-}
-
-.subtitle {
-  font-size: 10px;
-  color: var(--color-accent);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  margin-top: 4px;
-  font-family: var(--font-mono);
-}
-
 .loadingTrack {
   width: 160px;
   height: 1px;
@@ -138,7 +119,7 @@
 .systemId {
   margin-top: 12px;
   font-size: 10px;
-  color: #1e1e40;
+  color: var(--color-text-2);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   font-family: var(--font-mono);

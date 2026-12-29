@@ -1,97 +1,51 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { getSupabaseBrowserClient } from '../../lib/supabase';
-import { getSafeAuthNextPath } from '../../lib/authRedirects';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { completeCallback } from '../../services/authCallback';
 import { services } from '../../services';
 import { useAuthStore } from '../../stores/useAuthStore';
-
-function resolveAuthenticatedPath(
-  onboardingComplete: boolean | undefined,
-  hasSeenSRankPreview: boolean | undefined,
-) {
-  if (onboardingComplete) return '/home';
-  if (!hasSeenSRankPreview) return '/onboarding/s-rank-preview';
-  return '/onboarding/profile';
-}
+import styles from './AuthScreen.module.css';
 
 export function AuthCallbackScreen() {
-  const location = useLocation();
+  const { search, hash, pathname } = useLocation();
   const navigate = useNavigate();
-  const syncUser = useAuthStore((state) => state.syncUser);
-  const setReady = useAuthStore((state) => state.setReady);
-  const [message, setMessage] = useState('Finalizing sign-in...');
+  const [error, setError] = useState('');
+  const reset = pathname === '/auth/reset-password';
 
   useEffect(() => {
     let cancelled = false;
-
-    async function completeAuthCallback() {
+    async function finish() {
       try {
-        const searchParams = new URLSearchParams(location.search);
-        const code = searchParams.get('code');
-        const nextPath = getSafeAuthNextPath(searchParams.get('next'));
-
-        if (code) {
-          const supabase = getSupabaseBrowserClient();
-          const { error } = await supabase.auth.exchangeCodeForSession(code);
-          if (error) {
-            throw new Error(error.message);
-          }
-        }
-
-        const user = await services.auth.getCurrentUser();
+        const result = await completeCallback(search, hash);
         if (cancelled) return;
-
-        syncUser(user);
-        setReady(true);
-
-        if (user) {
-          navigate(resolveAuthenticatedPath(user.onboardingComplete, user.hasSeenSRankPreview), { replace: true });
+        if (result.recovery) {
+          navigate('/auth/new-password', { replace: true, state: { recoveryId: result.id } });
           return;
         }
-
-        setMessage('Email verified. Please log in to continue.');
-        navigate(nextPath === '/home' ? '/auth/login' : nextPath, { replace: true });
-      } catch (error) {
+        if (reset) throw new Error('This link is not a password reset. Request a new recovery email.');
+        const user = await services.auth.getCurrentUser();
         if (cancelled) return;
-        setReady(true);
-        setMessage(error instanceof Error ? error.message : 'Sign-in link failed. Please try again.');
-        navigate('/auth/login', { replace: true, state: { authError: 'Sign-in link failed. Please try again.' } });
+        if (!user || user.id !== result.id) throw new Error('Sign-in could not be completed. Try logging in again.');
+        const store = useAuthStore.getState();
+        store.setUser(user);
+        store.setReady(true);
+        navigate(user.onboardingComplete ? '/feed' : user.hasSeenSRankPreview ? '/onboarding/profile' : '/onboarding/s-rank-preview', { replace: true });
+      } catch (e) {
+        if (cancelled) return;
+        setError(e instanceof Error ? e.message : 'Sign-in failed. Try again.');
       }
     }
+    void finish();
+    return () => { cancelled = true; };
+  }, [hash, navigate, reset, search]);
 
-    void completeAuthCallback();
-    return () => {
-      cancelled = true;
-    };
-  }, [location.search, navigate, setReady, syncUser]);
-
-  return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: 24,
-        background: 'var(--color-bg0)',
-        color: 'var(--color-text-secondary)',
-        fontFamily: 'var(--font-ui)',
-      }}
-    >
-      <div style={{ textAlign: 'center' }}>
-        <p
-          style={{
-            color: 'var(--color-accent)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 10,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
-            marginBottom: 8,
-          }}
-        >
-          // Auth callback
-        </p>
-        <p style={{ margin: 0, fontSize: 14 }}>{message}</p>
-      </div>
-    </div>
-  );
+  return <main className={styles.screen}>
+    <h1 className={styles.heading}>{error ? 'Link unavailable' : 'Checking your link…'}</h1>
+    {error && <>
+      <p className={styles.sub} role="alert">{error}</p>
+      <Link className={styles.socialBtn} replace to="/auth/login">Return to login</Link>
+      <Link className={styles.socialBtn} replace to={reset ? '/auth/forgot-password' : '/auth/verify'}>
+        {reset ? 'Request recovery email' : 'Verify email or resend'}
+      </Link>
+    </>}
+  </main>;
 }

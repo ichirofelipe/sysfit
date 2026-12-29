@@ -1,0 +1,9 @@
+.item,.open,.dismiss,.open>span:first-child {display:flex;align-items:center}
+.item {border-top:1px solid #2b456a;padding-top:14px}
+.open,.dismiss {background:none;border:none;color:#bdd1eb;text-align:left;min-height:42px}
+.open {flex:1;min-width:0;font-size:14px;line-height:1.5;gap:11px;overflow-wrap:anywhere}
+.open>span:first-child {background:#173861;justify-content:center;flex:none;width:40px;height:40px;border-radius:12px;color:var(--sky)}
+.open strong {display:block;color:white;font-size:16px;font-family:var(--font-num)}
+.open small {display:block;color:#98b6da;margin-top:4px}
+.open i {display:inline-block;width:7px;height:7px;background:var(--sky);border-radius:50%;margin:0 0 2px 7px}
+.dismiss {width:38px;justify-content:center;flex:none}

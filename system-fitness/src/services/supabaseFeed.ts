@@ -9,9 +9,11 @@ import {
   type PersistedFeedPost,
   updateAllUserFeedRank,
 } from './sessionPersistence';
-import { readHunterIdentities } from './profileIdentity';
+import { readHunterIdentities, publicStyles } from './profileIdentity';
 
 type FeedPostRow = {
+  liked?:boolean;
+  milestone?:string;
   id: string;
   user_id: string;
   hunter_name: string;
@@ -33,11 +35,7 @@ type FeedCommentRow = {
   created_at: string;
 };
 
-type FeedReactionRow = {
-  post_id: string;
-  user_id: string;
-  created_at: string;
-};
+
 
 function formatFeedTime(createdAt: string): string {
   const createdMs = new Date(createdAt).getTime();
@@ -63,6 +61,7 @@ function mapFeedPost(row: FeedPostRow): PersistedFeedPost {
     rankKey: row.rank_key,
     createdAt: row.created_at,
     content: row.content,
+    milestone:row.milestone,
     likes: row.likes_count,
     comments: row.comments_count,
     isClan: row.is_clan,
@@ -84,11 +83,13 @@ function mapFeedComment(row: FeedCommentRow): PersistedFeedComment {
 }
 
 async function attachPostIdentities(posts: PersistedFeedPost[]): Promise<PersistedFeedPost[]> {
-  const identities = await readHunterIdentities(posts.map((post) => post.userId));
+  const ids=posts.flatMap(p=>p.userId?[p.userId]:[]);
+  const [identities,styles]=await Promise.all([readHunterIdentities(ids),publicStyles(ids)]);
   return posts.map((post) => {
     const identity = post.userId ? identities[post.userId] : undefined;
     return {
       ...post,
+      styleCard:styles.get(post.userId??''),
       hunter: identity?.name ?? post.hunter,
       rankKey: identity?.rank ?? post.rankKey,
       avatarUrl: identity?.avatarUrl,
@@ -111,66 +112,23 @@ async function attachCommentIdentities(comments: PersistedFeedComment[]): Promis
   });
 }
 
-export async function readSupabaseFeedPosts(userId: string): Promise<PersistedFeedPost[]> {
-  if (!isSupabaseConfigured() || !userId || userId === 'guest') {
-    return readFeedPosts();
-  }
-
-  const supabase = getSupabaseBrowserClient();
-  const { data, error } = await supabase
-    .from('feed_posts')
-    .select('id, user_id, hunter_name, rank_key, content, likes_count, comments_count, is_clan, created_at')
-    .order('created_at', { ascending: false })
-    .returns<FeedPostRow[]>();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return attachPostIdentities((data ?? []).map(mapFeedPost));
+export type Cursor={created_at:string;id:string};
+export type FeedScope='following'|'clan'|'mine'|'public'|'all';
+function nextCursor(rows:Cursor[],size:number) {
+  const last=rows[size-1];
+  return rows.length>size ? {created_at:last.created_at,id:last.id} : undefined;
 }
-
-export async function readSupabaseFeedPostsByUser(userId: string): Promise<PersistedFeedPost[]> {
-  if (!isSupabaseConfigured() || !userId || userId === 'guest') {
-    return readFeedPosts().filter((post) => post.userId === userId);
+export async function readSupabaseFeedPosts(userId:string,filter:FeedScope,cursor?:Cursor) {
+  if(!isSupabaseConfigured() || userId==='guest') {
+    const posts=readFeedPosts().filter(p=>filter==='mine'?p.userId===userId:filter==='clan'?p.isClan:filter==='public'?!p.isClan:filter==='all');
+    return {items:posts,liked:{},next:undefined};
   }
-
-  const supabase = getSupabaseBrowserClient();
-  const { data, error } = await supabase
-    .from('feed_posts')
-    .select('id, user_id, hunter_name, rank_key, content, likes_count, comments_count, is_clan, created_at')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .returns<FeedPostRow[]>();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return attachPostIdentities((data ?? []).map(mapFeedPost));
-}
-
-export async function readSupabaseFeedLikeState(userId: string, postIds: string[]): Promise<Record<string, boolean>> {
-  if (!isSupabaseConfigured() || !userId || userId === 'guest' || postIds.length === 0) {
-    return {};
-  }
-
-  const supabase = getSupabaseBrowserClient();
-  const { data, error } = await supabase
-    .from('feed_reactions')
-    .select('post_id, user_id, created_at')
-    .eq('user_id', userId)
-    .in('post_id', postIds)
-    .returns<FeedReactionRow[]>();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return (data ?? []).reduce<Record<string, boolean>>((acc, row) => {
-    acc[row.post_id] = true;
-    return acc;
-  }, {});
+  const {data,error}=await getSupabaseBrowserClient().rpc('feed_page',{payload:{filter,...cursor}});
+  if(error)throw error;
+  const rows=(data??[]) as FeedPostRow[];
+  const page=rows.slice(0,12);
+  return {items:await attachPostIdentities(page.map(mapFeedPost)),next:nextCursor(rows,12),
+    liked:Object.fromEntries(page.map(row=>[row.id,!!row.liked]))};
 }
 
 export async function toggleSupabaseFeedLike(userId: string, postId: string): Promise<{ liked: boolean; likes: number }> {
@@ -202,13 +160,14 @@ export async function appendSupabaseFeedPost(
     avatarUrl?: string;
     displayMode?: 'rank' | 'avatar';
     content: string;
+    milestone?:string;
     likes: number;
     comments: number;
     isClan: boolean;
   },
 ): Promise<PersistedFeedPost> {
   if (!isSupabaseConfigured() || !userId || userId === 'guest') {
-    return appendFeedPost(post);
+    return appendFeedPost({...post,userId});
   }
 
   const supabase = getSupabaseBrowserClient();
@@ -219,42 +178,28 @@ export async function appendSupabaseFeedPost(
       hunter_name: post.hunter,
       rank_key: post.rankKey,
       content: post.content,
+      ...(post.milestone?{milestone:post.milestone}:{}),
       likes_count: post.likes,
       comments_count: post.comments,
       is_clan: post.isClan,
     })
-    .select('id, user_id, hunter_name, rank_key, content, likes_count, comments_count, is_clan, created_at')
+    .select('*')
     .single<FeedPostRow>();
 
   if (error) {
     throw new Error(error.message);
   }
 
-  return { ...mapFeedPost(data), avatarUrl: post.avatarUrl, displayMode: post.displayMode };
+  const [saved]=await attachPostIdentities([mapFeedPost(data)]);
+  return saved;
 }
 
-export async function readSupabaseFeedComments(userId: string, postId?: string): Promise<PersistedFeedComment[]> {
-  if (!isSupabaseConfigured() || !userId || userId === 'guest') {
-    return readFeedComments(postId);
-  }
-
-  const supabase = getSupabaseBrowserClient();
-  let query = supabase
-    .from('feed_comments')
-    .select('id, post_id, user_id, hunter_name, rank_key, text, created_at')
-    .order('created_at', { ascending: true });
-
-  if (postId) {
-    query = query.eq('post_id', postId);
-  }
-
-  const { data, error } = await query.returns<FeedCommentRow[]>();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return attachCommentIdentities((data ?? []).map(mapFeedComment));
+export async function readSupabaseFeedComments(userId:string, postId:string, cursor?:Cursor) {
+  if(!isSupabaseConfigured() || userId==='guest')return {items:readFeedComments(postId),next:undefined};
+  const {data,error}=await getSupabaseBrowserClient().rpc('discussion_page',{payload:{post_id:postId,...cursor}});
+  if(error)throw error;
+  const rows=(data??[]) as FeedCommentRow[];
+  return {items:await attachCommentIdentities(rows.slice(0,20).map(mapFeedComment)),next:nextCursor(rows,20)};
 }
 
 export async function appendSupabaseFeedComment(
@@ -269,7 +214,7 @@ export async function appendSupabaseFeedComment(
   },
 ): Promise<PersistedFeedComment> {
   if (!isSupabaseConfigured() || !userId || userId === 'guest') {
-    return appendFeedComment(comment);
+    return appendFeedComment({...comment,userId});
   }
 
   const supabase = getSupabaseBrowserClient();

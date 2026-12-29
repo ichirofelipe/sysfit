@@ -6,28 +6,29 @@
 .content {
   position: relative;
   z-index: 2;
-  padding: 12px 16px 24px;
+  padding: 6px 0 24px;
 }
 
 .sysTag {
-  font-size: 9px;
+  font-size: 11px;
   color: #ff3a5c;
   text-transform: uppercase;
   letter-spacing: 0.2em;
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 10px;
 }
 
 .title {
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
   margin-bottom: 4px;
 }
 
 .subtitle {
-  font-size: 11px;
-  color: #2a0828;
+  font-size: 13px;
+  color: var(--color-text-1);
   margin-bottom: 16px;
 }
 
@@ -76,14 +77,14 @@
 }
 
 .featureTitle {
-  font-size: 12px;
+  font-size: 13px;
   color: #F4C0D1;
   font-weight: 500;
 }
 
 .featureDesc {
-  font-size: 9px;
-  color: #2a0828;
+  font-size: 13px;
+  color: var(--color-text-1);
   margin-top: 1px;
 }
 
@@ -96,7 +97,7 @@
 
 .planCard {
   flex: 1;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 12px;
   text-align: center;
   cursor: pointer;
@@ -104,7 +105,7 @@
 }
 
 .planLabel {
-  font-size: 9px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 4px;
@@ -117,7 +118,7 @@
 }
 
 .planPeriod {
-  font-size: 8px;
+  font-size: 13px;
   margin-top: 2px;
 }
 
@@ -128,7 +129,7 @@
   transform: translateX(-50%);
   background: #ff3a5c;
   color: #fff;
-  font-size: 8px;
+  font-size: 13px;
   padding: 2px 8px;
   border-radius: 3px;
   white-space: nowrap;
@@ -137,11 +138,11 @@
 .cta {
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #993556;
   color: #fff;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 700;
   text-align: center;
   cursor: pointer;
   position: relative;
@@ -152,8 +153,8 @@
 }
 
 .disclaimer {
-  font-size: 9px;
-  color: #1a0820;
+  font-size: 13px;
+  color: var(--color-text-1);
   text-align: center;
 }
 
@@ -166,9 +167,9 @@
 }
 
 .tabBar {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 6px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 3px;
   display: flex;
   margin-bottom: 14px;
@@ -178,7 +179,7 @@
   flex: 1;
   padding: 7px 0;
   text-align: center;
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--color-text-muted);
@@ -190,8 +191,8 @@
 }
 
 .tabActive {
-  background: #091828;
-  color: #7ec8e8;
+  background: var(--panel);
+  color: var(--color-text-1);
 }
 
 .cosmeticsGrid {
@@ -202,8 +203,8 @@
 }
 
 .cosmeticCard {
-  background: #050e1a;
-  border-radius: 8px;
+  background: var(--panel);
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -226,8 +227,8 @@
 }
 
 .cosmeticName {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-1);
   font-weight: 500;
 }
 
@@ -239,12 +240,12 @@
 }
 
 .cosmeticReq {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 .cosmeticPrice {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .storeWallet {
@@ -259,9 +260,9 @@
 }
 
 .storeWalletLabel {
-  font-size: 9px;
+  font-size: 13px;
   font-family: var(--font-mono);
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
   color: var(--color-text-muted);
 }
 
@@ -273,15 +274,15 @@
 }
 
 .equipmentIntro {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-secondary);
   line-height: 1.6;
   margin-bottom: 10px;
 }
 
 .storeFeedback {
-  font-size: 10px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-1);
   font-family: var(--font-mono);
   line-height: 1.5;
   margin-bottom: 10px;
@@ -294,8 +295,8 @@
 }
 
 .equipmentStoreCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
   border-radius: 10px;
   padding: 12px;
 }
@@ -310,7 +311,7 @@
 
 .equipmentStoreCode,
 .equipmentStoreRarity {
-  font-size: 9px;
+  font-size: 13px;
   font-family: var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -327,7 +328,7 @@
 }
 
 .equipmentStoreCategory {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   letter-spacing: 0.08em;
@@ -336,7 +337,7 @@
 }
 
 .equipmentStoreDesc {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--color-text-secondary);
   line-height: 1.6;
   margin-bottom: 12px;
@@ -350,7 +351,7 @@
 }
 
 .equipmentStorePrice {
-  font-size: 10px;
+  font-size: 13px;
   color: #ffc040;
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
@@ -359,11 +360,11 @@
 .equipmentStoreBtn {
   min-width: 92px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 0.5px solid rgba(0, 184, 255, 0.3);
-  background: #091828;
-  color: #7ec8e8;
-  font-size: 10px;
+  background: var(--panel);
+  color: var(--color-text-1);
+  font-size: 13px;
   cursor: pointer;
   font-family: var(--font-sans);
   text-transform: uppercase;
@@ -396,7 +397,7 @@
 }
 
 .confirmSubtitle {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-align: center;
   margin-bottom: 24px;
@@ -404,7 +405,7 @@
 
 .confirmCard {
   width: 100%;
-  background: #050e1a;
+  background: var(--panel);
   border: 0.5px solid #00b8ff;
   border-radius: 10px;
   padding: 16px;
@@ -416,7 +417,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 0.5px solid #0f0e1e;
+  border-bottom: 0.5px solid var(--color-b1);
 }
 
 .confirmRow:last-child {
@@ -424,32 +425,32 @@
 }
 
 .confirmRowLabel {
-  font-size: 12px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-1);
 }
 
 .confirmRowValue {
-  font-size: 12px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-1);
 }
 
 .confirmRowValueAccent {
   font-size: 14px;
   font-weight: 500;
-  color: #7ec8e8;
+  color: var(--color-text-1);
 }
 
 .confirmDisclaimer {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 10px 14px;
   margin-bottom: 20px;
   width: 100%;
 }
 
 .confirmDisclaimerText {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-align: center;
   line-height: 1.6;
@@ -458,7 +459,7 @@
 .ctaPrimary {
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #00b8ff;
   color: #fff;
   font-size: 13px;
@@ -475,11 +476,11 @@
 .secondaryBtn {
   width: 100%;
   padding: 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
-  border: 0.5px solid #0d2a46;
+  border: 0.5px solid var(--color-b1);
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
   cursor: pointer;
   font-family: var(--font-sans);

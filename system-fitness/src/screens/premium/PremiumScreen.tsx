@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, ScanLines, CornerBrackets } from '../../components';
+import { AppShell } from '../../components';
 import { services } from '../../services';
 import type { PremiumFeature, PremiumPlan, PremiumState } from '../../domain/types';
 import { useAuthStore } from '../../stores/useAuthStore';
@@ -35,10 +35,8 @@ export function PremiumScreen() {
   return (
     <AppShell>
       <div className={styles.screen}>
-        <ScanLines />
-        <CornerBrackets color="#2a0830" />
         <div className={styles.content}>
-          <p className={styles.sysTag}>// Premium</p>
+          <p className={styles.sysTag}>Premium</p>
           <h1 className={styles.title}>Monarch Pass</h1>
           <p className={styles.subtitle}>Unlock the full system experience.</p>
 
@@ -72,9 +70,9 @@ export function PremiumScreen() {
                 onClick={() => setSelectedPlan(plan.id)}
               >
                 {plan.recommended && <div className={styles.planBadge}>Best value</div>}
-                <p className={styles.planLabel} style={{ color: selectedPlan === plan.id ? '#ff3a5c' : '#2a0828' }}>{plan.label}</p>
+                <p className={styles.planLabel} style={{ color: selectedPlan === plan.id ? '#ff3a5c' : '#b4c9e6' }}>{plan.label}</p>
                 <p className={styles.planPrice}>{plan.price}</p>
-                <p className={styles.planPeriod} style={{ color: selectedPlan === plan.id ? '#3a0a30' : '#2a0828' }}>{plan.savingsLabel ?? plan.period}</p>
+                <p className={styles.planPeriod} style={{ color: selectedPlan === plan.id ? '#b4c9e6' : '#2a0828' }}>{plan.savingsLabel ?? plan.period}</p>
               </div>
             ))}
           </div>
@@ -82,10 +80,10 @@ export function PremiumScreen() {
           <button className={styles.cta}
             onClick={() => activePlan && !isSelectedPlanActive && navigate(`/premium/confirm/${activePlan.id}`)}
             disabled={isSelectedPlanActive}>
-            {isSelectedPlanActive ? 'Monarch Pass Active' : 'Unlock Monarch Pass'}
+            {isSelectedPlanActive ? 'Monarch Pass Active' : 'Preview Monarch Pass'}
             <div className={styles.shimmer} />
           </button>
-          <p className={styles.disclaimer}>Cancel anytime · No hidden fees</p>
+          <p className={styles.disclaimer}>Plan preview · Billing unavailable</p>
         </div>
       </div>
     </AppShell>

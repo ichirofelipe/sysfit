@@ -18,23 +18,24 @@
 }
 
 .sysTag {
-  font-size: 9px;
+  font-size: 11px;
   color: #00b8ff;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: .08em;
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 10px;
 }
 
 .title {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
   margin-bottom: 6px;
 }
 
 .subtitle {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
   line-height: 1.7;
   margin-bottom: 24px;
@@ -50,9 +51,9 @@
 }
 
 .field {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 12px 14px;
 }
 
@@ -69,7 +70,7 @@
   border-radius: 50%;
   border: 0.5px solid #00b8ff;
   color: #00b8ff;
-  font-size: 9px;
+  font-size: 12px;
   font-family: var(--font-mono);
   display: flex;
   align-items: center;
@@ -86,12 +87,12 @@
 }
 
 .fieldHint {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .fieldUnit {
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: #00b8ff;
   margin-left: auto;
@@ -101,9 +102,9 @@
 
 .fieldInput {
   width: 100%;
-  background: #020509;
-  border: 0.5px solid #0d2a46;
-  border-radius: 6px;
+  background: var(--color-bg1);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 10px 12px;
   font-size: 24px;
   font-family: var(--font-mono);
@@ -134,9 +135,9 @@
 }
 
 .statCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 16px 12px;
   display: flex;
   flex-direction: column;
@@ -151,14 +152,14 @@
 }
 
 .statName {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .statDelta {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
 }
@@ -188,12 +189,12 @@
 .cta {
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
-  background: #00b8ff;
+  border-radius: 12px;
+  background: var(--primary);
   color: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: none;
   letter-spacing: 0.04em;
   cursor: pointer;
   border: none;
@@ -221,7 +222,7 @@
   background: none;
   border: none;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
   cursor: pointer;

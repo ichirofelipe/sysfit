@@ -1,7 +1,7 @@
 .screen {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 0;
   position: relative;
   overflow: hidden;
 }
@@ -30,9 +30,9 @@
 .stealthBadge {
   padding: 4px 14px;
   border-radius: 3px;
-  font-size: 8px;
+  font-size: 13px;
   font-family: var(--font-mono);
-  letter-spacing: 0.16em;
+  letter-spacing: .08em;
   text-transform: uppercase;
 }
 
@@ -73,7 +73,7 @@
 }
 
 .socialLbl {
-  font-size: 8px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-family: var(--font-mono);
@@ -101,10 +101,10 @@
   border-radius: 3px;
   cursor: pointer;
   border: 1px solid;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   font-family: var(--font-mono);
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
   text-transform: uppercase;
   transition: all 0.15s;
   clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
@@ -120,7 +120,7 @@
   background: transparent;
   border: 1px solid var(--color-border, var(--color-b1));
   color: var(--color-text-secondary, var(--color-text-2));
-  font-size: 11px;
+  font-size: 13px;
   font-family: var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -139,10 +139,10 @@
 }
 
 .sectionLabel {
-  font-size: 9px;
+  font-size: 13px;
   font-family: var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: .08em;
   margin-bottom: 8px;
   display: flex;
   align-items: center;
@@ -169,13 +169,13 @@
 }
 
 .statHidden {
-  font-size: 12px;
+  font-size: 13px;
   font-family: var(--font-mono);
   color: var(--color-border, var(--color-b1));
 }
 
 .statLabel {
-  font-size: 8px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin-top: 3px;
@@ -190,14 +190,14 @@
 }
 
 .postCard {
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 8px;
   background: var(--color-bg2, #091828);
 }
 
 .postContent {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-secondary, var(--color-text-2));
   line-height: 1.5;
   margin-bottom: 8px;
@@ -210,7 +210,7 @@
 }
 
 .postTime {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--color-text-muted, var(--color-text-3));
   font-family: var(--font-mono);
 }
@@ -219,6 +219,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--color-text-muted, var(--color-text-3));
 }

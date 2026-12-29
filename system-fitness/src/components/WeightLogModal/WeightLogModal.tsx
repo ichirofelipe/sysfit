@@ -1,4 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { Dumbbell, Minus, Plus } from 'lucide-react';
+import { Popup } from '../Popup/Popup';
+import controls from '../Popup/Controls.module.css';
 import styles from './WeightLogModal.module.css';
 
 interface LastWeight {
@@ -15,140 +18,46 @@ interface WeightLogModalProps {
   onSkip: () => void;
 }
 
-/** Generate quick-select weight options centered on the last-logged or a default value. */
-function buildQuickOptions(lastWeight: LastWeight | null): number[] {
-  const center = lastWeight?.weightKg ?? 10;
+function buildQuickOptions(center: number) {
   const step = center >= 20 ? 5 : center >= 10 ? 2 : 1;
-  return [
-    Math.max(0.5, center - step * 2),
-    Math.max(0.5, center - step),
-    center,
-    center + step,
-    center + step * 2,
-  ];
+  const first = center > step * 2 ? center - step * 2 : center % step || step;
+  return [0, ...Array.from({ length: 5 }, (_, i) => first + i * step)];
 }
 
 export function WeightLogModal({ exerciseName, setNumber, totalSets, lastWeight, onSave, onSkip }: WeightLogModalProps) {
-  const quickOptions = buildQuickOptions(lastWeight);
-  const [selected, setSelected] = useState<number>(lastWeight?.weightKg ?? quickOptions[2]);
-
-  // Sync selected when last weight changes (new block starts)
-  useEffect(() => {
-    setSelected(lastWeight?.weightKg ?? quickOptions[2]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exerciseName, lastWeight?.weightKg]);
-
-  function handleQuickSelect(kg: number) {
-    setSelected(kg);
-  }
-
-  function handleSameAsLast() {
-    if (lastWeight) {
-      onSave(lastWeight.weightKg);
-    }
-  }
-
-  function handleLog() {
-    onSave(selected);
-  }
+  const initial = lastWeight?.weightKg ?? 10;
+  const [selected, setSelected] = useState(initial);
 
   return (
-    <div className={styles.overlay}>
-      <div className={styles.backdrop} onClick={onSkip} />
-      <div className={styles.sheet}>
-        {/* Top accent line */}
-        <div className={styles.topAccent} />
-
-        {/* Drag handle */}
-        <div className={styles.handle} />
-
-        {/* Header */}
-        <p className={styles.sysTag}>// Set complete — log weight</p>
-        <h2 className={styles.heading}>How heavy did you go?</h2>
-        <p className={styles.sub}>
-          {exerciseName} · Set {setNumber} of {totalSets}.{' '}
-          The system uses this to calibrate your next prescription.
-        </p>
-
-        {/* Weight display */}
-        <div className={styles.weightDisplay}>
-          <span className={styles.weightNumber}>{selected % 1 === 0 ? selected : selected.toFixed(1)}</span>
-          <span className={styles.weightUnit}>kg per dumbbell</span>
+    <Popup title="How heavy did you go?" icon={<Dumbbell size={24} />} onClose={onSkip} closeLabel="Skip weight log"
+      footer={<div className={controls.actions}>
+        {lastWeight
+          ? <button className={controls.secondary} onClick={() => onSave(lastWeight.weightKg)}>Same as last time</button>
+          : <button className={controls.secondary} onClick={onSkip}>Skip</button>}
+        <button className={controls.primary} onClick={() => onSave(selected)}>
+          {selected ? 'Log ' + selected + ' kg' : 'Log bodyweight'}
+        </button>
+      </div>}>
+      <p className={controls.description}><strong>{exerciseName}</strong> · Set {setNumber} of {totalSets}</p>
+      <p className={controls.description}>Use kg per dumbbell or total load for a bar or machine. Saved with this workout.</p>
+      <div className={controls.counter}>
+        <button disabled={!selected} aria-label="Decrease by 0.5 kg" onClick={() => setSelected(v => Math.max(0, v - 0.5))}>
+          <Minus size={22} />
+        </button>
+        <div aria-live="polite">
+          <strong>{selected}</strong>
+          <small>{selected ? 'kg' : 'Bodyweight'}</small>
         </div>
-
-        {/* Quick-select pills */}
-        {lastWeight && (
-          <p className={styles.lastLoggedLabel}>
-            Last logged: {lastWeight.weightKg % 1 === 0 ? lastWeight.weightKg : lastWeight.weightKg.toFixed(1)}kg{' '}
-            &times; {lastWeight.setCount} sets
-          </p>
-        )}
-        <div className={styles.quickRow}>
-          <button
-            key="bw"
-            className={`${styles.quickBtn} ${selected === 0 ? styles.quickBtnActive : ''}`}
-            onClick={() => handleQuickSelect(0)}
-          >
-            <span className={styles.quickVal} style={{ color: selected === 0 ? '#7ec8e8' : '#0d2a46' }}>
-              BW
-            </span>
-            <span className={styles.quickKg} style={{ color: selected === 0 ? '#0d2a46' : '#0d2a46' }}>
-              0 kg
-            </span>
-          </button>
-          {quickOptions.map(kg => {
-            const isActive = kg === selected;
-            return (
-              <button
-                key={kg}
-                className={`${styles.quickBtn} ${isActive ? styles.quickBtnActive : ''}`}
-                onClick={() => handleQuickSelect(kg)}
-              >
-                <span className={styles.quickVal} style={{ color: isActive ? '#7ec8e8' : '#0d2a46' }}>
-                  {kg % 1 === 0 ? kg : kg.toFixed(1)}
-                </span>
-                <span className={styles.quickKg} style={{ color: isActive ? '#0d2a46' : '#0d2a46' }}>kg</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Custom increment / decrement row */}
-        <div className={styles.adjustRow}>
-          <button
-            className={styles.adjustBtn}
-            onClick={() => setSelected(v => Math.max(0.5, parseFloat((v - 0.5).toFixed(1))))}
-          >
-            − 0.5
-          </button>
-          <span className={styles.adjustCurrent}>
-            {selected % 1 === 0 ? selected : selected.toFixed(1)} kg
-          </span>
-          <button
-            className={styles.adjustBtn}
-            onClick={() => setSelected(v => parseFloat((v + 0.5).toFixed(1)))}
-          >
-            + 0.5
-          </button>
-        </div>
-
-        {/* Action buttons */}
-        <div className={styles.actions}>
-          {lastWeight ? (
-            <button className={styles.sameBtn} onClick={handleSameAsLast}>
-              Same as last time
-            </button>
-          ) : (
-            <button className={styles.sameBtn} onClick={onSkip}>
-              Skip
-            </button>
-          )}
-          <button className={styles.logBtn} onClick={handleLog}>
-            <span className={styles.shimmer} />
-            {selected === 0 ? 'Log Bodyweight' : `Log ${selected % 1 === 0 ? selected : selected.toFixed(1)} kg`}
-          </button>
-        </div>
+        <button disabled={selected>=9999} aria-label="Increase by 0.5 kg" onClick={() => setSelected(v => Math.min(9999,v+0.5))}><Plus size={22} /></button>
       </div>
-    </div>
+      <div className={controls.presets}>
+        {buildQuickOptions(initial).filter(kg=>kg<=9999).map(kg => (
+          <button key={kg} aria-pressed={kg === selected} onClick={() => setSelected(kg)}>
+            {kg ? kg + ' kg' : 'BW'}
+          </button>
+        ))}
+      </div>
+      {lastWeight && <p className={styles.last}>Last logged · {lastWeight.weightKg} kg · Set {lastWeight.setCount}</p>}
+    </Popup>
   );
 }

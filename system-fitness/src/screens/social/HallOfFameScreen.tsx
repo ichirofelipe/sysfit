@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
-import { AppShell, BottomNav, CornerBrackets, RankSigil, ScanLines } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
+import { getSupabaseBrowserClient } from '../../lib/supabase';
+import { useAuthStore } from '../../stores/useAuthStore';
+import { useEffect, useState } from 'react';
+import { AppShell, RankSigil } from '../../components';
 import { readProgression } from '../../services/sessionPersistence';
 import type { Rank } from '../../domain/types';
 import { useNavigate } from 'react-router-dom';
@@ -9,49 +11,60 @@ import styles from './Social.module.css';
 type TabKey = 'rank' | 'streak' | 'sqs';
 
 type Entry = {
+  id: string;
   name: string;
   rank: Rank;
-  value: number;
-  title: string;
+  level: number;
+  streak_days: number;
+  average_sqs: number | null;
+  rank_place: number;
+  streak_place: number;
+  sqs_place: number | null;
 };
 
-function buildEntries(tab: TabKey): Entry[] {
-  return Array.from({ length: 20 }, (_, index) => ({
-    name: ['Vex', 'Mira', 'Taro', 'Sola', 'Kestrel', 'Nova', 'Lune', 'Rook'][index % 8] + ` ${index + 1}`,
-    rank: (['S', 'SS', 'A', 'SSS', 'B', 'S'] as Rank[])[index % 6],
-    value: tab === 'rank' ? 3000 - index * 70 : tab === 'streak' ? 240 - index * 6 : 97 - index,
-    title: tab === 'rank' ? 'Apex Sovereign' : tab === 'streak' ? 'Streak keeper' : 'SQS elite',
-  }));
+const placeColumn = {rank:'rank_place',streak:'streak_place',sqs:'sqs_place'} as const;
+
+async function loadLeaders(tab: TabKey) {
+  const place=placeColumn[tab];
+  const {data,error}=await getSupabaseBrowserClient().from('hall_of_fame')
+    .select('id,name,rank,level,streak_days,average_sqs,rank_place,streak_place,sqs_place')
+    .lte(place,20).order(place).limit(20).returns<Entry[]>();
+  if (error) throw new Error(error.message);
+  return data ?? [];
 }
 
 export function HallOfFameScreen() {
   const navigate = useNavigate();
   const progression = readProgression();
   const rank = progression.rank as Rank;
-  const color = getRankTheme(rank).c;
   const unlocked = ['S', 'SS', 'SSS', 'Monarch'].includes(rank);
   const [tab, setTab] = useState<TabKey>('rank');
-  const entries = useMemo(() => buildEntries(tab), [tab]);
+  const userId = useAuthStore(state => state.currentUser?.id);
+  const [result, setResult] = useState<{ tab: TabKey; entries: Entry[]; failed?: boolean }>();
+  useEffect(() => {
+    if (!unlocked) return;
+    let active = true;
+    void loadLeaders(tab).then(
+      entries => { if (active) setResult({ tab, entries }); },
+      () => { if (active) setResult({ tab, entries: [], failed: true }); },
+    );
+    return () => { active = false; };
+  }, [tab, unlocked, userId]);
 
-  const yourStanding = {
-    rank: 18,
-    streak: progression.streakDays || 3,
-    sqs: progression.recentSessionSqs.length > 0
-      ? Math.round(progression.recentSessionSqs.reduce((a, b) => a + b, 0) / progression.recentSessionSqs.length)
-      : 0,
-  };
+  const entries = result?.tab === tab ? result.entries : [];
+  const placement = entries.find(entry => entry.id === userId)?.[placeColumn[tab]];
 
   return (
-    <AppShell bottomNav={<BottomNav rankColor={color} />}>
+    <AppShell>
       <div className={styles.screen}>
-        <ScanLines />
-        <CornerBrackets color={color} />
         <div className={styles.content}>
           <div className={styles.row} style={{ marginBottom: 12 }}>
             <button className={styles.backLink} onClick={() => navigate('/social/feed')}>Feed</button>
           </div>
-          <p className={styles.sysTag}>// Hall of fame</p>
+          <p className={styles.sysTag}>Hall of fame</p>
           <h1 className={styles.title}>The upper ledger</h1>
+          <button className={styles.backLink} onClick={()=>navigate('/arena?mode=championship&history=1')}>Championship Hall of Fame →</button>
+          <button className={styles.backLink} onClick={()=>navigate('/arena?mode=season')}>Season Pass standings →</button>
 
           {!unlocked ? (
             <div className={styles.card}>
@@ -63,8 +76,8 @@ export function HallOfFameScreen() {
               <div className={styles.row} style={{ gap: 8, marginBottom: 12 }}>
                 {([
                   ['rank', 'Rank Leaders'],
-                  ['streak', 'Streak Records'],
-                  ['sqs', 'SQS Elite'],
+                  ['streak', 'Current Streaks'],
+                  ['sqs', 'Average SQS'],
                 ] as Array<[TabKey, string]>).map(([key, label]) => (
                   <button
                     key={key}
@@ -78,19 +91,20 @@ export function HallOfFameScreen() {
               </div>
 
               <div className={styles.clanList}>
-                {entries.map((entry, index) => (
-                  <div key={`${entry.name}-${tab}`} className={styles.card}>
+                {!entries.length && <p role="status">{result?.tab !== tab ? 'Loading…' : result.failed ? 'Could not load standings.' : 'No shared scores yet.'}</p>}
+                {entries.map(entry => (
+                  <div key={entry.id} className={styles.card}>
                     <div className={styles.row} style={{ alignItems: 'center', gap: 10 }}>
-                      <span style={{ width: 24, color: index === 0 ? '#ffc040' : index === 1 ? '#A8A9AD' : index === 2 ? '#CD7F32' : '#6d6897' }}>
-                        #{index + 1}
+                      <span style={{ width: 24, color: ['#ffc040','#A8A9AD','#CD7F32'][(entry[placeColumn[tab]]??0)-1]??'#a9bedc' }}>
+                        #{entry[placeColumn[tab]]}
                       </span>
                       <RankSigil rank={entry.rank} size={28} animated={false} />
                       <div style={{ flex: 1 }}>
                         <p style={{ color: '#F5F3FF', fontSize: 13 }}>{entry.name}</p>
-                        <p style={{ color: '#6d6897', fontSize: 10 }}>{entry.title}</p>
+                        <p style={{ color: '#6d6897', fontSize: 13 }}>Rank {entry.rank}</p>
                       </div>
                       <span style={{ color: getRankTheme(entry.rank).c, fontFamily: 'var(--font-mono)', fontSize: 12 }}>
-                        {entry.value}
+                        {tab === 'rank' ? `Lv. ${entry.level}` : tab === 'streak' ? `${entry.streak_days} days` : entry.average_sqs}
                       </span>
                     </div>
                   </div>
@@ -98,10 +112,9 @@ export function HallOfFameScreen() {
               </div>
 
               <div className={styles.card} style={{ position: 'sticky', bottom: 84 }}>
-                <p className={styles.cardTag}>Your standing</p>
-                <p style={{ color: '#7ec8e8', fontSize: 12 }}>Rank leaders: #{yourStanding.rank}</p>
-                <p style={{ color: '#7ec8e8', fontSize: 12 }}>Streak record: {yourStanding.streak} days</p>
-                <p style={{ color: '#7ec8e8', fontSize: 12 }}>SQS elite: {yourStanding.sqs}</p>
+                <p className={styles.cardTag}>{placement ? `Your standing · #${placement}` : 'Top 20'}</p>
+                <p style={{ color: '#7ec8e8', fontSize: 12 }}>Only Rank S and higher hunters who share their game stats appear here. Hidden entries keep their places.</p>
+                <button className={styles.backLink} onClick={() => navigate('/settings')}>Privacy settings</button>
               </div>
             </>
           )}

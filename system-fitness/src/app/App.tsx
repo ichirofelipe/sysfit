@@ -1,3 +1,5 @@
+import {watchTrainingReminders} from '../services/trainingNotifications';
+import { watchTrainingAccounts } from '../services/checkpoint';
 import { useEffect } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './router';
@@ -5,18 +7,21 @@ import { getSupabaseConfigError } from '../lib/supabase';
 import { services } from '../services';
 import { initAuthDeepLinks } from '../services/authDeepLinks';
 import { resetLocalCompatibilityState } from '../services/sessionPersistence';
-import { syncSupabasePlayerCompatibilityState } from '../services/supabasePlayerState';
+import { useOnboardingStore } from '../stores/useOnboardingStore';
+import type { UserProfile } from '../domain/types';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useSessionStore } from '../stores/useSessionStore';
 
 export function App() {
   const supabaseConfigError = getSupabaseConfigError();
+  useEffect(watchTrainingAccounts, []);
+  useEffect(()=>watchTrainingReminders(()=>void router.navigate('/missions')),[]);
   const syncUser = useAuthStore((state) => state.syncUser);
   const setReady = useAuthStore((state) => state.setReady);
   const syncRememberedFocusFromStorage = useSessionStore((state) => state.syncRememberedFocusFromStorage);
 
   useEffect(() => initAuthDeepLinks((url) => {
-    void router.navigate(url);
+    void router.navigate(url, { replace: true });
   }), []);
 
   useEffect(() => {
@@ -28,63 +33,33 @@ export function App() {
 
     setReady(false);
 
-    services.auth.getCurrentUser()
-      .then(async (user) => {
-        if (cancelled) return;
-        try {
-          if (user) {
-            await syncSupabasePlayerCompatibilityState(user.id);
-            syncRememberedFocusFromStorage();
-          } else {
-            resetLocalCompatibilityState();
-            syncRememberedFocusFromStorage();
-          }
-        } catch {
-          if (!user) {
-            resetLocalCompatibilityState();
-            syncRememberedFocusFromStorage();
-          }
-        }
-        syncUser(user);
-        setReady(true);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        resetLocalCompatibilityState();
-        syncRememberedFocusFromStorage();
-        syncUser(null);
-        setReady(true);
-      });
-
-    const unsubscribe = services.auth.onAuthStateChange((user) => {
+    let receivedEvent = false;
+    function applyUser(user: UserProfile | null) {
       if (cancelled) return;
-      const finalize = () => {
-        syncUser(user);
-        setReady(true);
-      };
-
-      if (user) {
-        void syncSupabasePlayerCompatibilityState(user.id)
-          .then(() => {
-            syncRememberedFocusFromStorage();
-            finalize();
-          })
-          .catch(() => {
-            finalize();
-          });
-        return;
+      const previous = useAuthStore.getState().currentUser;
+      if (!user || (previous && previous.id !== user.id)) {
+        useOnboardingStore.getState().resetOnboarding();
       }
-
-      resetLocalCompatibilityState();
+      if (!user) resetLocalCompatibilityState();
       syncRememberedFocusFromStorage();
-      finalize();
+      syncUser(user);
+      setReady(true);
+    }
+
+    // The gateway resolves the profile and hydrates cloud progress once.
+    const unsubscribe = services.auth.onAuthStateChange(user => {
+      receivedEvent = true;
+      applyUser(user);
     });
+    services.auth.getCurrentUser()
+      .then(user => { if (!receivedEvent) applyUser(user); })
+      .catch(() => { if (!receivedEvent) applyUser(null); });
 
     return () => {
       cancelled = true;
       unsubscribe();
     };
-  }, [setReady, supabaseConfigError, syncUser]);
+  }, [setReady, supabaseConfigError, syncUser, syncRememberedFocusFromStorage]);
 
   if (supabaseConfigError) {
     return (

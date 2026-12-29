@@ -1,0 +1,21 @@
+[
+  {"id":"demo-close","move":"push","file":"demo.mp4","start":66.1,"seconds":7.25,"expected":1,"portrait":true},
+  {"id":"demo","move":"push","file":"demo.mp4","start":66.1,"seconds":7.25,"expected":1},
+  {"id":"squat","move":"squat","file":"squat.mp4","start":12,"seconds":13.9,"expected":3},
+  {"id":"squat-close","move":"squat","file":"squat.mp4","start":12,"seconds":13.9,"expected":3,"portrait":true},
+  {"id":"plank2","move":"plank","file":"plank2.mp4","start":10,"seconds":9,"expected":5,"tolerance":1},
+  {"id":"jacks","move":"jacks","file":"jacks.webm","start":0,"seconds":7.85,"expected":7},
+  {"id":"lunges","move":"lunges","file":"lunges.mp4","start":7.6,"seconds":9.95,"expected":2},
+  {"id":"climbers","move":"climbers","file":"climbers.mp4","start":5,"seconds":4.9,"expected":4},
+  {"id":"wall-deep","move":"wall","file":"wall.mp4","start":5,"seconds":9,"expected":5},
+  {"id":"burpee","move":"burpees","file":"burpees.mp4","start":6.6,"seconds":6.4,"expected":1},
+  {"id":"side-jump","move":"jumps","file":"bodyweight-jump-squat.mp4","start":0,"seconds":4.2,"expected":1},
+  {"id":"front-jumps","move":"jumps","file":"diagnosis/sj.mp4","start":18,"seconds":10.8,"expected":5},
+  {"id":"front-knees","move":"knees","file":"diagnosis/6326808.mp4","start":0,"seconds":8,"expected":4},
+  {"id":"raised-platform","move":"calves","file":"diagnosis/cr-side.mp4","start":0,"seconds":11,"expected":5},
+  {"id":"shallow-hold","move":"wall","file":"wall.mp4","start":34.5,"seconds":11,"expected":0},
+  {"id":"no-jump","move":"jumps","file":"diagnosis/4487994.mp4","start":2.8,"seconds":5.2,"expected":0},
+  {"id":"plain-squat-vs-jumps","move":"jumps","file":"squat.mp4","start":12,"seconds":13.9,"expected":0},
+  {"id":"wall-deep-portrait","move":"wall","file":"wall.mp4","start":5,"seconds":9,"expected":5,"portrait":true},
+  {"id":"front-jumps-portrait","move":"jumps","file":"diagnosis/sj.mp4","start":18,"seconds":10.8,"expected":5,"portrait":true}
+]

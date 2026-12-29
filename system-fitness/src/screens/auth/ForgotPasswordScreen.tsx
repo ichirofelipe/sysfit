@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, FieldInput, ScanLines } from '../../components';
+import { FieldInput } from '../../components';
 import { services } from '../../services';
 import styles from './AuthScreen.module.css';
 
 export function ForgotPasswordScreen() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -19,7 +18,7 @@ export function ForgotPasswordScreen() {
 
     try {
       await services.auth.requestPasswordReset(email.trim());
-      setSent(true);
+      navigate('/auth/verify', { replace: true, state: { email: email.trim(), purpose: 'recovery', sentAt: Date.now() } });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to send recovery email.');
     } finally {
@@ -29,8 +28,8 @@ export function ForgotPasswordScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
-      <CornerBrackets color="#00b8ff" />
+
+
       <div className={styles.backRow}>
         <button className={styles.backBtn} onClick={() => navigate(-1)}>← back</button>
       </div>
@@ -38,10 +37,13 @@ export function ForgotPasswordScreen() {
       <p className={styles.sysTag}>System - recovery protocol</p>
       <h1 className={styles.heading}>Reset access</h1>
       <p className={styles.sub}>
-        The system will transmit a recovery link to your registered address.
+        Enter your registered email to request a password reset.
       </p>
 
-      <div className={styles.form}>
+      <form id="recover" className={styles.form} onSubmit={event => {
+        event.preventDefault();
+        if (!loading) void handleSubmit();
+      }}>
         <FieldInput
           label="Email"
           type="email"
@@ -49,34 +51,17 @@ export function ForgotPasswordScreen() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="your@email.com"
           autoComplete="email"
-          disabled={sent || loading}
+          required disabled={loading}
         />
-      </div>
-
-      {error && <p className={styles.errorMsg}>{error}</p>}
-
-      {!sent ? (
-        <button
-          className={styles.submitBtn}
-          onClick={handleSubmit}
-          disabled={email.trim().length === 0 || loading}
-        >
-          <span className={styles.shimmer} />
-          {loading ? 'Sending...' : 'Send recovery link'}
-        </button>
-      ) : (
-        <button className={styles.submitBtn} onClick={() => navigate('/auth/login')}>
-          <span className={styles.shimmer} />
-          Back to login
-        </button>
-      )}
-
-      {sent && (
-        <div className={styles.noteBox} style={{ marginTop: 16 }}>
-          Transmission queued. Check your inbox - the recovery link expires in 15 minutes.
-          If you don&apos;t see it, check your spam folder.
-        </div>
-      )}
+      </form>
+      {error && <p role="alert" className={styles.errorMsg}>{error}</p>}
+      <button className={styles.submitBtn} form="recover" type="submit" disabled={!email.trim() || loading}>
+        {loading ? 'Sending...' : 'Send recovery email'}
+      </button>
+      <button className={styles.inlineActionBtn} disabled={loading} onClick={() =>
+        navigate('/auth/verify', { state: { email: email.trim(), purpose: 'recovery' } })}>
+        I have a recovery code
+      </button>
 
       <p className={styles.authLink} style={{ marginTop: 24 }}>
         Remembered your credentials?{' '}

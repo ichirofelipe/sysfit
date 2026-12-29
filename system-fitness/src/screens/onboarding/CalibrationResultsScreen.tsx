@@ -68,8 +68,7 @@ export function CalibrationResultsScreen() {
       <p className={styles.sysTag}>Assessment complete</p>
       <h1 className={styles.heading}>Your baseline stats</h1>
       <p className={styles.sub}>
-        The system has measured your physical baseline. These values will
-        evolve as you complete missions and rank up.
+        Your entries set your starting game stats. Complete training to build them and take camera exams to advance your rank.
       </p>
 
       <div className={styles.statsGrid}>

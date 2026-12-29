@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Rank } from '../../domain/types';
 import { HighTierStatsPanel, OrnateCard, RankUpCinematic, StatBar } from '../../components';
 import { RANK_CINEMATIC_CONFIGS } from '../../lib/rankUpConfig';
 import { getRankTheme } from '../../lib/rankColors';
-import { getNextManualExamTarget } from '../../lib/formulas';
-import { readProgression, setPendingCalibration, writeProgressionSnapshot } from '../../services/sessionPersistence';
-import { updateSupabaseFeedRank } from '../../services/supabaseFeed';
-import { promoteSupabaseRank } from '../../services/supabasePlayerState';
-import { useAuthStore } from '../../stores/useAuthStore';
+import { readProgression } from '../../services/sessionPersistence';
+import type { SessionReceipt } from '../../services/supabaseSessionCompletion';
 import styles from './RankUpCinematicScreen.module.css';
 
 const RANK_UNLOCKS: Record<Rank, string[]> = {
@@ -25,6 +22,7 @@ const RANK_UNLOCKS: Record<Rank, string[]> = {
 
 interface LocationState {
   targetRank?: Rank;
+  receipt?: SessionReceipt;
   completionRate?: number;
   blocksDone?: number;
   totalBlocks?: number;
@@ -34,67 +32,15 @@ interface LocationState {
 export function RankUpCinematicScreen() {
   const location = useLocation();
   const navigate = useNavigate();
-  const currentUser = useAuthStore((state) => state.currentUser);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [breakingStat, setBreakingStat] = useState(97);
-  const [promoted, setPromoted] = useState(false);
-  const promotionRef = useRef(false);
-
   const state = (location.state ?? {}) as LocationState;
-  const requestedTarget = state.targetRank;
-
   const progression = readProgression();
-  const currentRank = progression.rank as Rank;
-  const expectedTarget = getNextManualExamTarget(currentRank);
-  const targetRank: Rank | undefined = requestedTarget ?? expectedTarget ?? undefined;
-
+  const targetRank = state.receipt?.examPassed && state.targetRank === progression.rank ? state.targetRank : undefined;
   const config = targetRank ? RANK_CINEMATIC_CONFIGS[targetRank] : undefined;
   const accentColor = targetRank ? getRankTheme(targetRank).c : getRankTheme('E').c;
   const unlocks = targetRank ? RANK_UNLOCKS[targetRank] ?? [] : [];
 
-  useEffect(() => {
-    if (!targetRank || promotionRef.current) return;
-    promotionRef.current = true;
-
-    const prog = readProgression();
-    const progressRank = prog.rank as Rank;
-    const alreadyPromoted = progressRank === targetRank;
-
-    if (alreadyPromoted) {
-      setPendingCalibration(true);
-      setPromoted(true);
-      return;
-    }
-
-    (async () => {
-      try {
-        if (currentUser?.id) {
-          await promoteSupabaseRank(currentUser.id, targetRank);
-        } else {
-          writeProgressionSnapshot({ ...prog, rank: targetRank });
-        }
-
-        let hunterName = currentUser?.name?.trim() || '';
-        if (!hunterName) {
-          try {
-            const profileDisplay = JSON.parse(localStorage.getItem('sysfit-profile-display') ?? '{}') as { name?: string };
-            hunterName = profileDisplay.name?.trim() || '';
-          } catch {
-            hunterName = '';
-          }
-        }
-        if (!hunterName) {
-          hunterName = 'Hunter';
-        }
-
-        await updateSupabaseFeedRank(currentUser?.id ?? '', hunterName, targetRank);
-        setPendingCalibration(true);
-        setPromoted(true);
-      } catch {
-        setPromoted(true);
-      }
-    })();
-  }, [targetRank, currentUser]);
 
   useEffect(() => {
     if (!targetRank || !config) {
@@ -146,13 +92,13 @@ export function RankUpCinematicScreen() {
               Rank {targetRank} stats confirmed
             </div>
             <div style={{ display: 'grid', gap: 8 }}>
-              {config.stats.map((stat) => (
+              {Object.entries(progression.stats).map(([label, value]) => (
                 <StatBar
-                  key={stat.label}
-                  label={stat.label}
-                  value={stat.value as number}
+                  key={label}
+                  label={label}
+                  value={value as number}
                   color={accentColor}
-                  num={stat.value.toString()}
+                  num={value.toString()}
                 />
               ))}
             </div>
@@ -294,12 +240,10 @@ export function RankUpCinematicScreen() {
         style={{
           borderColor: `color-mix(in srgb, ${accentColor} 38%, transparent)`,
           color: accentColor,
-          opacity: promoted ? 1 : 0.5,
         }}
-        disabled={!promoted}
         onClick={() => navigate('/home', { replace: true })}
       >
-        {promoted ? 'Continue' : 'Finalizing...'}
+        Continue · +{state.receipt?.awardedXp} XP · +{state.receipt?.awardedCoins} Gold
       </button>
     </RankUpCinematic>
   );

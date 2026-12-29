@@ -1,17 +1,19 @@
 import type { User } from '@supabase/supabase-js';
 import type { AssessmentResult, BodyProfile, EquipmentItemId, FitnessGoal, MovementRestriction, Rank, TrainingAdaptationProfile, UserProfile, WorkoutType } from '../domain/types';
-import { DEFAULT_EQUIPMENT_INVENTORY, normalizeMissionLoadoutItemIds, normalizeOwnedEquipmentItemIds } from '../lib/equipmentCatalog';
+import { normalizeMissionLoadoutItemIds, normalizeOwnedEquipmentItemIds } from '../lib/equipmentCatalog';
 import { applyPassiveFatigueRecovery } from '../lib/fatigueRecovery';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase';
 import {
   hydrateLocalCompatibilityState,
   resetLocalCompatibilityState,
+  type PersistedProgression,
   type FocusMemoryMap,
   type TrustBadgeState,
   type WeightLog,
 } from './sessionPersistence';
 
 type ProfileRow = {
+  share_game_stats: boolean;
   id: string;
   name: string;
   age: number;
@@ -31,6 +33,18 @@ type ProfileRow = {
 };
 
 type ProgressionStateRow = {
+  last_session_date: PersistedProgression['lastSessionDate'];
+  total_sessions_completed: PersistedProgression['totalSessionsCompleted'];
+  sessions_by_type: PersistedProgression['sessionsByType'];
+  high_sqs_session_count: PersistedProgression['highSqsSessionCount'];
+  has_interacted_with_clan: PersistedProgression['hasInteractedWithClan'];
+  just_right_streak: PersistedProgression['justRightStreak'];
+  recent_session_sqs: PersistedProgression['recentSessionSqs'];
+  last_calibration_date: PersistedProgression['lastCalibrationDate'];
+  night_session_count: PersistedProgression['nightSessionCount'];
+  stat_history: PersistedProgression['statHistory'];
+  sqs_history: PersistedProgression['sqsHistory'];
+  claimed_reward_ids: PersistedProgression['claimedRewardIds'];
   rank: string;
   level: number;
   xp: number;
@@ -228,6 +242,7 @@ function getDisplayName(user: User): string {
 function mapMetadataUser(user: User): UserProfile {
   return {
     id: user.id,
+    email: user.email,
     name: getDisplayName(user),
     age: typeof user.user_metadata?.age === 'number' ? user.user_metadata.age : 0,
     sex: normalizeSex(user.user_metadata?.sex),
@@ -243,6 +258,8 @@ function mapMetadataUser(user: User): UserProfile {
 function mapProfileRowToUser(user: User, profile: ProfileRow): UserProfile {
   return {
     id: user.id,
+    email: user.email,
+    shareGameStats: profile.share_game_stats,
     name: profile.name?.trim() || getDisplayName(user),
     age: profile.age,
     sex: normalizeSex(profile.sex),
@@ -261,17 +278,11 @@ function mapProfileRowToUser(user: User, profile: ProfileRow): UserProfile {
   };
 }
 
-function deriveRecoverySpeed(recoveryEstimate: number): 'slow' | 'normal' | 'fast' {
-  if (recoveryEstimate >= 67) return 'fast';
-  if (recoveryEstimate <= 33) return 'slow';
-  return 'normal';
-}
-
 export async function readSupabaseUserProfile(user: User): Promise<UserProfile> {
   const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, avatar_url, display_mode, created_at')
+    .select('id, share_game_stats, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, avatar_url, display_mode, created_at')
     .eq('id', user.id)
     .maybeSingle<ProfileRow>();
 
@@ -301,15 +312,17 @@ export async function syncSupabasePlayerCompatibilityState(userId: string): Prom
     sleepResult,
     focusMemoryResult,
     weightLogResult,
+    skillResult,
+    streakResult,
   ] = await Promise.all([
     supabase
       .from('profiles')
-      .select('id, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, avatar_url, display_mode, created_at')
+      .select('id, share_game_stats, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, avatar_url, display_mode, created_at')
       .eq('id', userId)
       .maybeSingle<ProfileRow>(),
     supabase
       .from('progression_state')
-      .select('rank, level, xp, strength, speed, stamina, discipline, streak_days, coins, pending_calibration, has_seen_focus_unlock_notification, unlocked_title_modifiers, equipped_title_modifier')
+      .select('rank, level, xp, strength, speed, stamina, discipline, streak_days, coins, last_session_date, total_sessions_completed, sessions_by_type, high_sqs_session_count, has_interacted_with_clan, just_right_streak, recent_session_sqs, last_calibration_date, night_session_count, stat_history, sqs_history, claimed_reward_ids, pending_calibration, has_seen_focus_unlock_notification, unlocked_title_modifiers, equipped_title_modifier')
       .eq('user_id', userId)
       .maybeSingle<ProgressionStateRow>(),
     supabase
@@ -356,14 +369,21 @@ export async function syncSupabasePlayerCompatibilityState(userId: string): Prom
       .select('archetype, focus_id, label, is_balanced')
       .eq('user_id', userId)
       .returns<FocusMemoryRow[]>(),
-    supabase
-      .from('weight_logs')
-      .select('exercise_name, weight_kg, set_count, logged_at')
-      .eq('user_id', userId)
-      .order('logged_at', { ascending: false })
-      .limit(200)
-      .returns<WeightLogRow[]>(),
+    (async()=>{
+      const latest=await supabase.rpc('latest_training_weights');
+      if(!latest.error && Array.isArray(latest.data))return {data:latest.data as WeightLogRow[],error:null};
+      // Older projects must still be able to sign in during rollout.
+      return supabase.from('weight_logs').select('exercise_name, weight_kg, set_count, logged_at')
+        .eq('user_id',userId).order('logged_at',{ascending:false}).limit(200).returns<WeightLogRow[]>();
+    })(),
+    supabase.from('skill_equips').select('skill_id').eq('user_id', userId)
+      .order('equipped_at').returns<{ skill_id: string }[]>(),
+    supabase.rpc('refresh_training_streak'),
   ]);
+
+  // A request from the previous account can finish after a sign-out or switch.
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user.id !== userId) throw new Error('The signed-in account changed.');
 
   const firstError = [
     profileResult.error,
@@ -377,6 +397,8 @@ export async function syncSupabasePlayerCompatibilityState(userId: string): Prom
     sleepResult.error,
     focusMemoryResult.error,
     weightLogResult.error,
+    skillResult.error,
+    streakResult.error,
   ].find(Boolean);
 
   if (firstError) {
@@ -440,6 +462,7 @@ export async function syncSupabasePlayerCompatibilityState(userId: string): Prom
   }, {});
 
   hydrateLocalCompatibilityState({
+    userId,
     name: profile.name,
     rank: normalizeRank(progression.rank),
     level: progression.level,
@@ -450,8 +473,24 @@ export async function syncSupabasePlayerCompatibilityState(userId: string): Prom
       stamina: progression.stamina,
       discipline: progression.discipline,
     },
-    streakDays: progression.streak_days,
+    streakDays: streakResult.data ?? progression.streak_days,
     coins: progression.coins,
+    history: {
+      lastSessionDate: progression.last_session_date,
+      totalSessionsCompleted: progression.total_sessions_completed,
+      sessionsByType: progression.sessions_by_type,
+      highSqsSessionCount: progression.high_sqs_session_count,
+      hasInteractedWithClan: progression.has_interacted_with_clan,
+      justRightStreak: progression.just_right_streak,
+      recentSessionSqs: progression.recent_session_sqs.slice(-10),
+      lastCalibrationDate: progression.last_calibration_date,
+      nightSessionCount: progression.night_session_count,
+      statHistory: progression.stat_history,
+      sqsHistory: progression.sqs_history,
+      claimedRewardIds: progression.claimed_reward_ids,
+      equippedSkillIds: (skillResult.data ?? []).map(row => row.skill_id),
+    },
+    lastSessionAt: fatigueResult.data?.last_session_at,
     pendingCalibration: progression.pending_calibration,
     hasSeenFocusUnlockNotification: progression.has_seen_focus_unlock_notification,
     unlockedTitleModifiers: normalizeStringArray(progression.unlocked_title_modifiers),
@@ -475,198 +514,21 @@ export async function syncSupabasePlayerCompatibilityState(userId: string): Prom
 
 export async function completeSupabaseOnboarding(input: CompleteSupabaseOnboardingInput): Promise<UserProfile> {
   const supabase = getSupabaseBrowserClient();
-  const nowIso = new Date().toISOString();
-  const bodyProfile = normalizeBodyProfile(input.assessmentResult.bodyProfile);
-  const recoverySpeed = deriveRecoverySpeed(input.assessmentResult.recoveryEstimate);
-  const starterOwnedEquipment = normalizeOwnedEquipmentItemIds(DEFAULT_EQUIPMENT_INVENTORY.ownedEquipmentItemIds);
-  const starterLoadout = normalizeMissionLoadoutItemIds(
-    starterOwnedEquipment,
-    DEFAULT_EQUIPMENT_INVENTORY.preferredMissionLoadoutItemIds,
-  );
-
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({
+  const { error } = await supabase.rpc('complete_hunter_onboarding', {
+    payload: {
       name: input.name.trim() || 'Hunter',
       age: input.age,
       sex: input.sex,
-      height_cm: input.heightCm,
-      weight_kg: input.weightKg,
-      fitness_goal: input.fitnessGoal,
-      body_profile: bodyProfile,
-      onboarding_completed_at: nowIso,
-    })
-    .eq('id', input.userId)
-    .select('id')
-    .single();
-
-  if (profileError) {
-    throw new Error(profileError.message);
-  }
-
-  const { error: progressionError } = await supabase
-    .from('progression_state')
-    .update({
-      rank: input.assessmentResult.assignedRank,
-      level: 1,
-      xp: 0,
-      strength: input.assessmentResult.stats.strength,
-      speed: input.assessmentResult.stats.speed,
-      stamina: input.assessmentResult.stats.stamina,
-      discipline: input.assessmentResult.stats.discipline,
-      streak_days: 0,
-      last_session_date: null,
-      total_sessions_completed: 0,
-      high_sqs_session_count: 0,
-      just_right_streak: 0,
-      night_session_count: 0,
-      recent_session_sqs: [],
-      sessions_by_type: {},
-      stat_history: [],
-      sqs_history: [],
-      coins: 0,
-      pending_calibration: false,
-      has_interacted_with_clan: false,
-      has_seen_focus_unlock_notification: false,
-      last_calibration_date: nowIso,
-      unlocked_title_modifiers: [],
-      equipped_title_modifier: null,
-      recent_heart_rate: null,
-      session_locations: [],
-      claimed_reward_ids: [],
-    })
-    .eq('user_id', input.userId)
-    .select('user_id')
-    .single();
-
-  if (progressionError) {
-    throw new Error(progressionError.message);
-  }
-
-  const { error: fatigueError } = await supabase
-    .from('fatigue_state')
-    .update({
-      fatigue_value: 10,
-      fatigue_state: 'fresh',
-      recovery_speed: recoverySpeed,
-      last_session_at: null,
-      last_sleep_hours: null,
-      last_sleep_quality: null,
-    })
-    .eq('user_id', input.userId)
-    .select('user_id')
-    .single();
-
-  if (fatigueError) {
-    throw new Error(fatigueError.message);
-  }
-
-  const trustBadge = input.trustBadge ?? null;
-  const { error: trustError } = await supabase
-    .from('trust_badge_state')
-    .update({
-      tier: trustBadge?.tier ?? 'none',
-      motion_sensors_enabled: trustBadge?.motionSensorsEnabled ?? false,
-      gps_enabled: trustBadge?.gpsEnabled ?? false,
-      smartwatch_connected: trustBadge?.smartwatchConnected ?? false,
-      last_updated: trustBadge?.lastUpdated ?? nowIso,
-    })
-    .eq('user_id', input.userId)
-    .select('user_id')
-    .single();
-
-  if (trustError) {
-    throw new Error(trustError.message);
-  }
-
-  const { error: deleteOwnershipError } = await supabase
-    .from('equipment_ownership')
-    .delete()
-    .eq('user_id', input.userId);
-
-  if (deleteOwnershipError) {
-    throw new Error(deleteOwnershipError.message);
-  }
-
-  const { error: insertOwnershipError } = await supabase
-    .from('equipment_ownership')
-    .insert(
-      starterOwnedEquipment.map((equipmentItemId) => ({
-        user_id: input.userId,
-        equipment_item_id: equipmentItemId,
-      })),
-    );
-
-  if (insertOwnershipError) {
-    throw new Error(insertOwnershipError.message);
-  }
-
-  const { error: deleteLoadoutError } = await supabase
-    .from('equipment_loadouts')
-    .delete()
-    .eq('user_id', input.userId);
-
-  if (deleteLoadoutError) {
-    throw new Error(deleteLoadoutError.message);
-  }
-
-  const { error: insertLoadoutError } = await supabase
-    .from('equipment_loadouts')
-    .insert(
-      starterLoadout.map((equipmentItemId, index) => ({
-        user_id: input.userId,
-        equipment_item_id: equipmentItemId,
-        sort_order: index,
-      })),
-    );
-
-  if (insertLoadoutError) {
-    throw new Error(insertLoadoutError.message);
-  }
-
-  const { error: deleteRestrictionsError } = await supabase
-    .from('movement_restrictions')
-    .delete()
-    .eq('user_id', input.userId);
-
-  if (deleteRestrictionsError) {
-    throw new Error(deleteRestrictionsError.message);
-  }
-
-  if (input.restrictions.length > 0) {
-    const { error: insertRestrictionsError } = await supabase
-      .from('movement_restrictions')
-      .insert(
-        input.restrictions.map((restriction) => ({
-          user_id: input.userId,
-          area: restriction.area,
-          description: restriction.description,
-          reported_at: restriction.reportedAt,
-        })),
-      );
-
-    if (insertRestrictionsError) {
-      throw new Error(insertRestrictionsError.message);
-    }
-  }
-
-  const { error: authUpdateError } = await supabase.auth.updateUser({
-    data: {
-      full_name: input.name.trim() || 'Hunter',
-      age: input.age,
-      sex: input.sex,
-      height_cm: input.heightCm,
-      weight_kg: input.weightKg,
-      fitness_goal: input.fitnessGoal,
-      body_profile: bodyProfile,
-      onboarding_complete: true,
+      heightCm: input.heightCm,
+      weightKg: input.weightKg,
+      fitnessGoal: input.fitnessGoal,
+      bodyProfile: normalizeBodyProfile(input.assessmentResult.bodyProfile),
+      stats: input.assessmentResult.stats,
+      badge: input.trustBadge,
+      restrictions: input.restrictions,
     },
   });
-
-  if (authUpdateError) {
-    throw new Error(authUpdateError.message);
-  }
-
+  if (error) throw new Error(error.message);
   await syncSupabasePlayerCompatibilityState(input.userId);
 
   const { data: authUserResult, error: authUserError } = await supabase.auth.getUser();
@@ -679,35 +541,6 @@ export async function completeSupabaseOnboarding(input: CompleteSupabaseOnboardi
   }
 
   return readSupabaseUserProfile(authUserResult.user);
-}
-
-export async function applySupabaseCalibrationUpdate(
-  userId: string,
-  newStats: { strength: number; speed: number; stamina: number; discipline: number },
-): Promise<void> {
-  const supabase = getSupabaseBrowserClient();
-  const { error } = await supabase.rpc('complete_stat_calibration', {
-    stat_payload: newStats,
-  });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  await syncSupabasePlayerCompatibilityState(userId);
-}
-
-export async function promoteSupabaseRank(userId: string, targetRank: Rank): Promise<void> {
-  const supabase = getSupabaseBrowserClient();
-  const { error } = await supabase.rpc('promote_rank', {
-    target_rank: targetRank,
-  });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  await syncSupabasePlayerCompatibilityState(userId);
 }
 
 export async function markSRankPreviewSeen(userId: string): Promise<void> {

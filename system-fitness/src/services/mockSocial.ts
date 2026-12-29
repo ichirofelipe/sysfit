@@ -1,5 +1,5 @@
 import type { SocialRepository } from '../domain/contracts';
-import type { ClanProfile, ClanSummary, FriendProfile, LeaderboardEntry, LeaderboardPeriod, ShareCard } from '../domain/types';
+import type { ClanProfile, ClanSummary, FriendProfile, LeaderboardEntry, ShareCard } from '../domain/types';
 
 const MOCK_DELAY = 300;
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -53,7 +53,7 @@ export const mockSocialRepository: SocialRepository = {
     };
   },
 
-  async joinClan(_clanId: string): Promise<void> {
+  async joinClan(): Promise<void> {
     await delay(MOCK_DELAY);
   },
 
@@ -80,7 +80,7 @@ export const mockSocialRepository: SocialRepository = {
     };
   },
 
-  async getLeaderboard(_period: LeaderboardPeriod): Promise<LeaderboardEntry[]> {
+  async getLeaderboard(): Promise<LeaderboardEntry[]> {
     await delay(MOCK_DELAY);
     return [
       { rank: 1, name: 'Vex', hunterRank: 'A', score: 3210 },
@@ -110,7 +110,7 @@ export const mockSocialRepository: SocialRepository = {
     };
   },
 
-  async getShareCard(_userId: string): Promise<ShareCard> {
+  async getShareCard(): Promise<ShareCard> {
     await delay(MOCK_DELAY);
     return {
       name: 'Kael',

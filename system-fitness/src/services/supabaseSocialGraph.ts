@@ -112,12 +112,12 @@ async function readUserSummaries(userIds: string[]): Promise<Map<string, UserSum
   const supabase = getSupabaseBrowserClient();
   const [profilesResult, progressionResult] = await Promise.all([
     supabase
-      .from('profiles')
+      .from('hunter_directory')
       .select('id, name')
       .in('id', uniqueIds)
       .returns<ProfileRow[]>(),
     supabase
-      .from('progression_state')
+      .from('hunter_directory')
       .select('user_id, rank, level, strength, speed, stamina, discipline, streak_days')
       .in('user_id', uniqueIds)
       .returns<ProgressionRow[]>(),
@@ -195,11 +195,7 @@ export async function readProfileSocialData(
       .order('created_at', { ascending: false })
       .limit(50)
       .returns<FollowRow[]>(),
-    supabase
-      .from('feed_posts')
-      .select('id, likes_count, content, created_at')
-      .eq('user_id', targetUserId)
-      .returns<Array<FeedPostRow & { likes_count: number }>>(),
+    supabase.rpc('profile_likes',{hunter:targetUserId}),
     isUuid(currentUserId) && currentUserId !== targetUserId
       ? supabase
           .from('social_follows')
@@ -220,22 +216,8 @@ export async function readProfileSocialData(
   ].find(Boolean);
   if (firstError) throw new Error(firstError.message);
 
-  const ownPosts = ownPostsResult.data ?? [];
-  const postIds = ownPosts.map((post) => post.id);
-  const likesCount = ownPosts.reduce((sum, post) => sum + (post.likes_count ?? 0), 0);
-
-  let likeRows: ReactionRow[] = [];
-  if (postIds.length > 0) {
-    const { data, error } = await supabase
-      .from('feed_reactions')
-      .select('post_id, user_id, created_at')
-      .in('post_id', postIds)
-      .order('created_at', { ascending: false })
-      .limit(50)
-      .returns<ReactionRow[]>();
-    if (error) throw new Error(error.message);
-    likeRows = data ?? [];
-  }
+  const likesCount = Number(ownPostsResult.data?.total??0);
+  const likeRows: (ReactionRow & {content:string})[] = ownPostsResult.data?.recent??[];
 
   const profileIds = [
     ...(followerRowsResult.data ?? []).map((row) => row.follower_user_id),
@@ -243,7 +225,6 @@ export async function readProfileSocialData(
     ...likeRows.map((row) => row.user_id),
   ];
   const summaries = await readUserSummaries(profileIds);
-  const postsById = new Map(ownPosts.map((post) => [post.id, post]));
 
   return {
     counts: {
@@ -261,9 +242,8 @@ export async function readProfileSocialData(
       likes: likeRows
         .map((row): SocialListItem | null => {
           const summary = summaries.get(row.user_id);
-          const post = postsById.get(row.post_id);
-          if (!summary || !post) return null;
-          const excerpt = post.content.length > 34 ? `${post.content.slice(0, 34)}...` : post.content;
+          if (!summary) return null;
+          const excerpt = row.content.length > 34 ? `${row.content.slice(0, 34)}...` : row.content;
           return {
             userId: summary.userId,
             name: summary.name,
@@ -329,17 +309,17 @@ export async function readOtherHunterProfileData(
   const supabase = getSupabaseBrowserClient();
   const [profileResult, progressionResult, trustResult, postsResult] = await Promise.all([
     supabase
-      .from('profiles')
+      .from('hunter_directory')
       .select('id, name')
       .eq('id', targetUserId)
       .maybeSingle<ProfileRow>(),
     supabase
-      .from('progression_state')
+      .from('hunter_directory')
       .select('user_id, rank, level, strength, speed, stamina, discipline, streak_days')
       .eq('user_id', targetUserId)
       .maybeSingle<ProgressionRow>(),
     supabase
-      .from('trust_badge_state')
+      .from('hunter_directory')
       .select('tier')
       .eq('user_id', targetUserId)
       .maybeSingle<TrustBadgeRow>(),

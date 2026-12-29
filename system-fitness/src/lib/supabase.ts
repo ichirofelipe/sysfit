@@ -1,5 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+export const localDemo = import.meta.env.DEV
+  && import.meta.env.VITE_LOCAL_DEMO === 'true'
+  && /^http:\/\/127\.0\.0\.1:\d+$/.test(import.meta.env.VITE_SUPABASE_URL ?? '');
+
 export interface SupabaseRuntimeConfig {
   url: string;
   anonKey: string;
@@ -36,6 +40,11 @@ export function isSupabaseConfigured(): boolean {
 
 let supabaseClient: SupabaseClient | null = null;
 
+// Keep the SDK's existing project-specific key so upgrades preserve signed-in users.
+export function sessionStorageKey(): string {
+  return 'sb-' + new URL(readRuntimeConfig().url).hostname.split('.')[0] + '-auth-token';
+}
+
 export function getSupabaseBrowserClient(): SupabaseClient {
   if (supabaseClient) {
     return supabaseClient;
@@ -51,9 +60,11 @@ export function getSupabaseBrowserClient(): SupabaseClient {
   const { url, anonKey } = readRuntimeConfig();
   supabaseClient = createClient(url, anonKey, {
     auth: {
+      storageKey: sessionStorageKey(),
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: true,
+      // React Router handles both web and Capacitor callbacks, including recovery.
+      detectSessionInUrl: false,
       flowType: 'pkce',
     },
   });

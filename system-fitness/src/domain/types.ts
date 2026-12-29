@@ -16,6 +16,8 @@ export type MissionType = 'daily' | 'weekly';
 
 export interface UserProfile {
   id: string;
+  email?: string;
+  shareGameStats?: boolean;
   name: string;
   age: number;
   sex: 'male' | 'female' | 'other';
@@ -36,7 +38,9 @@ export interface UserProfile {
 
 export interface CalibrationInput {
   testId: CalibrationTestId;
-  rawValue: number; // reps or meters depending on the active calibration variant
+  rawValue: number;
+  /** Older drafts lack the test variant and retain their original scoring. */
+  staminaTest?: 'high-knees-3min' | 'high-knees-30s' | 'step-rpe' | 'distance-3min' | 'distance-6min';
   completedAt: string;
 }
 
@@ -70,6 +74,7 @@ export interface FatigueSnapshot {
 }
 
 export interface MissionSummary {
+  creditedToday?: boolean;
   id: string;
   title: string;
   type: MissionType;
@@ -79,6 +84,7 @@ export interface MissionSummary {
 }
 
 export interface MissionDetail extends MissionSummary {
+  practiceStage?: {move:'squat'|'push'|'plank';achieved:number};
   description: string;
   requirements: string[];
   rewardPreview: string;
@@ -176,16 +182,15 @@ export interface FatigueDetail extends FatigueSnapshot {
 
 export interface ReturnProtocol {
   daysOffline: number;
-  streakStatus: string;
-  fatigueReset: FatigueState;
   missionTitle: string;
   missionDescription: string;
-  xpBonusPercent: number;
   /** Reduced-intensity comeback session generated for this return. */
   comebackSession?: SessionTemplate;
 }
 
 export interface ClanSummary {
+  emblem?:number;
+  leaderId?:string;
   id: string;
   name: string;
   tag: string;
@@ -223,6 +228,7 @@ export interface ClanRank {
 }
 
 export interface LeaderboardEntry {
+  userId?: string;
   rank: number;
   name: string;
   hunterRank: Rank;
@@ -388,6 +394,13 @@ export interface SessionBlockState {
   targetReps: number | string;
   completedSets: number;
   completedReps: number;
+  completedSeconds?: number;
+  /** One measured value per attempted set, in the target's unit. */
+  setAmounts?: number[];
+  /** Foreground rest seconds after each set, capped at its prescription. */
+  restTaken?: number[];
+  /** Same index as setAmounts. A skipped log is null, bodyweight is zero. */
+  setWeights?: (number | null)[];
   restSeconds: number;
   done: boolean;
 }
@@ -437,7 +450,7 @@ export interface SessionFocusTarget {
   isBalanced: boolean;
 }
 
-/** Trust badge tier — determines rank-exam eligibility */
+/** Training sensor preference tier */
 export type TrustBadgeTier = 'none' | 'bronze' | 'silver' | 'gold';
 
 /**
@@ -506,7 +519,7 @@ export interface SocialUnlockState {
   canShareCard: boolean;
   leaderboardScope: 'none' | 'clan-only' | 'rank-bracket' | 'global';
   clanWeeklyGoalsActive: boolean;
-  globalFeedVisible: boolean;
+  canAccessHallOfFame: boolean;
   mentorBadgeEligible: boolean;
   /** The next rank that will unlock additional social features; null at max */
   requiredRankForNext: Rank | null;

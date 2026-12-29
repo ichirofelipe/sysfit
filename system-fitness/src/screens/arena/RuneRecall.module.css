@@ -1,0 +1,23 @@
+.game{width:100%;max-width:460px;margin:0 auto;display:grid;gap:16px;color:#eaf6ff}
+.stats,.stats span,.game label,.sequence{display:flex;gap:6px;align-items:center;justify-content:center}
+.stats{justify-content:space-between;flex-wrap:wrap;font-size:13px;font-weight:700}
+.stats span:first-child{color:#ffd675}
+.board{background:linear-gradient(#07153388,#0c1937ee),url('/arena/gate-daily.webp') center/cover;border:1px solid #325885;border-radius:20px;text-align:center;padding:18px;display:grid;gap:14px}
+.header{display:grid;align-content:center;gap:5px;min-height:84px}
+.header small{color:#76d9ff;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.header h2{font:800 24px var(--font-num);margin:0}
+.header strong{color:#ffe284}
+.header span,.game p,.board label{font-size:14px;color:#c2d3ea;line-height:1.5;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid button{--ink:#ffa480;display:grid;justify-items:center;align-content:center;gap:8px;color:var(--ink);background:#091327f5;font:700 14px var(--font-ui);min-height:96px;height:clamp(96px,17svh,146px);border:1px solid currentColor;border-radius:18px;touch-action:manipulation;opacity:1}
+.grid button:nth-child(2){--ink:#76e7ff}
+.grid button:nth-child(3){--ink:#ffe277}
+.grid button:nth-child(4){--ink:#c5a5ff}
+.grid button[data-lit=true],.grid button:enabled:active{background:var(--ink);box-shadow:0 0 22px color-mix(in srgb,var(--ink) 50%,transparent);color:#051632}
+.grid button:focus-visible,.primary:focus-visible{outline:3px solid white;outline-offset:3px}
+.game label{cursor:pointer;min-height:32px}
+.game input{width:18px;height:18px;accent-color:#1888ff}
+.primary{min-height:48px;border-radius:12px;color:white;font-weight:800;background:linear-gradient(120deg,#1850de,#046fb3);border:1px solid #50beff}
+.sequence{min-height:38px;color:#bcedff}
+.game a{font-weight:700;color:#80dbff;text-align:center;padding:8px}
+@media(max-height:690px){.board{gap:8px;padding:12px}.header{min-height:72px}.grid button{height:96px}}

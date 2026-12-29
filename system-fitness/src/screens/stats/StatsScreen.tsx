@@ -1,3 +1,4 @@
+import {useAssessment} from '../../services/hunterAssessment';
 import { useNavigate } from 'react-router-dom';
 import { OrnateCard } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
@@ -6,14 +7,14 @@ import { readProgression } from '../../services/sessionPersistence';
 import type { Rank } from '../../domain/types';
 import styles from './StatsScreen.module.css';
 
+const radarAngles=Array.from({length:5},(_,i)=>-90+72*i);
 function radarPoints(values: number[]): string {
   const cx = 80;
   const cy = 80;
   const r = 60;
-  const angles = [-90, 0, 90, 180];
   return values.map((v, i) => {
-    const pct = v / 100;
-    const rad = (angles[i] * Math.PI) / 180;
+    const pct = Math.min(1,v / 100);
+    const rad = (radarAngles[i] * Math.PI) / 180;
     return `${cx + r * pct * Math.cos(rad)},${cy + r * pct * Math.sin(rad)}`;
   }).join(' ');
 }
@@ -21,6 +22,8 @@ function radarPoints(values: number[]): string {
 export function StatsScreen() {
   const navigate = useNavigate();
   const prog = readProgression();
+  const {data}=useAssessment();
+  const measured=data?.history[0]?.scores;
   const theme = getRankTheme(prog.rank);
   const color = theme.c;
 
@@ -36,10 +39,11 @@ export function StatsScreen() {
   }).some((skill) => skill.skillId === 'analyst' && skill.isUnlocked);
 
   const STATS = [
-    { key: 'strength', label: 'Strength', value: prog.stats.strength, max: 100, color: '#00b8ff' },
-    { key: 'stamina', label: 'Stamina', value: prog.stats.stamina, max: 100, color: '#00ff88' },
-    { key: 'speed', label: 'Speed', value: prog.stats.speed, max: 100, color: '#ffc040' },
-    { key: 'discipline', label: 'Discipline', value: prog.stats.discipline, max: 100, color: '#ff7a20' },
+    { key: 'strength', label: 'Strength', value: measured?.strength??0, max: 100, color: '#00b8ff' },
+    { key: 'stamina', label: 'Stamina', value: measured?.stamina??0, max: 100, color: '#00ff88' },
+    { key: 'speed', label: 'Speed', value: measured?.speed??0, max: 100, color: '#ffc040' },
+    { key: 'agility', label: 'Agility', value:measured?.agility??0,max:100,color:'#cf94ff' },
+    { key: 'endurance',label:'Endurance',value:measured?.endurance??0,max:100,color:'#58d7f3' },
   ] as const;
 
   const vals = STATS.map(s => s.value);
@@ -47,29 +51,30 @@ export function StatsScreen() {
   const weakest = STATS.reduce((a, b) => a.value < b.value ? a : b);
 
   return (
-    <div className={styles.screen} style={{ background: 'var(--color-bg0)' }}>
+    <div className={styles.screen} style={{ background: 'var(--night)' }}>
       <div className={styles.topBar}>
         <button className={styles.back} onClick={() => navigate(-1)}>{'<-'} Back</button>
         <h1 className={styles.title}>Stats</h1>
-        <span className={styles.sysTag} style={{ color }}>// STATS</span>
+        <span className={styles.sysTag} style={{ color }}>STATS</span>
       </div>
 
-      <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+      <div style={{ fontSize: 12, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
         <span style={{ opacity: 0.5 }}>■</span> Radar profile
       </div>
+      <button className={styles.back} onClick={()=>navigate('/recalibration')}>{measured?'Review assessment history':'Provisional · Take Hunter Assessment'}</button>
       <OrnateCard accent={color}>
         <div className={styles.radarWrap}>
           <svg viewBox="0 0 160 160" className={styles.radar}>
             {[0.25, 0.5, 0.75, 1].map(r => (
               <polygon
                 key={r}
-                points={radarPoints([100 * r, 100 * r, 100 * r, 100 * r])}
+                points={radarPoints(STATS.map(()=>100*r))}
                 fill="none"
                 stroke="var(--color-b1)"
                 strokeWidth="0.5"
               />
             ))}
-            {[-90, 0, 90, 180].map((a, i) => {
+            {radarAngles.map((a, i) => {
               const rad = a * Math.PI / 180;
               return (
                 <line
@@ -90,8 +95,7 @@ export function StatsScreen() {
               strokeWidth="1"
             />
             {STATS.map((s, i) => {
-              const angles = [-90, 0, 90, 180];
-              const rad = angles[i] * Math.PI / 180;
+              const rad = radarAngles[i] * Math.PI / 180;
               const lx = 80 + 72 * Math.cos(rad);
               const ly = 80 + 72 * Math.sin(rad);
               return (
@@ -104,7 +108,7 @@ export function StatsScreen() {
         </div>
       </OrnateCard>
 
-      <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, marginTop: 12 }}>
+      <div style={{ fontSize: 12, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, marginTop: 12 }}>
         <span style={{ opacity: 0.5 }}>■</span> Stat breakdown
       </div>
       <div className={styles.statList}>
@@ -123,10 +127,10 @@ export function StatsScreen() {
         ))}
       </div>
 
-      <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, marginTop: 4 }}>
+      <div style={{ fontSize: 12, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, marginTop: 4 }}>
         <span style={{ opacity: 0.5 }}>■</span> Summary
       </div>
-      <div className={styles.summaryRow}>
+      {measured && <div className={styles.summaryRow}>
         <OrnateCard accent={strongest.color}>
           <div className={styles.summaryBox} style={{ background: 'transparent', border: 'none', padding: 0 }}>
             <p className={styles.summaryLabel}>Strongest</p>
@@ -139,7 +143,7 @@ export function StatsScreen() {
             <p className={styles.summaryVal} style={{ color: weakest.color }}>{weakest.label}</p>
           </div>
         </OrnateCard>
-      </div>
+      </div>}
 
       <button
         className={styles.back}
@@ -150,7 +154,7 @@ export function StatsScreen() {
           border: analystUnlocked ? '1px solid #00b8ff' : '1px solid #0d2a46',
           borderRadius: 12,
           background: analystUnlocked ? 'rgba(0, 184, 255,0.12)' : '#111025',
-          color: analystUnlocked ? '#7ec8e8' : '#6d6897',
+          color: analystUnlocked ? '#7ec8e8' : 'var(--color-text-2)',
         }}
         onClick={() => navigate('/stats/analytics')}
       >

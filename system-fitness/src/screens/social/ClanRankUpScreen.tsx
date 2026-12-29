@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { CornerBrackets, ScanLines } from '../../components';
+
 import type { ClanRankTier } from '../../domain/types';
 
 const CLAN_RANK_COLORS: Record<ClanRankTier, string> = {
@@ -28,7 +28,7 @@ export function ClanRankUpScreen() {
   return (
     <div style={{
       minHeight: '100dvh',
-      background: '#050e1a',
+      background: 'var(--panel)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -36,11 +36,10 @@ export function ClanRankUpScreen() {
       padding: 24,
       position: 'relative',
     }}>
-      <ScanLines />
-      <CornerBrackets color={color} />
 
-      <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#0d2a46', letterSpacing: '0.1em', marginBottom: 8 }}>
-        // CLAN RANK UP
+
+      <p style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--color-text-2)', letterSpacing: '0.1em', marginBottom: 8 }}>
+        CLAN RANK UP
       </p>
       <p style={{ fontFamily: 'var(--font-mono)', fontSize: 28, fontWeight: 600, color, marginBottom: 4 }}>
         {tier}
@@ -55,7 +54,7 @@ export function ClanRankUpScreen() {
           padding: '10px 28px',
           background: 'none',
           border: `1px solid ${color}60`,
-          borderRadius: 6,
+          borderRadius: 11,
           color,
           fontFamily: 'var(--font-mono)',
           fontSize: 13,

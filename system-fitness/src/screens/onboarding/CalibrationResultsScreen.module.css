@@ -6,17 +6,18 @@
 }
 
 .sysTag {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-rank-e);
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 8px;
 }
 
 .heading {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
   letter-spacing: 0.04em;
   margin-bottom: 4px;
@@ -69,7 +70,7 @@
 }
 
 .statLabel {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
@@ -83,12 +84,12 @@
   background: var(--color-rank-e);
   color: var(--color-text-primary);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: 700;
   font-family: var(--font-sans);
   cursor: pointer;
   border: none;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .loadingState {
@@ -130,9 +131,9 @@
 }
 
 .tierBadgeTag {
-  font-size: 9px;
+  font-size: 12px;
   font-family: var(--font-mono);
-  letter-spacing: 0.14em;
+  letter-spacing: .08em;
   text-transform: uppercase;
   margin-bottom: 6px;
   opacity: 0.8;
@@ -148,7 +149,7 @@
 }
 
 .tierBadgeDesc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-secondary);
   line-height: 1.6;
   margin-bottom: 18px;

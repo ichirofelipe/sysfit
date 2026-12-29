@@ -4,28 +4,30 @@
   display: flex;
   flex-direction: column;
   padding: 24px 20px;
-  background: #050e1a;
-  overflow: hidden;
+  background: var(--night);
+  overflow-y: auto;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
 .sysTag {
+  font-weight: 700;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.15em;
   color: #ffc040;
   margin-bottom: 12px;
 }
 
 .heading {
-  font-size: 22px;
-  font-weight: 500;
-  color: #7ec8e8;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-text-1);
   margin-bottom: 8px;
 }
 
 .sub {
   font-size: 12px;
-  color: #0d2a46;
+  color: var(--color-text-2);
   line-height: 1.6;
   margin-bottom: 24px;
 }
@@ -42,9 +44,9 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 8px;
-  border: 1px solid #0d2a46;
-  background: #050e1a;
+  border-radius: 12px;
+  border: 1px solid var(--color-b1);
+  background: var(--panel);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
@@ -56,7 +58,7 @@
 
 .optionCardSel {
   border-color: #ffc040;
-  background: #091828;
+  background: var(--panel);
 }
 
 .optionLetter {
@@ -65,12 +67,12 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
-  border: 1px solid #0d2a46;
+  border-radius: 12px;
+  border: 1px solid var(--color-b1);
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 500;
-  color: #0d2a46;
+  color: var(--color-text-2);
   flex-shrink: 0;
 }
 
@@ -87,20 +89,20 @@
 .optionTitle {
   font-size: 14px;
   font-weight: 500;
-  color: #7ec8e8;
+  color: var(--color-text-1);
   margin-bottom: 4px;
 }
 
 .optionDesc {
-  font-size: 11px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   line-height: 1.5;
 }
 
 .recommended {
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: .08em;
   color: #00ff88;
   background: #00ff8812;
   border: 0.5px solid #00ff8840;
@@ -112,12 +114,13 @@
 .startBtn {
   width: 100%;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: none;
   background: #ffc040;
-  color: #fff;
+  color: #101829;
+  margin-bottom: 12px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   position: relative;
   overflow: hidden;

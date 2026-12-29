@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: var(--color-bg0);
+  background: var(--night);
   position: relative;
   overflow: hidden;
 }
@@ -55,7 +55,6 @@
 @keyframes blockDone { 0% { transform: scale(1) } 50% { transform: scale(1.08) } 100% { transform: scale(1) } }
 @keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
 @keyframes xpPulse { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(-20px); opacity: 0 } }
-@keyframes sheetUp { from { transform: translateY(32px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
 
 .scrollContent {
   flex: 1;
@@ -84,11 +83,14 @@
 
 .centerContent {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  gap: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 24px 20px;
+  justify-content: safe center;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
   position: relative;
   z-index: 5;
 }
@@ -113,27 +115,28 @@
 }
 
 .sysTag {
-  font-size: 9px;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: .08em;
+  font-weight: 700;
   font-family: var(--font-mono);
 }
 
-.sysTagPurple { color: #00b8ff; }
+.sysTagPurple { color: var(--sky); }
 .sysTagGreen { color: #00ff88; }
 .sysTagDanger { color: #ff7a20; }
-.sysTagMuted { color: #0d2a46; }
+.sysTagMuted { color: var(--color-text-2); }
 
 .topRight {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   font-family: var(--font-mono);
 }
 
 /* ── Progress bars ── */
 .sessionProgressTrack {
   height: 3px;
-  background: #020509;
+  background: var(--night);
   border-radius: 1px;
   overflow: hidden;
   margin-bottom: 10px;
@@ -181,23 +184,23 @@
    ═══════════════════════════════════ */
 
 .stag {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: .08em;
   font-family: var(--font-mono);
   margin-bottom: 10px;
 }
 
 .dateLine {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   font-family: var(--font-mono);
   margin-bottom: 12px;
 }
 
 .headerCard {
-  background: #050e1a;
+  background: var(--panel);
   border: 0.5px solid #00b8ff;
   border-radius: 10px;
   padding: 14px;
@@ -224,21 +227,21 @@
 }
 
 .headerTitle {
-  font-size: 16px;
-  font-weight: 500;
-  color: #7ec8e8;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--color-text-0);
   margin: 0 0 4px;
 }
 
 .headerSub {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   text-transform: uppercase;
 }
 
 .headerEstLabel {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   text-transform: uppercase;
   text-align: right;
 }
@@ -246,7 +249,7 @@
 .headerEstVal {
   font-size: 16px;
   font-weight: 500;
-  color: #7ec8e8;
+  color: var(--color-text-0);
   text-align: right;
 }
 
@@ -257,8 +260,8 @@
 
 .headerStatBox {
   flex: 1;
-  background: #09091a;
-  border: 0.5px solid #0d2a46;
+  background: var(--color-bg1);
+  border: 0.5px solid var(--color-b1);
   border-radius: 5px;
   padding: 6px 10px;
   text-align: center;
@@ -266,13 +269,13 @@
 
 .headerStatVal {
   font-size: 14px;
-  color: #7ec8e8;
+  color: var(--color-text-0);
   font-weight: 500;
 }
 
 .headerStatLabel {
-  font-size: 8px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   text-transform: uppercase;
 }
 
@@ -285,13 +288,13 @@
 }
 
 .headerStatGreen .headerStatLabel {
-  color: #0a2015;
+  color: var(--color-text-1);
 }
 
 /* Block list */
 .blockListHeader {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 8px;
@@ -301,9 +304,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 6px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 10px;
   padding: 10px 12px;
   margin-bottom: 6px;
 }
@@ -328,30 +331,32 @@
 
 .blockRowText {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .blockRowTitle {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   margin: 0 0 2px;
 }
 
 .blockRowDesc {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   margin: 0;
 }
 
 .blockRowNum {
-  font-size: 9px;
+  font-size: 12px;
   font-family: var(--font-mono);
 }
 
 /* Mission link */
 .missionLink {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 14px;
   display: flex;
@@ -360,32 +365,32 @@
 }
 
 .missionLinkLabel {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   text-transform: uppercase;
   margin-bottom: 3px;
 }
 
 .missionLinkText {
   font-size: 12px;
-  color: #7ec8e8;
+  color: var(--color-text-0);
 }
 
 .missionLinkPct {
-  font-size: 10px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   font-family: var(--font-mono);
 }
 
 /* Buttons */
 .primaryBtn {
   width: 100%;
-  padding: 13px;
-  border-radius: 8px;
-  background: #00b8ff;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--primary);
   color: #fff;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 700;
   text-align: center;
   cursor: pointer;
   position: relative;
@@ -393,17 +398,17 @@
   border: none;
   font-family: var(--font-sans);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   margin-bottom: 8px;
 }
 
 .ghostBtn {
   width: 100%;
   padding: 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
-  border: 0.5px solid #0d2a46;
-  color: #0d2a46;
+  border: 0.5px solid var(--color-b1);
+  color: var(--color-text-2);
   font-size: 12px;
   text-align: center;
   cursor: pointer;
@@ -437,40 +442,33 @@
 }
 
 .blockActiveLabel {
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--color-accent);
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
   text-transform: uppercase;
   margin-bottom: 4px;
 }
 
 .blockActiveSetMeta {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--color-text-muted);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-.exercisePoseBackdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
+.exerciseOverview {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  width:min(100%,520px);
+  margin:6px auto 10px;
 }
-
-.exercisePoseImage {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center 20%;
-  opacity: 0.10;
-  filter: grayscale(1) brightness(1.35) saturate(0) contrast(1.05);
-  mask-image: radial-gradient(ellipse 75% 80% at 50% 40%, black 25%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 80% at 50% 40%, black 25%, transparent 100%);
-}
+.exerciseOverview > button {width:clamp(84px,27vw,128px)}
+.exerciseOverview .blockActiveHeader {min-width:0;align-items:flex-start;padding:0;margin:0}
+.exerciseOverview .exerciseLabel {text-align:left;letter-spacing:0;overflow-wrap:anywhere}
 
 .exerciseCue {
   font-size: 12px;
@@ -480,8 +478,8 @@
 }
 
 .exerciseCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
   border-radius: 10px;
   padding: 16px;
   text-align: left;
@@ -501,17 +499,17 @@
 }
 
 .exerciseCardLabel {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: .08em;
   font-family: var(--font-mono);
   margin-bottom: 4px;
 }
 
 .exerciseCardPattern {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 12px;
+  color: var(--color-text-0);
   line-height: 1.5;
 }
 
@@ -519,20 +517,20 @@
   min-width: 58px;
   padding: 7px 10px;
   border-radius: 999px;
-  border: 0.5px solid #0d2a46;
-  background: #09091a;
-  color: #0d2a46;
-  font-size: 10px;
+  border: 0.5px solid var(--color-b1);
+  background: var(--color-bg1);
+  color: var(--color-text-2);
+  font-size: 12px;
   font-family: var(--font-mono);
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
 .paceToggleActive {
-  border-color: #00b8ff;
-  background: #091828;
-  color: #7ec8e8;
+  border-color: var(--sky);
+  background: var(--panel);
+  color: var(--color-text-0);
 }
 
 .paceSummaryRow {
@@ -543,9 +541,9 @@
 }
 
 .paceMetric {
-  background: #09091a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--color-bg1);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 9px 10px;
   min-width: 0;
 }
@@ -556,8 +554,8 @@
 
 .paceMetricLabel {
   display: block;
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 5px;
@@ -566,13 +564,13 @@
 .paceMetricValue {
   display: block;
   font-size: 12px;
-  color: #7ec8e8;
+  color: var(--color-text-0);
   line-height: 1.45;
 }
 
 .paceSurface {
   background: linear-gradient(180deg, rgba(15, 13, 34, 0.95) 0%, rgba(9, 9, 26, 0.92) 100%);
-  border: 0.5px solid #0d2a46;
+  border: 0.5px solid var(--color-b1);
   border-radius: 9px;
   padding: 12px;
 }
@@ -586,10 +584,10 @@
 .phaseChip {
   flex: 1;
   border-radius: 999px;
-  border: 0.5px solid #0d2a46;
-  background: #09091a;
-  color: #0d2a46;
-  font-size: 9px;
+  border: 0.5px solid var(--color-b1);
+  background: var(--color-bg1);
+  color: var(--color-text-2);
+  font-size: 12px;
   text-align: center;
   padding: 6px 4px;
   text-transform: uppercase;
@@ -597,15 +595,15 @@
 }
 
 .phaseChipActive {
-  border-color: #00b8ff;
+  border-color: var(--sky);
   background: rgba(0, 184, 255, 0.14);
-  color: #7ec8e8;
+  color: var(--color-text-0);
 }
 
 .cadenceTrack {
   position: relative;
   height: 12px;
-  background: #020509;
+  background: var(--night);
   border-radius: 999px;
   overflow: hidden;
   margin-bottom: 10px;
@@ -629,14 +627,14 @@
 .breathOrb {
   min-height: 62px;
   border-radius: 10px;
-  border: 0.5px solid #0d2a46;
-  background: #09091a;
+  border: 0.5px solid var(--color-b1);
+  background: var(--color-bg1);
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #0d2a46;
-  font-size: 10px;
+  color: var(--color-text-2);
+  font-size: 12px;
   padding: 8px;
   transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
@@ -670,7 +668,7 @@
   max-width: 32px;
   border-radius: 999px 999px 6px 6px;
   background: linear-gradient(180deg, #12102a 0%, #09091a 100%);
-  border: 0.5px solid #0d2a46;
+  border: 0.5px solid var(--color-b1);
   transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
@@ -681,8 +679,8 @@
 }
 
 .effortBarLabel {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -696,39 +694,39 @@
 }
 
 .paceMetaLabel {
-  font-size: 10px;
-  color: #7ec8e8;
+  font-size: 12px;
+  color: var(--color-text-0);
   font-family: var(--font-mono);
 }
 
 .paceMetaValue {
-  font-size: 10px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   font-family: var(--font-mono);
 }
 
 .paceCue {
-  font-size: 10px;
-  color: #4a4a6a;
+  font-size: 12px;
+  color: var(--color-text-2);
   line-height: 1.55;
 }
 
 .paceOffState {
   border-radius: 9px;
-  border: 0.5px dashed #0d2a46;
+  border: 0.5px dashed var(--color-b1);
   background: rgba(9, 9, 26, 0.7);
   padding: 12px;
 }
 
 .paceOffTitle {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 12px;
+  color: var(--color-text-0);
   margin-bottom: 5px;
 }
 
 .paceOffText {
-  font-size: 10px;
-  color: #4a4a6a;
+  font-size: 12px;
+  color: var(--color-text-2);
   line-height: 1.55;
 }
 
@@ -742,8 +740,8 @@
 }
 
 .exerciseRange {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   font-family: var(--font-mono);
 }
 
@@ -763,16 +761,16 @@
 }
 
 .runtimeBox {
-  background: #09091a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 7px;
+  background: var(--color-bg1);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 10px 12px;
   min-width: 0;
 }
 
 .runtimeBoxLabel {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -781,8 +779,8 @@
 
 .runtimeBoxValue {
   display: block;
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 12px;
+  color: var(--color-text-0);
   line-height: 1.45;
 }
 
@@ -794,18 +792,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-num);
   font-weight: 600;
   color: var(--color-text-muted);
 }
 
 .setBoxAccent {
-  border-color: #00b8ff;
+  border-color: var(--sky);
 }
 
 .setBoxLabel {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -815,13 +813,13 @@
 .setBoxVal {
   font-size: clamp(18px, 5vw, 24px);
   font-weight: 500;
-  color: #7ec8e8;
+  color: var(--color-text-0);
   line-height: 1.05;
   margin-bottom: 4px;
 }
 
 .setBoxHint {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-text-muted);
   line-height: 1.4;
 }
@@ -837,7 +835,8 @@
 }
 
 .motionRepNumber {
-  font-size: 96px;
+  font-size: clamp(52px, 20vw, 92px);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-family: var(--font-num);
   line-height: 1;
@@ -880,9 +879,9 @@
 
 /* Skill banner */
 .skillBanner {
-  background: #050e1a;
+  background: var(--panel);
   border: 0.5px solid #00b8ff;
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 8px 12px;
   display: flex;
   align-items: center;
@@ -894,7 +893,7 @@
   width: 24px;
   height: 24px;
   border: 0.5px solid #00b8ff;
-  background: #050e1a;
+  background: var(--panel);
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -907,19 +906,19 @@
 }
 
 .skillBannerName {
-  font-size: 10px;
-  color: #7ec8e8;
+  font-size: 12px;
+  color: var(--color-text-0);
   font-weight: 500;
 }
 
 .skillBannerDesc {
-  font-size: 8px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
 }
 
 .skillBannerPct {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   font-family: var(--font-mono);
 }
 
@@ -946,7 +945,7 @@
 .setDoneBtn {
   width: 100%;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #00b8ff;
   color: #fff;
   font-size: 14px;
@@ -971,11 +970,11 @@
   flex: 1;
   min-width: 0;
   padding: 10px;
-  border-radius: 6px;
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  color: #0d2a46;
-  font-size: 11px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  color: var(--color-text-2);
+  font-size: 12px;
   cursor: pointer;
   text-align: center;
   font-family: var(--font-sans);
@@ -1005,176 +1004,6 @@
   }
 }
 
-/* ── Swap exercise sheet ── */
-
-.swapSheet {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #050e1a;
-  border-top: 0.5px solid #00b8ff;
-  border-radius: 12px 12px 0 0;
-  padding: 16px;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.swapTitle {
-  font-size: 9px;
-  color: #00b8ff;
-  letter-spacing: 0.1em;
-  font-family: var(--font-mono);
-  margin-bottom: 4px;
-}
-
-.swapOption {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #09091a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 7px;
-  padding: 12px 14px;
-  cursor: pointer;
-  font-family: var(--font-sans);
-}
-
-.swapExName {
-  font-size: 13px;
-  color: #7ec8e8;
-}
-
-.swapExDetail {
-  font-size: 10px;
-  color: #00b8ff;
-  font-family: var(--font-mono);
-}
-
-.swapCancel {
-  padding: 10px;
-  border-radius: 6px;
-  background: transparent;
-  border: 0.5px solid #0d2a46;
-  color: #0d2a46;
-  font-size: 12px;
-  cursor: pointer;
-  text-align: center;
-  font-family: var(--font-sans);
-  margin-top: 4px;
-}
-
-.partialSheet {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #050e1a;
-  border-top: 0.5px solid #ffc040;
-  border-radius: 12px 12px 0 0;
-  padding: 16px;
-  z-index: 31;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.partialHelp {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-}
-
-.partialCountRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.partialStepperBtn {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  border: 0.5px solid rgba(255, 192, 64, 0.45);
-  background: rgba(255, 192, 64, 0.08);
-  color: #ffc040;
-  font-size: 20px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-}
-
-.partialRepReadout {
-  flex: 1;
-  border-radius: 10px;
-  border: 0.5px solid #0d2a46;
-  background: #09111d;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.partialRepNumber {
-  font-size: 34px;
-  line-height: 1;
-  color: var(--color-text-0);
-  font-family: var(--font-num);
-  font-weight: 700;
-}
-
-.partialRepMeta {
-  font-size: 10px;
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.partialQuickRow {
-  display: flex;
-  gap: 8px;
-}
-
-.partialQuickBtn {
-  flex: 1;
-  padding: 9px 0;
-  border-radius: 6px;
-  border: 0.5px solid #0d2a46;
-  background: #09111d;
-  color: var(--color-text-secondary);
-  font-size: 10px;
-  font-family: var(--font-mono);
-  cursor: pointer;
-}
-
-.partialActionRow {
-  display: flex;
-  gap: 8px;
-}
-
-.partialActionRow .swapCancel {
-  flex: 1;
-  margin-top: 0;
-}
-
-.partialConfirmBtn {
-  flex: 1.4;
-  padding: 10px 12px;
-  border-radius: 6px;
-  border: 0.5px solid rgba(255, 192, 64, 0.7);
-  background: rgba(255, 192, 64, 0.14);
-  color: #ffc040;
-  font-size: 11px;
-  font-family: var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
 /* ═══════════════════════════════════
    SCREEN 3: Rest Period
    ═══════════════════════════════════ */
@@ -1182,7 +1011,7 @@
 .setFeedback {
   background: #05120a;
   border: 0.5px solid #00ff88;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 10px 12px;
   display: flex;
   align-items: center;
@@ -1196,27 +1025,27 @@
 }
 
 .setFeedbackTitle {
-  font-size: 11px;
+  font-size: 12px;
   color: #5DCAA5;
   font-weight: 500;
 }
 
 .setFeedbackSub {
-  font-size: 9px;
-  color: #0a2015;
+  font-size: 12px;
+  color: var(--color-text-1);
 }
 
 .diffCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 12px;
   margin-bottom: 16px;
 }
 
 .diffHeader {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 8px;
@@ -1230,36 +1059,36 @@
 .diffBtn {
   flex: 1;
   padding: 10px 6px;
-  border-radius: 6px;
-  background: #020509;
-  border: 0.5px solid #0d2a46;
+  border-radius: 10px;
+  background: var(--night);
+  border: 0.5px solid var(--color-b1);
   cursor: pointer;
   text-align: center;
 }
 
 .diffBtnActive {
-  background: #091828;
-  border-color: #00b8ff;
+  background: var(--panel);
+  border-color: var(--sky);
 }
 
 .diffBtnTitle {
-  font-size: 10px;
-  color: #091828;
+  font-size: 12px;
+  color: var(--color-text-2);
   margin-bottom: 2px;
 }
 
 .diffBtnTitleActive {
-  color: #7ec8e8;
+  color: var(--color-text-0);
   font-weight: 500;
 }
 
 .diffBtnSub {
-  font-size: 8px;
-  color: #12102a;
+  font-size: 12px;
+  color: var(--color-text-1);
 }
 
 .diffBtnSubActive {
-  color: #0d2a46;
+  color: var(--color-text-2);
 }
 
 .restTimerArea {
@@ -1268,8 +1097,8 @@
 }
 
 .restLabel {
-  font-size: 9px;
-  color: #0a2015;
+  font-size: 12px;
+  color: var(--color-text-1);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 6px;
@@ -1286,14 +1115,14 @@
 }
 
 .restPrescribed {
-  font-size: 9px;
-  color: #0a2015;
+  font-size: 12px;
+  color: var(--color-text-1);
 }
 
 .nextSetPreview {
   background: #05120a;
   border: 0.5px solid #0a2015;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 14px;
   display: flex;
@@ -1306,8 +1135,8 @@
 }
 
 .nextSetLabel {
-  font-size: 9px;
-  color: #0a2015;
+  font-size: 12px;
+  color: var(--color-text-1);
   text-transform: uppercase;
   margin-bottom: 3px;
 }
@@ -1320,12 +1149,12 @@
 }
 
 .nextSetDetail {
-  font-size: 9px;
-  color: #0a2015;
+  font-size: 12px;
+  color: var(--color-text-1);
 }
 
 .nextSetTag {
-  font-size: 9px;
+  font-size: 12px;
   color: #00ff88;
   font-family: var(--font-mono);
 }
@@ -1333,7 +1162,7 @@
 .skipRestBtn {
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #0d2010;
   border: 0.5px solid #00ff88;
   color: #5DCAA5;
@@ -1363,14 +1192,14 @@
 }
 
 .bcSub {
-  font-size: 11px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   margin: 0 0 20px;
   text-align: center;
 }
 
 .blockXpCard {
-  background: #050e1a;
+  background: var(--panel);
   border: 0.5px solid #00b8ff;
   border-radius: 10px;
   padding: 16px;
@@ -1391,8 +1220,8 @@
 }
 
 .blockXpLabel {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 6px;
@@ -1401,21 +1230,21 @@
 .blockXpVal {
   font-size: 42px;
   font-weight: 500;
-  color: #7ec8e8;
+  color: var(--color-text-0);
   line-height: 1;
   margin-bottom: 4px;
   animation: blockDone 0.4s ease;
 }
 
 .blockXpNote {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   margin-bottom: 10px;
 }
 
 .blockXpTrack {
   height: 4px;
-  background: #020509;
+  background: var(--night);
   border-radius: 2px;
   overflow: hidden;
   margin-bottom: 8px;
@@ -1433,8 +1262,8 @@
 .blockXpFooter {
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   font-family: var(--font-mono);
 }
 
@@ -1448,28 +1277,28 @@
 
 .statFeedbackBox {
   flex: 1;
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 6px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 10px;
   padding: 8px 6px;
   text-align: center;
 }
 
 .sfLabel {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   margin-bottom: 2px;
 }
 
 .sfSub {
-  font-size: 8px;
+  font-size: 12px;
 }
 
 /* Next block preview */
 .nextBlockCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 10px 12px;
   display: flex;
   justify-content: space-between;
@@ -1479,27 +1308,27 @@
 }
 
 .nbLabel {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   text-transform: uppercase;
   margin-bottom: 3px;
 }
 
 .nbTitle {
   font-size: 13px;
-  color: #7ec8e8;
+  color: var(--color-text-0);
   font-weight: 500;
   margin-bottom: 2px;
 }
 
 .nbDetail {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
 }
 
 .nbTag {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   font-family: var(--font-mono);
 }
 
@@ -1520,8 +1349,8 @@
 }
 
 .sysLabel {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   text-transform: uppercase;
   letter-spacing: 0.2em;
   font-family: var(--font-mono);
@@ -1539,7 +1368,7 @@
 
 .sysQuote {
   font-size: 13px;
-  color: #0d2a46;
+  color: var(--color-text-2);
   font-style: italic;
   line-height: 1.8;
   max-width: 260px;
@@ -1548,9 +1377,9 @@
 }
 
 .midStatsCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 12px 14px;
   display: flex;
   gap: 1px;
@@ -1576,14 +1405,14 @@
 
 .midStatVal {
   font-size: 18px;
-  color: #7ec8e8;
+  color: var(--color-text-0);
   font-weight: 500;
   margin-bottom: 4px;
 }
 
 .midStatLabel {
-  font-size: 8px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   text-transform: uppercase;
 }
 
@@ -1594,23 +1423,23 @@
 .pausedTimer {
   font-size: 52px;
   font-weight: 500;
-  color: #0d2a46;
+  color: var(--color-text-2);
   letter-spacing: -2px;
   font-variant-numeric: tabular-nums;
   margin-bottom: 4px;
 }
 
 .pausedLabel {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 20px;
 }
 
 .pausedCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
   border-radius: 10px;
   padding: 14px;
   width: 100%;
@@ -1618,8 +1447,8 @@
 }
 
 .pausedCardHeader {
-  font-size: 9px;
-  color: #00b8ff;
+  font-size: 12px;
+  color: var(--sky);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 10px;
@@ -1629,7 +1458,7 @@
   display: flex;
   justify-content: space-between;
   padding: 5px 0;
-  border-bottom: 0.5px solid #0f0e1e;
+  border-bottom: 0.5px solid var(--color-b1);
 }
 
 .pausedRow:last-child {
@@ -1637,20 +1466,20 @@
 }
 
 .pausedRowLabel {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 12px;
+  color: var(--color-text-0);
 }
 
 .pausedRowVal {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 12px;
+  color: var(--color-text-0);
   font-family: var(--font-mono);
 }
 
 .resumeBtn {
   width: 100%;
   padding: 14px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #00b8ff;
   color: #fff;
   font-size: 14px;
@@ -1668,7 +1497,7 @@
 .endEarlyBtn {
   width: 100%;
   padding: 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #120600;
   border: 0.5px solid #2a1000;
   color: #ff7a20;
@@ -1679,8 +1508,8 @@
 }
 
 .pausedWarning {
-  font-size: 10px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   line-height: 1.6;
   text-align: center;
 }
@@ -1704,8 +1533,8 @@
 }
 
 .eeQuote {
-  font-size: 11px;
-  color: #2a1000;
+  font-size: 12px;
+  color: var(--color-text-1);
   font-style: italic;
   line-height: 1.7;
   max-width: 270px;
@@ -1714,9 +1543,9 @@
 }
 
 .keepLoseCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 12px 14px;
   display: flex;
   width: 100%;
@@ -1731,11 +1560,11 @@
 .loseCol {
   flex: 1;
   padding-left: 12px;
-  border-left: 0.5px solid #0d2a46;
+  border-left: 0.5px solid var(--color-b1);
 }
 
 .keepColHeader {
-  font-size: 9px;
+  font-size: 12px;
   color: #00ff88;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -1743,7 +1572,7 @@
 }
 
 .loseColHeader {
-  font-size: 9px;
+  font-size: 12px;
   color: #ff7a20;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -1751,13 +1580,13 @@
 }
 
 .keepItem {
-  font-size: 10px;
+  font-size: 12px;
   color: #5DCAA5;
   line-height: 1.7;
 }
 
 .loseItem {
-  font-size: 10px;
+  font-size: 12px;
   color: #F0997B;
   line-height: 1.7;
 }
@@ -1765,7 +1594,7 @@
 .confirmEndBtn {
   width: 100%;
   padding: 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #120600;
   border: 0.5px solid #2a1000;
   color: #ff7a20;
@@ -1775,72 +1604,4 @@
   font-family: var(--font-sans);
 }
 
-/* ── Pause Warning Overlay ── */
-
-.pauseWarnOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-end;
-  pointer-events: none;
-}
-
-.pauseWarnSheet {
-  position: relative;
-  background: #050e1a;
-  border: 0.5px solid #2a1800;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  padding: 14px 16px 28px;
-  pointer-events: all;
-  animation: sheetUp 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.pauseWarnAccent {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-}
-
-.pauseWarnTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.pauseWarnTag {
-  font-size: 9px;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-}
-
-.pauseWarnClose {
-  background: none;
-  border: none;
-  color: #0d2a46;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 2px 4px;
-  line-height: 1;
-  font-family: var(--font-sans);
-}
-
-.pauseWarnTitle {
-  font-size: 13px;
-  font-weight: 500;
-  color: #fff;
-  margin-bottom: 6px;
-}
-
-.pauseWarnBody {
-  font-size: 11px;
-  color: #4a4a6a;
-  line-height: 1.6;
-}
+.swapArt {position:relative;flex:none;width:clamp(54px,16vw,76px);aspect-ratio:1.5;border-radius:9px}

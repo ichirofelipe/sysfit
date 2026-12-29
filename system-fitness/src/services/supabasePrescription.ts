@@ -11,7 +11,7 @@ import {
   computeLiveScoreFromSignals,
   mockPrescriptionEngine,
 } from './mockPrescription';
-import { syncSupabasePlayerCompatibilityState } from './supabasePlayerState';
+import { applyPassiveFatigueRecovery, type RecoverableFatigueRow } from '../lib/fatigueRecovery';
 
 const MOCK_DELAY = 200;
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -31,9 +31,6 @@ type ProgressionStateRow = {
   total_sessions_completed: number;
 };
 
-type FatigueStateRow = {
-  fatigue_value: number;
-};
 
 type AdaptationProfileRow = {
   recent_too_easy_count: number;
@@ -131,9 +128,9 @@ async function fetchPrescriptionContext(userId: string) {
       .maybeSingle<ProgressionStateRow>(),
     supabase
       .from('fatigue_state')
-      .select('fatigue_value')
+      .select('fatigue_value, fatigue_state, recovery_speed, updated_at')
       .eq('user_id', userId)
-      .maybeSingle<FatigueStateRow>(),
+      .maybeSingle<RecoverableFatigueRow>(),
     supabase
       .from('adaptation_profile')
       .select('recent_too_easy_count, recent_too_hard_count, recent_just_right_count, recent_completion_ratios, last_prescribed_workout_types, next_session_tuning')
@@ -155,7 +152,7 @@ async function fetchPrescriptionContext(userId: string) {
   return {
     profile: profileResult.data,
     progression: progressionResult.data,
-    fatigue: fatigueResult.data,
+    fatigue: fatigueResult.data ? applyPassiveFatigueRecovery(fatigueResult.data) : null,
     adaptation: normalizeAdaptationProfile(adaptationResult.data),
   };
 }
@@ -185,7 +182,6 @@ export const supabasePrescriptionEngine: PrescriptionEngine = {
         return mockPrescriptionEngine.computeLiveScore(userId, goal, equipment, restrictions);
       }
 
-      void syncSupabasePlayerCompatibilityState(userId);
 
       return computeLiveScoreFromSignals({
         profile: profile
@@ -223,7 +219,6 @@ export const supabasePrescriptionEngine: PrescriptionEngine = {
 
     try {
       const { fatigue, adaptation } = await fetchPrescriptionContext(userId);
-      void syncSupabasePlayerCompatibilityState(userId);
 
       return buildWorkoutPrescriptionFromState({
         score,

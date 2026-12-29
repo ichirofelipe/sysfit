@@ -1,0 +1,51 @@
+.actions {display:flex;gap:10px}
+.primary,.secondary {
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:48px;padding:10px 12px;
+  font:700 14px/1.35 var(--font-ui);
+  border-radius:14px;
+}
+.primary {
+  background:linear-gradient(110deg,#185ae4,#0a78df);
+  border:1px solid #409cff;
+  color:white;
+  box-shadow:inset 0 1px #b9eaff33,0 4px 18px #0062ff25;
+}
+.secondary {background:#162a49;color:#cfe5ff;border:1px solid #385880}
+.primary:hover,.secondary:hover {filter:brightness(1.12)}
+.primary:disabled,.secondary:disabled {opacity:.65}
+.description {color:#bdd0ed;font-size:14px;line-height:1.55}
+.description strong {color:white}
+.counter {
+  display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:8px;
+  padding-block:20px;text-align:center;
+  background:radial-gradient(ellipse closest-side,#1d58a847,transparent);
+}
+.counter button,.presets button {
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  min-height:44px;padding:8px 5px;
+  background:#192f4f;color:#dcefff;
+  border:1px solid #416186;border-radius:12px;
+  font:700 14px var(--font-num);
+}
+.counter button {width:50px;height:50px;color:#82dcff}
+.counter button:disabled {opacity:.4}
+.counter strong {display:block;font:700 42px/1 var(--font-num);color:#f4fbff}
+.counter small {color:#9edfff;font-size:13px}
+.presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.presets button[aria-pressed=true],.choices button[aria-pressed=true] {
+  background:#103b70;border-color:#50b9ff;color:#9ce4ff;
+}
+.presets button:hover,.counter button:enabled:hover,.choices button:enabled:hover {border-color:#80d5ff}
+.choices {display:grid;gap:10px}
+.choices button {
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:14px;text-align:left;
+  font-size:15px;color:#f2f7ff;
+  background:#112443;border:1px solid #345579;border-radius:14px;
+}
+.choices strong {flex:1;font-weight:700}
+.choices small {display:block;margin-top:4px;color:#bccdea;font-size:13px;font-weight:500;line-height:1.4}
+.choices span {font:700 14px var(--font-num);color:#92dcff}
+.choices svg {flex:none}
+.description + .choices {margin-top:16px}

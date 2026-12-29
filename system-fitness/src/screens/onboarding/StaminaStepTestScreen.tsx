@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, ScanLines } from '../../components';
+
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import styles from './CalibrationActiveScreen.module.css';
 
@@ -29,24 +29,17 @@ export function StaminaStepTestScreen() {
 
   useEffect(() => {
     if (phase !== 'active') return;
+    const started = Date.now();
     const interval = setInterval(() => {
-      setElapsed(prev => {
-        const next = prev + 1;
-        if (next >= MAX_TIME) {
-          setPhase('input');
-          return MAX_TIME;
-        }
-        return next;
-      });
+      const seconds = Math.min(MAX_TIME, Math.floor((Date.now() - started) / 1000));
+      setElapsed(seconds);
+      if (seconds >= MAX_TIME) setPhase('input');
     }, 1000);
     return () => clearInterval(interval);
   }, [phase]);
 
   function handleSubmit() {
-    // Convert RPE to a raw stamina value: RPE 1→80, 2→65, 3→50, 4→35, 5→20
-    const rpeToRaw = { 1: 80, 2: 65, 3: 50, 4: 35, 5: 20 };
-    const raw = rpeToRaw[rpe as keyof typeof rpeToRaw] ?? 50;
-    addCalibrationInput({ testId: 'stamina', rawValue: raw, completedAt: new Date().toISOString() });
+    addCalibrationInput({ testId: 'stamina', staminaTest: 'step-rpe', rawValue: rpe, completedAt: new Date().toISOString() });
     navigate('/onboarding/results');
   }
 
@@ -55,10 +48,8 @@ export function StaminaStepTestScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
-      <CornerBrackets color={color} />
       <div className={styles.content}>
-        <p className={styles.sysTag} style={{ color }}>// Step test</p>
+        <p className={styles.sysTag} style={{ color }}>Step test</p>
 
         {phase === 'active' ? (
           <>
@@ -76,7 +67,7 @@ export function StaminaStepTestScreen() {
             <p className={styles.instruction} style={{ color: '#7ec8e8', textAlign: 'center', marginBottom: 16 }}>
               Step up and down on a single stair at a steady pace for 3 minutes.
             </p>
-            <p style={{ fontSize: 9, color, fontFamily: 'var(--font-mono)', letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: 'center', marginBottom: 8 }}>
+            <p style={{ fontSize: 12, color, fontFamily: 'var(--font-mono)', letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: 'center', marginBottom: 8 }}>
               // Rate effort (1–5)
             </p>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -85,7 +76,7 @@ export function StaminaStepTestScreen() {
                   key={opt.value}
                   onClick={() => setRpe(opt.value)}
                   style={{
-                    flex: 1, padding: '10px 4px', borderRadius: 6,
+                    flex: 1, padding: '10px 4px', borderRadius: 11,
                     background: rpe === opt.value ? `${color}18` : 'transparent',
                     border: `0.5px solid ${rpe === opt.value ? color : '#0d2a46'}`,
                     color: rpe === opt.value ? '#7ec8e8' : 'var(--color-text-muted)',
@@ -96,6 +87,7 @@ export function StaminaStepTestScreen() {
                 </button>
               ))}
             </div>
+            <button className={styles.submitBtn} onClick={()=>navigate('/onboarding/stamina-option',{replace:true})}>Stop and choose another test</button>
           </>
         ) : (
           <>
@@ -108,9 +100,9 @@ export function StaminaStepTestScreen() {
                   style={{
                     padding: '10px 14px',
                     border: `1px solid ${rpe === opt.value ? color : '#0d2a46'}`,
-                    borderRadius: 6,
+                    borderRadius: 11,
                     background: rpe === opt.value ? `${color}12` : '#050e1a',
-                    color: rpe === opt.value ? '#7ec8e8' : '#0d2a46',
+                    color: rpe === opt.value ? '#7ec8e8' : '#b4c9e6',
                     fontSize: 13,
                     cursor: 'pointer',
                     textAlign: 'left',

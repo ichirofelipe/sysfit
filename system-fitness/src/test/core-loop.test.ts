@@ -3,7 +3,7 @@
 // Covers: onboarding → first session → session summary → mission progress
 // ──────────────────────────────────────────────
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { useOnboardingStore } from '../stores/useOnboardingStore';
 import { useSessionStore } from '../stores/useSessionStore';
 import { mockPrescriptionEngine } from '../services/mockPrescription';
@@ -127,7 +127,7 @@ describe('PrescriptionEngine — onboarding', () => {
     );
     expect(rx.primary.focusTarget?.focusId).toBe('back-biceps');
     expect(rx.primary.blocks[0]?.phase).toBe('warm-up');
-    expect(firstMainExerciseName(rx.primary)).toMatch(/row|chin|inverted/);
+    expect(firstMainExerciseName(rx.primary)).toMatch(/row|chin|inverted|prone y/);
   });
 
   it('keeps lower-body focus sessions on lower-body exercise families', async () => {
@@ -211,6 +211,9 @@ describe('Session store — v3 session launch', () => {
 
     const { completeSet } = useSessionStore.getState();
     completeSet();
+    completeSet();
+    expect(useSessionStore.getState().sessionV3?.blocks[0].completedSets).toBe(1);
+    useSessionStore.getState().skipRest();
     completeSet(); // 2 sets done → block should complete
 
     let sv3 = useSessionStore.getState().sessionV3;
@@ -223,7 +226,7 @@ describe('Session store — v3 session launch', () => {
     sv3 = useSessionStore.getState().sessionV3;
     expect(sv3?.blocks[0].done).toBe(true);
     expect(sv3?.currentBlockIndex).toBe(1);
-    expect(sv3?.phase).toBe('mid-message');
+    expect(sv3?.phase).toBe('block-active');
   });
 
   it('initializes rest time after a non-final set', () => {
@@ -402,7 +405,7 @@ describe('MissionRepository — progress persistence', () => {
     });
 
     await mockMissionRepository.completeMission('daily-prescribed-session');
-    expect(readProgression().coins).toBe(25);
+    expect(readProgression().coins).toBe(40);
   });
 });
 

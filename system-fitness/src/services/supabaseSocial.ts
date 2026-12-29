@@ -1,3 +1,4 @@
+import { getLocalMissionWeekKey } from './sessionPersistence';
 import type { SocialRepository } from '../domain/contracts';
 import type {
   ClanMembership,
@@ -40,6 +41,7 @@ type ClanRow = {
   description: string;
   focus: string;
   membership: ClanMembership;
+  emblem?:number;
   accent_color: string;
   leader_user_id: string | null;
   leader_name: string;
@@ -56,6 +58,7 @@ type ClanRow = {
 };
 
 type ClanMemberRow = {
+  contribution_week?: string | null;
   clan_id: string;
   user_id: string | null;
   display_name: string;
@@ -174,6 +177,8 @@ function mapClanSummary(row: ClanRow, members: ClanMemberRow[]): ClanSummary {
     focus: row.focus,
     membership: row.membership,
     accentColor: row.accent_color,
+    emblem:row.emblem??4+row.name.charCodeAt(0)%8,
+    leaderId:row.leader_user_id??undefined,
   };
 }
 
@@ -192,7 +197,7 @@ function mapClanProfile(row: ClanRow, members: ClanMemberRow[]): ClanProfile {
     },
     weeklyGoal: {
       label: row.weekly_goal_label,
-      current: weeklySessions || row.weekly_goal_current,
+      current: weeklySessions,
       target: row.weekly_goal_target,
     },
     topMembers: sortedMembers.map((member) => ({
@@ -208,9 +213,14 @@ function mapClanProfile(row: ClanRow, members: ClanMemberRow[]): ClanProfile {
 }
 
 async function attachClanProfileIdentities(profile: ClanProfile): Promise<ClanProfile> {
-  const identities = await readHunterIdentities(profile.topMembers.map((member) => member.userId));
+  const [identities, total] = await Promise.all([
+    readHunterIdentities(profile.topMembers.map((member) => member.userId)),
+    getSupabaseBrowserClient().rpc('clan_training_total', {team_id:profile.id}),
+  ]);
+  if(total.error || !Number.isInteger(total.data))throw new Error('Clan training total unavailable.');
   return {
     ...profile,
+    weeklyGoal: {...profile.weeklyGoal, current:total.data},
     topMembers: profile.topMembers.map((member) => {
       const identity = member.userId ? identities[member.userId] : undefined;
       return {
@@ -222,29 +232,6 @@ async function attachClanProfileIdentities(profile: ClanProfile): Promise<ClanPr
       };
     }),
   };
-}
-
-function buildLeaderboardScore(entry: Pick<ProgressionRow, 'level' | 'xp' | 'strength' | 'speed' | 'stamina' | 'discipline'>): number {
-  return (entry.level * 1000)
-    + entry.xp
-    + entry.strength * 8
-    + entry.speed * 6
-    + entry.stamina * 7
-    + entry.discipline * 5;
-}
-
-function buildWeeklyScore(runs: SessionRunRow[]): number {
-  return runs.reduce((sum, run) => sum + run.awarded_xp + Math.round(run.sqs * 0.5), 0);
-}
-
-function currentWeekStartIso(): string {
-  const now = new Date();
-  const day = now.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const start = new Date(now);
-  start.setDate(now.getDate() + diff);
-  start.setHours(0, 0, 0, 0);
-  return start.toISOString();
 }
 
 async function readClanRows() {
@@ -260,6 +247,7 @@ async function readClanRows() {
         'focus',
         'membership',
         'accent_color',
+        'emblem',
         'leader_user_id',
         'leader_name',
         'leader_rank',
@@ -277,7 +265,7 @@ async function readClanRows() {
       .returns<ClanRow[]>(),
     supabase
       .from('clan_members')
-      .select('clan_id, user_id, display_name, hunter_rank, sessions, is_leader')
+      .select('clan_id, user_id, display_name, hunter_rank, sessions, is_leader, contribution_week')
       .order('sessions', { ascending: false })
       .returns<ClanMemberRow[]>(),
   ]);
@@ -287,42 +275,16 @@ async function readClanRows() {
 
   return {
     clans: clansResult.data ?? [],
-    members: membersResult.data ?? [],
-  };
-}
-
-async function getCurrentUserSummary() {
-  const currentUser = useAuthStore.getState().currentUser;
-  if (!currentUser) return null;
-
-  const supabase = getSupabaseBrowserClient();
-  const [profileResult, progressionResult] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('id, name')
-      .eq('id', currentUser.id)
-      .maybeSingle<ProfileRow>(),
-    supabase
-      .from('progression_state')
-      .select('user_id, rank, level, xp, strength, speed, stamina, discipline, streak_days')
-      .eq('user_id', currentUser.id)
-      .maybeSingle<ProgressionRow>(),
-  ]);
-
-  if (profileResult.error) throw new Error(profileResult.error.message);
-  if (progressionResult.error) throw new Error(progressionResult.error.message);
-
-  return {
-    id: currentUser.id,
-    name: profileResult.data?.name?.trim() || currentUser.name || 'Hunter',
-    rank: normalizeRank(progressionResult.data?.rank),
+    members: (membersResult.data ?? []).filter(member=>member.user_id).map(member => ({
+      ...member, sessions: member.contribution_week === getLocalMissionWeekKey() ? member.sessions : 0,
+    })),
   };
 }
 
 async function resolveFriendIdentity(identifier: string) {
   const supabase = getSupabaseBrowserClient();
   const byId = await supabase
-    .from('profiles')
+    .from('hunter_directory')
     .select('id, name')
     .eq('id', identifier)
     .maybeSingle<ProfileRow>();
@@ -336,7 +298,7 @@ async function resolveFriendIdentity(identifier: string) {
   }
 
   const byName = await supabase
-    .from('profiles')
+    .from('hunter_directory')
     .select('id, name')
     .eq('name', identifier)
     .maybeSingle<ProfileRow>();
@@ -359,7 +321,7 @@ export const supabaseSocialRepository: SocialRepository = {
       const { clans, members } = await readClanRows();
       return clans.map((clan) => mapClanSummary(clan, members.filter((member) => member.clan_id === clan.id)));
     } catch {
-      return [];
+      throw new Error('Unable to load clans.');
     }
   },
 
@@ -378,7 +340,7 @@ export const supabaseSocialRepository: SocialRepository = {
       const clan = membership ? clans.find((entry) => entry.id === membership.clan_id) : undefined;
       return clan ? mapClanSummary(clan, members.filter((member) => member.clan_id === clan.id)) : null;
     } catch {
-      return null;
+      throw new Error('Unable to load clans.');
     }
   },
 
@@ -398,7 +360,7 @@ export const supabaseSocialRepository: SocialRepository = {
       if (!clan) return null;
       return attachClanProfileIdentities(mapClanProfile(clan, members.filter((member) => member.clan_id === clan.id)));
     } catch {
-      return null;
+      throw new Error('Unable to load clans.');
     }
   },
 
@@ -468,87 +430,7 @@ export const supabaseSocialRepository: SocialRepository = {
     }
 
     return supabaseSocialRepository.getClanProfile(createdClanId);
-    /*
 
-    // ── Rank gate: Rank A+ required (GDD v7 Section 11) ──
-    const supabase = getSupabaseBrowserClient();
-    const leaderName = currentUserSummary?.name ?? currentUser.name ?? 'Hunter';
-    const leaderRank = currentUserSummary?.rank ?? 'E';
-    const leaderRankIndex = RANK_ORDER.indexOf(normalizeRank(leaderRank));
-    const rankAIndex = RANK_ORDER.indexOf('A');
-
-    if (leaderRankIndex < rankAIndex) {
-      throw new Error(`Rank A required to create a clan. Your current rank is ${leaderRank}.`);
-    }
-
-    // ── Trust badge gate: Silver+ required (GDD v7) ──
-    // Trust badge check is deferred until trust service is fully wired.
-    // For now, the rank gate is the primary enforcement.
-
-    const clanId = `clan-${Date.now().toString(36)}`;
-    const normalizedName = name.trim() || 'New Clan';
-    const normalizedTag = (tag.trim().toUpperCase() || 'NEW').slice(0, 4);
-    const normalizedDescription = description.trim() || 'A newly founded clan.';
-    const joinedAt = new Date().toISOString();
-
-    const supabase = getSupabaseBrowserClient();
-
-    const { error: insertClanError } = await supabase
-      .from('clans')
-      .insert({
-        id: clanId,
-        name: normalizedName,
-        tag: normalizedTag,
-        description: normalizedDescription,
-        focus: 'General',
-        membership,
-        accent_color: '#ff3a5c',
-        leader_user_id: currentUser.id,
-        leader_name: leaderName,
-        leader_rank: leaderRank,
-        week_rank: 0,
-        weekly_goal_label: 'Complete 10 sessions',
-        weekly_goal_current: 0,
-        weekly_goal_target: 10,
-        clan_rank_tier: 'Patrol',
-        clan_rank_xp: 0,
-        clan_rank_xp_to_next: 500,
-        clan_rank_perks: ['Clan chat room', 'Weekly clan goal tracker'],
-        created_at: joinedAt,
-      });
-
-    if (insertClanError) throw new Error(insertClanError.message);
-
-    const { error: deleteMembershipError } = await supabase
-      .from('clan_members')
-      .delete()
-      .eq('user_id', currentUser.id);
-
-    if (deleteMembershipError) throw new Error(deleteMembershipError.message);
-
-    const { error: insertMemberError } = await supabase
-      .from('clan_members')
-      .insert({
-        clan_id: clanId,
-        user_id: currentUser.id,
-        display_name: leaderName,
-        hunter_rank: leaderRank,
-        sessions: 0,
-        is_leader: true,
-        joined_at: joinedAt,
-      });
-
-    if (insertMemberError) throw new Error(insertMemberError.message);
-
-    const { error: progressionError } = await supabase
-      .from('progression_state')
-      .update({ has_interacted_with_clan: true })
-      .eq('user_id', currentUser.id);
-
-    if (progressionError) throw new Error(progressionError.message);
-
-    return supabaseSocialRepository.getClanProfile(clanId);
-    */
   },
 
   async leaveClan(): Promise<void> {
@@ -573,135 +455,27 @@ export const supabaseSocialRepository: SocialRepository = {
       return mockSocialRepository.getLeaderboard(period);
     }
 
-    try {
-      const currentUser = useAuthStore.getState().currentUser;
-      const supabase = getSupabaseBrowserClient();
-
-      if (period === 'weekly') {
-        const { data: runs, error: runError } = await supabase
-          .from('session_runs')
-          .select('user_id, awarded_xp, sqs, workout_type, created_at')
-          .gte('created_at', currentWeekStartIso())
-          .returns<SessionRunRow[]>();
-
-        if (runError) throw new Error(runError.message);
-
-        const groupedRuns = new Map<string, SessionRunRow[]>();
-        for (const run of runs ?? []) {
-          const list = groupedRuns.get(run.user_id) ?? [];
-          list.push(run);
-          groupedRuns.set(run.user_id, list);
-        }
-
-        const userIds = [...groupedRuns.keys()];
-        if (userIds.length === 0) {
-          return [];
-        }
-
-        const [profilesResult, progressionResult] = await Promise.all([
-          supabase
-            .from('profiles')
-            .select('id, name')
-            .in('id', userIds)
-            .returns<ProfileRow[]>(),
-          supabase
-            .from('progression_state')
-            .select('user_id, rank, level, xp, strength, speed, stamina, discipline, streak_days')
-            .in('user_id', userIds)
-            .returns<ProgressionRow[]>(),
-        ]);
-
-        if (profilesResult.error) throw new Error(profilesResult.error.message);
-        if (progressionResult.error) throw new Error(progressionResult.error.message);
-
-        const profilesById = new Map((profilesResult.data ?? []).map((profile) => [profile.id, profile]));
-        const progressionById = new Map((progressionResult.data ?? []).map((row) => [row.user_id, row]));
-
-        const entries: LeaderboardEntry[] = [];
-        userIds.forEach((userId) => {
-          const profile = profilesById.get(userId);
-          const progression = progressionById.get(userId);
-          if (!profile || !progression) return;
-          entries.push({
-            rank: 0,
-            name: profile.name,
-            hunterRank: normalizeRank(progression.rank),
-            score: buildWeeklyScore(groupedRuns.get(userId) ?? []),
-            isCurrentUser: currentUser?.id === userId,
-          });
-        });
-
-        return entries
-          .sort((a, b) => b.score - a.score)
-          .map((entry, index) => ({ ...entry, rank: index + 1 }));
-      }
-
-      const currentUserSummary = await getCurrentUserSummary();
-      const progressionQuery = supabase
-        .from('progression_state')
-        .select('user_id, rank, level, xp, strength, speed, stamina, discipline, streak_days');
-
-      const progressionResult = period === 'by-rank' && currentUserSummary
-        ? await progressionQuery.eq('rank', currentUserSummary.rank).returns<ProgressionRow[]>()
-        : await progressionQuery.returns<ProgressionRow[]>();
-
-      if (progressionResult.error) throw new Error(progressionResult.error.message);
-
-      const progressionRows = progressionResult.data ?? [];
-      const userIds = progressionRows.map((row) => row.user_id);
-
-      if (userIds.length === 0) {
-        return [];
-      }
-
-      const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select('id, name')
-        .in('id', userIds)
-        .returns<ProfileRow[]>();
-
-      if (profilesError) throw new Error(profilesError.message);
-
-      const profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
-
-      const entries: LeaderboardEntry[] = [];
-      progressionRows.forEach((row) => {
-        const profile = profilesById.get(row.user_id);
-        if (!profile) return;
-        entries.push({
-          rank: 0,
-          name: profile.name,
-          hunterRank: normalizeRank(row.rank),
-          score: buildLeaderboardScore(row),
-          isCurrentUser: currentUser?.id === row.user_id,
-        });
-      });
-
-      return entries
-        .sort((a, b) => b.score - a.score)
-        .map((entry, index) => ({ ...entry, rank: index + 1 }));
-    } catch {
-      await delay(MOCK_DELAY);
-      return mockSocialRepository.getLeaderboard(period);
-    }
+    const {data,error}=await getSupabaseBrowserClient().rpc('hunter_standings',{period_key:period});
+    if(error || !Array.isArray(data)) throw new Error('Standings unavailable');
+    return data;
   },
 
   async getFriendProfile(userId: string): Promise<FriendProfile> {
     if (!isSupabaseConfigured()) {
       await delay(MOCK_DELAY);
-      return mockSocialRepository.getFriendProfile(userId);
+      throw new Error('Hunter unavailable or private.');
     }
 
     try {
       const resolved = await resolveFriendIdentity(userId);
       if (!resolved) {
-        return mockSocialRepository.getFriendProfile(userId);
+        throw new Error('Hunter unavailable or private.');
       }
 
       const supabase = getSupabaseBrowserClient();
       const [progressionResult, runsResult] = await Promise.all([
         supabase
-          .from('progression_state')
+          .from('hunter_directory')
           .select('user_id, rank, level, xp, strength, speed, stamina, discipline, streak_days')
           .eq('user_id', resolved.id)
           .maybeSingle<ProgressionRow>(),
@@ -719,7 +493,7 @@ export const supabaseSocialRepository: SocialRepository = {
 
       const progression = progressionResult.data;
       if (!progression) {
-        return mockSocialRepository.getFriendProfile(userId);
+        throw new Error('Hunter unavailable or private.');
       }
 
       const rank = normalizeRank(progression.rank);
@@ -751,32 +525,31 @@ export const supabaseSocialRepository: SocialRepository = {
       };
     } catch {
       await delay(MOCK_DELAY);
-      return mockSocialRepository.getFriendProfile(userId);
+      throw new Error('Hunter unavailable or private.');
     }
   },
 
   async getShareCard(userId: string): Promise<ShareCard> {
     if (!isSupabaseConfigured()) {
       await delay(MOCK_DELAY);
-      return mockSocialRepository.getShareCard(userId);
+      throw new Error('Hunter unavailable or private.');
     }
 
     try {
       const resolved = await resolveFriendIdentity(userId);
-      const currentUser = useAuthStore.getState().currentUser;
-      const targetId = resolved?.id ?? currentUser?.id ?? userId;
-      const targetName = resolved?.name ?? currentUser?.name ?? 'Hunter';
+      if (!resolved) throw new Error('Hunter unavailable');
+      const {id:targetId,name:targetName}=resolved;
       const supabase = getSupabaseBrowserClient();
 
       const { data, error } = await supabase
-        .from('progression_state')
+        .from('hunter_directory')
         .select('user_id, rank, level, xp, strength, speed, stamina, discipline, streak_days')
         .eq('user_id', targetId)
         .maybeSingle<ProgressionRow>();
 
       if (error) throw new Error(error.message);
       if (!data) {
-        return mockSocialRepository.getShareCard(userId);
+        throw new Error('Hunter unavailable or private.');
       }
 
       const rank = normalizeRank(data.rank);
@@ -792,7 +565,7 @@ export const supabaseSocialRepository: SocialRepository = {
       };
     } catch {
       await delay(MOCK_DELAY);
-      return mockSocialRepository.getShareCard(userId);
+      throw new Error('Hunter unavailable or private.');
     }
   },
 };

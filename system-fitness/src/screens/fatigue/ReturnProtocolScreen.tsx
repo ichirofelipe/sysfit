@@ -1,84 +1,56 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AppShell, ScanLines, CornerBrackets, OrnateCard } from '../../components';
-import { getRankTheme } from '../../lib/rankColors';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, Timer } from 'lucide-react';
 import { services } from '../../services';
-import { readProgression } from '../../services/sessionPersistence';
 import { useAuthStore } from '../../stores/useAuthStore';
+import { useSessionStore } from '../../stores/useSessionStore';
+import { readPendingCalibration } from '../../services/sessionPersistence';
+import { workoutArt } from '../../lib/workoutArt';
+import { RETURN_PROTOCOL_DAYS } from '../../lib/formulas';
 import type { ReturnProtocol } from '../../domain/types';
-import styles from './ReturnProtocolScreen.module.css';
+import s from '../arena/Arena.module.css';
 
-export function ReturnProtocolScreen() {
-  const userId = useAuthStore(s => s.currentUser?.id ?? 'guest');
-  const navigate = useNavigate();
-  const [protocol, setProtocol] = useState<ReturnProtocol | null>(null);
-  const color = getRankTheme(readProgression().rank).c;
-
-  useEffect(() => {
-    services.fatigue.getReturnProtocol(userId).then(setProtocol);
-  }, [userId]);
-
-  if (!protocol) return null;
-
-  return (
-    <AppShell>
-      <div className={styles.screen} style={{ background: 'var(--color-bg0)' }}>
-        <ScanLines />
-        <CornerBrackets color={color} />
-        <div className={styles.center}>
-          <p className={styles.sysTag} style={{ color }}>// Return protocol</p>
-
-          <div className={styles.hexIcon}>
-            <svg className={styles.hexOuter} viewBox="0 0 72 72">
-              <polygon points="36,2 68,20 68,52 36,70 4,52 4,20" fill="none" stroke="#1e1848" strokeWidth="0.8" strokeDasharray="3 2" />
-            </svg>
-            <svg className={styles.hexInner} viewBox="0 0 72 72">
-              <polygon points="36,8 64,24 64,48 36,64 8,48 8,24" fill="#0d0c22" stroke="#00b8ff" strokeWidth="1.5" />
-            </svg>
-            <svg width="28" height="28" viewBox="0 0 28 28" className={styles.hexIconSvg}>
-              <path d="M8 14 a6 6 0 1 1 12 0" />
-              <path d="M16 10 L20 14 L16 18" />
-            </svg>
-          </div>
-
-          <h1 className={styles.title}>Hunter. You've been away.</h1>
-          <p className={styles.quote}>
-            "The system has been waiting. Your streak is paused — not broken. A recalibration protocol has been assigned."
-          </p>
-
-          <OrnateCard accent={color}>
-            <div className={styles.card} style={{ background: 'transparent', border: 'none', marginBottom: 0, padding: 0 }}>
-            <p className={styles.cardTag}>Status</p>
-            <div className={styles.row}>
-              <span className={styles.rowLabel}>Days offline</span>
-              <span className={styles.rowValue} style={{ color: '#ffc040' }}>{protocol.daysOffline} days</span>
-            </div>
-            <div className={styles.row}>
-              <span className={styles.rowLabel}>Streak status</span>
-              <span className={styles.rowValue} style={{ color: '#ffc040' }}>{protocol.streakStatus}</span>
-            </div>
-            <div className={styles.row}>
-              <span className={styles.rowLabel}>Fatigue</span>
-              <span className={styles.rowValue} style={{ color: '#00ff88' }}>Reset to Fresh</span>
-            </div>
-            </div>
-          </OrnateCard>
-
-          <OrnateCard accent={color}>
-            <div className={styles.missionCard} style={{ background: 'transparent', border: 'none', marginBottom: 0, padding: 0 }}>
-            <p className={styles.cardTag}>Return mission assigned</p>
-            <p className={styles.missionTitle}>{protocol.missionTitle}</p>
-            <p className={styles.missionDesc}>{protocol.missionDescription}</p>
-            <p className={styles.missionBonus}>+Return Bonus: +{protocol.xpBonusPercent}% XP this session</p>
-            </div>
-          </OrnateCard>
-
-          <button className={styles.cta} onClick={() => navigate('/missions')} style={{ borderColor: color, color }}>
-            Begin recalibration
-            <div className={styles.shimmer} />
-          </button>
+export function ReturnProtocolScreen(){
+  const user=useAuthStore(state=>state.currentUser?.id);
+  const session=useSessionStore(state=>state.sessionV3);
+  const [protocol,setProtocol]=useState<ReturnProtocol|null|'error'>();
+  const [attempt,retry]=useState(0);
+  useEffect(()=>{
+    if(!user)return;
+    let current=true;
+    void services.fatigue.getReturnProtocol(user).then(value=>{if(current)setProtocol(value);},()=>{
+      if(current)setProtocol('error');
+    });
+    return ()=>{current=false;};
+  },[user,attempt]);
+  const template=protocol && protocol!=='error'?protocol.comebackSession:undefined;
+  return <div className={s.stack}>
+    <div className={s.head}><Link className={s.back} to="/missions"><ChevronLeft/>Training</Link>
+      <span className={s.tag}>Optional workout</span></div>
+    <h1>Return to training</h1>
+    {!user?<Link className={s.action} to="/auth/login">Sign in to see your workout</Link>:protocol==='error'?<button className={s.secondary} onClick={()=>{setProtocol(undefined);retry(n=>n+1);}}>Can’t load workout. Retry</button>:
+      protocol===undefined?<p role="status">Checking your training history…</p>:
+      session && session.phase!=='pre-session'?<Link className={s.action} to={'/session/'+session.missionId}>
+        {session.phase==='summary'?'Finish saving':'Resume'} {session.missionTitle}</Link>:
+      readPendingCalibration()?<Link className={s.action} to="/recalibration">Finish calibration</Link>:
+      !protocol?<section className={s.card}><p>A shorter return workout becomes available after {RETURN_PROTOCOL_DAYS} days away from training.</p>
+        <Link className={s.action} to="/missions">View training plan</Link></section>:
+      !template?<section className={s.card}><p>No main exercises match your current restrictions.</p>
+        <Link className={s.secondary} to="/fatigue/injury">Review movement restrictions</Link></section>:
+      <section className={s.trial}>
+        <div className={s.portal} style={{backgroundImage:'linear-gradient(90deg,#031128ee,#0a1d3755),url('+workoutArt(template.workoutType)+')'}}>
+          <span className={s.label}>{protocol.daysOffline} days since training</span>
+          <h2>Mobility &amp; recovery</h2><span className={s.prize}><Timer size={16}/>About {template.estimatedMinutes} min</span>
         </div>
-      </div>
-    </AppShell>
-  );
+        <div className={s.brief}>
+          <p>{protocol.missionDescription}</p>
+          <Link className={s.action} to="/session/general-training" state={{template,reviewed:true}}>Start return workout</Link>
+          <div className={s.rows}>{template.blocks.map(block=><div key={block.exerciseName} className={s.row}>
+            <span>{block.exerciseName}<small>{block.phase}</small></span>
+            <b>{block.sets} × {block.reps}{typeof block.reps==='number'?' reps':''}</b>
+          </div>)}</div>
+          <Link className={s.back} to="/fatigue/injury">Movement restrictions</Link>
+        </div>
+      </section>}
+  </div>;
 }

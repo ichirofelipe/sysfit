@@ -1,8 +1,8 @@
 .screen {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
-  background: #070710;
+  min-height: 0;
+  background: var(--night);
   padding: 0 16px 40px;
 }
 
@@ -15,28 +15,31 @@
 }
 
 .back {
-  font-size: 12px;
-  color: #00b8ff;
+  font-size: 14px;
+  color: var(--sky);
   background: none;
   border: none;
   cursor: pointer;
   font-family: var(--font-mono);
   padding: 0;
   flex-shrink: 0;
+  min-height: 42px;
+  font-weight: 700;
 }
 
 .title {
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
-  color: #7ec8e8;
+  color: var(--color-text-0);
   margin: 0;
   flex: 1;
 }
 
 .sysTag {
-  font-size: 9px;
-  color: #0d2a46;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  color: var(--color-text-2);
+  letter-spacing: .08em;
+  font-weight: 700;
   font-family: var(--font-mono);
 }
 
@@ -61,11 +64,11 @@
 }
 
 .statCard {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
   border-left-width: 2px;
   border-left-style: solid;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 10px 14px;
 }
 
@@ -77,8 +80,8 @@
 }
 
 .statLabel {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-0);
 }
 
 .statValue {
@@ -89,7 +92,7 @@
 
 .statTrack {
   height: 3px;
-  background: #020509;
+  background: var(--night);
   border-radius: 1px;
   overflow: hidden;
 }
@@ -107,16 +110,16 @@
 }
 
 .summaryBox {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 12px;
   text-align: center;
 }
 
 .summaryLabel {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 13px;
+  color: var(--color-text-2);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   margin-bottom: 4px;

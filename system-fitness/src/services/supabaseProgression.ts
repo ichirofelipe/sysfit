@@ -1,5 +1,5 @@
 import type { ProgressionRepository } from '../domain/contracts';
-import type { FatigueSnapshot, HunterProfileCard, Rank, RankState, SkillSlot, StatBlock, TrustBadgeTier } from '../domain/types';
+import type { FatigueSnapshot, HunterProfileCard, Rank, RankState, SkillSlot, TrustBadgeTier } from '../domain/types';
 import { applyPassiveFatigueRecovery } from '../lib/fatigueRecovery';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
@@ -11,7 +11,7 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const RANK_ORDER: Rank[] = ['E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'Monarch'];
 
-const RANK_TITLES: Record<Rank, string> = {
+export const RANK_TITLES: Record<Rank, string> = {
   E: 'Unranked Hunter',
   D: 'Initiate',
   C: 'Hunter',
@@ -230,7 +230,12 @@ export const supabaseProgressionRepository: ProgressionRepository = {
         return buildFallbackHunterProfile(userId);
       }
 
-      void syncSupabasePlayerCompatibilityState(userId);
+      // The card already has its data. A background refresh can finish after logout.
+      if (useAuthStore.getState().currentUser?.id === userId) {
+        void syncSupabasePlayerCompatibilityState(userId).catch(() => {
+          // Retain the last good snapshot. The sync checks ownership before writing.
+        });
+      }
 
       const rank = normalizeRank(progression.rank);
       return {
@@ -254,32 +259,6 @@ export const supabaseProgressionRepository: ProgressionRepository = {
       await delay(MOCK_DELAY);
       return buildFallbackHunterProfile(userId);
     }
-  },
-
-  async updateStats(userId: string, stats: StatBlock): Promise<void> {
-    if (!isSupabaseConfigured()) {
-      await delay(MOCK_DELAY);
-      return;
-    }
-
-    const supabase = getSupabaseBrowserClient();
-    const { error } = await supabase
-      .from('progression_state')
-      .update({
-        strength: stats.strength,
-        speed: stats.speed,
-        stamina: stats.stamina,
-        discipline: stats.discipline,
-      })
-      .eq('user_id', userId)
-      .select('user_id')
-      .single();
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    await syncSupabasePlayerCompatibilityState(userId);
   },
 
   async getRankState(userId: string): Promise<RankState> {
@@ -364,18 +343,6 @@ export const supabaseProgressionRepository: ProgressionRepository = {
       }
 
       const recovered = applyPassiveFatigueRecovery(data);
-      if (recovered.fatigue_value !== data.fatigue_value) {
-        void supabase
-          .from('fatigue_state')
-          .update({
-            fatigue_value: recovered.fatigue_value,
-            fatigue_state: recovered.fatigue_state,
-            recovery_speed: recovered.recovery_speed,
-          })
-          .eq('user_id', userId);
-      }
-
-      void syncSupabasePlayerCompatibilityState(userId);
 
       return {
         state: recovered.fatigue_state,

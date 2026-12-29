@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, BottomNav, CornerBrackets, ScanLines } from '../../components';
+import { AppShell } from '../../components';
 import { computeIdentitySkillProgress } from '../../lib/formulas';
 import { getRankTheme } from '../../lib/rankColors';
 import { readProgression } from '../../services/sessionPersistence';
@@ -16,7 +16,7 @@ const STAT_META = [
   { key: 'strength' as const, label: 'Strength', color: '#00b8ff' },
   { key: 'speed' as const, label: 'Speed', color: '#00ff88' },
   { key: 'stamina' as const, label: 'Stamina', color: '#ffc040' },
-  { key: 'discipline' as const, label: 'Discipline', color: '#ff7a20' },
+  { key: 'discipline' as const, label: 'Arena activity score', color: '#ff7a20' },
 ];
 
 function buildPolyline(points: SeriesPoint[], width: number, height: number): string {
@@ -119,7 +119,7 @@ export function AdvancedAnalyticsScreen() {
     title: stat.label,
     color: stat.color,
     series: normalizeSeries(
-      statHistory.slice(-30).map((entry) => entry[stat.key]),
+      statHistory.map((entry) => entry[stat.key]).filter(Number.isFinite).slice(-30),
       progression.stats[stat.key],
     ),
   }));
@@ -130,15 +130,13 @@ export function AdvancedAnalyticsScreen() {
   );
 
   return (
-    <AppShell bottomNav={<BottomNav rankColor={rankColor} />}>
+    <AppShell>
       <div className={styles.screen}>
-        <ScanLines />
-        <CornerBrackets color={rankColor} />
         <div className={styles.content}>
           <button className={styles.backLink} onClick={() => navigate('/stats')}>
             {'<-'} Stats
           </button>
-          <p className={styles.sysTag}>// ADVANCED ANALYTICS</p>
+          <p className={styles.sysTag}>ADVANCED ANALYTICS</p>
           <h1 className={styles.heading}>Analyst terminal</h1>
 
           {!analystSkill?.isUnlocked ? (

@@ -1,3 +1,6 @@
+import { Heart, UserPlus, Users } from 'lucide-react';
+import { Popup } from '../Popup/Popup';
+import { PopupEmpty, PopupTabs } from '../Popup/PopupContent';
 import type { SocialListItem, SocialTab } from '../../lib/socialTypes';
 import { RankBadgeImg } from '../RankBadgeImg/RankBadgeImg';
 import styles from './SocialSheet.module.css';
@@ -8,60 +11,35 @@ interface SocialSheetProps {
   onTabChange: (tab: SocialTab) => void;
   onClose: () => void;
   data: Record<SocialTab, SocialListItem[]>;
-  accentColor: string;
 }
 
-export function SocialSheet({
-  open,
-  activeTab,
-  onTabChange,
-  onClose,
-  data,
-  accentColor,
-}: SocialSheetProps) {
+const tabs = [
+  { id: 'followers', label: 'Followers', icon: Users, hint: 'Hunters who follow you will appear here.' },
+  { id: 'following', label: 'Following', icon: UserPlus, hint: 'Follow hunters in Community to see them here.' },
+  { id: 'likes', label: 'Likes', icon: Heart, hint: 'See who liked your Community posts.' },
+] as const;
+
+export function SocialSheet({ open, activeTab, onTabChange, onClose, data }: SocialSheetProps) {
   if (!open) return null;
-
+  const items = data[activeTab] ?? [];
+  const tab = tabs.find(entry => entry.id === activeTab)!;
   return (
-    <div className={styles.overlay}>
-      <div className={styles.backdrop} onClick={onClose} />
-
-      <div className={styles.sheet} style={{ borderColor: `${accentColor}40` }}>
-        <div
-          className={styles.accentLine}
-          style={{ background: `linear-gradient(90deg,transparent,${accentColor},transparent)` }}
-        />
-        <div className={styles.handle} />
-
-        <div className={styles.tabs} style={{ borderBottomColor: `${accentColor}20` }}>
-          {(['followers', 'following', 'likes'] as SocialTab[]).map((tab) => (
-            <div
-              key={tab}
-              className={`${styles.tab} ${activeTab === tab ? styles.tabActive : ''}`}
-              style={activeTab === tab ? { color: accentColor, borderBottomColor: accentColor } : {}}
-              onClick={() => onTabChange(tab)}
-            >
-              {tab}
-            </div>
-          ))}
-          <div className={styles.closeBtn} onClick={onClose}>✕</div>
-        </div>
-
-        <div className={styles.list}>
-          {(data[activeTab] ?? []).map((item, index) => (
-            <div key={`${item.name}-${item.time}-${index}`} className={styles.listItem}>
-              <RankBadgeImg rankKey={item.rankKey} size={32} glowIntensity={0.06} />
-              <div className={styles.listInfo}>
-                <div className={styles.listName}>{item.name}</div>
-                <div className={styles.listNote}>{item.note}</div>
+    <Popup title="Connections" icon={<Users size={24} />} onClose={onClose}>
+      <PopupTabs label="Connections" value={activeTab} options={tabs.map(({ id, label }) => ({ id, label }))} onChange={onTabChange} />
+      {items.length ? (
+        <ul className={styles.list} key={activeTab}>
+          {items.map((item, index) => (
+            <li key={item.userId + '-' + index}>
+              <RankBadgeImg rankKey={item.rankKey} size={40} glowIntensity={0.16} />
+              <div>
+                <strong>{item.name}</strong>
+                <p>{item.note}</p>
               </div>
-              <div className={styles.listTime}>{item.time}</div>
-            </div>
+              <small>{item.time}</small>
+            </li>
           ))}
-          {(data[activeTab] ?? []).length === 0 && (
-            <div className={styles.emptyState}>No {activeTab} yet</div>
-          )}
-        </div>
-      </div>
-    </div>
+        </ul>
+      ) : <PopupEmpty icon={tab.icon} title={'No ' + activeTab + ' yet'}>{tab.hint}</PopupEmpty>}
+    </Popup>
   );
 }

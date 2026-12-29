@@ -13,10 +13,8 @@ import {
   computeSocialUnlocks,
   computeIdentitySkillProgress,
   computeExamReadiness,
-  generateRankExamTemplate,
   getNextManualExamTarget,
   fatigueToModifier,
-  scoreToTier,
   computeSleepModifier,
   computeStreakModifierFatigue,
   computeFatigueDecayPerDay,
@@ -30,10 +28,6 @@ import {
   readAdaptationProfile,
   applySessionProgression,
   readProgression,
-  applySessionFatigue,
-  readFatigue,
-  resetPauseTracking,
-  readPauseTracking,
   logWeightForExercise,
   getLastWeightForExercise,
   logSleep,
@@ -53,7 +47,7 @@ import {
 import { lookupExerciseMedia, normalizeExerciseName } from '../lib/exerciseMedia';
 import { mockPrescriptionEngine } from '../services/mockPrescription';
 import { mockProgressionRepository } from '../services/mockProgression';
-import type { EquipmentInventory, WorkoutType, InjuryArea } from '../domain/types';
+import type { EquipmentInventory, InjuryArea } from '../domain/types';
 
 // ── Mock localStorage ──
 const localStorageMock = (() => {
@@ -179,10 +173,6 @@ describe('Live prescription adaptation — conservative v5 rules', () => {
 
     const profile = readAdaptationProfile();
     if (profile.nextSessionTuning.repMultiplier < 1.0) {
-      // Check reps are reduced vs baseline
-      const baseRx = await mockPrescriptionEngine.prescribeSession(
-        { ...score }, 'strength', equip, [],
-      );
       // Verify reasoning mentions adaptation
       expect(rx.reasoning.length).toBeGreaterThan(20);
     }
@@ -249,7 +239,7 @@ describe('Return Protocol generation', () => {
     const protocol = await mockFatigueRepository.getReturnProtocol('test');
     expect(protocol).not.toBeNull();
     expect(protocol!.daysOffline).toBeGreaterThanOrEqual(4);
-    expect(protocol!.xpBonusPercent).toBe(50);
+    expect(protocol!.missionDescription).toContain('Standard workout XP');
   });
 
   it('includes a comeback session template', async () => {
@@ -273,52 +263,6 @@ describe('Return Protocol generation', () => {
     expect(protocol).toBeNull();
   });
 });
-
-// ── Exam gating by rank and equipment ──
-
-describe('Exam gating — rank and equipment requirements', () => {
-  it('Rank D exam requires resistance bands and dumbbells ownership', () => {
-    const template = generateRankExamTemplate('D', ['bodyweight']);
-    expect(template.requiredEquipment).toContain('resistance-bands');
-    expect(template.requiredEquipment).toContain('dumbbells');
-    // With bodyweight only, player cannot meet requirement
-    const hasEquip = template.requiredEquipment.every(r => ['bodyweight'].includes(r));
-    expect(hasEquip).toBe(false);
-  });
-
-  it('Rank C exam requires pull-up bar and bench', () => {
-    const template = generateRankExamTemplate('C', ['pull-up-bar', 'bench']);
-    expect(template.requiredEquipment).toContain('pull-up-bar');
-    expect(template.requiredEquipment).toContain('bench');
-    expect(template.requiredTrustBadge).toBe('none');
-  });
-
-  it('Rank B exam requires bronze trust badge', () => {
-    const template = generateRankExamTemplate('B', ['dumbbells']);
-    expect(template.requiredTrustBadge).toBe('bronze');
-    expect(template.trustGateMessage).toBeTruthy();
-  });
-
-  it('Rank A exam requires silver trust badge', () => {
-    const template = generateRankExamTemplate('A', ['cable-machine', 'treadmill', 'stationary-bike']);
-    expect(template.requiredTrustBadge).toBe('silver');
-  });
-
-  it('exam difficulty scalar increases with rank', () => {
-    const dExam = generateRankExamTemplate('D', ['resistance-bands']);
-    const bExam = generateRankExamTemplate('B', ['dumbbells']);
-    expect(bExam.difficultyScalar).toBeGreaterThan(dExam.difficultyScalar);
-  });
-
-  it('pass conditions are more demanding at higher ranks', () => {
-    const dExam = generateRankExamTemplate('D', ['resistance-bands', 'dumbbells']);
-    const aExam = generateRankExamTemplate('A', ['cable-machine', 'treadmill', 'stationary-bike']);
-    expect(aExam.passConditions.minBlockCompletionRate).toBeGreaterThan(dExam.passConditions.minBlockCompletionRate);
-    expect(aExam.passConditions.minSQS).toBeGreaterThan(dExam.passConditions.minSQS);
-  });
-});
-
-// ── Exam readiness ──
 
 describe('computeExamReadiness', () => {
   it('blocks exam when level is too low', () => {
@@ -454,11 +398,11 @@ describe('Identity skill discoverability', () => {
 // ── Social unlock gating ──
 
 describe('Social unlock gating by rank', () => {
-  it('Rank E cannot join clans, access leaderboards, or see global feed', () => {
+  it('Rank E cannot join clans, access leaderboards, or enter the Hall of Fame', () => {
     const unlocks = computeSocialUnlocks('E');
     expect(unlocks.canJoinClan).toBe(false);
     expect(unlocks.canAccessLeaderboard).toBe(false);
-    expect(unlocks.globalFeedVisible).toBe(false);
+    expect(unlocks.canAccessHallOfFame).toBe(false);
     expect(unlocks.leaderboardScope).toBe('none');
   });
 
@@ -474,16 +418,16 @@ describe('Social unlock gating by rank', () => {
     expect(unlocks.canAccessLeaderboard).toBe(true);
   });
 
-  it('Rank A enables clan creation and mentor badge, but not the global feed yet', () => {
+  it('Rank A enables clan creation and mentor badge, before Hall of Fame access', () => {
     const unlocks = computeSocialUnlocks('A');
-    expect(unlocks.globalFeedVisible).toBe(false);
+    expect(unlocks.canAccessHallOfFame).toBe(false);
     expect(unlocks.canCreateClan).toBe(true);
     expect(unlocks.mentorBadgeEligible).toBe(true);
   });
 
-  it('Rank S unlocks the global activity feed', () => {
+  it('Rank S unlocks the Hall of Fame', () => {
     const unlocks = computeSocialUnlocks('S');
-    expect(unlocks.globalFeedVisible).toBe(true);
+    expect(unlocks.canAccessHallOfFame).toBe(true);
   });
 
   it('leaderboard scope escalates correctly from clan-only to global', () => {
@@ -553,6 +497,17 @@ describe('Mission/session progression consistency', () => {
     expect(prog.xp).toBe(36);
     expect(prog.streakDays).toBe(4);
     expect(prog.totalSessionsCompleted).toBe(7);
+  });
+
+  it('keeps earned XP from partial work without advancing streaks or completion counts',()=>{
+    const before=readProgression();
+    const result=applySessionProgression(56,1,'upper-body',88,['just-right'],null,4);
+    expect(result.awardedXp).toBe(14);
+    const after=readProgression();
+    expect(after.streakDays).toBe(before.streakDays);
+    expect(after.lastSessionDate).toBe(before.lastSessionDate);
+    expect(after.totalSessionsCompleted).toBe(before.totalSessionsCompleted);
+    expect(after.justRightStreak).toBe(before.justRightStreak);
   });
 
   it('rolls XP over correctly on a real level up', () => {

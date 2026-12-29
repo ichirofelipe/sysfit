@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, CornerBrackets, FieldInput } from '../../components';
+import { AppShell, FieldInput } from '../../components';
 import { getCalibrationInputMax, validateCalibrationRawValue } from '../../lib/calibrationValidation';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import styles from './CalibrationActiveScreen.module.css';
@@ -24,6 +24,8 @@ export function StaminaHighKneesScreen() {
   const [elapsed, setElapsed] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [repCount, setRepCount] = useState(0);
+  const [motion, setMotion] = useState(false);
+  const [manual, setManual] = useState(false);
   const [inputError, setInputError] = useState<string | null>(null);
   const repCountRef = useRef(0);
 
@@ -39,25 +41,22 @@ export function StaminaHighKneesScreen() {
   useEffect(() => {
     if (phase !== 'active') return;
 
+    const started = Date.now();
     const interval = setInterval(() => {
-      setElapsed((prev) => {
-        const next = prev + 1;
-        if (next >= MAX_TIME) {
-          setTimeout(() => finalizeActivePhase(), 0);
-          return MAX_TIME;
-        }
-        return next;
-      });
+      const seconds = Math.min(MAX_TIME, Math.floor((Date.now() - started) / 1000));
+      setElapsed(seconds);
+      if (seconds >= MAX_TIME) finalizeActivePhase();
     }, 1000);
 
     return () => clearInterval(interval);
   }, [phase, finalizeActivePhase]);
 
   useEffect(() => {
-    if (phase !== 'active' || typeof window === 'undefined' || typeof DeviceMotionEvent === 'undefined') {
+    if (manual || phase !== 'active' || typeof window === 'undefined' || typeof DeviceMotionEvent === 'undefined') {
       return;
     }
 
+    let live = true;
     let lastPeak = 0;
     const THRESHOLD = 15;
 
@@ -70,6 +69,7 @@ export function StaminaHighKneesScreen() {
 
       if (z > THRESHOLD && now - lastPeak > 300) {
         lastPeak = now;
+        setMotion(true);
         setRepCount((prev) => prev + 1);
       }
     }
@@ -80,7 +80,7 @@ export function StaminaHighKneesScreen() {
       permissionCapable
         .requestPermission()
         .then((result) => {
-          if (result === 'granted') {
+          if (live && result === 'granted') {
             window.addEventListener('devicemotion', handleMotion);
           }
         })
@@ -92,18 +92,19 @@ export function StaminaHighKneesScreen() {
     }
 
     return () => {
+      live = false;
       window.removeEventListener('devicemotion', handleMotion);
     };
-  }, [phase]);
+  }, [phase, manual]);
 
   function handleSubmit() {
-    const raw = parseInt(inputValue, 10);
+    const raw = inputValue.trim() ? Number(inputValue) : NaN;
     const validationError = validateCalibrationRawValue(raw, 'high-knees-3min', 'Knee lifts counted');
     if (validationError) {
       setInputError(validationError);
       return;
     }
-    addCalibrationInput({ testId: 'stamina', rawValue: raw, completedAt: new Date().toISOString() });
+    addCalibrationInput({ testId: 'stamina', staminaTest: 'high-knees-3min', rawValue: raw, completedAt: new Date().toISOString() });
     navigate('/onboarding/results');
   }
 
@@ -113,7 +114,7 @@ export function StaminaHighKneesScreen() {
   return (
     <AppShell>
       <div className={styles.screen}>
-        <CornerBrackets color={color} />
+
         <div className={styles.content}>
           <p className={styles.testTag} style={{ color }}>
             // High knees test
@@ -123,7 +124,7 @@ export function StaminaHighKneesScreen() {
             <>
               <div className={styles.dataGrid}>
                 <div className={styles.dataCol}>
-                  <p className={styles.dataLabel}>CYCLES COUNTED</p>
+                  <p className={styles.dataLabel}>KNEE LIFTS</p>
                   <p className={styles.dataValue} style={{ color }}>
                     {repCount}
                   </p>
@@ -141,12 +142,10 @@ export function StaminaHighKneesScreen() {
                 <div className={styles.trackingDot} style={{ background: color }} />
                 <div>
                   <p className={styles.trackingTitle} style={{ color }}>
-                    System - tracking active
+                    {motion && !manual ? 'Motion estimate' : 'Manual counting available'}
                   </p>
                   <p className={styles.trackingMode}>
-                    {typeof DeviceMotionEvent !== 'undefined'
-                      ? 'Motion sensing active - tap to supplement'
-                      : 'Motion sensing unavailable - tap to count'}
+                    {motion && !manual ? 'Check your count at the end or switch to taps.' : 'Count one lift per tap.'}
                   </p>
                 </div>
               </div>
@@ -154,10 +153,13 @@ export function StaminaHighKneesScreen() {
               <button
                 className={styles.tapCountBtn}
                 style={{ borderColor: `${color}70`, color }}
-                onClick={() => setRepCount((prev) => prev + 1)}
+                onClick={() => {
+                  setManual(true);
+                  if (!motion || manual) setRepCount(prev => prev + 1);
+                }}
               >
                 <span className={styles.tapGlyph}>^</span>
-                <span className={styles.tapText}>TAP - KNEE UP</span>
+                <span className={styles.tapText}>{motion && !manual ? 'Switch to tap counting' : 'Tap for one knee lift'}</span>
               </button>
 
               <button className={styles.endBtn} onClick={finalizeActivePhase}>
@@ -184,7 +186,7 @@ export function StaminaHighKneesScreen() {
                 placeholder="0"
               />
               {inputError && (
-                <p style={{ color: '#ff4466', fontSize: 11, lineHeight: 1.5, marginTop: 8 }}>
+                <p style={{ color: '#ff4466', fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
                   {inputError}
                 </p>
               )}

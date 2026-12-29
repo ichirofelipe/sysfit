@@ -14,24 +14,25 @@
 .content {
   position: relative;
   z-index: 2;
-  padding: 12px 16px 24px;
+  padding: 6px 0 24px;
   display: flex;
   flex-direction: column;
   gap: 0;
 }
 
 .sysTag {
-  font-size: 9px;
+  font-size: 11px;
   color: #00b8ff;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: .08em;
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 10px;
 }
 
 .title {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
   margin-bottom: 14px;
 }
@@ -61,9 +62,9 @@
 }
 
 .stateLabel {
-  font-size: 9px;
+  font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
   margin-bottom: 4px;
 }
 
@@ -102,25 +103,25 @@
 .segLabels {
   display: flex;
   justify-content: space-between;
-  font-size: 8px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 /* Card */
 .card {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 8px;
 }
 
 .cardTag {
-  font-size: 9px;
+  font-size: 13px;
   color: #00b8ff;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
   margin-bottom: 6px;
 }
 
@@ -129,7 +130,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 0.5px solid #0f0e1e;
+  border-bottom: 0.5px solid var(--color-b1);
 }
 
 .row:last-child {
@@ -137,12 +138,12 @@
 }
 
 .rowLabel {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-1);
 }
 
 .rowValue {
-  font-size: 10px;
+  font-size: 13px;
   font-family: var(--font-mono);
 }
 
@@ -167,7 +168,7 @@
 }
 
 .effectText {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* History chart */
@@ -192,7 +193,7 @@
 .historyLabels {
   display: flex;
   justify-content: space-between;
-  font-size: 8px;
+  font-size: 13px;
   color: var(--color-text-muted);
   margin-top: 5px;
   text-transform: uppercase;
@@ -209,11 +210,11 @@
 .secondaryBtn {
   flex: 1;
   padding: 11px 8px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
-  border: 0.5px solid #0d2a46;
+  border: 0.5px solid var(--color-b1);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -223,25 +224,25 @@
 
 .secondaryBtn:hover {
   border-color: #00b8ff;
-  color: #7ec8e8;
+  color: var(--color-text-1);
 }
 
 /* CTA */
 .cta {
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
-  background: #00b8ff;
+  border-radius: 12px;
+  background: var(--primary);
   color: #fff;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 700;
   text-align: center;
   cursor: pointer;
   position: relative;
   overflow: hidden;
   font-family: var(--font-sans);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   margin-top: 4px;
   border: none;
 }

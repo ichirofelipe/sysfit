@@ -33,7 +33,7 @@
 }
 
 .rankLabel {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.28em;
   font-family: var(--font-mono);
@@ -50,7 +50,7 @@
 }
 
 .sub {
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
   line-height: 1.65;
   margin: 0 0 22px;
@@ -62,7 +62,7 @@
   max-width: 290px;
   padding: 14px 0;
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
   color: #fff;

@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, FieldInput, ScanLines } from '../../components';
+import { FieldInput } from '../../components';
+import { Brand } from '../../components/Hub/Hub';
+import { ArrowLeft } from 'lucide-react';
+import { useAuthStore } from '../../stores/useAuthStore';
+import { localDemo } from '../../lib/supabase';
 import { services } from '../../services';
 import styles from './AuthScreen.module.css';
 
@@ -9,51 +13,32 @@ export function SignupScreen() {
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(localDemo ? 'Hunter123!' : '');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [resendLoading, setResendLoading] = useState(false);
   const [error, setError] = useState('');
-  const [status, setStatus] = useState('');
-  const [verificationSentTo, setVerificationSentTo] = useState<string | null>(null);
-
   const canSubmit = name.trim().length > 0 && email.trim().length > 0 && password.length >= 6;
 
   const handleSubmit = async () => {
-    if (!canSubmit || verificationSentTo) return;
+    if (!canSubmit || loading || googleLoading) return;
 
     setLoading(true);
     setError('');
-    setStatus('');
 
     try {
       const nextEmail = email.trim();
-      await services.auth.signUp(nextEmail, password, name.trim());
-      setVerificationSentTo(nextEmail);
-      setStatus('Verification request sent. If this email already existed, use resend below or delete the Auth user in Supabase before signing up again.');
+      const signedIn = await services.auth.signUp(nextEmail, password, name.trim());
+      if (signedIn) {
+        useAuthStore.getState().setUser(signedIn);
+        navigate(signedIn.onboardingComplete ? '/feed' : '/onboarding/s-rank-preview', { replace: true });
+        return;
+      }
+      setPassword('');
+      navigate('/auth/verify', { replace: true, state: { email: nextEmail, sentAt: Date.now() } });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Registration failed.');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleResendVerification = async () => {
-    const targetEmail = verificationSentTo ?? email.trim();
-    if (!targetEmail || resendLoading) return;
-
-    setResendLoading(true);
-    setError('');
-    setStatus('');
-
-    try {
-      await services.auth.resendVerificationEmail(targetEmail);
-      setVerificationSentTo(targetEmail);
-      setStatus(`Verification email resent to ${targetEmail}. Check inbox and spam/promotions folders.`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to resend verification email.');
-    } finally {
-      setResendLoading(false);
     }
   };
 
@@ -65,41 +50,42 @@ export function SignupScreen() {
       await services.auth.signInWithGoogle();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Google sign-in failed.');
+    } finally {
       setGoogleLoading(false);
     }
   };
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
-      <CornerBrackets color="#00b8ff" />
-      <div className={styles.backRow}>
-        <button className={styles.backBtn} onClick={() => navigate(-1)}>← back</button>
+      <div className={styles.banner}>
+        <button aria-label="Back to welcome" className={styles.backBtn} onClick={() => navigate('/welcome')}><ArrowLeft size={20}/></button>
+        <Brand/>
       </div>
-
-      <p className={styles.sysTag}>System - new hunter</p>
       <h1 className={styles.heading}>Create your profile</h1>
       <p className={styles.sub}>
-        The system needs to identify you. Enter your credentials to begin registration.
+        {localDemo ? 'Local demo · Use any new @example.test address and the prefilled test password. Accounts reset when the server restarts.' : 'Enter your details to begin registration.'}
       </p>
 
-      <div className={styles.form}>
+      <form id="credentials" className={styles.form} onSubmit={event => {
+        event.preventDefault();
+        if (!loading && !googleLoading) void handleSubmit();
+      }}>
         <FieldInput
           label="Hunter name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Your callsign"
           autoComplete="name"
-          disabled={Boolean(verificationSentTo)}
+          disabled={loading || googleLoading} required
         />
         <FieldInput
           label="Email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="your@email.com"
+          placeholder={localDemo ? 'hunter@example.test' : 'your@email.com'}
           autoComplete="email"
-          disabled={Boolean(verificationSentTo)}
+          disabled={loading || googleLoading} required
         />
         <FieldInput
           label="Password"
@@ -108,39 +94,22 @@ export function SignupScreen() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="6+ characters"
           autoComplete="new-password"
-          disabled={Boolean(verificationSentTo)}
+          disabled={loading || googleLoading} required
         />
-      </div>
+      </form>
 
-      {error && <p className={styles.errorMsg}>{error}</p>}
+      {error && <p role="alert" className={styles.errorMsg}>{error}</p>}
 
       <button
         className={styles.submitBtn}
-        onClick={verificationSentTo ? () => navigate('/auth/login') : handleSubmit}
-        disabled={(!canSubmit && !verificationSentTo) || loading || googleLoading || resendLoading}
+        type="submit" form="credentials"
+        disabled={!canSubmit || loading || googleLoading}
       >
         <span className={styles.shimmer} />
-        {verificationSentTo ? 'Back to login' : loading ? 'Registering...' : 'Send verification email'}
+        {loading ? 'Registering...' : localDemo ? 'Create test account' : 'Send verification email'}
       </button>
 
-      {status && <p className={styles.successMsg}>{status}</p>}
-
-      {verificationSentTo && (
-        <div className={styles.noteBox} style={{ marginTop: 16 }}>
-          <p style={{ margin: 0 }}>
-            Verification sent to <strong>{verificationSentTo}</strong>. Confirm your email, then log in to begin onboarding.
-          </p>
-          <button
-            className={styles.inlineActionBtn}
-            onClick={handleResendVerification}
-            disabled={resendLoading || googleLoading || loading}
-            type="button"
-          >
-            {resendLoading ? 'Resending...' : 'Resend verification email'}
-          </button>
-        </div>
-      )}
-
+      {!localDemo && <>
       <div className={styles.divider}>
         <span className={styles.divLine} />
         <span className={styles.divLabel}>or</span>
@@ -151,12 +120,13 @@ export function SignupScreen() {
         <button
           className={styles.socialBtn}
           onClick={handleGoogleSignIn}
-          disabled={loading || googleLoading || resendLoading || Boolean(verificationSentTo)}
+          disabled={loading || googleLoading}
         >
-          {googleLoading ? 'Redirecting...' : 'G Google'}
+          {googleLoading ? 'Redirecting...' : 'Continue with Google'}
         </button>
       </div>
 
+      </>}
       <p className={styles.authLink}>
         Already registered?{' '}
         <button onClick={() => navigate('/auth/login')}>Log in</button>

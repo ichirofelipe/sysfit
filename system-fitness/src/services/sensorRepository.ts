@@ -198,5 +198,5 @@ export const healthSensorRepository: SensorRepository = {
 // ─── Active repository ─────────────────────────────────────────────────────
 // Uses real Health Connect / HealthKit on device; falls back to mock in browser.
 
-export let activeSensorRepository: SensorRepository =
+export const activeSensorRepository: SensorRepository =
   Capacitor.isNativePlatform() ? healthSensorRepository : mockSensorRepository;

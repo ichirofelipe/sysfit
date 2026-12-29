@@ -1,6 +1,7 @@
+import { LogoutButton } from '../../components/LogoutButton';
 import { useState, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, FieldInput, FieldSelect, OptionButton, ScanLines } from '../../components';
+import { FieldInput, FieldSelect, OptionButton } from '../../components';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import type { FitnessGoal } from '../../domain/types';
 import styles from './ProfileSetupScreen.module.css';
@@ -22,7 +23,9 @@ export function ProfileSetupScreen() {
   const [sex, setSex] = useState<'male' | 'female' | 'other'>('male');
   const [goal, setGoal] = useState<FitnessGoal | ''>('');
 
-  const canContinue = age !== '' && weightKg !== '' && heightCm !== '' && goal !== '';
+  const canContinue = Number.isInteger(Number(age)) && Number(age) >= 13 && Number(age) <= 99
+    && Number.isInteger(Number(heightCm)) && Number(heightCm) > 0 && Number(heightCm) <= 300
+    && Number(weightKg) > 0 && Number(weightKg) <= 1000 && goal !== '';
 
   const handleContinue = () => {
     if (!canContinue) return;
@@ -38,8 +41,6 @@ export function ProfileSetupScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
-      <CornerBrackets color="#00b8ff" />
       <p className={styles.sysTag}>{'// system \u2014 profile intake'}</p>
       {/* Step indicator */}
       <div className={styles.stepRow}>
@@ -69,7 +70,7 @@ export function ProfileSetupScreen() {
           onChange={e => setHeightCm(e.target.value)} placeholder="175" />
       </div>
 
-      <p className={styles.sectionLabel}>// Primary goal</p>
+      <p className={styles.sectionLabel}>Primary goal</p>
       <div className={styles.optRow}>
         {GOAL_OPTIONS.map(o => (
           <OptionButton key={o.value} selected={goal === o.value}
@@ -82,6 +83,7 @@ export function ProfileSetupScreen() {
         <span className={styles.shimmer} />
         Continue to training history
       </button>
+      <LogoutButton/>
     </div>
   );
 }

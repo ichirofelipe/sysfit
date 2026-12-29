@@ -1,0 +1,65 @@
+.hero {
+  --rim:1px;
+  --tint:linear-gradient(90deg,#0b1d3bf5,#0a1938be 32%,transparent 66%);
+  --cut:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+  position:relative;isolation:isolate;clip-path:var(--cut);
+  background:linear-gradient(225deg,#41cfff,transparent 22%,transparent 82%,#327eff),#2b4769;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(14px,4vw,24px);min-height:191px;aspect-ratio:2.28;width:100%;
+}
+.art,.hero::before {
+  position:absolute;inset:var(--rim);clip-path:inherit;z-index:-2;
+  width:calc(100% - 2 * var(--rim));height:calc(100% - 2 * var(--rim));object-fit:cover;object-position:43% 35%;
+}
+.hero::before {
+  content:'';z-index:-1;
+  background:var(--overlay,linear-gradient(transparent,transparent)),linear-gradient(0deg,#040f24ed,transparent 41%),var(--tint);
+}
+.identity {width:56%;min-width:0}
+.identity h1 {font-size:clamp(21px,5.8vw,34px);margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity h1:not([data-effect]) {text-shadow:0 2px 12px #041020}
+.title {color:#bdcee9;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank,.stats,.xp div,.stats button,.change {display:flex;align-items:center}
+.rank {
+  width:max-content;gap:7px;letter-spacing:.09em;text-transform:uppercase;
+  background:#13376c99;color:#98e1ff;font:700 11px var(--font-num);padding:1px 10px 1px 4px;border:1px solid #3874ab;border-radius:5px;
+}
+.badge {display:grid;place-items:center;border:0;background:none;color:inherit;padding:0;min-width:38px;min-height:38px}
+button.rank {cursor:pointer;min-height:44px}
+button.rank:focus-visible {outline:2px solid #59e5ff}
+.badge span img {clip-path:polygon(50% 0,98% 25%,98% 75%,50% 100%,2% 75%,2% 25%)}
+.stats {max-width:65%;gap:3px;margin:1px 0 3px -5px}
+.stats button {justify-content:center;gap:5px;min-height:38px;min-width:39px;padding:0 5px;background:transparent;border:0;border-radius:8px;font:700 13px var(--font-num);color:white;text-shadow:0 1px 3px #000}
+.stats button:hover,.change:hover {background:#17345d}
+.stats button svg {flex:none;color:#93d8ff}
+.stats button:last-child svg {color:#ff94b5}
+.change {position:absolute;right:11px;bottom:12px;justify-content:center;width:39px;height:39px;border:1px solid #639de58c;border-radius:10px;color:#daefff;background:#09182ac9}
+.xp {width:56%;min-width:166px;font:600 12px var(--font-num)}
+.xp>div {justify-content:space-between}
+.xp b {color:var(--sky);font-size:14px;letter-spacing:.03em}
+.xp i {font-style:normal;color:#b5c7e2}
+.track {margin-top:5px;height:5px;background:#293e5e;border-radius:6px}
+.track span {height:100%;background:linear-gradient(90deg,#2879ff,#54ecff);border-radius:inherit;box-shadow:0 0 10px #2cbaff99}
+.hero {container-type:inline-size}
+.hero[data-preview] {min-height:176px;aspect-ratio:2.1;padding:16px;font-size:14px}
+.hero[data-preview] h1 {font-size:clamp(18px,7.4cqw,26px)}
+.spacer {height:22px}
+.backdrop {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+.hero:has(.backdrop) {--tint:linear-gradient(90deg,#071427ee,#0b173373 37%,transparent 62%)}
+.hero[data-outfit~="bg-void"] {--tint:linear-gradient(90deg,#13092ce6,#1a07345c 40%,transparent 61%)}
+.hero[data-outfit~="bg-matrix"] {--tint:linear-gradient(90deg,#031e20ec,#0221236d 40%,transparent 61%)}
+.rankRow {display:flex;align-items:center;gap:8px;width:max-content}
+.sigil {width:39px;height:39px;object-fit:contain;filter:drop-shadow(0 2px 3px #010617)}
+@container(max-width:275px){.rankRow{gap:5px}.sigil{width:32px;height:32px}.rank{gap:4px;font-size:10px}}
+.identity h1:has(.effect) {isolation:isolate;position:relative;line-height:1.42}
+.effect {position:absolute;z-index:-1;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.55;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 78%,transparent)}
+.hero[data-outfit~="name-glow"] h1 {text-shadow:0 0 6px #0abfff,0 0 14px #30cbff;color:#e6faff}
+.hero[data-outfit~="name-glitch"] h1 {text-shadow:-2px 0 #ee2989,2px 0 #35ebff}
+@container(max-width:275px) {
+  .hero .xp {min-width:0;width:60%;font-size:11px}
+  .hero .identity {width:63%}
+  .hero .identity h1 {font-size:clamp(17px,8cqw,21px)}
+  .hero .change {width:33px;height:33px}
+}
+@media(max-width:360px){.identity{width:61%}.stats{gap:0}.stats button{padding-inline:4px;font-size:12px}.identity h1{font-size:19px}}
+@media(min-width:840px){.hero{min-height:226px;aspect-ratio:2.35}.stats{margin-block:5px}.identity h1{font-size:clamp(24px,3vw,34px)}}

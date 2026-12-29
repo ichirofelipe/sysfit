@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/useAuthStore';
-import { CornerBrackets } from '../../components';
+import { Brand } from '../../components/Hub/Hub';
 import styles from './SplashScreen.module.css';
 
 export function SplashScreen() {
@@ -23,7 +23,7 @@ export function SplashScreen() {
       || hashParams.has('error_code');
 
     if (hasAuthPayload) {
-      navigate(`/auth/mobile-callback${location.search}${location.hash}`, { replace: true });
+      navigate(`/auth/callback${location.search}${location.hash}`, { replace: true });
       return undefined;
     }
 
@@ -36,7 +36,7 @@ export function SplashScreen() {
       if (!isAuthenticated) {
         nextRoute = '/welcome';
       } else if (currentUser?.onboardingComplete) {
-        nextRoute = '/home';
+        nextRoute = '/feed';
       } else if (!currentUser?.hasSeenSRankPreview) {
         nextRoute = '/onboarding/s-rank-preview';
       } else {
@@ -47,7 +47,7 @@ export function SplashScreen() {
     }, 1800);
 
     return () => clearTimeout(timeout);
-  }, [currentUser?.onboardingComplete, isAuthenticated, isReady, location.hash, location.search, navigate]);
+  }, [currentUser?.hasSeenSRankPreview, currentUser?.onboardingComplete, isAuthenticated, isReady, location.hash, location.search, navigate]);
 
   return (
     <div className={styles.screen}>
@@ -62,7 +62,7 @@ export function SplashScreen() {
         <polygon points="195,220 270,310 250,430 140,430 120,310" fill="none" stroke="#1a1a30" strokeWidth="0.5" />
       </svg>
 
-      <CornerBrackets color="#00b8ff" />
+
 
       <div className={styles.center}>
         <div className={styles.eyeRing}>
@@ -72,10 +72,9 @@ export function SplashScreen() {
             <span className={styles.eyePupil}>S</span>
           </div>
         </div>
-        <div className={styles.title}>System</div>
-        <div className={styles.subtitle}>Fitness</div>
+        <Brand />
         <div className={styles.loadingTrack} />
-        <div className={styles.systemId}>HUNTER_SYS v2.0 // INIT</div>
+        <div className={styles.systemId}>System Fitness</div>
       </div>
     </div>
   );

@@ -1,14 +1,24 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, FieldInput, ScanLines } from '../../components';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { FieldInput } from '../../components';
+import { getSupabaseBrowserClient } from '../../lib/supabase';
 import { services } from '../../services';
 import { useAuthStore } from '../../stores/useAuthStore';
 import styles from './AuthScreen.module.css';
 
 export function ResetPasswordScreen() {
   const navigate = useNavigate();
-  const isReady = useAuthStore((state) => state.isReady);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { state } = useLocation();
+  const [account, setAccount] = useState<string | null>();
+  const isReady = account !== undefined;
+  const isAuthenticated = !!account && account === state?.recoveryId;
+  // Recovery must still work if the hunter profile or training history fails to load.
+  useEffect(() => {
+    const { data } = getSupabaseBrowserClient().auth.onAuthStateChange((_event, session) => {
+      setAccount(session?.user.id ?? null);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
   const clearUser = useAuthStore((state) => state.clearUser);
 
   const [password, setPassword] = useState('');
@@ -20,16 +30,22 @@ export function ResetPasswordScreen() {
   const passwordsMatch = password.length >= 6 && password === confirmPassword;
 
   const handleSubmit = async () => {
-    if (!passwordsMatch) return;
+    if (!passwordsMatch || loading || !isAuthenticated || !isReady) return;
 
     setLoading(true);
     setError('');
 
     try {
-      await services.auth.updatePassword(password);
-      await services.auth.logOut();
-      clearUser();
+      await services.auth.updatePassword(password, account);
+      setPassword('');
+      setConfirmPassword('');
       setSaved(true);
+      try {
+        await services.auth.logOut('global');
+        clearUser();
+      } catch {
+        setError('Password saved. Sign out manually on this device.');
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to update password.');
     } finally {
@@ -39,8 +55,8 @@ export function ResetPasswordScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
-      <CornerBrackets color="#00b8ff" />
+
+
       <div className={styles.backRow}>
         <button className={styles.backBtn} onClick={() => navigate('/auth/login')}>← back</button>
       </div>
@@ -48,7 +64,7 @@ export function ResetPasswordScreen() {
       <p className={styles.sysTag}>System - recovery protocol</p>
       <h1 className={styles.heading}>Choose a new password</h1>
       <p className={styles.sub}>
-        Set a fresh access key for your hunter profile. Use the recovery link from your email before this session expires.
+        Choose a password with at least six characters.
       </p>
 
       {!isReady && !saved && (
@@ -59,11 +75,12 @@ export function ResetPasswordScreen() {
 
       {isReady && !isAuthenticated && !saved && (
         <div className={styles.noteBox} style={{ marginBottom: 18 }}>
-          No active recovery session was detected. Open the password reset link from your email again, then return here to set a new password.
+          Waiting for the account from your recovery email. If this persists, request a new email.
+          <button className={styles.inlineActionBtn} onClick={() => navigate('/auth/forgot-password')}>Request a new link</button>
         </div>
       )}
 
-      <div className={styles.form}>
+      <form id="new-password" className={styles.form} onSubmit={e => { e.preventDefault(); void handleSubmit(); }}>
         <FieldInput
           label="New password"
           type="password"
@@ -82,14 +99,14 @@ export function ResetPasswordScreen() {
           autoComplete="new-password"
           disabled={!isReady || !isAuthenticated || saved || loading}
         />
-      </div>
-
-      {error && <p className={styles.errorMsg}>{error}</p>}
+      </form>
+      {confirmPassword && password !== confirmPassword && <p className={styles.errorMsg}>Passwords do not match.</p>}
+      {error && <p role="alert" className={styles.errorMsg}>{error}</p>}
 
       {!saved ? (
         <button
           className={styles.submitBtn}
-          onClick={handleSubmit}
+          form="new-password" type="submit"
           disabled={!isReady || !isAuthenticated || !passwordsMatch || loading}
         >
           <span className={styles.shimmer} />
@@ -104,7 +121,7 @@ export function ResetPasswordScreen() {
 
       {saved && (
         <div className={styles.noteBox} style={{ marginTop: 16 }}>
-          Password updated. Sign in again with your new credentials to continue.
+          Password updated. Use your new password the next time you sign in.
         </div>
       )}
     </div>

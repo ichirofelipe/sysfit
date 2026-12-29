@@ -1,47 +1,50 @@
 .screen {
   position: relative;
   overflow: hidden;
-  background: var(--color-bg0);
+  background: var(--night);
 }
 
 .content {
   position: relative;
   z-index: 2;
-  padding: 12px 16px 24px;
+  padding: 6px 0 24px;
 }
 
 .sysTag {
-  font-size: 9px;
+  font-size: 11px;
   color: #00b8ff;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: .08em;
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 10px;
 }
 
 .title {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
   margin-bottom: 12px;
 }
 
 .backLink {
-  font-size: 11px;
-  color: #0d2a46;
+  font-size: 14px;
+  color: var(--sky);
   margin-bottom: 12px;
   cursor: pointer;
   background: none;
   border: none;
   padding: 0;
   font-family: var(--font-sans);
+  min-height: 42px;
+  font-weight: 700;
 }
 
 /* Search bar */
 .searchBar {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 6px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 12px;
   display: flex;
@@ -50,7 +53,7 @@
 }
 
 .searchText {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
@@ -63,9 +66,9 @@
 }
 
 .clanItem {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 12px;
   display: flex;
   gap: 12px;
@@ -76,7 +79,7 @@
 .clanAvatar {
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -92,11 +95,11 @@
 .clanName {
   font-size: 13px;
   font-weight: 500;
-  color: #7ec8e8;
+  color: var(--color-text-1);
 }
 
 .clanMeta {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--color-text-muted);
   margin-top: 1px;
 }
@@ -110,32 +113,32 @@
 .clanTag {
   padding: 2px 7px;
   border-radius: 3px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .clanAction {
-  font-size: 9px;
+  font-size: 13px;
   font-family: var(--font-mono);
 }
 
 /* Create clan prompt */
 .createPrompt {
-  background: #050e1a;
-  border: 0.5px dashed #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px dashed var(--color-b1);
+  border-radius: 12px;
   padding: 14px;
   text-align: center;
   margin-bottom: 14px;
 }
 
 .createPromptTitle {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-1);
   margin-bottom: 4px;
 }
 
 .createPromptDesc {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--color-text-muted);
   margin-bottom: 8px;
 }
@@ -143,26 +146,26 @@
 .createPromptBtn {
   display: inline-block;
   padding: 6px 16px;
-  border-radius: 6px;
-  background: #091828;
+  border-radius: 12px;
+  background: var(--panel);
   border: 0.5px solid #00b8ff;
-  font-size: 10px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-1);
   cursor: pointer;
   font-family: var(--font-sans);
 }
 
 /* Card generics */
 .card {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 8px;
 }
 
 .cardAccent {
-  background: #050e1a;
+  background: var(--panel);
   border: 0.5px solid #00b8ff;
   border-radius: 10px;
   padding: 16px;
@@ -172,10 +175,10 @@
 }
 
 .cardTag {
-  font-size: 9px;
+  font-size: 13px;
   color: #00b8ff;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
   margin-bottom: 6px;
 }
 
@@ -184,7 +187,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 0.5px solid #0f0e1e;
+  border-bottom: 0.5px solid var(--color-b1);
 }
 
 .row:last-child {
@@ -206,8 +209,8 @@
 }
 
 .statBox {
-  background: #09091a;
-  border: 0.5px solid #0d2a46;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
   border-radius: 5px;
   padding: 8px 4px;
   text-align: center;
@@ -224,7 +227,7 @@
 }
 
 .statBoxLabel {
-  font-size: 8px;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -234,7 +237,7 @@
 /* Progress bar */
 .progressTrack {
   height: 4px;
-  background: #020509;
+  background: var(--color-bg1);
   border-radius: 2px;
   overflow: hidden;
   margin-bottom: 5px;
@@ -250,16 +253,16 @@
 .progressMeta {
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
+  font-size: 13px;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
 }
 
 /* Leaderboard */
 .tabBar {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 6px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 3px;
   display: flex;
   margin-bottom: 14px;
@@ -269,7 +272,7 @@
   flex: 1;
   padding: 7px 0;
   text-align: center;
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--color-text-muted);
@@ -281,8 +284,8 @@
 }
 
 .tabActive {
-  background: #091828;
-  color: #7ec8e8;
+  background: var(--panel);
+  color: var(--color-text-1);
 }
 
 .podium {
@@ -295,8 +298,8 @@
 
 .podiumItem {
   flex: 1;
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
   border-radius: 8px 8px 0 0;
   padding: 10px 6px;
   text-align: center;
@@ -310,13 +313,13 @@
 }
 
 .podiumName {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
-  color: #7ec8e8;
+  color: var(--color-text-1);
 }
 
 .podiumRank {
-  font-size: 8px;
+  font-size: 13px;
   margin-top: 2px;
 }
 
@@ -326,7 +329,7 @@
 }
 
 .podiumPlace {
-  font-size: 9px;
+  font-size: 13px;
   margin-top: 2px;
 }
 
@@ -338,24 +341,24 @@
 }
 
 .memberRank {
-  font-size: 10px;
+  font-size: 13px;
   font-family: var(--font-mono);
   min-width: 14px;
 }
 
 .memberName {
-  font-size: 11px;
-  color: #7ec8e8;
+  font-size: 13px;
+  color: var(--color-text-1);
 }
 
 .memberBadge {
   padding: 2px 6px;
   border-radius: 3px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .memberScore {
-  font-size: 10px;
+  font-size: 13px;
   font-family: var(--font-mono);
 }
 
@@ -380,12 +383,12 @@
 }
 
 .profileMeta {
-  font-size: 10px;
+  font-size: 13px;
   margin-top: 2px;
 }
 
 .profileTitle {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
   margin-top: 3px;
 }
@@ -394,18 +397,18 @@
 .cta {
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
-  background: #00b8ff;
+  border-radius: 12px;
+  background: var(--primary);
   color: #fff;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 700;
   text-align: center;
   cursor: pointer;
   position: relative;
   overflow: hidden;
   font-family: var(--font-sans);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   border: none;
   margin-bottom: 8px;
 }
@@ -418,11 +421,11 @@
 .secondaryBtn {
   width: 100%;
   padding: 11px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
-  border: 0.5px solid #0d2a46;
+  border: 0.5px solid var(--color-b1);
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -460,19 +463,19 @@
 }
 
 .formLabel {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 
 .formInput {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 6px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 11px 14px;
   font-size: 13px;
-  color: #7ec8e8;
+  color: var(--color-text-1);
   font-family: var(--font-sans);
   outline: none;
 }
@@ -495,9 +498,9 @@
 .membershipOption {
   flex: 1;
   padding: 10px;
-  border-radius: 6px;
-  background: #020509;
-  border: 0.5px solid #0d2a46;
+  border-radius: 12px;
+  background: var(--color-bg1);
+  border: 0.5px solid var(--color-b1);
   text-align: center;
   cursor: pointer;
 }
@@ -508,12 +511,12 @@
 }
 
 .membershipTitle {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
 }
 
 .membershipDesc {
-  font-size: 8px;
+  font-size: 13px;
   margin-top: 2px;
 }
 
@@ -521,13 +524,13 @@
 .premiumNote {
   background: #12060f;
   border: 0.5px solid #993556;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 14px;
 }
 
 .premiumNoteTag {
-  font-size: 9px;
+  font-size: 13px;
   color: #ff3a5c;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -535,8 +538,8 @@
 }
 
 .premiumNoteText {
-  font-size: 10px;
-  color: #3a0a30;
+  font-size: 13px;
+  color: var(--color-text-1);
   line-height: 1.6;
 }
 
@@ -554,7 +557,7 @@
 
 .shareCardOuter {
   width: 100%;
-  background: #050e1a;
+  background: var(--panel);
   border: 1px solid #00b8ff;
   border-radius: 12px;
   padding: 20px 16px;
@@ -564,7 +567,7 @@
 }
 
 .shareCardMeta {
-  font-size: 8px;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.2em;
@@ -580,8 +583,15 @@
 }
 
 .shareCardWatermark {
-  font-size: 8px;
+  font-size: 13px;
   color: var(--color-text-muted);
   text-align: right;
   font-family: var(--font-mono);
 }
+
+.searchBar {align-items:center;margin-bottom:0;min-height:48px}
+.searchBar input {background:none;border:0;min-width:0;flex:1;color:white;outline:none}
+.searchBar:focus-within {border-color:var(--sky)}
+.clanItem {align-items:center;padding:16px;overflow-wrap:anywhere}
+.clanItem:hover {border-color:var(--sky)}
+.clanInfo small {color:var(--color-text-1)}

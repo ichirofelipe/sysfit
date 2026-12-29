@@ -1,17 +1,15 @@
 import { useNavigate } from 'react-router-dom';
-import { AppShell, BottomNav, ScanLines, CornerBrackets } from '../../components';
+import { AppShell } from '../../components';
 import styles from './Overlays.module.css';
 
 export function EmptyStateScreen() {
   const navigate = useNavigate();
 
   return (
-    <AppShell bottomNav={<BottomNav />}>
+    <AppShell>
       <div className={styles.screen}>
-        <ScanLines />
-        <CornerBrackets />
         <div className={styles.center}>
-          <p className={styles.sysTag} style={{ color: '#00b8ff' }}>// Empty state — no missions</p>
+          <p className={styles.sysTag} style={{ color: '#00b8ff' }}>Empty state — no missions</p>
           <svg viewBox="0 0 80 80" className={styles.emptyIcon}>
             <polygon points="40,4 74,23 74,57 40,76 6,57 6,23" fill="#050e1a" stroke="#0d2a46" strokeWidth="1" />
             <polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#12102a" strokeWidth="0.5" />

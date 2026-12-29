@@ -15,7 +15,7 @@ export const mockAssessmentEngine: AssessmentEngine = {
 
     const getVal = (testId: string) => {
       const input = inputs.find(i => i.testId === testId);
-      return input ? rawToStatValue(testId, input.rawValue) : 10;
+      return input ? rawToStatValue(testId, input.rawValue, input.staminaTest) : 10;
     };
 
     const strength = getVal('strength');

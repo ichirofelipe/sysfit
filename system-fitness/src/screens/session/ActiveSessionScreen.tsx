@@ -1,33 +1,31 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { durationSeconds, intervalLabel } from '../../lib/workoutTarget';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import { registerTraining } from '../../services/supabaseSessionCompletion';
+import type { SessionV3State } from '../../stores/useSessionStore';
+import { workoutSwaps } from '../../services/workoutSwaps';
+import { Popup } from '../../components/Popup/Popup';
+import controls from '../../components/Popup/Controls.module.css';
+import { ArrowLeftRight, ChevronRight, ClipboardCheck, Minus, Plus, Timer } from 'lucide-react';
+import { filterTraining, hasMainWork } from '../../services/trainingRestrictions';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { services } from '../../services';
-import { useSessionStore, type SessionV3State } from '../../stores/useSessionStore';
+import { sessionMinutes } from '../../lib/plan';
+import { isWorkoutSaved } from '../../services/checkpoint';
+import { pauseSeconds, useSessionStore } from '../../stores/useSessionStore';
 import { useAuthStore } from '../../stores/useAuthStore';
 import type { SessionTemplate, SessionBlock } from '../../domain/types';
-import { TIER_LABELS, computeSQSv5Detailed } from '../../lib/formulas';
+import { TIER_LABELS } from '../../lib/formulas';
 import { deriveRepTiming, shouldShowRepTimingByDefault } from '../../lib/repTiming';
+import { HRMonitor, WeightLogModal, FocusBadge, ExercisePreview, ExercisePostureCard } from '../../components';
 import {
-  ScanLines,
-  CornerBrackets,
-  HRMonitor,
-  WeightLogModal,
-  FocusBadge,
-  ExercisePostureCard,
-} from '../../components';
-import {
-  persistFeedback, applySessionFatigue, applySessionProgression,
-  persistAdaptationProfile, readFatigue, readProgression, resetPauseTracking,
-  readAdaptationProfile, readFeedback, logWeightForExercise, getLastWeightForExercise,
-  readActiveRestrictions, getSafeSubstituteForRestrictions, appendSessionLocation,
-  writeProgressionSnapshot, writeFatigueState, writeAdaptationProfileSnapshot, writeFeedbackState,
+  readFatigue, readAdaptationProfile, getLastWeightForExercise,
+  readTrustBadge, getSafeSubstituteForRestrictions, readActiveRestrictions, appendSessionLocation,
 } from '../../services/sessionPersistence';
+import { activeSensorRepository } from '../../services/sensorRepository';
 import { requestSessionLocation } from '../../services/locationService';
-import { finalizeSupabaseSessionRun } from '../../services/supabaseSessionCompletion';
-import {
-  lookupExerciseMedia,
-  lookupExercisePoseBackground,
-  lookupExercisePosePreviewAsset,
-} from '../../lib/exerciseMedia';
+import { WorkoutSave } from './WorkoutSave';
+import { lookupExerciseMedia } from '../../lib/exerciseMedia';
 import styles from './ActiveSessionScreen.module.css';
 
 function formatTime(seconds: number): string {
@@ -46,19 +44,13 @@ function parseTargetRange(targetReps: number | string): string {
   return typeof targetReps === 'number' ? `${targetReps} reps` : String(targetReps);
 }
 
-function finalizeSnapshotBlocks(state: SessionV3State): SessionV3State {
-  const current = state.blocks[state.currentBlockIndex];
-  if (!current || current.done || current.completedSets < current.targetSets) {
-    return state;
+function lastLoad(block:{exerciseName:string;setWeights?:(number|null)[]}) {
+  const weights=block.setWeights??[];
+  for(let i=weights.length-1;i>=0;i--){
+    const weightKg=weights[i];
+    if(weightKg!=null)return {weightKg,setCount:i+1};
   }
-
-  const blocks = state.blocks.map((block, index) =>
-    index === state.currentBlockIndex
-      ? { ...block, done: true, completedSets: block.targetSets }
-      : block,
-  );
-
-  return { ...state, blocks };
+  return getLastWeightForExercise(block.exerciseName);
 }
 
 function isWeightedExercise(exerciseName: string): boolean {
@@ -94,121 +86,47 @@ function getBlockLabel(blocks: SessionBlock[], index: number): string {
 }
 
 const FATIGUE_XP_MULTIPLIERS: Record<string, number> = {
-  Fresh: 1.25, Active: 1.0, Strained: 0.75, Overloaded: 0.5,
+  Fresh: 1.0, Active: 1.0, Strained: 0.75, Overloaded: 0.5,
 };
 const FATIGUE_STATE_COLORS: Record<string, string> = {
   Fresh: '#00ff88', Active: '#ffc040', Strained: '#ff7a20', Overloaded: '#ff3a5c',
 };
 
-/** Generate 2–3 swap alternatives for a given exercise name within the same category. */
-function getSwapAlternatives(exerciseName: string, sets: number, reps: number | string, restSeconds: number): SessionBlock[] {
-  const catalog: Record<string, SessionBlock[]> = {
-    // Upper body
-    'Push-ups': [
-      { exerciseName: 'Incline push-ups', sets, reps, restSeconds },
-      { exerciseName: 'Knee push-ups', sets, reps, restSeconds },
-    ],
-    'Dumbbell bench press': [
-      { exerciseName: 'Push-ups', sets, reps, restSeconds },
-      { exerciseName: 'Floor press', sets, reps, restSeconds },
-    ],
-    'Pike push-ups': [
-      { exerciseName: 'Push-ups', sets, reps, restSeconds },
-      { exerciseName: 'Incline push-ups', sets, reps, restSeconds },
-    ],
-    'Overhead press': [
-      { exerciseName: 'Pike push-ups', sets, reps, restSeconds },
-      { exerciseName: 'Arnold press (lighter)', sets, reps, restSeconds },
-    ],
-    'Dumbbell rows': [
-      { exerciseName: 'Superman holds', sets, reps: '30s', restSeconds },
-      { exerciseName: 'Resistance band rows', sets, reps, restSeconds },
-    ],
-    'Tricep dips': [
-      { exerciseName: 'Tricep push-downs (band)', sets, reps, restSeconds },
-      { exerciseName: 'Diamond push-ups', sets, reps, restSeconds },
-    ],
-    'Chin-up negatives': [
-      { exerciseName: 'Band-assisted rows', sets, reps, restSeconds },
-      { exerciseName: 'Inverted rows', sets, reps, restSeconds },
-    ],
-    // Lower body
-    'Bodyweight squats': [
-      { exerciseName: 'Wall sit', sets, reps: '30s', restSeconds },
-      { exerciseName: 'Step-ups', sets, reps, restSeconds },
-    ],
-    'Goblet squats': [
-      { exerciseName: 'Bodyweight squats', sets, reps, restSeconds },
-      { exerciseName: 'Split squats', sets, reps, restSeconds },
-    ],
-    'Romanian deadlifts': [
-      { exerciseName: 'Good mornings (bodyweight)', sets, reps, restSeconds },
-      { exerciseName: 'Single-leg deadlifts', sets, reps, restSeconds },
-    ],
-    'Single-leg deadlifts': [
-      { exerciseName: 'Glute bridges', sets, reps, restSeconds },
-      { exerciseName: 'Romanian deadlifts', sets, reps, restSeconds },
-    ],
-    'Reverse lunges': [
-      { exerciseName: 'Step-ups', sets, reps, restSeconds },
-      { exerciseName: 'Split squats', sets, reps, restSeconds },
-    ],
-    'Glute bridges': [
-      { exerciseName: 'Hip thrusts (floor)', sets, reps, restSeconds },
-      { exerciseName: 'Donkey kicks', sets, reps, restSeconds },
-    ],
-    'Calf raises': [
-      { exerciseName: 'Seated calf raises', sets, reps, restSeconds },
-      { exerciseName: 'Single-leg calf raises', sets, reps, restSeconds },
-    ],
-    // Core
-    'Plank': [
-      { exerciseName: 'Dead bug', sets, reps, restSeconds },
-      { exerciseName: 'Bird dog', sets, reps, restSeconds },
-    ],
-    'Mountain climbers': [
-      { exerciseName: 'High knees', sets, reps, restSeconds },
-      { exerciseName: 'Jumping jacks', sets, reps, restSeconds },
-    ],
-    'Bicycle crunches': [
-      { exerciseName: 'Dead bugs', sets, reps, restSeconds },
-      { exerciseName: 'Leg raises', sets, reps, restSeconds },
-    ],
-    'Dead bugs': [
-      { exerciseName: 'Bird dogs', sets, reps, restSeconds },
-      { exerciseName: 'Hollow body hold', sets, reps: '20s', restSeconds },
-    ],
-    // Full body
-    'Dumbbell thrusters': [
-      { exerciseName: 'Goblet squats', sets, reps, restSeconds },
-      { exerciseName: 'Burpees (no jump)', sets, reps, restSeconds },
-    ],
-    'Burpees': [
-      { exerciseName: 'Squat thrust', sets, reps, restSeconds },
-      { exerciseName: 'Burpees (no jump)', sets, reps, restSeconds },
-    ],
-    // Cardio
-    'Run intervals': [
-      { exerciseName: 'Jump rope intervals', sets, reps, restSeconds },
-      { exerciseName: 'High knees intervals', sets, reps, restSeconds },
-    ],
-    'High knees': [
-      { exerciseName: 'Marching in place', sets, reps, restSeconds },
-      { exerciseName: 'Step touch', sets, reps, restSeconds },
-    ],
-    'Jumping jacks': [
-      { exerciseName: 'Step jacks', sets, reps, restSeconds },
-      { exerciseName: 'High knees', sets, reps, restSeconds },
-    ],
-  };
-  return catalog[exerciseName] ?? [
-    { exerciseName: 'Bodyweight squats', sets, reps, restSeconds },
-    { exerciseName: 'Plank', sets, reps: '30s', restSeconds },
-  ];
+interface LocationState {
+  reviewed?: boolean;
+  template?: SessionTemplate;
 }
 
-interface LocationState {
-  template?: SessionTemplate;
+function ConfirmTraining({session,userId}:{session:SessionV3State;userId:string|null}) {
+  const [error,setError]=useState('');
+  const [retry,setRetry]=useState(0);
+  const navigate=useNavigate();
+  useEffect(()=>{
+    let live=true;
+    async function confirm(){
+      if(isSupabaseConfigured()){
+        if(!userId)throw new Error('Sign in to start this workout.');
+        await registerTraining(userId,session);
+      }
+      const store=useSessionStore.getState();
+      if(live && store.sessionV3?.startTime===session.startTime && store.sessionV3.phase==='pre-session'){
+        store.setPhase('block-active');
+      }
+    }
+    void confirm().catch(reason=>{
+      if(live)setError(reason instanceof Error?reason.message:'Connect to register this workout.');
+    });
+    return ()=>{live=false;};
+  },[session,userId,retry]);
+  return <div className={styles.screen}><div className={styles.centerContent} style={{gap:16}}>
+    <h2 role="status">{error?'Couldn’t start workout':'Checking training targets…'}</h2>
+    {error && <p role="alert">{error}</p>}
+    {error && <button className={styles.primaryBtn} onClick={()=>{setError('');setRetry(n=>n+1);}}>Retry</button>}
+    <button className={styles.ghostBtn} onClick={()=>{
+      useSessionStore.getState().endSession();
+      navigate('/missions',{replace:true});
+    }}>Back to training</button>
+  </div></div>;
 }
 
 export function ActiveSessionScreen() {
@@ -220,69 +138,96 @@ export function ActiveSessionScreen() {
   const locState = (location.state as LocationState) ?? {};
 
   const sv3 = useSessionStore(s => s.sessionV3);
+  const activeBlock=sv3?.blocks[sv3.currentBlockIndex];
+  const blocked=activeBlock && activeBlock.completedSets<activeBlock.targetSets &&
+    ['block-active','paused','resting'].includes(sv3.phase) &&
+    getSafeSubstituteForRestrictions(activeBlock.exerciseName,readActiveRestrictions()).restricted;
   const startSessionV3 = useSessionStore(s => s.startSessionV3);
   const setPhase = useSessionStore(s => s.setPhase);
+  const setTimerRunning = useSessionStore(s=>s.setTimerRunning);
+  const finishTimedSet = useSessionStore(s=>s.finishTimedSet);
   const completeSet = useSessionStore(s => s.completeSet);
   const completePartialSet = useSessionStore(s => s.completePartialSet);
   const setDifficultyFeedback = useSessionStore(s => s.setDifficultyFeedback);
-  const tickRest = useSessionStore(s => s.tickRest);
+  const tickWorkout = useSessionStore(s => s.tickWorkout);
   const skipRest = useSessionStore(s => s.skipRest);
   const advanceBlock = useSessionStore(s => s.advanceBlock);
-  const tickElapsed = useSessionStore(s => s.tickElapsed);
   const pauseSession = useSessionStore(s => s.pauseSession);
   const resumeSession = useSessionStore(s => s.resumeSession);
   const openSwapAlternatives = useSessionStore(s => s.openSwapAlternatives);
   const confirmSwap = useSessionStore(s => s.confirmSwap);
   const cancelSwap = useSessionStore(s => s.cancelSwap);
   const dismissWeightLog = useSessionStore(s => s.dismissWeightLog);
-  const clearFocusSelection = useSessionStore(s => s.clearFocusSelection);
   const endSession = useSessionStore(s => s.endSession);
 
-  const [diffSelection, setDiffSelection] = useState<string | null>(null);
+  const [diffSelection, setDiffSelection] = useState<'too-easy'|'too-hard'|'just-right'|null>(null);
   const [missionProgress, setMissionProgress] = useState<number>(0);
   const [missionSessionsRemaining, setMissionSessionsRemaining] = useState<number | null>(null);
-  const [livefarigueLabel, setLiveFatigueLabel] = useState<string>('Fresh');
-  const [adaptationNote, setAdaptationNote] = useState<string>('');
-  const [substitutionWarnings, setSubstitutionWarnings] = useState<{ original: string; substitute: string; reason: string }[]>([]);
+  const [fatigueLabel] = useState(() => {
+    const { value } = readFatigue();
+    return value <= 25 ? 'Fresh' : value <= 50 ? 'Active' : value <= 75 ? 'Strained' : 'Overloaded';
+  });
+  const [adaptationNote] = useState(() => readAdaptationProfile().nextSessionTuning.intensityNote);
+  // A new selection may reuse the same mission ID as a different custom workout.
+  const [conflict, setConflict] = useState(() => Boolean(locState.template && sv3 && sv3.phase !== 'pre-session'));
+  const choosingSession = Boolean(missionId && sv3 && (conflict || sv3.missionId !== missionId));
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [pauseNow, setPauseNow] = useState(Date.now);
+  useEffect(() => {
+    if (!sv3?.isPaused) return;
+    const timer = setInterval(() => setPauseNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [sv3?.isPaused]);
+  const prepared = useMemo(() => {
+    const template = locState.template;
+    const {blocks,warnings}=filterTraining(template?.blocks ?? [],readActiveRestrictions());
+    return { warnings, template:template && hasMainWork(blocks)?{...template,blocks}:undefined };
+  }, [locState.template]);
+  const [requestedStart,requestStart]=useState('');
+  const substitutionWarnings = prepared.warnings;
   const [partialSetOpen, setPartialSetOpen] = useState(false);
   const [partialSetReps, setPartialSetReps] = useState(1);
   // Pause warning: track which threshold has been acknowledged so we don't re-show it
   const [pauseWarnDismissed, setPauseWarnDismissed] = useState<'none' | 'warned' | 'capped'>('none');
   const [motionRepCount, setMotionRepCount] = useState(0);
-  const [guidedPaceOn, setGuidedPaceOn] = useState(false);
-  const [finalizeError, setFinalizeError] = useState('');
+  const [paceChoice, setPaceChoice] = useState<{ key: string; enabled: boolean }>();
+  const [heartRate, setHeartRate] = useState<number>();
+  useEffect(() => {
+    if (!sv3?.startTime || !readTrustBadge().smartwatchConnected) return;
+    const started = Date.parse(sv3.startTime);
+    let cancelled = false;
+    async function refresh() {
+      const reading = await activeSensorRepository.getLatestHeartRate().catch(() => null);
+      if (cancelled) return;
+      const timestamp = Date.parse(reading?.recordedAt ?? '');
+      const now = Date.now();
+      setHeartRate(reading && timestamp >= started && timestamp <= now && now - timestamp <= 60000
+        && Number.isFinite(reading.bpm) && reading.bpm > 0 ? reading.bpm : undefined);
+    }
+    void refresh();
+    const timer = setInterval(refresh, 15000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [sv3?.startTime]);
   const lastPeakRef = useRef<number>(0);
   const MOTION_THRESHOLD = 12;
   const MOTION_DEBOUNCE = 350;
-  const elapsedRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const restRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const summaryNavigationRef = useRef(false);
-  const sessionLocationCapturedRef = useRef(false);
+  const sessionLocationCapturedRef = useRef('');
 
   // Initialize session from template passed via location state, applying injury substitutions
   useEffect(() => {
-    if (sv3 || !missionId || !locState.template) return;
-
-    const template = locState.template;
-    const restrictions = readActiveRestrictions();
-    if (restrictions.length > 0) {
-      // Apply safe substitutes and record warnings for display.
-      const warnings: { original: string; substitute: string; reason: string }[] = [];
-      const adjustedBlocks = template.blocks.map(block => {
-        const { substituteName, restricted, reason } = getSafeSubstituteForRestrictions(block.exerciseName, restrictions);
-        if (restricted && reason) {
-          warnings.push({ original: block.exerciseName, substitute: substituteName, reason });
-          return { ...block, exerciseName: substituteName, notes: `[Safe sub: ${reason}]` };
-        }
-        return block;
-      });
-      setSubstitutionWarnings(warnings);
-      startSessionV3(missionId, { ...template, blocks: adjustedBlocks });
+    if (conflict || !missionId || !locState.template) return;
+    // Only a new selection or explicit discard should initialize a workout.
+    // Clearing a completed session must never restart the old template.
+    const current = useSessionStore.getState().sessionV3;
+    if (current && current.phase !== 'pre-session') return;
+    if (!prepared.template) {
+      if (current) endSession();
       return;
     }
-
-    startSessionV3(missionId, template);
-  }, [locState.template, missionId, startSessionV3, sv3]);
+    if (current?.templateBlocks === prepared.template.blocks) return;
+    startSessionV3(missionId, prepared.template);
+    if (locState.reviewed && !prepared.warnings.length) requestStart(useSessionStore.getState().sessionV3!.startTime);
+  }, [conflict, prepared, missionId, startSessionV3, endSession, locState.template, locState.reviewed]);
 
   // Load current mission progress and sessions remaining for the pre-session overview
   useEffect(() => {
@@ -290,60 +235,46 @@ export function ActiveSessionScreen() {
     if (!id) return;
     services.missions.getMissionDetail(id).then(m => {
       setMissionProgress(m.progress);
-      const done = Math.floor(m.progress * (m.requirements.length || 1));
+      const done = Math.floor(m.progress * (m.requirements.length || 1) + 0.0001);
       const remaining = Math.max(0, m.requirements.length - done);
       setMissionSessionsRemaining(remaining);
     }).catch(() => { /* first session has no mission record */ });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [missionId, sv3?.missionId]);
 
-  // Load adaptation note so the pre-session card can show tuning context
+  // One foreground clock keeps timed work and rest within elapsed time.
   useEffect(() => {
-    const profile = readAdaptationProfile();
-    const note = profile.nextSessionTuning.intensityNote;
-    if (note) setAdaptationNote(note);
-  }, []);
-
-  // Load live fatigue label
-  useEffect(() => {
-    const fat = readFatigue();
-    const val = fat.value;
-    if (val <= 25) setLiveFatigueLabel('Fresh');
-    else if (val <= 50) setLiveFatigueLabel('Active');
-    else if (val <= 75) setLiveFatigueLabel('Strained');
-    else setLiveFatigueLabel('Overloaded');
-  }, []);
-
-  // Elapsed timer — runs during block-active and resting phases
-  useEffect(() => {
-    if (!sv3 || sv3.isPaused) return;
-    if (sv3.phase === 'block-active' || sv3.phase === 'resting') {
-      elapsedRef.current = setInterval(tickElapsed, 1000);
-    }
-    return () => { if (elapsedRef.current) clearInterval(elapsedRef.current); };
-  }, [sv3?.phase, sv3?.isPaused, tickElapsed]);
-
-  // Rest countdown timer
-  useEffect(() => {
-    if (!sv3 || sv3.phase !== 'resting') return;
-    restRef.current = setInterval(() => {
-      tickRest();
+    if (choosingSession || blocked || (sv3?.phase !== 'block-active' && sv3?.phase !== 'resting')) return;
+    const start = sv3.startTime;
+    const stop = () => {
+      const current = useSessionStore.getState().sessionV3;
+      if (current?.startTime === start && current.timerRunning) setTimerRunning(false);
+    };
+    const timer = setInterval(() => {
+      if (document.hidden) return stop();
+      const current = useSessionStore.getState().sessionV3;
+      if (current?.startTime === start && current.phase === sv3.phase &&
+          current.currentBlockIndex === sv3.currentBlockIndex) tickWorkout();
     }, 1000);
-    return () => { if (restRef.current) clearInterval(restRef.current); };
-  }, [sv3?.phase, tickRest]);
+    document.addEventListener('visibilitychange', stop);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', stop);
+      if (sv3.timerRunning) stop();
+    };
+  }, [sv3?.phase, sv3?.startTime, sv3?.currentBlockIndex, sv3?.timerRunning, blocked, choosingSession, tickWorkout, setTimerRunning]);
 
   // When rest hits 0, go back to block-active
   useEffect(() => {
     const restBlock = sv3?.blocks[sv3.currentBlockIndex];
     if (
       sv3?.phase === 'resting'
-      && sv3.restSecondsRemaining <= 0
+      && !sv3.weightLogPending && sv3.restSecondsRemaining <= 0
       && restBlock
       && restBlock.completedSets < restBlock.targetSets
     ) {
-      setPhase('block-active');
+      skipRest();
     }
-  }, [setPhase, sv3]);
+  }, [skipRest, sv3]);
 
   const currentBlock = sv3?.blocks[sv3.currentBlockIndex];
   const currentTemplateBlock = sv3?.templateBlocks[sv3.currentBlockIndex];
@@ -352,28 +283,25 @@ export function ActiveSessionScreen() {
   const progressPct = totalBlocks > 0 && sv3 ? (sv3.currentBlockIndex / totalBlocks) * 100 : 0;
   const activeFocusTarget = sv3?.focusTarget ?? null;
 
-  useEffect(() => {
-    if (!sv3 || !currentBlock) return;
-    const guide = deriveRepTiming(sv3.workoutType, sv3.tier, currentBlock.exerciseName);
-    setGuidedPaceOn(
-      guide.mode === 'effort-rhythm'
-        ? shouldShowRepTimingByDefault(sv3.tier, currentBlock.exerciseName, sv3.workoutType)
-        : false,
-    );
-  }, [sv3?.tier, sv3?.workoutType, sv3?.currentBlockIndex, currentBlock?.exerciseName]);
+  const paceKey = `${sv3?.currentBlockIndex}-${currentBlock?.exerciseName}`;
+  const guidedPaceOn = paceChoice?.key === paceKey ? paceChoice.enabled :
+    !!sv3 && !!currentBlock && deriveRepTiming(sv3.workoutType, sv3.tier, currentBlock.exerciseName).mode === 'effort-rhythm'
+      && shouldShowRepTimingByDefault(sv3.tier, currentBlock.exerciseName, sv3.workoutType);
 
   useEffect(() => {
-    if (!sv3 || sessionLocationCapturedRef.current) return;
-    sessionLocationCapturedRef.current = true;
+    if (sv3?.phase !== 'block-active' || choosingSession || blocked || document.hidden ||
+        !readTrustBadge().gpsEnabled || sessionLocationCapturedRef.current === sv3.startTime) return;
+    sessionLocationCapturedRef.current = sv3.startTime;
     void requestSessionLocation().then((locationSample) => {
-      if (!locationSample) return;
+      if (!locationSample || useAuthStore.getState().currentUser?.id!==currentUserId ||
+        useSessionStore.getState().sessionV3?.startTime!==sv3.startTime) return;
       appendSessionLocation({
         ...locationSample,
         sessionId: `${sv3.missionId}-${sv3.startTime}`,
         recordedAt: new Date().toISOString(),
       });
     });
-  }, [sv3]);
+  }, [sv3,currentUserId,choosingSession,blocked]);
 
   useEffect(() => {
     if (!sessionMotionRepCountingEnabled) return;
@@ -409,10 +337,10 @@ export function ActiveSessionScreen() {
       }
     }
 
-    const DevMotion = DeviceMotionEvent as unknown as {
+    const DevMotion = window.DeviceMotionEvent as unknown as {
       requestPermission?: () => Promise<PermissionState>;
     };
-    if (typeof DevMotion.requestPermission === 'function') {
+    if (typeof DevMotion?.requestPermission === 'function') {
       DevMotion.requestPermission()
         .then(result => {
           if (result === 'granted') {
@@ -430,7 +358,7 @@ export function ActiveSessionScreen() {
   // Auto-complete set when motion rep count hits the target
   useEffect(() => {
     if (!sessionMotionRepCountingEnabled) return;
-    if (currentTemplateBlock?.trackingMethod !== 'motion') return;
+    if (sv3?.phase !== 'block-active' || currentTemplateBlock?.trackingMethod !== 'motion') return;
     if (typeof currentBlock?.targetReps !== 'number') return;
     if (motionRepCount < currentBlock.targetReps) return;
     // Small delay so the user sees the green "target hit" state before auto-advancing
@@ -439,177 +367,23 @@ export function ActiveSessionScreen() {
       setMotionRepCount(0);
     }, 800);
     return () => clearTimeout(timer);
-  }, [sessionMotionRepCountingEnabled, motionRepCount, currentBlock?.targetReps, currentTemplateBlock?.trackingMethod, completeSet]);
+  }, [sv3?.phase, sessionMotionRepCountingEnabled, motionRepCount, currentBlock?.targetReps, currentTemplateBlock?.trackingMethod, completeSet]);
 
-  useEffect(() => {
-    if (sv3?.phase !== 'block-active') {
-      setPartialSetOpen(false);
-    }
-  }, [sv3?.phase, sv3?.currentBlockIndex]);
+  // A partial entry belongs to one set only.
+  if (partialSetOpen && sv3?.phase !== 'block-active') setPartialSetOpen(false);
 
-  // Read trust tier once on mount — stable per session
-  useEffect(() => {
-    if (!sv3 || !currentBlock || sv3.phase !== 'resting') return;
-    if (currentBlock.completedSets >= currentBlock.targetSets) {
-      setPhase('block-complete');
-    }
-  }, [currentBlock?.completedSets, currentBlock?.targetSets, setPhase, sv3?.phase]);
-
-  const handleEndSession = useCallback(async () => {
-    if (!sv3) return;
-    if (!currentUserId) {
-      setFinalizeError('No authenticated hunter session found. Please log in again before finalizing this workout.');
-      setPhase('paused');
-      return;
-    }
-    const snapshot = finalizeSnapshotBlocks({ ...sv3 });
-    const blocksDone = snapshot.blocks.filter(b => b.done).length;
-    const previousProgression = readProgression();
-    const previousFatigue = readFatigue();
-    const previousAdaptation = readAdaptationProfile();
-    const previousFeedback = readFeedback();
-    const prevLevel = previousProgression.level;
-    setFinalizeError('');
-
-    // Compute SQS v5 with full component breakdown (includes pause abuse rules)
-    const justRightCount = snapshot.difficultyFeedback.filter(f => f === 'just-right').length;
-    const medianRest = snapshot.templateBlocks.length > 0
-      ? snapshot.templateBlocks.reduce((s, b) => s + b.restSeconds, 0) / snapshot.templateBlocks.length
-      : 60;
-    const { score: sqs, components: sqsComponents } = computeSQSv5Detailed({
-      blocksDone,
-      totalBlocks: snapshot.totalBlocks,
-      justRightRatings: justRightCount,
-      totalRatings: snapshot.difficultyFeedback.length,
-      totalPauseDurationSeconds: snapshot.totalPauseDurationSeconds,
-      prescribedRestPerSetSeconds: medianRest,
-      setsCompleted: snapshot.blocks.reduce((s, b) => s + b.completedSets, 0),
-    });
-
-    // Persist difficulty feedback for future prescription adaptation
-    if (blocksDone > 0 && snapshot.difficultyFeedback.length > 0) {
-      persistFeedback(snapshot.difficultyFeedback);
-    }
-
-    // Persist adaptation profile with this session's signals
-    const completionRatioForAdaptation = snapshot.totalBlocks > 0 ? blocksDone / snapshot.totalBlocks : 0;
-    if (blocksDone > 0) {
-      persistAdaptationProfile(snapshot.difficultyFeedback, completionRatioForAdaptation, snapshot.workoutType);
-    }
-
-    // Persist fatigue increase from this session
-    if (blocksDone > 0) {
-      applySessionFatigue(blocksDone);
-    }
-
-    // Persist XP, stat gains, and session tracking data (including SQS for Analyst skill)
-      const { awardedXp, completionRatio } = applySessionProgression(
-        snapshot.xpEarned,
-        blocksDone,
-        snapshot.workoutType,
-        sqs,
-        snapshot.difficultyFeedback,
-        snapshot.focusTarget,
-        snapshot.totalBlocks,
-      );
-
-    const progressionAfter = readProgression();
-    const fatigueAfter = readFatigue();
-    const adaptationAfter = readAdaptationProfile();
-    const feedbackAfter = readFeedback();
-
-    try {
-      const remoteResult = await finalizeSupabaseSessionRun({
-        userId: currentUserId,
-        session: { ...snapshot, computedSqs: sqs, sqsComponents },
-        sqs,
-        sqsComponents,
-        awardedXp,
-        completionRatio,
-        progression: progressionAfter,
-        fatigue: fatigueAfter,
-        adaptation: adaptationAfter,
-        feedbackState: feedbackAfter,
-      });
-
-      if (snapshot.missionId && snapshot.missionId !== 'exam') {
-        try {
-          const detail = await services.missions.getMissionDetail(snapshot.missionId);
-          const step = detail.requirements.length > 0 ? 1 / detail.requirements.length : 1;
-          const delta = step * completionRatio;
-          if (delta > 0) {
-            await services.missions.updateMissionProgress(snapshot.missionId, delta);
-          }
-        } catch {
-          // Some sessions are not mission-backed (for example onboarding intros),
-          // and mission sync should never block a valid cloud-finalized session.
-        }
-      }
-
-      // Reset pause tracking for next session only after remote finalization succeeds.
-      resetPauseTracking();
-
-      const summaryState = {
-        summaryV3: { ...snapshot, computedSqs: sqs, sqsComponents },
-        leveledUp: remoteResult.leveledUp,
-        newLevel: remoteResult.newLevel,
-        prevLevel,
-        awardedXp: remoteResult.awardedXp,
-        completionRatio: remoteResult.completionRatio,
-      };
-
-      clearFocusSelection();
-      endSession();
-
-      if (remoteResult.leveledUp) {
-        navigate('/level-up', {
-          state: {
-            newLevel: remoteResult.newLevel,
-            prevLevel,
-            returnTo: '/session/complete',
-            returnState: summaryState,
-          },
-        });
-        return;
-      }
-
-      navigate('/session/complete', {
-        state: summaryState,
-      });
-    } catch (error) {
-      writeProgressionSnapshot(previousProgression);
-      writeFatigueState(previousFatigue);
-      writeAdaptationProfileSnapshot(previousAdaptation);
-      writeFeedbackState(previousFeedback);
-      setFinalizeError(error instanceof Error ? error.message : 'Failed to finalize this session in the cloud.');
-      setPhase('paused');
-      return;
-    }
-  }, [currentUserId, sv3, clearFocusSelection, endSession, navigate, setPhase]);
-
-  const handleConfirmEnd = useCallback(() => {
-    void handleEndSession();
-  }, [handleEndSession]);
+  const handleConfirmEnd = () => setPhase('summary');
 
   const handleSkipWeightLog = useCallback(() => {
     dismissWeightLog();
   }, [dismissWeightLog]);
 
-  useEffect(() => {
-    if (sv3?.phase !== 'summary') {
-      summaryNavigationRef.current = false;
-      return;
-    }
-    if (summaryNavigationRef.current) return;
-    summaryNavigationRef.current = true;
-    void handleEndSession();
-  }, [handleEndSession, sv3?.phase]);
-
   if (!sv3) {
     return (
       <div className={styles.screen}>
         <div className={styles.empty}>
-          {locState.template ? 'Preparing session...' : 'No active session.'}
+          {prepared.template ? 'Preparing session...' : locState.template ? 'No main exercises match your restrictions. Choose another session.' : 'No active session.'}
+          {!prepared.template && <button onClick={() => navigate('/missions', { replace: true })}>Back to missions</button>}
         </div>
       </div>
     );
@@ -618,20 +392,57 @@ export function ActiveSessionScreen() {
   // ──────────────────────────────────────
   // PHASE: Pre-Session Overview (Screen 1)
   // ──────────────────────────────────────
+  if (sv3.phase==='summary') {
+    return <WorkoutSave key={sv3.startTime} session={sv3} userId={currentUserId} heartRate={heartRate}/>;
+  }
+  if (choosingSession) {
+    return <div className={styles.screen}><div className={styles.centerContent}>
+      <h2>Training in progress</h2><p>{sv3.missionTitle}</p>
+      <button className={styles.primaryBtn} onClick={()=>{
+        setConflict(false);
+        navigate('/session/'+sv3.missionId,{replace:true});
+      }}>Resume session</button>
+      <button className={styles.ghostBtn} onClick={()=>setDiscardOpen(true)}>Discard unfinished session</button>
+      {discardOpen && <Popup title="Discard this workout?" onClose={()=>setDiscardOpen(false)}
+        footer={<>
+          <button className={controls.secondary} onClick={()=>setDiscardOpen(false)}>Keep workout</button>
+          <button className={controls.primary} onClick={()=>{
+            setDiscardOpen(false);
+            setConflict(false);
+            endSession();
+            if (!prepared.template) navigate('/missions',{replace:true});
+          }}>Confirm discard</button>
+        </>}>
+        <p className={controls.description}>This removes all logged sets from {sv3.missionTitle}. You won’t receive XP for this workout.</p>
+      </Popup>}
+    </div></div>;
+  }
+  if (blocked) {
+    const last=sv3.currentBlockIndex+1===sv3.totalBlocks;
+    return <div className={styles.screen}><div className={styles.centerContent} style={{gap:16}}>
+      <h2>Movement restricted</h2>
+      <p>{activeBlock.exerciseName} matches your current restrictions. Skipping keeps your logged sets and leaves this block incomplete.</p>
+      <button className={styles.primaryBtn} onClick={()=>advanceBlock(sv3.currentBlockIndex)}>
+        {last?'Skip and save partial workout':'Skip restricted block'}
+      </button>
+      <button className={styles.ghostBtn} onClick={()=>navigate('/fatigue/injury')}>Review restrictions</button>
+      <button className={styles.ghostBtn} onClick={()=>navigate('/missions')}>Back to training</button>
+    </div></div>;
+  }
   if (sv3.phase === 'pre-session') {
+    if(requestedStart===sv3.startTime)return <ConfirmTraining session={sv3} userId={currentUserId}/>;
     const tierLabel = TIER_LABELS[sv3.tier] ?? sv3.tier;
-    const estMinutes = sv3.templateBlocks.reduce((sum, b) => sum + b.sets * (b.restSeconds + 30), 0) / 60;
+    const estMinutes = sessionMinutes(sv3.templateBlocks);
     const avgSets = Math.round(sv3.templateBlocks.reduce((sum, b) => sum + b.sets, 0) / sv3.totalBlocks);
 
     return (
       <div className={styles.screen}>
         <div className={`${styles.bg} ${styles.bgPurple}`} />
-        <ScanLines />
-        <CornerBrackets />
+
 
         <div className={styles.scrollContent}>
           <div className={styles.pd}>
-            <p className={styles.stag}>// Prescribed session</p>
+            <p className={styles.stag}>Workout preview</p>
             <p className={styles.dateLine}>
               {new Date().toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })} - {WORKOUT_LABEL[sv3.workoutType] ?? sv3.workoutType} - {tierLabel}
             </p>
@@ -642,7 +453,7 @@ export function ActiveSessionScreen() {
               <div className={styles.headerTop}>
                 <div>
                   <h2 className={styles.headerTitle}>{WORKOUT_LABEL[sv3.workoutType] ?? sv3.missionTitle}</h2>
-                  <p className={styles.headerSub}>Primary: {sv3.workoutType.replace('-', ' ')} - {tierLabel}</p>
+
                   {activeFocusTarget && (
                     <div style={{ marginTop: 6 }}>
                       <FocusBadge
@@ -668,10 +479,10 @@ export function ActiveSessionScreen() {
                   <p className={styles.headerStatLabel}>Sets avg</p>
                 </div>
                 <div className={`${styles.headerStatBox} ${styles.headerStatGreen}`}
-                  style={{ borderColor: FATIGUE_STATE_COLORS[livefarigueLabel] ?? '#00ff88' }}>
+                  style={{ borderColor: FATIGUE_STATE_COLORS[fatigueLabel] ?? '#00ff88' }}>
                   <p className={styles.headerStatVal}
-                    style={{ color: FATIGUE_STATE_COLORS[livefarigueLabel] ?? '#00ff88' }}>
-                    {livefarigueLabel}
+                    style={{ color: FATIGUE_STATE_COLORS[fatigueLabel] ?? '#00ff88' }}>
+                    {fatigueLabel}
                   </p>
                   <p className={styles.headerStatLabel}>Fatigue</p>
                 </div>
@@ -679,20 +490,20 @@ export function ActiveSessionScreen() {
 
               {/* XP efficiency badge */}
               {(() => {
-                const mult = FATIGUE_XP_MULTIPLIERS[livefarigueLabel] ?? 1.0;
-                const baseXpEst = totalBlocks * avgSets * 28;
+                const mult = FATIGUE_XP_MULTIPLIERS[fatigueLabel] ?? 1.0;
+                const baseXpEst = sv3.templateBlocks.reduce((xp,b)=>xp+((b.phase??'main')==='main'?b.sets*28:0),0);
                 const projectedXp = Math.round(baseXpEst * mult);
                 const multColor = mult >= 1.0 ? '#00ff88' : mult >= 0.75 ? '#ffc040' : '#ff7a20';
                 return (
                   <div style={{
                     marginTop: 10, padding: '6px 10px',
                     background: `${multColor}10`, border: `0.5px solid ${multColor}30`,
-                    borderRadius: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                    borderRadius: 11, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   }}>
-                    <span style={{ fontSize: 10, color: multColor, fontFamily: 'var(--font-mono)', letterSpacing: '0.08em' }}>
-                      XP EFFICIENCY - {livefarigueLabel.toUpperCase()}
+                    <span style={{ fontSize: 12, color: multColor, fontFamily: 'var(--font-mono)', letterSpacing: '0.08em' }}>
+                      XP EFFICIENCY - {fatigueLabel.toUpperCase()}
                     </span>
-                    <span style={{ fontSize: 11, color: multColor }}>
+                    <span style={{ fontSize: 12, color: multColor }}>
                       ~+{projectedXp} XP ({mult}x)
                     </span>
                   </div>
@@ -706,25 +517,20 @@ export function ActiveSessionScreen() {
               const isWarmCool = isWarmCoolBlock(block);
               const borderColor = isWarmCool ? '#00ff88' : i === 1 ? '#00b8ff' : '#0d2a46';
               const titleColor = isWarmCool ? '#5DCAA5' : '#7ec8e8';
-              const descColor = isWarmCool ? '#0a2015' : '#0d2a46';
-              const numColor = i === 1 ? '#00b8ff' : '#0d2a46';
+              const descColor = isWarmCool ? '#9bded0' : '#b4c7e1';
+              const numColor = i === 1 ? '#63cfff' : '#98b9db';
               const label = getBlockLabel(sv3.templateBlocks, i);
-              const media = lookupExerciseMedia(block.exerciseName);
-              const previewAsset = lookupExercisePosePreviewAsset(block.exerciseName);
-              const previewMedia = previewAsset
-                ? { ...media, primaryMediaType: 'photo' as const, photoAsset: previewAsset }
-                : media;
 
               return (
                 <div key={i} className={styles.blockRow}>
                   <div className={styles.blockRowAccent} style={{ background: borderColor }} />
-                  <ExercisePostureCard media={previewMedia} mini />
+                  <ExercisePreview name={block.exerciseName} />
                   <div className={styles.blockRowText}>
                     <p className={styles.blockRowTitle} style={{ color: titleColor }}>
                       {label} - {block.exerciseName}
                     </p>
                     <p className={styles.blockRowDesc} style={{ color: descColor }}>
-                      {block.sets} sets - {block.reps} reps - {block.restSeconds}s rest
+                      {block.sets} × {block.reps}{typeof block.reps==='number'?' reps':''}{block.sets>1 && ' · '+block.restSeconds+'s rest'}
                     </p>
                   </div>
                   <span className={styles.blockRowNum} style={{ color: numColor }}>B{i + 1}</span>
@@ -736,11 +542,11 @@ export function ActiveSessionScreen() {
             {adaptationNote ? (
               <div style={{
                 marginBottom: 8, padding: '6px 10px',
-                background: '#020509', border: '0.5px solid #0d2a46',
-                borderRadius: 4,
+                background: '#020509', border: '1px solid var(--color-b1)',
+                borderRadius: 11,
               }}>
-                <p style={{ fontSize: 10, color: '#7ec8e8', fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', marginBottom: 2 }}>// SYSTEM ADAPTATION</p>
-                <p style={{ fontSize: 10, color: '#4a4a6a', lineHeight: 1.5 }}>{adaptationNote}</p>
+                <p style={{ fontSize: 12, color: '#7ec8e8', fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', marginBottom: 2 }}>SYSTEM ADAPTATION</p>
+                <p style={{ fontSize: 12, color: 'var(--color-text-2)', lineHeight: 1.5 }}>{adaptationNote}</p>
               </div>
             ) : null}
 
@@ -749,31 +555,30 @@ export function ActiveSessionScreen() {
               <div style={{
                 marginBottom: 8, padding: '8px 10px',
                 background: '#1a0800', border: '0.5px solid #ff7a2040',
-                borderRadius: 4,
+                borderRadius: 11,
               }}>
-                <p style={{ fontSize: 10, color: '#ff7a20', fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', marginBottom: 6 }}>// INJURY MODE - SUBSTITUTIONS ACTIVE</p>
+                <p style={{ fontSize: 12, color: '#ff7a20', fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', marginBottom: 6 }}>MOVEMENT FILTERS</p>
                 {substitutionWarnings.map((w, i) => (
                   <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginBottom: 4 }}>
                     <span style={{ fontSize: 7, color: '#ff7a20', marginTop: 4, flexShrink: 0 }}>◆</span>
-                    <p style={{ fontSize: 10, color: '#8a4a2a', lineHeight: 1.5 }}>
-                      <span style={{ color: '#4a4a6a', textDecoration: 'line-through' }}>{w.original}</span>
+                    <p style={{ fontSize: 12, color: '#8a4a2a', lineHeight: 1.5 }}>
+                      <span style={{ color: 'var(--color-text-2)', textDecoration: 'line-through' }}>{w.original}</span>
                       {' -> '}
-                      <span style={{ color: '#ffc040' }}>{w.substitute}</span>
+                      <span style={{ color: '#ffc040' }}>Omitted</span>
                       {' '}
-                      <span style={{ color: '#4a4a6a' }}>({w.reason})</span>
+                      <span style={{ color: 'var(--color-text-2)' }}>({w.reason})</span>
                     </p>
                   </div>
                 ))}
               </div>
             )}
 
-            {/* Mission link */}
-            <div className={styles.missionLink}>
+            {sv3.missionId!=='general-training' && <div className={styles.missionLink}>
               <div>
                 <p className={styles.missionLinkLabel}>Counts toward</p>
                 <p className={styles.missionLinkText}>{sv3.missionTitle}</p>
                 {missionSessionsRemaining !== null && (
-                  <p style={{ fontSize: 10, color: '#0d2a46', marginTop: 2 }}>
+                  <p style={{ fontSize: 12, color: 'var(--color-text-2)', marginTop: 2 }}>
                     {missionSessionsRemaining > 0
                       ? `${missionSessionsRemaining} session${missionSessionsRemaining > 1 ? 's' : ''} remaining`
                       : 'Final session - mission complete after this'}
@@ -783,14 +588,14 @@ export function ActiveSessionScreen() {
               <span className={styles.missionLinkPct}>
                 {Math.round(missionProgress * 100)}% {'->'}
               </span>
-            </div>
+            </div>}
 
-            <button className={styles.primaryBtn} onClick={() => setPhase('block-active')}>
+            <button className={styles.primaryBtn} onClick={() => requestStart(sv3.startTime)}>
               <span className={styles.shim} />
               Start session
             </button>
-            <button className={styles.ghostBtn} onClick={() => navigate(-1)}>
-              Schedule for later
+            <button className={styles.ghostBtn} onClick={() => { endSession(); navigate(-1); }}>
+              Back to training
             </button>
           </div>
         </div>
@@ -801,46 +606,30 @@ export function ActiveSessionScreen() {
   // ── Pause warning banner ────────────────────────────────────────────────────
   // Shown as a fixed overlay when cumulative pause exceeds 10 min (warn) or
   // 15 min (cap). Dismissed independently per threshold.
-  const totalPauseSec = sv3.totalPauseDurationSeconds;
+  const totalPauseSec = pauseSeconds(sv3, pauseNow);
   const pauseCapThreshold = 900;   // 15 min → SQS capped at 60
   const pauseWarnThreshold = 600;  // 10 min → approaching cap
 
   const pauseWarnVisible =
-    (totalPauseSec >= pauseCapThreshold && pauseWarnDismissed !== 'capped') ||
-    (totalPauseSec >= pauseWarnThreshold && totalPauseSec < pauseCapThreshold && pauseWarnDismissed === 'none');
+    (totalPauseSec > pauseCapThreshold && pauseWarnDismissed !== 'capped') ||
+    (totalPauseSec >= pauseWarnThreshold && totalPauseSec <= pauseCapThreshold && pauseWarnDismissed === 'none');
 
-  const isCapped = totalPauseSec >= pauseCapThreshold;
+  const isCapped = totalPauseSec > pauseCapThreshold;
 
   function renderPauseWarning() {
     if (!pauseWarnVisible) return null;
+    const dismiss = () => setPauseWarnDismissed(isCapped ? 'capped' : 'warned');
     return (
-      <div className={styles.pauseWarnOverlay}>
-        <div className={styles.pauseWarnSheet}>
-          <div className={styles.pauseWarnAccent} style={{ background: isCapped ? '#ff7a20' : '#ffc040' }} />
-          <div className={styles.pauseWarnTop}>
-            <p className={styles.pauseWarnTag} style={{ color: isCapped ? '#ff7a20' : '#ffc040' }}>
-              {isCapped ? '// SQS cap active' : '// Pause warning'}
-            </p>
-            <button
-              className={styles.pauseWarnClose}
-              onClick={() => setPauseWarnDismissed(isCapped ? 'capped' : 'warned')}
-              aria-label="Dismiss pause warning"
-            >
-              ✕
-            </button>
-          </div>
-          <p className={styles.pauseWarnTitle}>
-            {isCapped
-              ? `Pause limit reached — SQS capped at 60`
-              : `Approaching pause limit (${Math.floor(totalPauseSec / 60)} min)`}
-          </p>
-          <p className={styles.pauseWarnBody}>
-            {isCapped
-              ? 'Total pause time has exceeded 15 min. Your SQS score is now capped at 60 for this session. Keep going — blocks completed still count toward XP and rank.'
-              : 'You have used over 10 min of total pause time. Pausing more than 15 min total will cap your SQS at 60. Resume and finish strong.'}
-          </p>
-        </div>
-      </div>
+      <Popup title={isCapped ? 'Pause limit reached' : 'Approaching pause limit'}
+        icon={<Timer color="#ffc565" />} onClose={dismiss} closeLabel="Dismiss pause warning"
+        footer={<button className={controls.primary} onClick={dismiss}>Got it</button>}>
+        <p className={controls.description}>
+          <strong>{Math.floor(totalPauseSec / 60)} min paused. </strong>
+          {isCapped
+            ? 'Your SQS is capped at 60 for this session. Completed main sets still count toward XP.'
+            : 'After 15 minutes of total pause time, your session score (SQS) will be capped at 60.'}
+        </p>
+      </Popup>
     );
   }
 
@@ -851,9 +640,17 @@ export function ActiveSessionScreen() {
     const setNum = currentBlock.completedSets + 1;
     const targetSets = currentBlock.targetSets;
     const motionAccent = '#00b8ff';
-    const poseBackgroundAsset = lookupExercisePoseBackground(currentBlock.exerciseName);
     const blockLabel = getBlockLabel(sv3.templateBlocks, sv3.currentBlockIndex);
     const targetReps = typeof currentBlock.targetReps === 'number' ? currentBlock.targetReps : null;
+    const timed = typeof currentBlock.targetReps==='string' ? currentBlock.targetReps : '';
+    const seconds = sv3.timedSeconds ?? 0;
+    const alternatives=()=>{
+      const source=(sv3.prescribedBlocks??sv3.templateBlocks)[sv3.currentBlockIndex];
+      const restrictions=readActiveRestrictions();
+      const choices=workoutSwaps(source,sv3.equipment??[],restrictions);
+      if(currentBlock.exerciseName!==source.exerciseName && !getSafeSubstituteForRestrictions(source.exerciseName,restrictions).restricted)choices.unshift(source);
+      return choices.filter(choice=>choice.exerciseName!==currentBlock.exerciseName);
+    };
     const showMotionCounter =
       sessionMotionRepCountingEnabled && currentTemplateBlock?.trackingMethod === 'motion';
     const targetHit = showMotionCounter && targetReps !== null && motionRepCount >= targetReps;
@@ -866,7 +663,7 @@ export function ActiveSessionScreen() {
     );
     const showGuidedPaceCard = repTimingGuide.mode === 'effort-rhythm';
     const lastLoggedWeight = isWeightedExercise(currentBlock.exerciseName)
-      ? getLastWeightForExercise(currentBlock.exerciseName)
+      ? lastLoad(currentBlock)
       : null;
     const canLogPartialSet = targetReps !== null && targetReps > 1;
     const suggestedPartialReps = targetReps === null
@@ -897,24 +694,15 @@ export function ActiveSessionScreen() {
       <>
       <div className={styles.screen}>
         <div className={`${styles.bg} ${styles.bgPurple}`} />
-        <div className={styles.exercisePoseBackdrop} aria-hidden="true">
-          <img
-            src={poseBackgroundAsset}
-            alt=""
-            className={styles.exercisePoseImage}
-          />
-        </div>
-        <ScanLines />
-        <CornerBrackets />
         <div className={styles.hrMonitorOverlay}>
-    <HRMonitor bpm={142} compact={true} bpmState="live" />
+          <HRMonitor bpm={heartRate} compact />
         </div>
 
         <div className={styles.flexContent}>
           <div className={styles.blockPills}>
             {sv3.blocks.map((block, index) => {
               const pillStateClass =
-                block.done || index < sv3.currentBlockIndex
+                block.done
                   ? styles.blockPillDone
                   : index === sv3.currentBlockIndex
                     ? styles.blockPillActive
@@ -928,19 +716,23 @@ export function ActiveSessionScreen() {
             })}
           </div>
 
-          <div className={styles.blockActiveHeader}>
-            <p className={styles.blockActiveLabel}>
-              Block {sv3.currentBlockIndex + 1} of {totalBlocks} - {blockLabel}
-            </p>
-            <p className={styles.exerciseLabel}>{currentBlock.exerciseName}</p>
-            <p className={styles.blockActiveSetMeta}>Set {setNum} of {targetSets}</p>
+          <div className={styles.exerciseOverview}>
+            <ExercisePreview key={sv3.currentBlockIndex} name={currentBlock.exerciseName} />
+            <div className={styles.blockActiveHeader}>
+              <p className={styles.blockActiveLabel}>
+                Block {sv3.currentBlockIndex + 1} of {totalBlocks} - {blockLabel}
+              </p>
+              <p className={styles.exerciseLabel}>{currentBlock.exerciseName}</p>
+              <p className={styles.blockActiveSetMeta}>Set {setNum} of {targetSets}</p>
+              {currentTemplateBlock?.notes && <p className={styles.blockActiveSetMeta}>{currentTemplateBlock.notes}</p>}
+            </div>
           </div>
 
           <div className={styles.motionRepBlock}>
             {showMotionCounter && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                 <span className={styles.sensorDot} style={{ background: counterColor }} />
-                <span className={styles.motionRepTarget}>// Motion sensor active</span>
+                <span className={styles.motionRepTarget}>Motion sensor active</span>
               </div>
             )}
 
@@ -950,7 +742,7 @@ export function ActiveSessionScreen() {
                 className={`${styles.motionRepNumber} ${showMotionCounter ? styles.repCountPop : ''}`}
                 style={{ color: showMotionCounter ? counterColor : 'var(--color-text-0)' }}
               >
-                {showMotionCounter ? motionRepCount : targetReps ?? '--'}
+                {timed ? formatTime(Math.max(0,durationSeconds(timed)-seconds)) : showMotionCounter ? motionRepCount : targetReps}
               </span>
               {targetReps !== null && (
                 <span className={styles.motionRepTarget}>
@@ -970,7 +762,7 @@ export function ActiveSessionScreen() {
                 ? targetHit
                   ? '// Target hit — completing set...'
                   : '// Tap "Set done" when finished'
-                : `// ${parseTargetRange(currentBlock.targetReps)} prescribed`}
+                : timed ? intervalLabel(timed,seconds) || timed+' target' : parseTargetRange(currentBlock.targetReps)+' prescribed'}
             </p>
           </div>
 
@@ -1004,7 +796,7 @@ export function ActiveSessionScreen() {
                     className={`${styles.paceToggle} ${guidedPaceOn ? styles.paceToggleActive : ''}`}
                     onClick={() => {
                       if (!guidedPaceRequired) {
-                        setGuidedPaceOn((prev) => !prev);
+                        setPaceChoice({ key: paceKey, enabled: !guidedPaceOn });
                       }
                     }}
                     disabled={guidedPaceRequired}
@@ -1019,7 +811,7 @@ export function ActiveSessionScreen() {
                   <div className={styles.paceMetric}>
                     <span className={styles.paceMetricLabel}>Load</span>
                     <span className={styles.paceMetricValue}>{lastLoggedWeight.weightKg} kg</span>
-                    <span className={styles.paceMetricValue}>last logged x{lastLoggedWeight.setCount}</span>
+                    <span className={styles.paceMetricValue}>last logged · set {lastLoggedWeight.setCount}</span>
                   </div>
                 </div>
               )}
@@ -1027,101 +819,80 @@ export function ActiveSessionScreen() {
           )}
 
           <div className={styles.actionBar}>
-            <button className={styles.setDoneBtn} onClick={() => {
+            {timed ? <button className={styles.setDoneBtn} disabled={!durationSeconds(timed)}
+              onClick={()=>setTimerRunning(!sv3.timerRunning)}>
+              {sv3.timerRunning?'Pause timer':seconds?'Resume timer':'Start timer'}
+            </button> : <button className={styles.setDoneBtn} onClick={() => {
               completeSet();
               setMotionRepCount(0);
             }}>
               <span className={styles.shim} />
               Set done
-            </button>
+            </button>}
             <div className={styles.secondaryRow}>
+              {timed && seconds>0 && <button className={styles.secondaryBtn} onClick={finishTimedSet}>Log {seconds}s partial</button>}
               {canLogPartialSet && (
                 <button className={`${styles.secondaryBtn} ${styles.secondaryBtnWarn}`} onClick={openPartialSetSheet}>
                   Can't finish set
                 </button>
               )}
-              <button className={styles.secondaryBtn} onClick={() => {
-                const alts = getSwapAlternatives(
-                  currentBlock.exerciseName,
-                  currentBlock.targetSets,
-                  currentBlock.targetReps,
-                  currentBlock.restSeconds,
-                );
-                openSwapAlternatives(alts);
-              }}>Swap exercise</button>
+              {!currentBlock.completedSets && !seconds && !sv3.timerRunning &&
+                <button className={styles.secondaryBtn} onClick={()=>openSwapAlternatives(alternatives())}>Swap exercise</button>}
               <button className={styles.secondaryBtn} onClick={pauseSession}>Pause</button>
             </div>
           </div>
 
-          {/* Swap alternatives sheet */}
           {partialSetOpen && canLogPartialSet && targetReps !== null && (
-            <div className={styles.partialSheet}>
-              <p className={styles.swapTitle}>// Log partial set</p>
-              <p className={styles.partialHelp}>
-                Record the reps you actually completed. The app will scale this set instead of awarding the full prescribed reps.
-              </p>
-
-              <div className={styles.partialCountRow}>
-                <button
-                  type="button"
-                  className={styles.partialStepperBtn}
-                  onClick={() => adjustPartialSetReps(-1)}
-                  aria-label="Decrease completed reps"
-                >
-                  -
+            <Popup title="Log partial set" icon={<ClipboardCheck />} onClose={() => setPartialSetOpen(false)}
+              footer={<div className={controls.actions}>
+                <button className={controls.secondary} onClick={() => setPartialSetOpen(false)}>Cancel</button>
+                <button className={controls.primary} onClick={applyPartialSet}>Save partial set</button>
+              </div>}>
+              <p className={controls.description}>Your actual reps are saved. A partial set leaves this block incomplete for mission and clan credit.</p>
+              <div className={controls.counter}>
+                <button disabled={partialSetReps <= 1} onClick={() => adjustPartialSetReps(-1)} aria-label="Decrease completed reps">
+                  <Minus size={22} />
                 </button>
-                <div className={styles.partialRepReadout}>
-                  <span className={styles.partialRepNumber}>{partialSetReps}</span>
-                  <span className={styles.partialRepMeta}>of {targetReps} reps</span>
+                <div aria-live="polite">
+                  <strong>{partialSetReps}</strong>
+                  <small>of {targetReps} reps</small>
                 </div>
-                <button
-                  type="button"
-                  className={styles.partialStepperBtn}
-                  onClick={() => adjustPartialSetReps(1)}
-                  aria-label="Increase completed reps"
-                >
-                  +
+                <button disabled={partialSetReps >= targetReps - 1} onClick={() => adjustPartialSetReps(1)} aria-label="Increase completed reps">
+                  <Plus size={22} />
                 </button>
               </div>
-
-              <div className={styles.partialQuickRow}>
-                {[0.25, 0.5, 0.75].map((ratio) => {
-                  const reps = Math.max(1, Math.min(targetReps - 1, Math.round(targetReps * ratio)));
-                  return (
-                    <button
-                      key={ratio}
-                      type="button"
-                      className={styles.partialQuickBtn}
-                      onClick={() => setPartialSetReps(reps)}
-                    >
-                      {reps} reps
-                    </button>
-                  );
-                })}
+              <div className={controls.presets}>
+                {[...new Set([0.25, 0.5, 0.75].map(ratio =>
+                  Math.max(1, Math.min(targetReps - 1, Math.round(targetReps * ratio)))
+                ))].map(reps => (
+                  <button key={reps} aria-pressed={reps === partialSetReps} onClick={() => setPartialSetReps(reps)}>
+                    {reps} {reps === 1 ? 'rep' : 'reps'}
+                  </button>
+                ))}
               </div>
-
-              <div className={styles.partialActionRow}>
-                <button className={styles.swapCancel} onClick={() => setPartialSetOpen(false)}>
-                  Cancel
-                </button>
-                <button className={styles.partialConfirmBtn} onClick={applyPartialSet}>
-                  Save partial set
-                </button>
-              </div>
-            </div>
+            </Popup>
           )}
 
           {sv3.swapAlternatives && (
-            <div className={styles.swapSheet}>
-              <p className={styles.swapTitle}>// Choose alternative</p>
-              {sv3.swapAlternatives.map((alt, idx) => (
-                <button key={idx} className={styles.swapOption} onClick={() => confirmSwap(alt)}>
-                  <span className={styles.swapExName}>{alt.exerciseName}</span>
-                  <span className={styles.swapExDetail}>{alt.sets}x{alt.reps}</span>
-                </button>
-              ))}
-              <button className={styles.swapCancel} onClick={cancelSwap}>Cancel</button>
-            </div>
+            <Popup title="Choose alternative" icon={<ArrowLeftRight />} onClose={cancelSwap}
+              footer={<button className={controls.secondary} onClick={cancelSwap}>Cancel</button>}>
+              <div className={controls.choices}>
+                {sv3.swapAlternatives.map((alt, idx) => (
+                  <button key={idx} onClick={() => {
+                    const choices=alternatives();
+                    const choice=choices.find(b=>b.exerciseName===alt.exerciseName);
+                    if(choice) confirmSwap(choice);
+                    else openSwapAlternatives(choices);
+                  }}>
+                    <span className={styles.swapArt}><ExercisePostureCard media={lookupExerciseMedia(alt.exerciseName)} mini /></span>
+                    <strong>{alt.exerciseName}</strong>
+                    <span>{alt.sets} × {alt.reps}</span>
+                    <ChevronRight size={18} />
+                  </button>
+                ))}
+                {!sv3.swapAlternatives.length && <p className={controls.description}>No matching swaps for this exercise, equipment and restrictions.</p>}
+              </div>
+            </Popup>
           )}
         </div>
       </div>
@@ -1138,9 +909,9 @@ export function ActiveSessionScreen() {
     const setJustDone = currentBlock.completedSets;
     const totalSets = currentBlock.targetSets;
     const isBlockDone = setJustDone >= totalSets;
-    const repsTarget = typeof currentBlock.targetReps === 'number' ? currentBlock.targetReps : 10;
+    const repsTarget = typeof currentBlock.targetReps === 'number' ? currentBlock.targetReps : durationSeconds(currentBlock.targetReps);
     const isWeighted = isWeightedExercise(currentBlock.exerciseName);
-    const lastLoggedWeight = getLastWeightForExercise(currentBlock.exerciseName);
+    const lastLoggedWeight = lastLoad(currentBlock);
     const loggedReps = sv3.lastSetRecordedReps ?? repsTarget;
     const loggedTarget = sv3.lastSetTargetReps ?? repsTarget;
     const partialSet = sv3.lastSetWasPartial ?? false;
@@ -1150,13 +921,12 @@ export function ActiveSessionScreen() {
       <>
       <div className={styles.screen}>
         <div className={`${styles.bg} ${styles.bgGreen}`} />
-        <ScanLines />
-        <CornerBrackets color="#0a2a14" />
+
 
         <div className={styles.flexContent}>
           {/* Top bar */}
           <div className={styles.topBar}>
-            <span className={`${styles.sysTag} ${styles.sysTagGreen}`}>// Rest period</span>
+            <span className={`${styles.sysTag} ${styles.sysTagGreen}`}>Rest period</span>
             <span className={styles.topRight}>{formatTime(elapsed)}</span>
           </div>
 
@@ -1173,47 +943,21 @@ export function ActiveSessionScreen() {
             </svg>
             <div className={styles.setFeedbackText}>
               <p className={styles.setFeedbackTitle}>
-                Set {setJustDone} {partialSet ? 'logged' : 'complete'} \u2014 {loggedReps}/{loggedTarget} reps
+                Set {setJustDone} {partialSet ? 'logged' : 'complete'} \u2014 {loggedReps}/{loggedTarget} {typeof currentBlock.targetReps==='string'?'seconds':'reps'}
               </p>
               <p className={styles.setFeedbackSub}>
-                +{lastSetXp} XP {partialSet ? '\u00b7 Partial effort recorded' : '\u00b7 Strength +0.4'}
+                {partialSet ? 'Partial effort recorded · No full set credit' : '+'+lastSetXp+' base XP'}
               </p>
             </div>
           </div>
 
           {/* Weight log prompt — rendered as modal overlay (see WeightLogModal below) */}
 
-          {/* Difficulty feedback */}
-          <div className={styles.diffCard}>
-            <p className={styles.diffHeader}>How was that set?</p>
-            <div className={styles.diffRow}>
-              {(['too-easy', 'just-right', 'too-hard'] as const).map(fb => {
-                const isActive = diffSelection === fb;
-                const labels = {
-                  'too-easy': ['Too easy', 'More reps'],
-                  'just-right': ['Just right', 'Keep range'],
-                  'too-hard': ['Too hard', 'Reduce reps'],
-                };
-                return (
-                  <button key={fb}
-                    className={`${styles.diffBtn} ${isActive ? styles.diffBtnActive : ''}`}
-                    onClick={() => {
-                      setDiffSelection(fb);
-                      setDifficultyFeedback(fb);
-                    }}>
-                    <p className={`${styles.diffBtnTitle} ${isActive ? styles.diffBtnTitleActive : ''}`}>{labels[fb][0]}</p>
-                    <p className={`${styles.diffBtnSub} ${isActive ? styles.diffBtnSubActive : ''}`}>{labels[fb][1]}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Rest timer */}
           <div className={styles.restTimerArea}>
             <p className={styles.restLabel}>Rest</p>
             <div className={styles.restTimer}>{formatRestTime(sv3.restSecondsRemaining)}</div>
-            <p className={styles.restPrescribed}>{currentBlock.restSeconds} seconds prescribed</p>
+            <p className={styles.restPrescribed}>{currentBlock.restTaken?.[currentBlock.completedSets-1] ?? 0} / {currentBlock.restSeconds}s prescribed rest</p>
           </div>
 
           {/* Next set preview */}
@@ -1222,7 +966,7 @@ export function ActiveSessionScreen() {
               <div className={styles.nextSetInfo}>
                 <p className={styles.nextSetLabel}>Next up</p>
                 <p className={styles.nextSetName}>Set {setJustDone + 1} of {totalSets} - {currentBlock.exerciseName}</p>
-                <p className={styles.nextSetDetail}>Target: {currentBlock.targetReps} reps{setJustDone + 1 === totalSets ? ' - Final set' : ''}</p>
+                <p className={styles.nextSetDetail}>Target: {parseTargetRange(currentBlock.targetReps)}{setJustDone + 1 === totalSets ? ' - Final set' : ''}</p>
               </div>
               {setJustDone + 1 === totalSets && <span className={styles.nextSetTag}>Last set</span>}
             </div>
@@ -1230,6 +974,7 @@ export function ActiveSessionScreen() {
 
           <div style={{ flex: 1 }} />
 
+          <button className={styles.skipRestBtn} onClick={useSessionStore.getState().addRest}>Add 30 seconds</button>
           <button className={styles.skipRestBtn} onClick={skipRest}>
             Skip rest - start set now
           </button>
@@ -1239,14 +984,12 @@ export function ActiveSessionScreen() {
       {/* Weight log modal overlay — shown when a weighted set completes */}
       {isWeighted && sv3.weightLogPending && (
         <WeightLogModal
+          key={currentBlock.exerciseName + '-' + currentBlock.completedSets}
           exerciseName={currentBlock.exerciseName}
           setNumber={currentBlock.completedSets}
           totalSets={currentBlock.targetSets}
           lastWeight={lastLoggedWeight}
-          onSave={(kg) => {
-            logWeightForExercise(currentBlock.exerciseName, kg, currentBlock.completedSets);
-            dismissWeightLog();
-          }}
+          onSave={dismissWeightLog}
           onSkip={handleSkipWeightLog}
         />
       )}
@@ -1265,67 +1008,39 @@ export function ActiveSessionScreen() {
     const totalReps = doneBlock ? doneBlock.completedReps : 0;
     const totalSets = doneBlock ? doneBlock.completedSets : 0;
     const weightedCompletion = doneBlock ? isWeightedExercise(doneBlock.exerciseName) : false;
-    const lastLoggedWeight = doneBlock ? getLastWeightForExercise(doneBlock.exerciseName) : null;
+    const lastLoggedWeight = doneBlock ? lastLoad(doneBlock) : null;
     const blockXp = sv3.blockXpEarned;
-    const bonusXp = Math.round(blockXp * 0.12);
+
     const nextIdx = sv3.currentBlockIndex + 1;
     const nextBlock = nextIdx < totalBlocks ? sv3.templateBlocks[nextIdx] : null;
     const isLast = nextIdx >= totalBlocks;
-    const sessionXpPct = Math.min(100, (sv3.xpEarned / 500) * 100);
+
 
     return (
       <>
       <div className={styles.screen}>
         <div className={`${styles.bg} ${styles.bgPurple}`} />
-        <ScanLines />
-        <CornerBrackets />
+
 
         <div className={styles.centerContent}>
-          <p className={`${styles.sysTag} ${styles.sysTagPurple}`} style={{ letterSpacing: '0.2em', marginBottom: 12 }}>// Block complete</p>
+          <p className={`${styles.sysTag} ${styles.sysTagPurple}`} style={{ letterSpacing: '0.2em', marginBottom: 12 }}>{doneBlock.done?'Block complete':'Partial effort'}</p>
 
           {/* Hexagonal sigil */}
           <svg className={styles.sigil} viewBox="0 0 80 80">
             <polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="#091828" stroke="#00b8ff" strokeWidth="1.5"/>
-            <path d="M28 40 L36 48 L54 30" fill="none" stroke="#7ec8e8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d={doneBlock.done?"M28 40 L36 48 L54 30":"M28 40 H52"} fill="none" stroke="#7ec8e8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
 
-          <h2 className={styles.bcTitle}>{blockLabel} block done</h2>
-          <p className={styles.bcSub}>{totalSets} sets - {totalReps} total reps</p>
+          <h2 className={styles.bcTitle}>{blockLabel} {doneBlock.done?'block done':'partially completed'}</h2>
+          <p className={styles.bcSub}>{totalSets} sets · {typeof doneBlock.targetReps==='string' ? (doneBlock.completedSeconds??0)+' seconds' : totalReps+' total reps'}</p>
 
           {/* Block XP card */}
           <div className={styles.blockXpCard}>
             <div className={styles.blockXpAccent} />
-            <p className={styles.blockXpLabel}>Block XP earned</p>
-            <p className={styles.blockXpVal}>+{blockXp + bonusXp}</p>
-            <p className={styles.blockXpNote}>Base {blockXp} + Iron Body bonus {bonusXp}</p>
-            <div className={styles.blockXpTrack}>
-              <div className={styles.blockXpFill} style={{ width: `${sessionXpPct}%` }}>
-                <span className={styles.shim} />
-              </div>
-            </div>
-            <div className={styles.blockXpFooter}>
-              <span>Session XP: {sv3.xpEarned}</span>
-              <span>To next level: {500 - sv3.xpEarned}</span>
-            </div>
+            <p className={styles.blockXpLabel}>Base XP estimate</p>
+            <p className={styles.blockXpVal}>+{blockXp}</p>
+            <p className={styles.blockXpNote}>{doneBlock.done?'Final rewards are calculated when you save.':'Partial sets are recorded. This block won’t count as complete.'}</p>
           </div>
-
-          {/* Stat feedback */}
-          <div className={styles.statFeedbackRow}>
-            <div className={styles.statFeedbackBox}>
-              <p className={styles.sfLabel} style={{ color: '#00ff88' }}>+Strength</p>
-              <p className={styles.sfSub} style={{ color: '#0a2015' }}>Growing</p>
-            </div>
-            <div className={styles.statFeedbackBox}>
-              <p className={styles.sfLabel} style={{ color: '#0d2a46' }}>Stamina</p>
-              <p className={styles.sfSub} style={{ color: '#12102a' }}>No change</p>
-            </div>
-            <div className={styles.statFeedbackBox} style={{ borderColor: '#00b8ff' }}>
-              <p className={styles.sfLabel} style={{ color: '#7ec8e8' }}>Iron Body</p>
-              <p className={styles.sfSub} style={{ color: '#0d2a46' }}>86% {'->'} II</p>
-            </div>
-          </div>
-
-          {/* Weight log prompt — rendered as modal overlay (see WeightLogModal below) */}
 
           {/* Next block preview */}
           {nextBlock && (
@@ -1333,15 +1048,23 @@ export function ActiveSessionScreen() {
               <div>
                 <p className={styles.nbLabel}>Up next</p>
                 <p className={styles.nbTitle}>{getBlockLabel(sv3.templateBlocks, nextIdx)} - {nextBlock.exerciseName}</p>
-                <p className={styles.nbDetail}>{nextBlock.sets} sets - {nextBlock.reps} reps</p>
+                <p className={styles.nbDetail}>{nextBlock.sets} sets - {parseTargetRange(nextBlock.reps)}</p>
               </div>
               <span className={styles.nbTag}>Block {nextIdx + 1} {'->'}</span>
             </div>
           )}
 
+          {sv3.templateBlocks[sv3.currentBlockIndex]?.phase==='main' && <div className={styles.diffCard}>
+            <p className={styles.diffHeader}>How was this exercise?</p>
+            <div className={styles.diffRow}>{(['too-easy','just-right','too-hard'] as const).map(fb=>
+              <button key={fb} aria-pressed={diffSelection===fb} className={styles.diffBtn+' '+(diffSelection===fb?styles.diffBtnActive:'')}
+                onClick={()=>setDiffSelection(fb)}>{fb==='too-easy'?'Too easy':fb==='just-right'?'Just right':'Too hard'}</button>)}</div>
+          </div>}
           <button className={styles.primaryBtn} onClick={() => {
+            if(diffSelection) setDifficultyFeedback(diffSelection);
+            setDiffSelection(null);
             if (isLast) {
-              void handleEndSession();
+              handleConfirmEnd();
             } else {
               advanceBlock();
             }
@@ -1355,14 +1078,12 @@ export function ActiveSessionScreen() {
       {/* Weight log modal overlay — shown when the final set of a weighted block completes */}
       {weightedCompletion && sv3.weightLogPending && doneBlock && (
         <WeightLogModal
+          key={doneBlock.exerciseName + '-' + doneBlock.completedSets}
           exerciseName={doneBlock.exerciseName}
           setNumber={doneBlock.completedSets}
           totalSets={doneBlock.completedSets}
           lastWeight={lastLoggedWeight}
-          onSave={(kg) => {
-            logWeightForExercise(doneBlock.exerciseName, kg, doneBlock.completedSets);
-            dismissWeightLog();
-          }}
+          onSave={dismissWeightLog}
           onSkip={handleSkipWeightLog}
         />
       )}
@@ -1371,62 +1092,6 @@ export function ActiveSessionScreen() {
   }
 
   // ──────────────────────────────────────
-  // PHASE: Mid-Session System Message (Screen 5)
-  // ──────────────────────────────────────
-  if (sv3.phase === 'mid-message') {
-    const blocksDone = sv3.blocks.filter(b => b.done).length;
-
-    return (
-      <div className={styles.screen}>
-        <div className={`${styles.bg} ${styles.bgPurple}`} />
-        <ScanLines />
-        <CornerBrackets color="#1a4060" />
-
-        <div className={styles.centerContent}>
-          {/* Spinning sigil */}
-          <div className={styles.spinSigil}>
-            <svg viewBox="0 0 80 80" width="80" height="80">
-              <polygon points="40,6 70,23 70,57 40,74 10,57 10,23" fill="none" stroke="#1e1848" strokeWidth="0.8" strokeDasharray="3 2" style={{ transformOrigin: '40px 40px', animation: 'spin 12s linear infinite' }}/>
-              <polygon points="40,12 64,26 64,54 40,68 16,54 16,26" fill="none" stroke="#120e28" strokeWidth="0.8" strokeDasharray="5 4" style={{ transformOrigin: '40px 40px', animation: 'spin 20s linear infinite reverse' }}/>
-              <polygon points="40,18 58,29 58,51 40,62 22,51 22,29" fill="#0d0c22" stroke="#00b8ff" strokeWidth="1.5"/>
-              <text x="40" y="44" textAnchor="middle" fill="#7ec8e8" fontSize="22" fontWeight="500" fontFamily="var(--font-sans)">S</text>
-            </svg>
-          </div>
-
-          <p className={styles.sysLabel}>// System</p>
-          <h2 className={styles.sysTitle}>You are at {Math.round((blocksDone / totalBlocks) * 100)}% capacity.</h2>
-          <p className={styles.sysQuote}>
-            The system is watching. Your output is consistent. The second half begins now.
-          </p>
-
-          {/* Progress stats */}
-          <div className={styles.midStatsCard}>
-            <div className={styles.midStatCol}>
-              <p className={styles.midStatVal}>{blocksDone} / {totalBlocks}</p>
-              <p className={styles.midStatLabel}>Blocks done</p>
-            </div>
-            <div className={styles.midStatCol}>
-              <p className={styles.midStatVal}>+{sv3.xpEarned}</p>
-              <p className={styles.midStatLabel}>XP so far</p>
-            </div>
-            <div className={styles.midStatCol}>
-              <p className={styles.midStatVal} style={{ color: '#00ff88' }}>{livefarigueLabel}</p>
-              <p className={styles.midStatLabel}>Fatigue</p>
-            </div>
-          </div>
-
-          <button className={styles.primaryBtn} onClick={() => setPhase('block-active')}>
-            <span className={styles.shim} />
-            Continue
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ──────────────────────────────────────
-  // PHASE: Paused (Screen 6)
-  // ──────────────────────────────────────
   if (sv3.phase === 'paused') {
     const blocksDone = sv3.blocks.filter(b => b.done).length;
     const blockLabel = getBlockLabel(sv3.templateBlocks, sv3.currentBlockIndex);
@@ -1434,11 +1099,10 @@ export function ActiveSessionScreen() {
     return (
       <div className={styles.screen}>
         <div className={`${styles.bg} ${styles.bgDim}`} />
-        <ScanLines />
-        <CornerBrackets />
+
 
         <div className={styles.centerContent}>
-          <p className={`${styles.sysTag} ${styles.sysTagMuted}`} style={{ letterSpacing: '0.2em', marginBottom: 12 }}>// Session paused</p>
+          <p className={`${styles.sysTag} ${styles.sysTagMuted}`} style={{ letterSpacing: '0.2em', marginBottom: 12 }}>Session paused</p>
           <div className={styles.pausedTimer}>{formatTime(elapsed)}</div>
           <p className={styles.pausedLabel}>Timer paused</p>
 
@@ -1473,43 +1137,30 @@ export function ActiveSessionScreen() {
             <div className={styles.pausedRow}>
               <span className={styles.pausedRowLabel}>Total pause time</span>
               <span className={styles.pausedRowVal} style={{
-                color: sv3.totalPauseDurationSeconds >= pauseCapThreshold
+                color: totalPauseSec > pauseCapThreshold
                   ? '#ff7a20'
-                  : sv3.totalPauseDurationSeconds >= pauseWarnThreshold
+                  : totalPauseSec >= pauseWarnThreshold
                   ? '#ffc040'
-                  : '#0d2a46',
+                  : '#a7deff',
               }}>
-                {Math.floor(sv3.totalPauseDurationSeconds / 60)}m {sv3.totalPauseDurationSeconds % 60}s
+                {Math.floor(totalPauseSec / 60)}m {totalPauseSec % 60}s
               </span>
             </div>
           </div>
 
           {/* Pause threshold warning inline note */}
-          {sv3.totalPauseDurationSeconds >= pauseWarnThreshold && (
+          {totalPauseSec >= pauseWarnThreshold && (
             <p style={{
-              fontSize: 10,
+              fontSize: 12,
               fontFamily: 'var(--font-mono)',
               letterSpacing: '0.07em',
-              color: sv3.totalPauseDurationSeconds >= pauseCapThreshold ? '#ff7a20' : '#ffc040',
+              color: totalPauseSec > pauseCapThreshold ? '#ff7a20' : '#ffc040',
               textAlign: 'center',
               marginBottom: 8,
             }}>
-              {sv3.totalPauseDurationSeconds >= pauseCapThreshold
+              {totalPauseSec > pauseCapThreshold
                 ? '// SQS capped at 60 — pause limit exceeded'
-                : `// ${Math.floor((pauseCapThreshold - sv3.totalPauseDurationSeconds) / 60)}m ${(pauseCapThreshold - sv3.totalPauseDurationSeconds) % 60}s until SQS cap`}
-            </p>
-          )}
-
-          {finalizeError && (
-            <p style={{
-              fontSize: 11,
-              color: '#ff7a7a',
-              lineHeight: 1.6,
-              textAlign: 'center',
-              marginBottom: 8,
-              maxWidth: 280,
-            }}>
-              {finalizeError}
+                : `// ${Math.floor((pauseCapThreshold - totalPauseSec) / 60)}m ${(pauseCapThreshold - totalPauseSec) % 60}s until SQS cap`}
             </p>
           )}
 
@@ -1517,11 +1168,14 @@ export function ActiveSessionScreen() {
             <span className={styles.shim} />
             Resume session
           </button>
+          {currentUserId && (isWorkoutSaved(currentUserId,sv3)
+            ? <button className={styles.ghostBtn} onClick={()=>navigate('/missions',{replace:true})}>Save &amp; leave</button>
+            : <p role="alert">Couldn’t save on this device. Keep this session open to protect your progress.</p>)}
           <button className={styles.endEarlyBtn} onClick={() => setPhase('end-early')}>
             End session early
           </button>
           <p className={styles.pausedWarning}>
-            Ending early logs partial XP and pro-rates stat gains for completed blocks.
+            Ending early saves measured effort and partial XP. Only completed main blocks build stats.
           </p>
         </div>
       </div>
@@ -1536,16 +1190,14 @@ export function ActiveSessionScreen() {
       const blocksRemaining = totalBlocks - blocksDone;
       const completionRatio = totalBlocks > 0 ? blocksDone / totalBlocks : 0;
       const awardedXp = Math.round(sv3.xpEarned * completionRatio);
-      const potentialXp = blocksRemaining * 84;
 
     return (
       <div className={styles.screen}>
         <div className={`${styles.bg} ${styles.bgDanger}`} />
-        <ScanLines />
-        <CornerBrackets color="#2a1000" />
+
 
         <div className={styles.centerContent}>
-          <p className={`${styles.sysTag} ${styles.sysTagDanger}`} style={{ letterSpacing: '0.2em', marginBottom: 12 }}>// End session early</p>
+          <p className={`${styles.sysTag} ${styles.sysTagDanger}`} style={{ letterSpacing: '0.2em', marginBottom: 12 }}>End session early</p>
 
           {/* Warning sigil */}
           <svg className={styles.warnSigil} viewBox="0 0 70 70">
@@ -1556,28 +1208,25 @@ export function ActiveSessionScreen() {
 
           <h2 className={styles.eeTitle}>End session now?</h2>
           <p className={styles.eeQuote}>
-            The system will record what you completed. Partial sessions still count - but full sessions build momentum.
+            You’ll keep your logged sets and earned XP. Finish every block to extend your streak and earn mission credit.
           </p>
 
           {/* Keep vs Lose */}
           <div className={styles.keepLoseCard}>
               <div className={styles.keepCol}>
                 <p className={styles.keepColHeader}>You keep</p>
-                <p className={styles.keepItem}>+{awardedXp} XP (banked)</p>
-                <p className={styles.keepItem}>Strength +{(blocksDone * 0.6).toFixed(1)}</p>
+                <p className={styles.keepItem}>+{awardedXp} base XP estimate</p>
                 <p className={styles.keepItem}>{blocksDone} blocks logged</p>
-                <p className={styles.keepItem}>{blocksDone > 0 ? 'Streak: maintained' : 'Streak: not updated'}</p>
+                {!!sv3.timedSeconds && <p className={styles.keepItem}>{sv3.timedSeconds}s in this set</p>}
             </div>
             <div className={styles.loseCol}>
               <p className={styles.loseColHeader}>You lose</p>
               <p className={styles.loseItem}>{blocksRemaining} remaining blocks</p>
-              <p className={styles.loseItem}>+{potentialXp} potential XP</p>
-              <p className={styles.loseItem}>Mission progress cap</p>
-              <p className={styles.loseItem}>SQS penalty: -15</p>
+              <p className={styles.loseItem}>XP from unfinished work</p>
             </div>
           </div>
 
-          <button className={styles.primaryBtn} onClick={() => setPhase('paused')}>
+          <button className={styles.primaryBtn} onClick={resumeSession}>
             <span className={styles.shim} />
             Continue session
           </button>
@@ -1592,14 +1241,6 @@ export function ActiveSessionScreen() {
   // ──────────────────────────────────────
   // PHASE: Summary redirect
   // ──────────────────────────────────────
-  if (sv3.phase === 'summary') {
-    return (
-      <div className={styles.screen}>
-        <div className={styles.empty}>Finalizing session...</div>
-      </div>
-    );
-  }
-
   // Fallback
   return (
     <div className={styles.screen}>

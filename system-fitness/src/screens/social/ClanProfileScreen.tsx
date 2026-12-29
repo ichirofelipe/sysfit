@@ -1,6 +1,8 @@
+import {ClanOffice} from './ClanOffice';
+import {useAuthStore} from '../../stores/useAuthStore';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AppShell, BottomNav, ScanLines, CornerBrackets, HunterIdentityBadge, OrnateCard } from '../../components';
+import { AppShell, HunterIdentityBadge, OrnateCard } from '../../components';
 import { computeSocialUnlocks } from '../../lib/formulas';
 import { getRankTheme } from '../../lib/rankColors';
 import { services } from '../../services';
@@ -9,19 +11,34 @@ import type { ClanProfile } from '../../domain/types';
 import styles from './Social.module.css';
 
 export function ClanProfileScreen() {
+  const {id}=useParams();
+  return <ProfileView key={id}/>;
+}
+
+function ProfileView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const me=useAuthStore(s=>s.currentUser?.id);
   const [clan, setClan] = useState<ClanProfile | null>(null);
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState('');
 
+  const [failure,setFailure]=useState(false);
+  const [retry,setRetry]=useState(0);
   useEffect(() => {
-    if (id) services.social.getClanProfile(id).then(setClan);
-  }, [id]);
+    let live=true;
+    if(id)services.social.getClanProfile(id).then(value=>{
+      if(live)setClan(value);
+    },()=>{if(live)setFailure(true);});
+    return ()=>{live=false;};
+  }, [id,retry]);
+  if (failure || !id) return <section role="alert">This profile is unavailable or private.
+    <button onClick={()=>{setFailure(false);setRetry(n=>n+1);}}>Retry</button>
+    <button onClick={()=>navigate(-1)}>Back</button></section>;
+  if (!clan) return <p role="status">Loading profile…</p>;
 
-  if (!clan) return null;
 
-  const weeklySessionsTotal = clan.topMembers.reduce((sum, m) => sum + m.sessions, 0);
+  const weeklySessionsTotal = clan.weeklyGoal.current;
   const goalPct = Math.min((weeklySessionsTotal / clan.weeklyGoal.target) * 100, 100);
   const progression = readProgression();
   const socialUnlocks = computeSocialUnlocks(progression.rank);
@@ -43,25 +60,23 @@ export function ClanProfileScreen() {
   }
 
   return (
-    <AppShell bottomNav={<BottomNav rankColor={color} />}>
-      <div className={styles.screen} style={{ background: 'var(--color-bg0)' }}>
-        <ScanLines />
-        <CornerBrackets color={color} />
+    <AppShell>
+      <div className={styles.screen}>
         <div className={styles.content}>
           <button className={styles.backLink} onClick={() => navigate('/social/clans')}>{'<-'} Clans</button>
-          <p className={styles.sysTag} style={{ color }}>// Social - clan profile</p>
+          <p className={styles.sysTag} style={{ color }}>Social - clan profile</p>
 
           <OrnateCard accent={color}>
             <div className={styles.cardAccent} style={{ background: 'transparent', border: 'none', marginBottom: 0 }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: color, opacity: 0.5 }} />
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
                 <div className={styles.clanAvatar} style={{ width: 52, height: 52, border: `1px solid ${color}`, background: 'var(--color-bg1)', color: color, fontSize: 20 }}>
-                  {clan.tag}
+                  <img width="46" src={'/arena/icon-'+(clan.emblem??4)+'.webp'} alt={clan.tag}/>
                 </div>
                 <div>
                   <p style={{ fontSize: 17, fontWeight: 500, color: '#7ec8e8' }}>{clan.name}</p>
-                  <p style={{ fontSize: 9, color: 'var(--color-text-muted)', marginTop: 2 }}>Founded {clan.foundedDate} - {clan.focus}</p>
-                  <p style={{ fontSize: 9, color, marginTop: 2 }}>Leader: {clan.leader.name} - Rank {clan.leader.rank}</p>
+                  <p style={{ fontSize: 13, color: 'var(--color-text-muted)', marginTop: 2 }}>Founded {clan.foundedDate} - {clan.focus}</p>
+                  <p style={{ fontSize: 13, color, marginTop: 2 }}>{clan.leaderId?'Leader · '+clan.leader.name+' · '+clan.leader.rank:'Community clan'}</p>
                 </div>
               </div>
               <div className={styles.statsGrid3}>
@@ -72,7 +87,7 @@ export function ClanProfileScreen() {
             </div>
           </OrnateCard>
 
-          <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
+          <div style={{ fontSize: 13, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
             <span style={{ opacity: 0.5 }}>■</span> Weekly clan goal
           </div>
           <OrnateCard accent={color}>
@@ -90,7 +105,7 @@ export function ClanProfileScreen() {
             </div>
           </OrnateCard>
 
-          <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
+          <div style={{ fontSize: 13, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
             <span style={{ opacity: 0.5 }}>■</span> Top members this week
           </div>
           <OrnateCard accent={color}>
@@ -127,7 +142,7 @@ export function ClanProfileScreen() {
                 <p className={styles.cardTag}>Clan rank</p>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 16, fontWeight: 600, color: '#7ec8e8' }}>{clan.clanRank.tier}</span>
-                  <button className={styles.backLink} onClick={() => navigate(`/social/clan/${id}/rank`)} style={{ fontSize: 11 }}>
+                  <button className={styles.backLink} onClick={() => navigate(`/social/clan/${id}/rank`)} style={{ fontSize: 13 }}>
                     View details -&gt;
                   </button>
                 </div>
@@ -141,7 +156,7 @@ export function ClanProfileScreen() {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                 <div>
                   <p style={{ fontSize: 13, color: '#7ec8e8', marginBottom: 4 }}>Weekly clan conflict board</p>
-                  <p style={{ fontSize: 10, color: '#6d6897', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: 13, color: '#6d6897', lineHeight: 1.5 }}>
                     {canAccessClanWars ? 'Session contribution decides the weekly result.' : 'Locked until Rank B.'}
                   </p>
                 </div>
@@ -149,7 +164,7 @@ export function ClanProfileScreen() {
                   className={styles.backLink}
                   onClick={() => canAccessClanWars && navigate(`/social/clan/${id}/wars`)}
                   style={{
-                    fontSize: 11,
+                    fontSize: 13,
                     color: canAccessClanWars ? '#7ec8e8' : '#4a466d',
                     cursor: canAccessClanWars ? 'pointer' : 'default',
                   }}
@@ -161,15 +176,16 @@ export function ClanProfileScreen() {
           </OrnateCard>
 
           {joinError && (
-            <div style={{ color: '#ff3a5c', fontSize: 11, fontFamily: 'var(--font-mono)', marginTop: 12 }}>
+            <div style={{ color: '#ff3a5c', fontSize: 13, fontFamily: 'var(--font-mono)', marginTop: 12 }}>
               {joinError}
             </div>
           )}
 
+          {clan.membership==='invite-only'||clan.topMembers.some(m=>m.userId===me)?<ClanOffice clan={clan} publicView/>:
           <button className={styles.cta} onClick={handleJoinClan} disabled={joining}>
             {joining ? 'Joining...' : 'Join clan'}
             <div className={styles.shimmer} />
-          </button>
+          </button>}
         </div>
       </div>
     </AppShell>

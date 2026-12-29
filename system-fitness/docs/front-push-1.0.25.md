@@ -1,0 +1,11 @@
+# Front-view push-ups in SYSFIT 1.0.25
+
+The camera automatically selects the front-view reader during push-ups when both shoulders face the camera and the hips recede in depth. Other angles retain the existing side-view reader. Squats and forearm planks still use the side view. Sessions that include push-ups use the [MediaPipe Full model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task) for the whole stream to avoid reloading the detector between stages. Other sessions retain Lite.
+
+The [MediaPipe output specification](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web) distinguishes visibility, presence and 3D world landmarks. For a front-facing person, the model can report high presence and low ankle visibility at the same time. The new reader uses model-estimated 3D angles, bilateral arm checks and upper-body motion relative to the wrists. It allows low leg visibility on descent only after a measured top with leg evidence. No images, depth coordinates or extra payload fields go to the server.
+
+## Local test
+
+An offline browser test used the bundled model with [top](https://totalworkout.fitness/img/exercise/1280/frame/10051.1.jpg) and [bottom](https://totalworkout.fitness/img/exercise/1280/frame/10051.2.jpg) reference photos. The photos are excluded from the app. A portrait 480 × 640 test canvas alternated those stills twice with small positional and scale changes at 125 ms intervals. The start gate opened at 3,000 ms. Of 41 subsequent observations, 30 were accepted and 11 were excluded because the detector reported two people. The longest gap between accepted observations was 875 ms. The client counted two reps. This test checks integration with the actual detector, not population accuracy or sustained phone performance.
+
+Run `npm run test:run` for synthetic front, side, invalid pose, timeout, multi-person and UI coverage. Before competitive rollout, compare real push-ups and partial movements on low- and high-end phones, including a portrait phone standing on the floor. Measure time to start, false starts, missed reps, false reps, ambiguous frames and frame gaps. Use private practice first. A head-on camera can still obscure the legs, especially at the bottom. Try a small sideways offset if that happens.

@@ -1,6 +1,8 @@
+import { LogoutButton } from '../../components/LogoutButton';
+import { getTrial, MOVES } from '../../lib/trials';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, HighTierStatsPanel, RankSigil, ScanLines } from '../../components';
+import { HighTierStatsPanel, RankSigil } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
 import { markSRankPreviewSeen } from '../../services/supabasePlayerState';
 import { useAuthStore } from '../../stores/useAuthStore';
@@ -12,6 +14,7 @@ export function SRankPreviewScreen() {
   const setUser = useAuthStore((state) => state.setUser);
   const [saving, setSaving] = useState(false);
 
+  const exam=getTrial('A','rank','')!;
   const sRank = getRankTheme('S');
 
   async function handleContinue() {
@@ -21,6 +24,7 @@ export function SRankPreviewScreen() {
     try {
       if (currentUser?.id) {
         await markSRankPreviewSeen(currentUser.id);
+        if(useAuthStore.getState().currentUser?.id!==currentUser.id)return;
         setUser({ ...currentUser, hasSeenSRankPreview: true });
       }
     } catch {
@@ -35,8 +39,6 @@ export function SRankPreviewScreen() {
       className={styles.screen}
       style={{ background: `linear-gradient(170deg, ${sRank.bg} 0%, #060408 100%)` }}
     >
-      <ScanLines color="212,83,126" opacity={0.01} />
-      <CornerBrackets color={`${sRank.c}35`} />
       <div
         className={styles.radialGlow}
         style={{ background: `radial-gradient(ellipse 80% 60% at 50% 30%, ${sRank.glow} 0%, transparent 70%)` }}
@@ -56,20 +58,18 @@ export function SRankPreviewScreen() {
         </h1>
 
         <p className={styles.sub} style={{ color: sRank.c }}>
-          Every session. Every rep. Every day you show up. The system tracks it all and rewards you for it.
+          Start at Rank E. Training builds your stats. Each promotion takes a camera-checked exam.
         </p>
 
         <HighTierStatsPanel
           accent={sRank.c}
           mode="S"
-          title="Projected S-class stats"
-          rows={[
-            { label: 'Strength', value: 99 },
-            { label: 'Speed', value: 94 },
-            { label: 'Stamina', value: 100 },
-          ]}
-          footerLabel="Recovery"
-          footerValue="HIDDEN"
+          title="Rank S exam"
+          rows={exam.movements.map((move,i)=>({
+            label:(i+1)+' · '+MOVES[move].name,value:exam.goals[i]+' '+MOVES[move].unit,
+          }))}
+          footerLabel="Stage limit"
+          footerValue="4 min"
           style={{ marginBottom: 22, maxWidth: 318, width: '100%' }}
         />
 
@@ -86,6 +86,7 @@ export function SRankPreviewScreen() {
           <span className={styles.btnShimmer} />
           {saving ? 'Loading...' : 'Begin your assessment'}
         </button>
+        <LogoutButton/>
       </div>
     </div>
   );

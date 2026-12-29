@@ -1,0 +1,25 @@
+.workouts h2 {margin:4px 0 13px}
+.tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles a {
+  isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:flex-end;
+  aspect-ratio:1.27;padding:10px 11px;gap:4px;
+  font:700 16px/1.15 var(--font-num);letter-spacing:-.02em;
+  border-radius:14px;border:1px solid #335682;background:#08152d;
+}
+.tiles a::before,.tiles img {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.tiles img {object-fit:cover;object-position:center top;height:auto;z-index:-2;transition:transform .25s}
+.tiles a::before {content:'';background:linear-gradient(0deg,#071328 15%,#071328e6 19%,#07132845 29%,transparent 40%)}
+.tiles span {text-shadow:0 1px 4px #020818}
+.tiles a:focus-visible {outline:2px solid var(--sky);outline-offset:2px}
+.tiles a:hover {border-color:var(--sky)}
+@media(prefers-reduced-motion:no-preference){.tiles a:hover img {transform:scale(1.045)}}
+.tiles svg,.schedule summary svg:last-child {color:#7adfff;margin-left:auto;flex:none}
+.schedule {border-radius:14px;background:var(--panel);border:1px solid #284568;padding:0 16px}
+.schedule summary {list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;font-weight:700;cursor:pointer}
+.schedule summary::-webkit-details-marker {display:none}
+.schedule summary svg {color:var(--sky)}
+.schedule[open] summary svg:last-child {transform:rotate(90deg)}
+.schedule[open] {padding-bottom:10px}
+.schedule small {color:var(--color-text-2)}
+@media(min-width:520px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:370px){.tiles a{font-size:14px;padding:9px 7px}}

@@ -33,17 +33,18 @@
 }
 
 .sysTag {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-rank-e);
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 8px;
 }
 
 .heading {
   font-size: 26px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-text-primary);
   letter-spacing: 0.04em;
   margin-bottom: 6px;
@@ -102,12 +103,12 @@
 }
 
 .testDesc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .testDuration {
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
@@ -121,10 +122,10 @@
   background: var(--color-rank-e);
   color: var(--color-text-primary);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: 700;
   font-family: var(--font-sans);
   cursor: pointer;
   border: none;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
 }

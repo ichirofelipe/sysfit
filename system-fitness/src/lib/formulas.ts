@@ -13,7 +13,7 @@ export const xpForLevel = (level: number): number => {
 export const BASE_MISSION_XP = 50;
 
 /** XP multiplier when fatigue state is 'fresh'. */
-export const XP_MULTIPLIER_FRESH = 1.25;
+export const XP_MULTIPLIER_FRESH = 1.0;
 
 /** XP multiplier when fatigue state is 'active'. */
 export const XP_MULTIPLIER_ACTIVE = 1.0;
@@ -50,11 +50,19 @@ export const calculateDiscipline = (
  * Map raw calibration result to initial stat value (0–100 scale).
  * TODO: tune per test type and experience level.
  */
-export const rawToStatValue = (testId: string, rawValue: number): number => {
+import type { CalibrationInput } from '../domain/types';
+
+// Game baselines. The two knee-lift tests use the same lifts-per-second scale.
+export const rawToStatValue = (testId: string, rawValue: number, staminaTest?: CalibrationInput['staminaTest']): number => {
+  if (!Number.isFinite(rawValue) || rawValue < 0) return 0;
+  if (testId === 'stamina' && staminaTest === 'step-rpe') {
+    return [0,80,65,50,35,20][rawValue] ?? 0;
+  }
+  const staminaCaps = { 'high-knees-3min':420, 'high-knees-30s':70, 'distance-3min':720, 'distance-6min':1440 };
   const caps: Record<string, number> = {
     strength: 40,  // manual max push-up count that maps to full baseline stat
     squat: 40,     // manual max squat count that maps to full baseline stat
-    stamina: 720,  // 12-minute distance in meters
+    stamina: staminaTest && staminaTest !== 'step-rpe' ? staminaCaps[staminaTest] : 720,
     core: 180,     // plank seconds
   };
   const cap = caps[testId] ?? 100;
@@ -127,6 +135,8 @@ export function computeSkillXpMultiplier(
     'titan-body': { stat: 'strength', bonus: 0.25 },
     'endurance-core': { stat: 'stamina', bonus: 0.12 },
     'second-wind': { stat: 'stamina', bonus: 0.18 },
+    'iron-lungs': { stat: 'stamina', bonus: 0.25 },
+    'ghost-step': { stat: 'speed', bonus: 0.25 },
     'quick-step': { stat: 'speed', bonus: 0.12 },
     'velocity-boost': { stat: 'speed', bonus: 0.18 },
   };
@@ -324,8 +334,7 @@ export const fatigueToModifier = (fatigueValue: number): number => {
 
 // ── V5 Formulas ──
 
-import type { Rank, EquipmentItemId, SessionBlock, RankExamTemplate, SocialUnlockState, IdentitySkillProgress } from '../domain/types';
-import { getEquipmentRequirementLabel, RANK_EQUIPMENT_REQUIREMENTS } from './equipmentCatalog';
+import type { Rank, SocialUnlockState, IdentitySkillProgress, SessionBlockState } from '../domain/types';
 
 const RANK_ORDER: Rank[] = ['E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'Monarch'];
 export const MANUAL_EXAM_RANK_ORDER: Rank[] = ['E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS'];
@@ -357,7 +366,7 @@ export const computeSocialUnlocks = (rank: Rank): SocialUnlockState => {
   const canAccessLeaderboard = ri >= 3; // Rank B+
   const clanWeeklyGoalsActive = ri >= 2; // Rank C+
   const canShareCard = ri >= 1;         // Rank D+
-  const globalFeedVisible = ri >= 5;    // Rank S+
+  const canAccessHallOfFame = ri >= 5;    // Rank S+
   const mentorBadgeEligible = ri >= 4;  // Rank A+
   const leaderboardScope: SocialUnlockState['leaderboardScope'] =
     ri < 1 ? 'none' :
@@ -370,10 +379,10 @@ export const computeSocialUnlocks = (rank: Rank): SocialUnlockState => {
     'D': { rank: 'C', label: 'Unlock clan weekly goals, contribution missions' },
     'C': { rank: 'B', label: 'Unlock leaderboard, competitive rankings, clan wars' },
     'B': { rank: 'A', label: 'Unlock clan creation and mentor badge access' },
-    'A': { rank: 'S', label: 'Unlock global feed presence and hall of fame entry' },
+    'A': { rank: 'S', label: 'Unlock Hall of Fame entry' },
     'S': { rank: 'SS', label: 'Transcend the system. Glitch rank unlocked.' },
     'SS': { rank: 'SSS', label: 'Enter the mythic tier. Identity unknown.' },
-    'SSS': { rank: 'Monarch', label: 'Hidden Monarch conditions require SSS tenure, Gold Trust, and no streak breaks.' },
+    'SSS': { rank: 'Monarch', label: 'Qualify for the Monarch exam with three weekly trial clears.' },
   };
   const nextEntry = nextUnlockRankMap[rank];
 
@@ -384,7 +393,7 @@ export const computeSocialUnlocks = (rank: Rank): SocialUnlockState => {
     canShareCard,
     leaderboardScope,
     clanWeeklyGoalsActive,
-    globalFeedVisible,
+    canAccessHallOfFame,
     mentorBadgeEligible,
     requiredRankForNext: nextEntry?.rank ?? null,
     nextUnlockLabel: nextEntry?.label ?? null,
@@ -479,7 +488,7 @@ export const computeIdentitySkillProgress = (opts: {
 
 /**
  * Compute SQS v5 including pause abuse rules.
- * - Total pause time is added to rest compliance calculation
+ * - Only measured intervals between logged sets count toward rest
  * - SQS is capped at 60 if total pause time > 15 minutes
  */
 export interface SQSComponents {
@@ -491,9 +500,25 @@ export interface SQSComponents {
   pauseCapped: boolean;
   /** Rest compliance ratio 0–1 */
   restComplianceRatio: number;
+  restBudget?: number;
+  restTaken?: number | null;
 }
 
-export const computeSQSv5Detailed = (opts: {
+/** No rest is owed after the final logged set, including an early finish. */
+export function scoredRest(block: SessionBlockState): number[] {
+  return Array.from({length: Math.max(0, block.completedSets - 1)}, (_, index) =>
+    Math.max(0, Math.min(block.restSeconds, block.restTaken?.[index] ?? 0)));
+}
+
+function workoutRest(blocks: SessionBlockState[]) {
+  const restBudget = blocks.reduce((n,b) => n + Math.max(0, b.completedSets - 1) * b.restSeconds, 0);
+  const restTaken = blocks.every(b => b.restTaken != null)
+    ? blocks.reduce((n,b) => n + scoredRest(b).reduce((sum,x) => sum + x, 0), 0)
+    : null;
+  return { restBudget, restTaken };
+}
+
+interface QualityInput {
   blocksDone: number;
   totalBlocks: number;
   justRightRatings: number;
@@ -501,7 +526,10 @@ export const computeSQSv5Detailed = (opts: {
   totalPauseDurationSeconds: number;
   prescribedRestPerSetSeconds: number;
   setsCompleted: number;
-}): { score: number; components: SQSComponents } => {
+  blocks?: SessionBlockState[];
+}
+
+export const computeSQSv5Detailed = (opts: QualityInput): { score: number; components: SQSComponents } => {
   const { blocksDone, totalBlocks, justRightRatings, totalRatings,
           totalPauseDurationSeconds, prescribedRestPerSetSeconds, setsCompleted } = opts;
 
@@ -509,10 +537,9 @@ export const computeSQSv5Detailed = (opts: {
   const diffScore = totalRatings > 0 ? (justRightRatings / totalRatings) * 25 : 15;
   // Form compliance: 20 points — no sensor currently, default moderate
   const formScore = 14;
-  // Rest compliance: 15 points — pause time is added to rest time
-  const totalRestTime = totalPauseDurationSeconds + setsCompleted * prescribedRestPerSetSeconds * 0.5;
-  const prescribedRestTotal = setsCompleted * prescribedRestPerSetSeconds;
-  const restComplianceRatio = prescribedRestTotal > 0 ? Math.min(totalRestTime / prescribedRestTotal, 1) : 1;
+  const {restBudget, restTaken} = opts.blocks ? workoutRest(opts.blocks)
+    : {restBudget: setsCompleted * prescribedRestPerSetSeconds, restTaken: null};
+  const restComplianceRatio = restBudget > 0 ? (restTaken ?? restBudget / 2) / restBudget : 1;
   const restScore = restComplianceRatio * 15;
 
   const pauseCapped = totalPauseDurationSeconds > 900;
@@ -527,20 +554,12 @@ export const computeSQSv5Detailed = (opts: {
       formScore,
       restScore: Math.round(restScore),
       pauseCapped,
-      restComplianceRatio,
+      restComplianceRatio, restBudget, restTaken,
     },
   };
 };
 
-export const computeSQSv5 = (opts: {
-  blocksDone: number;
-  totalBlocks: number;
-  justRightRatings: number;
-  totalRatings: number;
-  totalPauseDurationSeconds: number;
-  prescribedRestPerSetSeconds: number;
-  setsCompleted: number;
-}): number => computeSQSv5Detailed(opts).score;
+export const computeSQSv5 = (opts: QualityInput): number => computeSQSv5Detailed(opts).score;
 
 /**
  * Determine whether a player is ready for the next rank exam.
@@ -564,7 +583,7 @@ export const computeExamReadiness = (
   if (rank === 'SSS') {
     return {
       isReady: false,
-      blockers: ['Monarch conditions cannot be triggered manually. Hold SSS for 6 consecutive months, maintain Gold Trust, and avoid streak breaks.'],
+      blockers: ['Monarch conditions cannot be triggered manually. Check your weekly trial clears in the Arena.'],
       signals: ['SSS rank achieved'],
     };
   }
@@ -605,167 +624,6 @@ export const computeExamReadiness = (
   return { isReady: blockers.length === 0, blockers, signals };
 };
 
-/**
- * Generate a RankExamTemplate for a given target rank.
- * Equipment and trust requirements come directly from GDD v5 section 4.
- */
-export const generateRankExamTemplate = (
-  targetRank: Rank,
-  equipment: EquipmentItemId[],
-): RankExamTemplate => {
-  const hasBands = equipment.includes('resistance-bands');
-  const hasDumbbells = equipment.includes('dumbbells');
-  const hasPullUpBar = equipment.includes('pull-up-bar');
-  const hasBench = equipment.includes('bench');
-  const hasBarbell = equipment.includes('barbell');
-  const hasCableMachine = equipment.includes('cable-machine');
-  const hasTreadmill = equipment.includes('treadmill');
-  const hasStationaryBike = equipment.includes('stationary-bike');
-  const requiredEquipment = RANK_EQUIPMENT_REQUIREMENTS[targetRank].items;
-  const equipmentGateMessage = targetRank === 'S' || targetRank === 'SS' || targetRank === 'SSS' || targetRank === 'Monarch'
-    ? 'This exam requires ownership of the full store equipment catalog.'
-    : `This exam requires owned equipment: ${getEquipmentRequirementLabel(targetRank)}.`;
-
-  const configs: Record<Rank, Omit<RankExamTemplate, 'id' | 'blocks'>> = {
-    'E': {
-      targetRank: 'E',
-      requiredRank: 'E',
-      requiredEquipment,
-      requiredTrustBadge: 'none',
-      difficultyScalar: 1.0,
-      passConditions: { minBlockCompletionRate: 0.6, minSQS: 50 },
-      equipmentGateMessage: '',
-      trustGateMessage: null,
-    },
-    'D': {
-      targetRank: 'D',
-      requiredRank: 'E',
-      requiredEquipment,
-      requiredTrustBadge: 'none',
-      difficultyScalar: 1.0,
-      passConditions: { minBlockCompletionRate: 0.7, minSQS: 55 },
-      equipmentGateMessage,
-      trustGateMessage: null,
-    },
-    'C': {
-      targetRank: 'C',
-      requiredRank: 'D',
-      requiredEquipment,
-      requiredTrustBadge: 'none',
-      difficultyScalar: 1.1,
-      passConditions: { minBlockCompletionRate: 0.75, minSQS: 60 },
-      equipmentGateMessage,
-      trustGateMessage: null,
-    },
-    'B': {
-      targetRank: 'B',
-      requiredRank: 'C',
-      requiredEquipment,
-      requiredTrustBadge: 'bronze',
-      difficultyScalar: 1.2,
-      passConditions: { minBlockCompletionRate: 0.8, minSQS: 65 },
-      equipmentGateMessage,
-      trustGateMessage: 'Your data verification level is insufficient to advance. Enable additional tracking to unlock this exam.',
-    },
-    'A': {
-      targetRank: 'A',
-      requiredRank: 'B',
-      requiredEquipment,
-      requiredTrustBadge: 'silver',
-      difficultyScalar: 1.3,
-      passConditions: { minBlockCompletionRate: 0.85, minSQS: 70 },
-      equipmentGateMessage,
-      trustGateMessage: 'Your data verification level is insufficient to advance. Enable additional tracking to unlock this exam.',
-    },
-    'S': {
-      targetRank: 'S',
-      requiredRank: 'A',
-      requiredEquipment,
-      requiredTrustBadge: 'silver',
-      difficultyScalar: 1.4,
-      passConditions: { minBlockCompletionRate: 0.9, minSQS: 75 },
-      equipmentGateMessage,
-      trustGateMessage: 'Sovereign rank requires sustained verified data. Your data verification level is insufficient.',
-    },
-    'SS': {
-      targetRank: 'SS',
-      requiredRank: 'S',
-      requiredEquipment,
-      requiredTrustBadge: 'gold',
-      difficultyScalar: 1.6,
-      passConditions: { minBlockCompletionRate: 0.95, minSQS: 80 },
-      equipmentGateMessage,
-      trustGateMessage: 'Transcendent rank requires gold trust verification.',
-    },
-    'SSS': {
-      targetRank: 'SSS',
-      requiredRank: 'SS',
-      requiredEquipment,
-      requiredTrustBadge: 'gold',
-      difficultyScalar: 1.8,
-      passConditions: { minBlockCompletionRate: 0.95, minSQS: 85 },
-      equipmentGateMessage,
-      trustGateMessage: 'Mythic rank requires gold trust verification.',
-    },
-    'Monarch': {
-      targetRank: 'Monarch',
-      requiredRank: 'SSS',
-      requiredEquipment,
-      requiredTrustBadge: 'gold',
-      difficultyScalar: 2.0,
-      passConditions: { minBlockCompletionRate: 1.0, minSQS: 90 },
-      equipmentGateMessage,
-      trustGateMessage: 'Monarch rank requires gold trust verification.',
-    },
-  };
-
-  const cfg = configs[targetRank] ?? configs['D'];
-
-  // Generate exam blocks scaled by difficultyScalar
-  const scalar = cfg.difficultyScalar;
-  const blocks: SessionBlock[] = targetRank === 'D' ? [
-    { exerciseName: hasBands ? 'Resistance band rows' : 'Inverted rows', sets: 2, reps: Math.round(10 * scalar), restSeconds: 60 },
-    { exerciseName: 'Push-ups', sets: 2, reps: Math.round(12 * scalar), restSeconds: 60 },
-    { exerciseName: hasDumbbells ? 'Goblet squats' : 'Bodyweight squats', sets: 2, reps: Math.round(15 * scalar), restSeconds: 45 },
-    { exerciseName: 'Plank hold', sets: 2, reps: '30s', restSeconds: 30 },
-  ] : targetRank === 'C' ? [
-    { exerciseName: hasBench ? 'Bench push-ups' : 'Push-ups', sets: 3, reps: Math.round(10 * scalar), restSeconds: 60 },
-    { exerciseName: hasPullUpBar ? 'Pull-ups (or negatives)' : 'Inverted rows', sets: 3, reps: Math.round(8 * scalar), restSeconds: 60 },
-    { exerciseName: hasBench ? 'Bench step-ups' : 'Bodyweight squats', sets: 3, reps: Math.round(12 * scalar), restSeconds: 60 },
-    { exerciseName: 'Mountain climbers', sets: 2, reps: '30s', restSeconds: 30 },
-    { exerciseName: 'Plank', sets: 2, reps: '45s', restSeconds: 30 },
-  ] : targetRank === 'B' ? [
-    { exerciseName: hasBarbell ? 'Barbell rows' : 'Push-ups', sets: 3, reps: Math.round(10 * scalar), restSeconds: 90 },
-    { exerciseName: hasBarbell ? 'Barbell front squats' : 'Reverse lunges', sets: 3, reps: Math.round(10 * scalar), restSeconds: 90 },
-    { exerciseName: hasBarbell ? 'Barbell overhead press' : 'Pike push-ups', sets: 3, reps: Math.round(8 * scalar), restSeconds: 90 },
-    { exerciseName: 'Pull-ups (or negatives)', sets: 3, reps: Math.round(6 * scalar), restSeconds: 90 },
-    { exerciseName: 'Farmer carries', sets: 2, reps: '40s', restSeconds: 60 },
-    { exerciseName: 'Plank', sets: 2, reps: '60s', restSeconds: 30 },
-  ] : targetRank === 'A' ? [
-    { exerciseName: hasCableMachine ? 'Cable chest press' : 'Push-ups', sets: 3, reps: Math.round(10 * scalar), restSeconds: 90 },
-    { exerciseName: hasCableMachine ? 'Cable rows' : 'Superman holds', sets: 3, reps: Math.round(10 * scalar), restSeconds: 90 },
-    { exerciseName: hasTreadmill ? 'Treadmill intervals' : hasStationaryBike ? 'Bike intervals' : 'High knees intervals', sets: 3, reps: '45s hard / 45s easy', restSeconds: 45 },
-    { exerciseName: hasStationaryBike ? 'Stationary bike push pace' : 'Jumping jacks', sets: 3, reps: '60s', restSeconds: 45 },
-    { exerciseName: 'Farmer carries', sets: 2, reps: '45s', restSeconds: 60 },
-    { exerciseName: 'Plank', sets: 2, reps: '60s', restSeconds: 30 },
-  ] : [
-    { exerciseName: hasCableMachine ? 'Cable chest press' : 'Push-ups', sets: 3, reps: Math.round(10 * scalar), restSeconds: 90 },
-    { exerciseName: hasBarbell ? 'Romanian deadlifts' : 'Single-leg deadlifts', sets: 3, reps: Math.round(10 * scalar), restSeconds: 90 },
-    { exerciseName: hasBarbell ? 'Barbell overhead press' : hasCableMachine ? 'Cable shoulder press' : 'Pike push-ups', sets: 3, reps: Math.round(8 * scalar), restSeconds: 90 },
-    { exerciseName: 'Pull-ups (or negatives)', sets: 3, reps: Math.round(6 * scalar), restSeconds: 90 },
-    { exerciseName: hasTreadmill ? 'Treadmill intervals' : hasStationaryBike ? 'Bike intervals' : 'High knees intervals', sets: 2, reps: '60s hard / 45s easy', restSeconds: 45 },
-    { exerciseName: 'Plank', sets: 2, reps: '60s', restSeconds: 30 },
-  ];
-
-  return { id: `exam-${targetRank.toLowerCase()}`, blocks, ...cfg };
-};
-
-// \u2500\u2500 Sleep & Streak Modifiers (v5 Fatigue Decay Formula) \u2500\u2500
-
-/**
- * Sleep modifier for fatigue decay.
- * Per GDD v5: 7\u20139h \u2192 1.3, 5\u20136h \u2192 1.0, <5h \u2192 0.5, no data \u2192 1.0 (never penalise).
- */
 export function computeSleepModifier(hoursSlept: number | null): number {
   if (hoursSlept === null) return 1.0;
   if (hoursSlept >= 7 && hoursSlept <= 9) return 1.3;

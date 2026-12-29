@@ -1,66 +1,23 @@
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets } from '../../components';
-import styles from './CalibrationIntroScreen.module.css';
+import { ScanLine } from 'lucide-react';
+import { useOnboardingStore } from '../../stores/useOnboardingStore';
+import s from '../arena/Arena.module.css';
+import a from '../arena/Assessment.module.css';
 
-const TESTS = [
-  { id: 'strength', name: 'Strength', desc: 'Manual max push-up count', icon: 'STR', color: '#00b8ff', duration: 'MAX' },
-  { id: 'squat', name: 'Lower body', desc: 'Manual max squat count', icon: 'LWR', color: '#00ff88', duration: 'MAX' },
-  { id: 'stamina', name: 'Stamina', desc: 'Choose a 3-minute stamina test that fits your environment', icon: 'STA', color: '#ffc040', duration: '3:00' },
-];
-
-export function CalibrationIntroScreen() {
-  const navigate = useNavigate();
-
-  return (
-    <div className={styles.screen}>
-      <svg
-        className={styles.bgArt}
-        viewBox="0 0 390 844"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-        fill="none"
-      >
-        <circle cx="195" cy="280" r="200" stroke="#0d0d22" strokeWidth="0.5" />
-        <circle cx="195" cy="280" r="140" stroke="#0d0d22" strokeWidth="0.5" />
-        <line x1="195" y1="0" x2="195" y2="280" stroke="#0d0d22" strokeWidth="0.4" />
-      </svg>
-      <div className={styles.scanOverlay} />
-      <CornerBrackets color="#00b8ff" />
-
-      <div className={styles.content}>
-        <p className={styles.sysTag}>Assessment - Protocol Alpha</p>
-        <h1 className={styles.heading}>Three-test calibration</h1>
-        <p className={styles.sub}>
-          The system will measure your physical baseline across three core performance dimensions.
-          Give maximum effort. The results determine your starting rank.
-        </p>
-
-        <div className={styles.testList}>
-          {TESTS.map((test, index) => (
-            <div key={test.id} className={styles.testCard}>
-              <div className={styles.testAccent} style={{ background: test.color }} />
-              <div
-                className={styles.testIcon}
-                style={{ background: `${test.color}1a`, border: `1px solid ${test.color}40` }}
-              >
-                {test.icon}
-              </div>
-              <div className={styles.testInfo}>
-                <p className={styles.testName}>{index + 1}. {test.name}</p>
-                <p className={styles.testDesc}>{test.desc}</p>
-              </div>
-              <span className={styles.testDuration}>{test.duration}</span>
-            </div>
-          ))}
-        </div>
-
-        <button
-          className={styles.startBtn}
-          onClick={() => navigate('/onboarding/calibration/strength')}
-        >
-          Begin assessment
-        </button>
-      </div>
-    </div>
-  );
+export function CalibrationIntroScreen(){
+  const navigate=useNavigate();
+  const assign=useOnboardingStore(s=>s.setAssessmentResult);
+  return <main className={a.page} style={{padding:'max(24px,env(safe-area-inset-top)) 16px 80px'}}>
+    <section className={a.hero}><ScanLine/><h1>Your hunter starts at E</h1>
+      <p>Complete setup first. Choose a test in Assessment when you’re ready.</p></section>
+    <section className={s.card}><span className={s.label}>Hunter Assessment</span>
+      <h2>Earn your first exam</h2>
+      <p>Measure push-ups, squats, your longest plank and shadow boxing reactions. You can practice privately before you start.</p>
+      <p>Take the tests in any order. Official results can raise or lower your ratings. You can earn Gold and explore Dungeon Gates while your ratings are provisional.</p>
+      <button className={s.action} onClick={()=>{
+        assign({stats:{strength:0,speed:0,stamina:0,discipline:0},bodyProfile:'light',assignedRank:'E',recoveryEstimate:50});
+        navigate('/onboarding/rank');
+      }}>Continue to hunter setup</button>
+    </section>
+  </main>;
 }

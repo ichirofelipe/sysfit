@@ -3,13 +3,7 @@ import type {
   EquipmentItemId,
   EquipmentRarity,
   EquipmentStoreItem,
-  Rank,
 } from '../domain/types';
-
-export interface RankEquipmentRequirement {
-  mode: 'none' | 'specific' | 'all-store';
-  items: EquipmentItemId[];
-}
 
 const BODYWEIGHT_ONLY: EquipmentItemId[] = ['bodyweight'];
 
@@ -30,7 +24,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'RB',
     category: 'Resistance',
     rarity: 'common',
-    priceCoins: 100,
+    priceCoins: 0,
     description: 'Portable tension for rows, curls, presses, and recovery work.',
     accentColor: '#00ff88',
   },
@@ -40,7 +34,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'DB',
     category: 'Free Weight',
     rarity: 'common',
-    priceCoins: 180,
+    priceCoins: 0,
     description: 'Versatile free weights for pressing, rows, squats, and carries.',
     accentColor: '#00b8ff',
   },
@@ -49,8 +43,8 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     name: 'Pull-up Bar',
     code: 'PUB',
     category: 'Bodyweight+',
-    rarity: 'uncommon',
-    priceCoins: 220,
+    rarity: 'common',
+    priceCoins: 0,
     description: 'Unlocks vertical pulling patterns and advanced calisthenics work.',
     accentColor: '#3a9aff',
   },
@@ -60,7 +54,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'BEN',
     category: 'Support',
     rarity: 'uncommon',
-    priceCoins: 380,
+    priceCoins: 0,
     description: 'Flat bench support for presses, rows, split squats, and accessory work.',
     accentColor: '#3a9aff',
   },
@@ -69,8 +63,8 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     name: 'Barbell',
     code: 'BAR',
     category: 'Free Weight',
-    rarity: 'rare',
-    priceCoins: 450,
+    rarity: 'uncommon',
+    priceCoins: 0,
     description: 'Heavy loading for squats, deadlifts, rows, and pressing strength.',
     accentColor: '#ffc040',
   },
@@ -80,7 +74,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'CBL',
     category: 'Machine',
     rarity: 'rare',
-    priceCoins: 900,
+    priceCoins: 0,
     description: 'Smooth resistance across rows, presses, pulldowns, and isolation work.',
     accentColor: '#ffc040',
   },
@@ -90,7 +84,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'TRD',
     category: 'Cardio',
     rarity: 'rare',
-    priceCoins: 850,
+    priceCoins: 0,
     description: 'Indoor running intervals and steady-state cardio progression.',
     accentColor: '#ff3a5c',
   },
@@ -100,7 +94,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'BIK',
     category: 'Cardio',
     rarity: 'rare',
-    priceCoins: 700,
+    priceCoins: 0,
     description: 'Low-impact conditioning with interval and endurance session support.',
     accentColor: '#ff3a5c',
   },
@@ -110,7 +104,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'KTB',
     category: 'Free Weight',
     rarity: 'uncommon',
-    priceCoins: 320,
+    priceCoins: 0,
     description: 'Ballistic hinges, carries, and unilateral strength work.',
     accentColor: '#3a9aff',
   },
@@ -120,7 +114,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'RCK',
     category: 'Free Weight',
     rarity: 'rare',
-    priceCoins: 700,
+    priceCoins: 0,
     description: 'Safer heavy squats, presses, and rack-based barbell progression.',
     accentColor: '#ffc040',
   },
@@ -130,7 +124,7 @@ export const EQUIPMENT_CATALOG: Record<EquipmentItemId, EquipmentStoreItem> = {
     code: 'LGP',
     category: 'Machine',
     rarity: 'rare',
-    priceCoins: 1000,
+    priceCoins: 0,
     description: 'Heavy lower-body machine work for quad- and glute-biased sessions.',
     accentColor: '#ffc040',
   },
@@ -161,10 +155,10 @@ export const DEFAULT_EQUIPMENT_INVENTORY: EquipmentInventory = {
 };
 
 export const COIN_REWARDS = {
-  dailyMission: 25,
-  weeklyMission: 60,
+  dailyMission: 40,
+  weeklyMission: 120,
   firstMission: 40,
-  rankExam: 75,
+  rankExam: 250,
 } as const;
 
 export const EQUIPMENT_RARITY_COLORS: Record<EquipmentRarity, string> = {
@@ -172,18 +166,6 @@ export const EQUIPMENT_RARITY_COLORS: Record<EquipmentRarity, string> = {
   common: '#00b8ff',
   uncommon: '#00ff88',
   rare: '#ffc040',
-};
-
-export const RANK_EQUIPMENT_REQUIREMENTS: Record<Rank, RankEquipmentRequirement> = {
-  E: { mode: 'none', items: [] },
-  D: { mode: 'specific', items: ['resistance-bands', 'dumbbells'] },
-  C: { mode: 'specific', items: ['pull-up-bar', 'bench'] },
-  B: { mode: 'specific', items: ['barbell'] },
-  A: { mode: 'specific', items: ['cable-machine', 'treadmill', 'stationary-bike'] },
-  S: { mode: 'all-store', items: STORE_EQUIPMENT_ITEM_IDS },
-  SS: { mode: 'all-store', items: STORE_EQUIPMENT_ITEM_IDS },
-  SSS: { mode: 'all-store', items: STORE_EQUIPMENT_ITEM_IDS },
-  Monarch: { mode: 'all-store', items: STORE_EQUIPMENT_ITEM_IDS },
 };
 
 const LEGACY_TO_NEW: Record<string, EquipmentItemId[]> = {
@@ -204,14 +186,12 @@ export function normalizeOwnedEquipmentItemIds(ids: EquipmentItemId[] | undefine
 }
 
 export function normalizeMissionLoadoutItemIds(
-  ownedIds: EquipmentItemId[] | undefined | null,
+  _ownedIds: EquipmentItemId[] | undefined | null,
   loadoutIds: EquipmentItemId[] | undefined | null,
 ): EquipmentItemId[] {
-  const owned = normalizeOwnedEquipmentItemIds(ownedIds);
+  const owned = EQUIPMENT_ORDER;
   const filtered = dedupeEquipment((loadoutIds ?? []).filter((id) => owned.includes(id)));
-  // Only fall back to bodyweight if filtered list is completely empty.
-  // User's equipment preference is respected — bodyweight is no longer force-injected.
-  return filtered.length > 0 ? filtered : BODYWEIGHT_ONLY;
+  return ['bodyweight', ...filtered.filter(id => id !== 'bodyweight')];
 }
 
 export function getLegacyOwnedEquipmentItemIds(legacyItems: string[] | undefined | null): EquipmentItemId[] {
@@ -220,25 +200,8 @@ export function getLegacyOwnedEquipmentItemIds(legacyItems: string[] | undefined
   return normalizeOwnedEquipmentItemIds(granted);
 }
 
-export function getEquipmentRequirementLabel(rank: Rank): string {
-  const rule = RANK_EQUIPMENT_REQUIREMENTS[rank];
-  if (rule.mode === 'none') return 'Bodyweight only';
-  if (rule.mode === 'all-store') return 'Own every store equipment item';
-  return rule.items.map((id) => EQUIPMENT_CATALOG[id].name).join(', ');
-}
-
-export function meetsRankEquipmentRequirement(rank: Rank, ownedIds: EquipmentItemId[]): boolean {
-  const owned = normalizeOwnedEquipmentItemIds(ownedIds);
-  const rule = RANK_EQUIPMENT_REQUIREMENTS[rank];
-  if (rule.mode === 'none') return true;
-  if (rule.mode === 'all-store') {
-    return STORE_EQUIPMENT_ITEM_IDS.every((id) => owned.includes(id));
-  }
-  return rule.items.every((id) => owned.includes(id));
-}
-
 export function buildDefaultMissionInventory(ownedIds: EquipmentItemId[] | undefined | null): EquipmentInventory {
-  const owned = normalizeOwnedEquipmentItemIds(ownedIds);
+  const owned = dedupeEquipment([...EQUIPMENT_ORDER,...(ownedIds ?? [])]);
   return {
     ownedEquipmentItemIds: owned,
     preferredMissionLoadoutItemIds: normalizeMissionLoadoutItemIds(owned, BODYWEIGHT_ONLY),

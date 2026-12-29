@@ -3,7 +3,7 @@
 // ──────────────────────────────────────────────
 
 import type { ProgressionRepository } from '../domain/contracts';
-import type { HunterProfileCard, StatBlock, RankState, SkillSlot, FatigueSnapshot, Rank } from '../domain/types';
+import type { HunterProfileCard, RankState, SkillSlot, FatigueSnapshot, Rank } from '../domain/types';
 import { readProgression, readFatigue, readTrustBadge } from './sessionPersistence';
 import { useAuthStore } from '../stores/useAuthStore';
 
@@ -101,12 +101,7 @@ export const mockProgressionRepository: ProgressionRepository = {
     };
   },
 
-  async updateStats(_userId: string, _stats: StatBlock): Promise<void> {
-    await delay(MOCK_DELAY);
-    // In real impl, persist to backend
-  },
-
-  async getRankState(_userId: string): Promise<RankState> {
+  async getRankState(): Promise<RankState> {
     await delay(MOCK_DELAY);
     const prog = readProgression();
     const xpToNext = Math.floor(100 * Math.pow(1.15, prog.level - 1));
@@ -120,13 +115,13 @@ export const mockProgressionRepository: ProgressionRepository = {
     };
   },
 
-  async getSkillSlots(_userId: string): Promise<SkillSlot[]> {
+  async getSkillSlots(): Promise<SkillSlot[]> {
     await delay(MOCK_DELAY);
     const prog = readProgression();
     return buildSkillSlots(prog.rank as Rank, prog.equippedSkillIds ?? []);
   },
 
-  async getFatigueSnapshot(_userId: string): Promise<FatigueSnapshot> {
+  async getFatigueSnapshot(): Promise<FatigueSnapshot> {
     await delay(MOCK_DELAY);
     const fat = readFatigue();
     const state = fatigueValueToState(fat.value);

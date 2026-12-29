@@ -37,22 +37,13 @@ import {
   readAdaptationProfile,
   readProgression,
   readRecentExercises,
-  writeRecentExercises,
 } from './sessionPersistence';
 import type { FeedbackState } from './sessionPersistence';
+import { filterTraining } from './trainingRestrictions';
+import { sessionMinutes } from '../lib/plan';
 import { buildFocusTarget } from '../lib/sessionFocus';
 
 const delay = (ms: number) => new Promise(r => setTimeout(r, ms));
-
-/** Fisher-Yates shuffle — returns a new shuffled copy */
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 /** Move recently-used items to end of array (deprioritize them) */
 function deprioritizeRecent<T extends { exerciseName: string }>(
@@ -135,7 +126,7 @@ function buildVariedPhasedBlocks(
   recentNames: string[],
   priorityMatchers: Array<(exerciseName: string) => boolean> = [],
 ): SessionBlock[] {
-  const variedMainBlocks = deprioritizeRecent(shuffle(mainBlocks), recentNames);
+  const variedMainBlocks = [...mainBlocks.slice(0,1), ...deprioritizeRecent(mainBlocks.slice(1), recentNames)];
 
   return withPhase([
     warmUp,
@@ -183,7 +174,7 @@ function upperBodyBlocks(
   const pressName = caps.hasBarbell && caps.hasBench
     ? 'Barbell bench press'
     : caps.hasDumbbells
-      ? 'Dumbbell bench press'
+      ? caps.hasBench ? 'Dumbbell bench press' : 'Floor press'
       : caps.hasCableMachine
         ? 'Cable chest press'
         : 'Push-ups';
@@ -195,7 +186,7 @@ function upperBodyBlocks(
         ? 'Dumbbell rows'
         : caps.hasPullUpBar
           ? 'Pull-ups'
-          : 'Inverted rows';
+          : caps.hasBands ? 'Resistance band rows' : 'Prone Y raises';
   const overheadName = caps.hasBarbell
     ? 'Barbell overhead press'
     : caps.hasDumbbells
@@ -214,7 +205,7 @@ function upperBodyBlocks(
       ? 'Band bicep curls'
       : caps.hasDumbbells
         ? 'Hammer curls'
-        : 'Chin-up negatives';
+        : caps.hasPullUpBar ? 'Chin-up negatives' : 'Shoulder taps';
   const warmUp = block('Dynamic upper-body warm-up', 1, '60s', 0);
   const coolDown = block('Upper-body cool-down stretch', 1, '75s', 0);
   const balancedMain = [
@@ -222,7 +213,7 @@ function upperBodyBlocks(
     block(pullApartName, sets, caps.hasBands || caps.hasCableMachine ? 15 : '30s', 45),
     block(overheadName, sets, caps.hasBarbell || caps.hasDumbbells || caps.hasCableMachine ? 8 : 10, 60, undefined, overheadName === 'Pike push-ups' ? 'motion' : undefined),
     block(rowName, sets, rowName === 'Pull-ups' ? 8 : 10, 60),
-    block('Tricep dips', sets, 12, 45),
+    block(caps.hasBench ? 'Tricep dips' : 'Close-grip push-ups', sets, 12, 45),
     block(curlName, sets, 10, 45),
   ];
 
@@ -230,7 +221,7 @@ function upperBodyBlocks(
     case 'chest-triceps':
       return buildVariedPhasedBlocks(warmUp, [
         block(pressName, sets, pressName === 'Push-ups' ? 12 : 10, 60, undefined, pressName === 'Push-ups' ? 'motion' : undefined),
-        block('Tricep dips', sets, 12, 45),
+        block(caps.hasBench ? 'Tricep dips' : 'Close-grip push-ups', sets, 12, 45),
         block(caps.hasDumbbells ? 'Floor press' : caps.hasCableMachine ? 'Cable fly' : 'Diamond push-ups', sets, caps.hasDumbbells || caps.hasCableMachine ? 10 : 8, 50, undefined, !caps.hasDumbbells && !caps.hasCableMachine ? 'motion' : undefined),
         block(overheadName, sets, caps.hasBarbell || caps.hasDumbbells || caps.hasCableMachine ? 8 : 10, 60, undefined, overheadName === 'Pike push-ups' ? 'motion' : undefined),
         block(rowName, sets, rowName === 'Pull-ups' ? 8 : 10, 60),
@@ -243,7 +234,7 @@ function upperBodyBlocks(
         block(curlName, sets, 10, 45),
         block(overheadName, sets, caps.hasBarbell || caps.hasDumbbells || caps.hasCableMachine ? 8 : 10, 60, undefined, overheadName === 'Pike push-ups' ? 'motion' : undefined),
         block(pressName, sets, pressName === 'Push-ups' ? 12 : 10, 60, undefined, pressName === 'Push-ups' ? 'motion' : undefined),
-        block('Tricep dips', sets, 12, 45),
+        block(caps.hasBench ? 'Tricep dips' : 'Close-grip push-ups', sets, 12, 45),
       ], coolDown, recentNames, [
         (name) => /row|chin|inverted/.test(name),
         (name) => /pull|lat/.test(name),
@@ -255,12 +246,12 @@ function upperBodyBlocks(
         block(pullApartName, sets, caps.hasBands || caps.hasCableMachine ? 15 : '30s', 45),
         block(pressName, sets, pressName === 'Push-ups' ? 12 : 10, 60, undefined, pressName === 'Push-ups' ? 'motion' : undefined),
         block(rowName, sets, rowName === 'Pull-ups' ? 8 : 10, 60),
-        block('Tricep dips', sets, 12, 45),
+        block(caps.hasBench ? 'Tricep dips' : 'Close-grip push-ups', sets, 12, 45),
       ], coolDown, recentNames);
     case 'arms':
       return buildVariedPhasedBlocks(warmUp, [
         block(curlName, sets, 12, 45),
-        block('Tricep dips', sets, 12, 45),
+        block(caps.hasBench ? 'Tricep dips' : 'Close-grip push-ups', sets, 12, 45),
         block(caps.hasDumbbells ? 'Floor press' : caps.hasCableMachine ? 'Cable tricep pressdown' : 'Diamond push-ups', sets, caps.hasDumbbells || caps.hasCableMachine ? 10 : 8, 50, undefined, !caps.hasDumbbells && !caps.hasCableMachine ? 'motion' : undefined),
         block(caps.hasDumbbells ? 'Arnold press' : overheadName, sets, caps.hasDumbbells ? 10 : 10, 60, undefined, !caps.hasDumbbells && overheadName === 'Pike push-ups' ? 'motion' : undefined),
         block(rowName, sets, rowName === 'Pull-ups' ? 8 : 10, 60),
@@ -308,7 +299,7 @@ function lowerBodyBlocks(
     case 'quads':
       return buildVariedPhasedBlocks(warmUp, [
         block(squatName, sets, 15, 60, undefined, squatName === 'Bodyweight squats' ? 'motion' : undefined),
-        block('Step-ups', sets, 12, 45, 'Each side'),
+        block(caps.hasBench ? 'Step-ups' : 'Reverse lunges', sets, 12, 45, 'Each side'),
         block('Reverse lunges', sets, 12, 60, 'Each side', 'motion'),
         block('Wall sit', sets, '30s', 45),
         block('Glute bridges', sets, 15, 45),
@@ -338,7 +329,7 @@ function lowerBodyBlocks(
       return buildVariedPhasedBlocks(warmUp, [
         block('Calf raises', sets, 20, 30),
         block('Single-leg calf raises', sets, 12, 30, 'Each side'),
-        block('Step-ups', sets, 12, 45, 'Each side'),
+        block(caps.hasBench ? 'Step-ups' : 'Reverse lunges', sets, 12, 45, 'Each side'),
         block(squatName, sets, 15, 60, undefined, squatName === 'Bodyweight squats' ? 'motion' : undefined),
         block('Glute bridges', sets, 15, 45),
         block('Wall sit', sets, '30s', 45),
@@ -373,7 +364,7 @@ function fullBodyBlocks(
     block('Push-ups', sets, 12, 45, undefined, 'motion'),
     block('Bodyweight squats', sets, 15, 45, undefined, 'motion'),
     block('Plank', sets, '30s', 30),
-    block(rowName, sets, 10, 60),
+    block(rowName, sets, rowName === 'Superman holds' ? '30s' : 10, 60),
     block('Mountain climbers', sets, '30s', 30),
   ];
 
@@ -382,7 +373,7 @@ function fullBodyBlocks(
       return buildVariedPhasedBlocks(warmUp, [
         block(powerName === 'Burpees' ? 'Bodyweight squats' : powerName, sets, powerName === 'Burpees' ? 15 : 10, 60, undefined, powerName === 'Burpees' ? 'motion' : undefined),
         block('Push-ups', sets, 12, 45, undefined, 'motion'),
-        block(rowName === 'Superman holds' ? 'Inverted rows' : rowName, sets, 10, 60),
+        block(rowName === 'Superman holds' ? 'Prone Y raises' : rowName, sets, 10, 60),
         block(caps.hasBarbell || caps.hasDumbbells || caps.hasKettlebell ? 'Romanian deadlifts' : 'Reverse lunges', sets, 12, 60, undefined, !(caps.hasBarbell || caps.hasDumbbells || caps.hasKettlebell) ? 'motion' : undefined),
         block('Plank', sets, '30s', 30),
         block('Mountain climbers', sets, '30s', 30),
@@ -495,7 +486,7 @@ function cardioBlocks(
       return buildVariedPhasedBlocks(warmUp, [
         block(steadyName, sets, '4 min', 0),
         block('Marching reset', sets, '45s', 15),
-        block('Step-ups', sets, 12, 30, 'Each side'),
+        block(caps.hasBench ? 'Step-ups' : 'Reverse lunges', sets, 12, 30, 'Each side'),
         block('Brisk walk', sets, '3 min', 0),
       ], coolDown, recentNames);
     case 'hiit':
@@ -611,7 +602,7 @@ function buildTemplate(
 ): SessionTemplate {
   const rules = TIER_SESSION_RULES[tier];
   const blocks = generateBlocks(workoutType, tier, equipment, focusTarget, recentExercises);
-  const avgMin = Math.round((rules.durationMinRange[0] + rules.durationMinRange[1]) / 2);
+  const avgMin = sessionMinutes(blocks);
   const resolvedFocus = focusTarget ?? buildFocusTarget(workoutType as SessionArchetype);
   const label = resolvedFocus.isBalanced
     ? WORKOUT_LABELS[workoutType]
@@ -767,7 +758,8 @@ export function buildWorkoutPrescriptionFromState({
     return true;
   }).filter((type) => type !== primaryType);
 
-  const resolvedPrimaryType = tuning.preferSaferAlternatives && filteredAlts.length > 0
+  // Keep an explicit mission or focus in its requested category. Adapt its volume in place.
+  const resolvedPrimaryType = !focusTarget && tuning.preferSaferAlternatives && filteredAlts.length > 0
     ? filteredAlts[filteredAlts.length - 1]
     : primaryType;
   const resolvedFocusTarget = focusTarget
@@ -776,15 +768,16 @@ export function buildWorkoutPrescriptionFromState({
 
   function buildTunedTemplate(type: WorkoutType, target?: SessionFocusTarget | null) {
     const template = buildTemplate(type, score.tier, equipItems, target, recentExercises);
-    if (tuning.repMultiplier === 1.0 && tuning.setReduction === 0) return template;
-    const tunedBlocks = template.blocks.map((blockEntry) => {
+    const tunedBlocks = filterTraining(template.blocks,restrictions).blocks.map((blockEntry) => {
+      if (blockEntry.phase !== 'main') return blockEntry;
+      const ramp = score.tier==='foundation' ? .6 : score.tier==='starter' ? .8 : 1;
       const tunedReps = typeof blockEntry.reps === 'number'
-        ? Math.max(1, Math.round(blockEntry.reps * tuning.repMultiplier))
-        : blockEntry.reps;
-      const tunedSets = Math.max(1, blockEntry.sets + tuning.setReduction);
+        ? Math.max(1, Math.round(blockEntry.reps * tuning.repMultiplier * ramp))
+        : /^\d+s$/.test(blockEntry.reps) ? Math.max(5,Math.round(parseInt(blockEntry.reps)*tuning.repMultiplier*ramp))+'s' : blockEntry.reps;
+      const tunedSets = Math.max(1, blockEntry.sets - Math.abs(tuning.setReduction));
       return { ...blockEntry, reps: tunedReps, sets: tunedSets };
     });
-    return { ...template, blocks: tunedBlocks };
+    return { ...template, blocks: tunedBlocks, estimatedMinutes:sessionMinutes(tunedBlocks) };
   }
 
   const primary = buildTunedTemplate(resolvedPrimaryType, resolvedFocusTarget);
@@ -805,17 +798,6 @@ export function buildWorkoutPrescriptionFromState({
   const focusNote = resolvedFocusTarget.isBalanced
     ? ' Focus bias: balanced.'
     : ` Focus bias: ${resolvedFocusTarget.label}. Primary and secondary blocks were reordered and exercise selection was biased around that target.`;
-
-  const exerciseNames = primary.blocks
-    .filter((blockEntry) => {
-      if (blockEntry.phase === 'main') return true;
-      if (blockEntry.phase === 'warm-up' || blockEntry.phase === 'cool-down') return false;
-      const normalizedName = blockEntry.exerciseName.toLowerCase();
-      return !normalizedName.includes('warm-up') && !normalizedName.includes('cool-down');
-    })
-    .map((blockEntry) => blockEntry.exerciseName);
-
-  writeRecentExercises(exerciseNames);
 
   const reasoning =
     `${tierLabel} tier assigned. Stats composite: ${score.calibrationComposite}. ` +

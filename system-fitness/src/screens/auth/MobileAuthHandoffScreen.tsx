@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import { buildAppAuthUrl, getSafeAuthNextPath } from '../../lib/authRedirects';
+import { buildAppAuthUrl, callbackProblem } from '../../lib/authRedirects';
 
-function getSafeTargetPath(value: string | null): string {
+function getSafeTargetPath(value: string | null) {
   if (value === '/auth/callback' || value === '/auth/reset-password') {
     return value;
   }
@@ -22,27 +22,16 @@ function buildAndroidIntentUrl(appUrl: string): string {
 export function MobileAuthHandoffScreen() {
   const location = useLocation();
 
-  const { appUrl, intentUrl, authError, authErrorDescription } = useMemo(() => {
+  const { appUrl, intentUrl, authError } = useMemo(() => {
     const params = new URLSearchParams(location.search);
-    const error = params.get('error') ?? params.get('error_code');
-    const errorDescription = params.get('error_description');
     const target = getSafeTargetPath(params.get('target'));
-    const next = getSafeAuthNextPath(params.get('next'));
-
-    params.delete('target');
-    if (target !== '/auth/callback') {
-      params.delete('next');
-    } else {
-      params.set('next', next);
-    }
-
-    const search = params.toString() ? `?${params.toString()}` : '';
-    const nextAppUrl = buildAppAuthUrl(target, search, location.hash);
+    const code = params.get('code');
+    const error = callbackProblem(location.search, location.hash) || (!code ? 'This link is missing its sign-in code.' : undefined);
+    const nextAppUrl = buildAppAuthUrl(target, '?' + new URLSearchParams({ code: code ?? '' }));
     return {
       appUrl: nextAppUrl,
       intentUrl: buildAndroidIntentUrl(nextAppUrl),
       authError: error,
-      authErrorDescription: errorDescription,
     };
   }, [location.hash, location.search]);
 
@@ -79,19 +68,19 @@ export function MobileAuthHandoffScreen() {
         {authError ? (
           <>
             <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.6, color: '#ff6b8a' }}>
-              Supabase rejected this confirmation link.
+              Unable to open this link.
             </p>
             <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
-              {authErrorDescription || authError}
+              {authError}
             </p>
             <p style={{ margin: '14px 0 0', fontSize: 11, lineHeight: 1.5, color: 'var(--color-text-muted)' }}>
-              Generate a fresh verification email from the signup screen. Confirmation links can expire or fail after they are used once.
+              Request a fresh email from SYSFIT if needed.
             </p>
           </>
         ) : (
           <>
             <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.6 }}>
-              Your email is confirmed. If the app does not open automatically, tap the button below.
+              Continue in SYSFIT to finish verification. If the app does not open automatically, tap the button below.
             </p>
             <a
               href={intentUrl}

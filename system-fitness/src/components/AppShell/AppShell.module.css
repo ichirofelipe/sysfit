@@ -3,8 +3,9 @@
   width: 100%;
   max-width: var(--phone-max-width);
   min-height: 100dvh;
+  flex-shrink: 0;
   margin: 0 auto;
-  background: var(--color-bg0);
+  background: var(--night);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -20,17 +21,14 @@
 }
 
 .contentWithNav {
-  padding-bottom: var(--bottom-nav-height);
+  padding-bottom: calc(var(--bottom-nav-height) + 18px);
+  scroll-padding-bottom: calc(var(--bottom-nav-height) + 18px);
 }
 
 .content::-webkit-scrollbar {
   display: none;
 }
 
-/* Dark flanking bars on desktop */
-@media (min-width: 431px) {
-  .shell {
-    border-left: 1px solid var(--color-border-default);
-    border-right: 1px solid var(--color-border-default);
-  }
-}
+
+[data-secondary] .shell {min-height:0;max-width:none;background:none;overflow:visible}
+[data-secondary] .content {overflow:visible}

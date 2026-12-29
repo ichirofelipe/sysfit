@@ -52,7 +52,7 @@ export interface AuthGateway {
    * Supabase may intentionally avoid revealing duplicate emails, so callers
    * should also expose the resend verification path for existing unverified users.
    */
-  signUp(email: string, password: string, name: string): Promise<void>;
+  signUp(email: string, password: string, name: string): Promise<UserProfile | void>;
 
   /** Resend a signup verification email for an existing unverified account. */
   resendVerificationEmail(email: string): Promise<void>;
@@ -63,11 +63,14 @@ export interface AuthGateway {
    */
   logIn(email: string, password: string): Promise<UserProfile>;
 
+  /** Verify the email code and return the authenticated account ID. */
+  verifyEmailCode(email: string, token: string, purpose: 'signup' | 'recovery'): Promise<string>;
+
   /** Start Google OAuth sign-in. */
   signInWithGoogle(): Promise<void>;
 
   /** Clear the current session. */
-  logOut(): Promise<void>;
+  logOut(scope?: 'local' | 'global'): Promise<void>;
 
   /**
    * Return the currently authenticated user, or null if no session exists.
@@ -82,7 +85,7 @@ export interface AuthGateway {
   requestPasswordReset(email: string): Promise<void>;
 
   /** Update the current authenticated user's password. */
-  updatePassword(password: string): Promise<void>;
+  updatePassword(password: string, recoveryId: string): Promise<void>;
 
   /** Mark the current user's onboarding as complete. */
   markOnboardingComplete(): Promise<UserProfile>;
@@ -108,9 +111,6 @@ export interface AssessmentEngine {
 export interface ProgressionRepository {
   /** Get the full hunter profile card for the current user. */
   getHunterProfile(userId: string): Promise<HunterProfileCard>;
-
-  /** Persist updated stat values after a session or calibration. */
-  updateStats(userId: string, stats: StatBlock): Promise<void>;
 
   /** Get the current rank, level, XP, and title. */
   getRankState(userId: string): Promise<RankState>;
@@ -150,7 +150,7 @@ export interface MissionRepository {
  */
 export interface FatigueRepository {
   getFatigueDetail(userId: string): Promise<FatigueDetail>;
-  logRestDay(userId: string, restType: RestType): Promise<void>;
+  logRestDay(userId: string, restType: RestType, day?: string): Promise<void>;
   getReturnProtocol(userId: string): Promise<ReturnProtocol | null>;
   reportInjury(userId: string, area: InjuryArea): Promise<MovementRestriction>;
 }

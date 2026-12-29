@@ -20,22 +20,23 @@ import type {
   SleepSession,
   EquipmentItemId,
 } from '../domain/types';
+import { SKILL_CAPACITY } from '../lib/mechanicalSkills';
 import { computeSkillXpMultiplier, xpForLevel } from '../lib/formulas';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
 import {
   DEFAULT_EQUIPMENT_INVENTORY,
-  EQUIPMENT_CATALOG,
   getLegacyOwnedEquipmentItemIds,
   normalizeMissionLoadoutItemIds,
   normalizeOwnedEquipmentItemIds,
 } from '../lib/equipmentCatalog';
-import { computeSessionStatDeltas, deriveSessionStatEmphasis } from '../lib/sessionStatFocus';
+import { deriveSessionStatEmphasis } from '../lib/sessionStatFocus';
 
 // ── Keys ──
 
 const KEY_FEEDBACK = 'sysfit-session-feedback';
 const KEY_FATIGUE = 'sysfit-fatigue-state';
+const KEY_CACHE_OWNER = 'sysfit-cache-owner';
 const KEY_PROGRESSION = 'sysfit-progression';
 const KEY_MISSION_PROGRESS = 'sysfit-mission-progress';
 const KEY_ADAPTATION = 'sysfit-adaptation-profile';
@@ -90,6 +91,8 @@ interface StoredFeedPost {
 }
 
 export interface PersistedFeedPost extends StoredFeedPost {
+  styleCard?:import('./profileIdentity').PublicStyle;
+  milestone?:string;
   time: string;
 }
 
@@ -145,7 +148,7 @@ export function readFeedPosts(): PersistedFeedPost[] {
 export function appendFeedPost(
   post: Omit<StoredFeedPost, 'id' | 'createdAt'>,
 ): PersistedFeedPost {
-  const storedPosts = readFeedPosts().map(({ time: _time, ...stored }) => stored);
+  const storedPosts = readFeedPosts().map(({ time, ...stored }) => { void time; return stored; });
   const createdAt = new Date().toISOString();
   const nextPost: StoredFeedPost = {
     ...post,
@@ -186,7 +189,7 @@ export function readFeedComments(postId?: string): PersistedFeedComment[] {
 export function appendFeedComment(
   comment: Omit<StoredFeedComment, 'id' | 'createdAt'>,
 ): PersistedFeedComment {
-  const storedComments = readFeedComments().map(({ time: _time, ...stored }) => stored);
+  const storedComments = readFeedComments().map(({ time, ...stored }) => { void time; return stored; });
   const createdAt = new Date().toISOString();
   const nextComment: StoredFeedComment = {
     ...comment,
@@ -583,17 +586,6 @@ export function readPendingCalibration(): boolean {
 export function setPendingCalibration(value: boolean): void {
   const prog = readProgression();
   writeProgressionSnapshot({ ...prog, pendingCalibration: value });
-
-  runSupabaseCompatibilityWrite(async ({ userId, supabase }) => {
-    const { error } = await supabase
-      .from('progression_state')
-      .update({ pending_calibration: value })
-      .eq('user_id', userId);
-
-    if (error) {
-      throw new Error(error.message);
-    }
-  });
 }
 
 /**
@@ -646,67 +638,14 @@ export function claimRewardOnce(rewardId: string, amount: number): boolean {
   }
 }
 
-export function purchaseEquipmentItem(itemId: EquipmentItemId): boolean {
-  if (!(itemId in EQUIPMENT_CATALOG) || itemId === 'bodyweight') return false;
+export async function persistPreferredMissionLoadout(itemIds: EquipmentItemId[]): Promise<void> {
   const prog = readProgression();
-  const owned = normalizeOwnedEquipmentItemIds(prog.ownedEquipmentItemIds);
-  if (owned.includes(itemId)) return true;
-
-  const item = EQUIPMENT_CATALOG[itemId];
-  if (prog.coins < item.priceCoins) return false;
-
-  const nextOwned = normalizeOwnedEquipmentItemIds([...owned, itemId]);
-  try {
-    localStorage.setItem(KEY_PROGRESSION, JSON.stringify({
-      ...prog,
-      coins: prog.coins - item.priceCoins,
-      ownedEquipmentItemIds: nextOwned,
-      preferredMissionLoadoutItemIds: normalizeMissionLoadoutItemIds(
-        nextOwned,
-        prog.preferredMissionLoadoutItemIds,
-      ),
-    }));
-    return true;
-  } catch {
-    return false;
+  const items = normalizeMissionLoadoutItemIds(prog.ownedEquipmentItemIds, itemIds);
+  if (isSupabaseConfigured()) {
+    const { error } = await getSupabaseBrowserClient().rpc('save_mission_loadout', { items });
+    if (error) throw new Error(error.message);
   }
-}
-
-export function persistPreferredMissionLoadout(itemIds: EquipmentItemId[]): void {
-  const prog = readProgression();
-  const owned = normalizeOwnedEquipmentItemIds(prog.ownedEquipmentItemIds);
-  const nextLoadout = normalizeMissionLoadoutItemIds(owned, itemIds);
-  try {
-    localStorage.setItem(KEY_PROGRESSION, JSON.stringify({
-      ...prog,
-      preferredMissionLoadoutItemIds: nextLoadout,
-    }));
-  } catch { /* ignore */ }
-
-  runSupabaseCompatibilityWrite(async ({ userId, supabase }) => {
-    const { error: deleteError } = await supabase
-      .from('equipment_loadouts')
-      .delete()
-      .eq('user_id', userId);
-
-    if (deleteError) {
-      throw new Error(deleteError.message);
-    }
-
-    const { error: insertError } = await supabase
-      .from('equipment_loadouts')
-      .insert(
-        nextLoadout.map((equipmentItemId, index) => ({
-          user_id: userId,
-          equipment_item_id: equipmentItemId,
-          sort_order: index,
-        })),
-      );
-
-    if (insertError) {
-      throw new Error(insertError.message);
-    }
-  });
+  writeProgressionSnapshot({ ...readProgression(), preferredMissionLoadoutItemIds: items });
 }
 
 export function markFocusUnlockSeen(): void {
@@ -730,75 +669,38 @@ export function markFocusUnlockSeen(): void {
   });
 }
 
-export function unlockTitleModifier(modifier: string): void {
-  const current = readProgression();
-  const existing = current.unlockedTitleModifiers ?? [];
-  if (existing.includes(modifier)) return;
-  const nextUnlocked = [...existing, modifier];
-  try {
-    localStorage.setItem(KEY_PROGRESSION, JSON.stringify({
-      ...current,
-      unlockedTitleModifiers: nextUnlocked,
-    }));
-  } catch { /* ignore */ }
-
-  runSupabaseCompatibilityWrite(async ({ userId, supabase }) => {
-    const { error } = await supabase
-      .from('progression_state')
-      .update({ unlocked_title_modifiers: nextUnlocked })
-      .eq('user_id', userId);
-
-    if (error) {
-      throw new Error(error.message);
+export async function equipTitleModifier(modifier: string | null): Promise<void> {
+  const userId = getCurrentSupabaseUserId();
+  if (modifier !== null && !readProgression().unlockedTitleModifiers.includes(modifier)) {
+    throw new Error('Earn this title before equipping it.');
+  }
+  if (isSupabaseConfigured()) {
+    if (!userId) throw new Error('Sign in to change your title.');
+    const {data, error} = await getSupabaseBrowserClient().from('progression_state')
+      .update({ equipped_title_modifier: modifier }).eq('user_id', userId)
+      .select('equipped_title_modifier');
+    if (error || data?.[0]?.equipped_title_modifier !== modifier) {
+      throw new Error('Couldn’t save your title. Check your connection and try again.');
     }
-  });
+    if (getCurrentSupabaseUserId() !== userId) throw new Error('The signed-in account changed.');
+  }
+  writeProgressionSnapshot({ ...readProgression(), equippedTitleModifier: modifier });
 }
 
-export function equipTitleModifier(modifier: string | null): void {
-  const current = readProgression();
-  try {
-    localStorage.setItem(KEY_PROGRESSION, JSON.stringify({
-      ...current,
-      equippedTitleModifier: modifier,
-    }));
-  } catch { /* ignore */ }
-
-  runSupabaseCompatibilityWrite(async ({ userId, supabase }) => {
-    const { error } = await supabase
-      .from('progression_state')
-      .update({ equipped_title_modifier: modifier })
-      .eq('user_id', userId);
-
-    if (error) {
-      throw new Error(error.message);
-    }
-  });
-}
-
-/**
- * Equip a skill by id. Adds to equippedSkillIds up to a max of 3 slots.
- * If the skill is already equipped or not fully unlocked, does nothing.
- */
-export function equipSkill(skillId: string, isFullyUnlocked: boolean): void {
-  if (!isFullyUnlocked) return;
+export async function setSkillEquipped(skill: string, enabled: boolean): Promise<string[]> {
   const prog = readProgression();
-  const current = prog.equippedSkillIds ?? [];
-  if (current.includes(skillId)) return;
-  if (current.length >= 3) return; // max 3 slots
-  const updated: PersistedProgression = { ...prog, equippedSkillIds: [...current, skillId] };
-  try { localStorage.setItem(KEY_PROGRESSION, JSON.stringify(updated)); } catch { /* ignore */ }
-}
-
-/**
- * Unequip a skill by id. Removes from equippedSkillIds.
- */
-export function unequipSkill(skillId: string): void {
-  const prog = readProgression();
-  const updated: PersistedProgression = {
-    ...prog,
-    equippedSkillIds: (prog.equippedSkillIds ?? []).filter(id => id !== skillId),
-  };
-  try { localStorage.setItem(KEY_PROGRESSION, JSON.stringify(updated)); } catch { /* ignore */ }
+  const skills = new Set(prog.equippedSkillIds);
+  if (enabled) skills.add(skill);
+  else skills.delete(skill);
+  if (skills.size > SKILL_CAPACITY[prog.rank]) throw new Error('All skill slots are full.');
+  let equippedSkillIds = [...skills];
+  if (isSupabaseConfigured()) {
+    const { data, error } = await getSupabaseBrowserClient().rpc('set_skill_equipped', { skill, enabled });
+    if (error) throw new Error(error.message);
+    equippedSkillIds = data as string[];
+  }
+  writeProgressionSnapshot({ ...readProgression(), equippedSkillIds });
+  return equippedSkillIds;
 }
 
 /**
@@ -823,7 +725,7 @@ export function applySessionProgression(
   const safeTotalBlocks = totalBlocks && totalBlocks > 0 ? totalBlocks : Math.max(blocksDone, 1);
   const completionRatio = Math.min(1, Math.max(0, safeTotalBlocks > 0 ? blocksDone / safeTotalBlocks : 0));
   const completionAdjustedXp = Math.round(xpEarned * completionRatio);
-  const countedAsSession = blocksDone > 0;
+  const countedAsSession = blocksDone > 0 && blocksDone === safeTotalBlocks;
 
   // XP and level
   const adjustedXpEarned = Math.round(completionAdjustedXp * xpMultiplier);
@@ -839,19 +741,8 @@ export function applySessionProgression(
 
   const leveledUp = adjustedXpEarned > 0 && newLevel > current.level;
 
-  const statDeltas = computeSessionStatDeltas(
-    workoutType,
-    blocksDone,
-    safeTotalBlocks,
-    focusTarget,
-  );
-
-  const newStats = {
-    strength: Math.min(100, current.stats.strength + statDeltas.strength),
-    stamina: Math.min(100, current.stats.stamina + statDeltas.stamina),
-    speed: Math.min(100, current.stats.speed + statDeltas.speed),
-    discipline: Math.min(100, current.stats.discipline + statDeltas.discipline),
-  };
+  // Only the server's scored assessment can replace attributes.
+  const newStats = current.stats;
 
   // Streak
   const wasYesterday = current.lastSessionDate
@@ -888,12 +779,7 @@ export function applySessionProgression(
   const newRecentSqs = countedAsSession && sessionSqs !== undefined
     ? [...prevSqs, sessionSqs].slice(-10)
     : prevSqs;
-  const newStatHistory = countedAsSession
-    ? [
-        ...(current.statHistory ?? []),
-        { ...newStats, recordedAt: now.toISOString() },
-      ].slice(-30)
-    : (current.statHistory ?? []);
+  const newStatHistory = current.statHistory ?? [];
   const newSqsHistory = countedAsSession && sessionSqs !== undefined
     ? [...(current.sqsHistory ?? []), { sqs: sessionSqs, recordedAt: now.toISOString() }].slice(-30)
     : (current.sqsHistory ?? []);
@@ -930,46 +816,6 @@ export function applySessionProgression(
   };
 }
 
-/**
- * Apply updated stats from a recalibration assessment.
- * Takes whichever is higher between current and new stats (never regresses).
- */
-export function applyCalibrationUpdate(
-  newStats: { strength: number; speed: number; stamina: number; discipline: number },
-): void {
-  const current = readProgression();
-  const updatedStats = {
-    strength:   Math.max(current.stats.strength, newStats.strength),
-    speed:      Math.max(current.stats.speed, newStats.speed),
-    stamina:    Math.max(current.stats.stamina, newStats.stamina),
-    discipline: Math.max(current.stats.discipline, newStats.discipline),
-  };
-  try {
-    localStorage.setItem(KEY_PROGRESSION, JSON.stringify({
-      ...current,
-      stats: updatedStats,
-      lastCalibrationDate: new Date().toISOString(),
-    }));
-  } catch { /* ignore */ }
-
-  runSupabaseCompatibilityWrite(async ({ userId, supabase }) => {
-    const { error } = await supabase
-      .from('progression_state')
-      .update({
-        strength: updatedStats.strength,
-        speed: updatedStats.speed,
-        stamina: updatedStats.stamina,
-        discipline: updatedStats.discipline,
-        last_calibration_date: new Date().toISOString(),
-      })
-      .eq('user_id', userId);
-
-    if (error) {
-      throw new Error(error.message);
-    }
-  });
-}
-
 // ── Mission Progress ──
 
 export type MissionProgressMap = Record<string, number>;
@@ -980,21 +826,15 @@ export interface MissionProgressState {
   weeklyKey: string | null;
 }
 
-function padMissionDatePart(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
+// The RPC resets at midnight UTC+8 and on Mondays, regardless of device timezone.
 export function getLocalMissionDayKey(now: Date = new Date()): string {
-  return `${now.getFullYear()}-${padMissionDatePart(now.getMonth() + 1)}-${padMissionDatePart(now.getDate())}`;
+  return new Date(now.getTime() + 8 * 3600000).toISOString().slice(0, 10);
 }
 
 export function getLocalMissionWeekKey(now: Date = new Date()): string {
-  const weekStart = new Date(now);
-  weekStart.setHours(0, 0, 0, 0);
-  const day = weekStart.getDay();
-  const diffToMonday = (day + 6) % 7;
-  weekStart.setDate(weekStart.getDate() - diffToMonday);
-  return getLocalMissionDayKey(weekStart);
+  const day = new Date(getLocalMissionDayKey(now));
+  day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
+  return day.toISOString().slice(0, 10);
 }
 
 const DEFAULT_MISSION_PROGRESS_STATE = (): MissionProgressState => ({
@@ -1236,7 +1076,7 @@ export function resetPauseTracking(): void {
 export interface WeightLogEntry {
   exerciseName: string;
   weightKg: number;
-  /** how many sets were done at this weight */
+  /** Set number of the last confirmed weight. */
   setCount: number;
   loggedAt: string; // ISO
 }
@@ -1253,7 +1093,7 @@ export function readWeightLog(): WeightLog {
 }
 
 /**
- * Log the weight used for an exercise.
+ * Local compatibility cache. Live workouts save weights with their set amounts.
  * Overwrites the previous entry for the same exercise (we keep only latest).
  */
 export function logWeightForExercise(
@@ -1267,21 +1107,6 @@ export function logWeightForExercise(
   log[key] = { exerciseName, weightKg, setCount, loggedAt };
   try { localStorage.setItem(KEY_WEIGHT_LOG, JSON.stringify(log)); } catch { /* ignore */ }
 
-  runSupabaseCompatibilityWrite(async ({ userId, supabase }) => {
-    const { error } = await supabase
-      .from('weight_logs')
-      .insert({
-        user_id: userId,
-        exercise_name: exerciseName,
-        weight_kg: weightKg,
-        set_count: setCount,
-        logged_at: loggedAt,
-      });
-
-    if (error) {
-      throw new Error(error.message);
-    }
-  });
 }
 
 /**
@@ -1580,10 +1405,10 @@ export function clearRestriction(area: InjuryArea): void {
 }
 
 const INJURY_DESCRIPTIONS: Record<InjuryArea, string> = {
-  'upper-body': 'Upper body restricted — pressing and pulling movements replaced with lower-body and core alternatives',
-  'lower-body': 'Lower body restricted — squats and lunges replaced with upper-body and seated alternatives',
-  'core-back':  'Core/back restricted — spinal loading exercises replaced with standing and low-impact alternatives',
-  'general-fatigue': 'General fatigue — all high-impact exercises replaced with recovery alternatives',
+  'upper-body': 'Upper body restricted — filter pressing and pulling movements',
+  'lower-body': 'Lower body restricted — filter squats, lunges and running',
+  'core-back': 'Core/back restricted — filter core loading movements',
+  'general-fatigue': 'General fatigue — filter intense intervals and jumps',
 };
 
 /**
@@ -1639,19 +1464,23 @@ export function getSafeSubstituteForRestrictions(
 
   let reason: string | undefined;
 
-  if (areas.includes('upper-body') && upper.includes(exerciseName)) {
+  if (areas.includes('upper-body') && (upper.includes(exerciseName) ||
+    /push.up|pull.up|chin.up|press|row\b|rows\b|dips|curls?|shoulder|tricep|plank|climbers|burpee|fly|pull.apart|pulldown|wall slides/i.test(exerciseName))) {
     reason = 'Upper body restricted';
     return { substituteName: SUBSTITUTES[exerciseName] ?? 'Glute bridges', restricted: true, reason };
   }
-  if (areas.includes('lower-body') && lower.includes(exerciseName)) {
+  if (areas.includes('lower-body') && (lower.includes(exerciseName) ||
+    /squat|lunge|jump|step.up|wall sit|step touch|step jacks|deadlift|leg press|jog|run\b|bike|treadmill|high knees|burpee|hip thrust|calf|glute|climbers|walk|march/i.test(exerciseName))) {
     reason = 'Lower body restricted';
     return { substituteName: SUBSTITUTES[exerciseName] ?? 'Push-ups', restricted: true, reason };
   }
-  if (areas.includes('core-back') && coreLoaded.includes(exerciseName)) {
+  if (areas.includes('core-back') && (coreLoaded.includes(exerciseName) ||
+    /plank|crunch|twist|deadlift|superman|good morning|rotation|sit.up|hollow|burpee/i.test(exerciseName))) {
     reason = 'Core/back restricted';
     return { substituteName: SUBSTITUTES[exerciseName] ?? 'Cat-cow stretch', restricted: true, reason };
   }
-  if (areas.includes('general-fatigue') && highImpact.includes(exerciseName)) {
+  if (areas.includes('general-fatigue') && (highImpact.includes(exerciseName) ||
+    /jump|sprint|burpee|interval|high knees|climbers/i.test(exerciseName))) {
     reason = 'General fatigue — high impact avoided';
     return { substituteName: SUBSTITUTES[exerciseName] ?? 'Bodyweight squats', restricted: true, reason };
   }
@@ -1661,7 +1490,20 @@ export function getSafeSubstituteForRestrictions(
 
 const PROFILE_DISPLAY_KEY = 'sysfit-profile-display';
 
+export function readDisplayName(): string | null {
+  try {
+    const raw = localStorage.getItem(PROFILE_DISPLAY_KEY);
+    return raw ? JSON.parse(raw)?.name?.trim() || null : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface LocalCompatibilitySnapshotInput {
+  userId?: string;
+  history?: Pick<PersistedProgression,
+    'lastSessionDate' | 'totalSessionsCompleted' | 'sessionsByType' | 'highSqsSessionCount' | 'hasInteractedWithClan' | 'justRightStreak' | 'recentSessionSqs' | 'lastCalibrationDate' | 'nightSessionCount' | 'statHistory' | 'sqsHistory' | 'claimedRewardIds' | 'equippedSkillIds'>;
+  lastSessionAt?: string | null;
   name: string;
   rank: Rank;
   level?: number;
@@ -1686,6 +1528,8 @@ export interface LocalCompatibilitySnapshotInput {
 
 export function resetLocalCompatibilityState(): void {
   const keys = [
+    KEY_CACHE_OWNER,
+    KEY_RECENT_EXERCISES,
     KEY_FEEDBACK,
     KEY_FATIGUE,
     KEY_PROGRESSION,
@@ -1712,6 +1556,15 @@ export function resetLocalCompatibilityState(): void {
 }
 
 export function hydrateLocalCompatibilityState(input: LocalCompatibilitySnapshotInput): void {
+  // Location history stays on this device and must never move between accounts.
+  let recentExercises: string[] = [];
+  let sessionLocations: PersistedProgression['sessionLocations'] = [];
+  try {
+    if (input.userId && localStorage.getItem(KEY_CACHE_OWNER) === input.userId) {
+      sessionLocations = readProgression().sessionLocations;
+      recentExercises = readRecentExercises();
+    }
+  } catch { /* Storage may be unavailable. */ }
   resetLocalCompatibilityState();
 
   const nowIso = new Date().toISOString();
@@ -1725,6 +1578,8 @@ export function hydrateLocalCompatibilityState(input: LocalCompatibilitySnapshot
 
   const progression: PersistedProgression = {
     ...DEFAULT_PROGRESSION,
+    ...input.history,
+    sessionLocations,
     rank: input.rank,
     level: input.level ?? DEFAULT_PROGRESSION.level,
     xp: input.xp ?? DEFAULT_PROGRESSION.xp,
@@ -1741,7 +1596,7 @@ export function hydrateLocalCompatibilityState(input: LocalCompatibilitySnapshot
 
   const fatigue: PersistedFatigue = {
     value: input.fatigueValue ?? 10,
-    lastSessionAt: null,
+    lastSessionAt: input.lastSessionAt ?? null,
   };
 
   const trustBadgeState: TrustBadgeState = input.trustBadge
@@ -1758,6 +1613,8 @@ export function hydrateLocalCompatibilityState(input: LocalCompatibilitySnapshot
   const restrictions = input.restrictions ?? [];
 
   try {
+    if (input.userId) localStorage.setItem(KEY_CACHE_OWNER, input.userId);
+    if (recentExercises.length) writeRecentExercises(recentExercises);
     localStorage.setItem(KEY_PROGRESSION, JSON.stringify(progression));
     localStorage.setItem(KEY_FATIGUE, JSON.stringify(fatigue));
     localStorage.setItem(KEY_MISSION_PROGRESS, JSON.stringify(DEFAULT_MISSION_PROGRESS_STATE()));

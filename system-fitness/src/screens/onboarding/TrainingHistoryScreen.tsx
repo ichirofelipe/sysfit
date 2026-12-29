@@ -1,6 +1,6 @@
 import { useState, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, OptionButton, ScanLines } from '../../components';
+import { OptionButton } from '../../components';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import type { TrainingRecency, WeeklyFrequency, SessionLength, InjuryArea } from '../../domain/types';
 import styles from './TrainingHistoryScreen.module.css';
@@ -75,13 +75,11 @@ export function TrainingHistoryScreen() {
     } else {
       setRestrictions([]);
     }
-    navigate('/permissions', { state: { returnTo: '/onboarding/calibration' } });
+    navigate('/onboarding/calibration');
   };
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
-      <CornerBrackets color="#00b8ff" />
       <p className={styles.sysTag}>{'// system \u2014 activity history'}</p>
       <div className={styles.stepRow}>
         {[0, 1, 2, 3, 4].map(i => (
@@ -99,7 +97,7 @@ export function TrainingHistoryScreen() {
         Answer honestly — the system adapts, not judges.
       </p>
 
-      <p className={styles.sectionLabel}>// When did you last train?</p>
+      <p className={styles.sectionLabel}>When did you last train?</p>
       <div className={styles.optGrid}>
         {RECENCY_OPTIONS.map(o => (
           <OptionButton key={o.value} selected={recency === o.value}
@@ -107,7 +105,7 @@ export function TrainingHistoryScreen() {
         ))}
       </div>
 
-      <p className={styles.sectionLabel}>// How often in the last 8 weeks?</p>
+      <p className={styles.sectionLabel}>How often in the last 8 weeks?</p>
       <div className={styles.optGrid}>
         {FREQUENCY_OPTIONS.map(o => (
           <OptionButton key={o.value} selected={frequency === o.value}
@@ -115,7 +113,7 @@ export function TrainingHistoryScreen() {
         ))}
       </div>
 
-      <p className={styles.sectionLabel}>// Usual session length?</p>
+      <p className={styles.sectionLabel}>Usual session length?</p>
       <div className={styles.optGrid}>
         {DURATION_OPTIONS.map(o => (
           <OptionButton key={o.value} selected={sessionLen === o.value}
@@ -125,7 +123,7 @@ export function TrainingHistoryScreen() {
 
       {/* Injury toggle */}
       <div className={styles.injuryRow}>
-        <span className={styles.injuryLabel}>// Any current injury or restriction?</span>
+        <span className={styles.injuryLabel}>Any current injury or restriction?</span>
         <button
           type="button"
           className={styles.injuryToggle}
@@ -147,7 +145,7 @@ export function TrainingHistoryScreen() {
       <div style={{ flex: 1, minHeight: 24 }} />
       <button className={styles.continueBtn} onClick={handleContinue} disabled={!canContinue}>
         <span className={styles.shimmer} />
-        Continue to calibration
+        Continue to hunter setup
       </button>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, CornerBrackets, FieldInput, ScanLines } from '../../components';
+import { AppShell, FieldInput } from '../../components';
 import { getCalibrationInputMax, validateCalibrationRawValue } from '../../lib/calibrationValidation';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import styles from './CalibrationActiveScreen.module.css';
@@ -34,89 +34,91 @@ export function StaminaOutdoorRunScreen() {
   const addCalibrationInput = useOnboardingStore((state) => state.addCalibrationInput);
 
   const MAX_TIME = 180;
+  const hasGps = typeof navigator !== 'undefined' && !!navigator.geolocation;
   const [phase, setPhase] = useState<'active' | 'input'>('active');
+  const meters = useRef(0);
+  const trackingLost = useRef(!hasGps);
   const [elapsed, setElapsed] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [distanceMeters, setDistanceMeters] = useState(0);
-  const [gpsUnavailable, setGpsUnavailable] = useState(false);
+  const [gpsUnavailable, setGpsUnavailable] = useState(!hasGps);
   const [inputError, setInputError] = useState<string | null>(null);
 
   const watchIdRef = useRef<number | null>(null);
   const lastPositionRef = useRef<{ lat: number; lng: number } | null>(null);
 
-  const finalizeActivePhase = useCallback((prefill?: number | null) => {
+  const finalizeActivePhase = useCallback(() => {
     if (watchIdRef.current !== null && typeof navigator !== 'undefined' && 'geolocation' in navigator) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
     }
-    const nextValue = prefill ?? distanceMeters;
+    const nextValue = trackingLost.current ? 0 : meters.current;
     setInputValue(nextValue > 0 ? String(Math.round(nextValue)) : '');
     setPhase('input');
-  }, [distanceMeters]);
+  }, []);
 
   useEffect(() => {
     if (phase !== 'active') return;
 
+    const start = Date.now();
     const interval = setInterval(() => {
-      setElapsed((prev) => {
-        const next = prev + 1;
-        if (next >= MAX_TIME) {
-          setTimeout(() => finalizeActivePhase(distanceMeters), 0);
-          return MAX_TIME;
-        }
-        return next;
-      });
+      const elapsed = Math.min(MAX_TIME, Math.floor((Date.now() - start) / 1000));
+      setElapsed(elapsed);
+      if (elapsed >= MAX_TIME) finalizeActivePhase();
     }, 1000);
-
     return () => clearInterval(interval);
-  }, [phase, finalizeActivePhase, distanceMeters]);
+  }, [phase, finalizeActivePhase]);
 
   useEffect(() => {
-    if (phase !== 'active' || typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+    if (phase !== 'active' || !hasGps || gpsUnavailable) return;
+    let live = true;
+    function manualDistance() {
+      if (!live) return;
+      trackingLost.current = true;
       setGpsUnavailable(true);
-      setPhase('input');
-      return;
     }
 
-    watchIdRef.current = navigator.geolocation.watchPosition(
-      (position) => {
-        const next = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-        const prev = lastPositionRef.current;
-        if (prev) {
-          setDistanceMeters((current) => current + haversineMeters(prev.lat, prev.lng, next.lat, next.lng));
-        }
-        lastPositionRef.current = next;
-      },
-      () => {
-        setGpsUnavailable(true);
-        finalizeActivePhase(null);
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 1000,
-        timeout: 10000,
-      },
-    );
+    try {
+      watchIdRef.current = navigator.geolocation.watchPosition(
+        (position) => {
+          if (!live || trackingLost.current) return;
+          const next = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          };
+          const prev = lastPositionRef.current;
+          if (prev) {
+            meters.current += haversineMeters(prev.lat, prev.lng, next.lat, next.lng);
+            setDistanceMeters(meters.current);
+          }
+          lastPositionRef.current = next;
+        },
+        manualDistance,
+        {
+          enableHighAccuracy: true,
+          maximumAge: 1000,
+          timeout: 10000,
+        },
+      );
+    } catch { manualDistance(); }
 
     return () => {
+      live = false;
       if (watchIdRef.current !== null) {
         navigator.geolocation.clearWatch(watchIdRef.current);
         watchIdRef.current = null;
       }
     };
-  }, [phase, finalizeActivePhase]);
+  }, [phase, hasGps, gpsUnavailable]);
 
   function handleSubmit() {
-    const raw = parseInt(inputValue, 10);
+    const raw = inputValue.trim() ? Number(inputValue) : NaN;
     const validationError = validateCalibrationRawValue(raw, 'distance-3min', 'Distance covered');
     if (validationError) {
       setInputError(validationError);
       return;
     }
-    addCalibrationInput({ testId: 'stamina', rawValue: raw, completedAt: new Date().toISOString() });
+    addCalibrationInput({ testId: 'stamina', staminaTest: 'distance-3min', rawValue: raw, completedAt: new Date().toISOString() });
     navigate('/onboarding/results');
   }
 
@@ -126,8 +128,6 @@ export function StaminaOutdoorRunScreen() {
   return (
     <AppShell>
       <div className={styles.screen}>
-        <ScanLines />
-        <CornerBrackets color={color} />
         <div className={styles.content}>
           <p className={styles.testTag} style={{ color }}>
             // Outdoor run / walk
@@ -154,9 +154,9 @@ export function StaminaOutdoorRunScreen() {
 
               <div className={styles.counterBlock}>
                 <p className={styles.counterValue} style={{ color }}>
-                  {Math.round(distanceMeters)}
+                  {gpsUnavailable ? '—' : Math.round(distanceMeters)}
                 </p>
-                <p className={styles.counterLabel}>METERS TRACKED</p>
+                <p className={styles.counterLabel}>{gpsUnavailable ? 'MANUAL DISTANCE' : 'METERS TRACKED'}</p>
               </div>
 
               <div className={styles.infoPanel}>
@@ -164,9 +164,10 @@ export function StaminaOutdoorRunScreen() {
                   Outdoor run
                 </p>
                 <p className={styles.infoPanelInstruction}>
-                  Walk or run at your own pace for 3 minutes.
+                  {gpsUnavailable ? 'GPS unavailable. The timer is still running. Enter your distance when you finish.' : 'Walk or run at your own pace for 3 minutes.'}
                 </p>
               </div>
+              <button className={styles.submitBtn} onClick={finalizeActivePhase}>Finish and enter distance</button>
             </>
           ) : (
             <div className={styles.inputPhase}>
@@ -190,7 +191,7 @@ export function StaminaOutdoorRunScreen() {
                 placeholder="0"
               />
               {inputError && (
-                <p style={{ color: '#ff4466', fontSize: 11, lineHeight: 1.5, marginTop: 8 }}>
+                <p style={{ color: '#ff4466', fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
                   {inputError}
                 </p>
               )}

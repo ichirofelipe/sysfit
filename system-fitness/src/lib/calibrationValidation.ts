@@ -9,7 +9,7 @@ export type CalibrationValidationMode =
 
 const LIMITS: Record<CalibrationValidationMode, { min: number; max: number; unit: string }> = {
   'thirty-second-reps': { min: 0, max: 60, unit: 'reps' },
-  'max-reps': { min: 1, max: 150, unit: 'reps' },
+  'max-reps': { min: 0, max: 150, unit: 'reps' },
   'high-knees-30s': { min: 0, max: 120, unit: 'knee lifts' },
   'high-knees-3min': { min: 0, max: 420, unit: 'knee lifts' },
   'distance-3min': { min: 0, max: 1600, unit: 'meters' },

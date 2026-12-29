@@ -1,0 +1,4 @@
+.logout{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;width:100%;padding:12px;color:#ffadc1;background:#311c31;border:1px solid #6a3651;border-radius:12px;font:700 14px var(--font-ui);cursor:pointer}
+.logout:disabled{opacity:.7;cursor:wait}
+.problem{color:#ffb5c3;grid-column:1/-1;margin:8px 0;font-size:14px}
+div>.logout{margin-top:12px}

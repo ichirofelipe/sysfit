@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Rank } from '../../domain/types';
 import { RankSigil } from '../RankSigil/RankSigil';
 import styles from './HunterIdentityBadge.module.css';
@@ -20,12 +20,9 @@ export function HunterIdentityBadge({
   animated = false,
   alt = 'Hunter avatar',
 }: HunterIdentityBadgeProps) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const shouldShowAvatar = displayMode === 'avatar' && Boolean(avatarUrl) && !imageFailed;
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const shouldShowAvatar = displayMode === 'avatar' && Boolean(avatarUrl) && failedUrl !== avatarUrl;
 
-  useEffect(() => {
-    setImageFailed(false);
-  }, [avatarUrl]);
 
   if (!shouldShowAvatar) {
     return <RankSigil rank={rank} size={size} animated={animated} />;
@@ -37,7 +34,7 @@ export function HunterIdentityBadge({
         className={styles.avatar}
         src={avatarUrl}
         alt={alt}
-        onError={() => setImageFailed(true)}
+        onError={() => setFailedUrl(avatarUrl)}
       />
     </span>
   );

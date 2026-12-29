@@ -1,3 +1,4 @@
+import { portraitSets, sets, isSet, portraits, setArt } from './hunterArt';
 import type { CosmeticItem, PremiumFeature, PremiumPlan, StoreCategory } from '../domain/types';
 
 export interface PremiumStoreListing {
@@ -8,7 +9,6 @@ export interface PremiumStoreListing {
   priceCoins: number;
   col: string;
   desc: string;
-  icon?: string;
 }
 
 export const PREMIUM_FEATURES: PremiumFeature[] = [
@@ -46,26 +46,63 @@ const COSMETIC_LIBRARY: Record<Exclude<StoreCategory, 'equipment'>, CosmeticItem
 };
 
 export const PREMIUM_STORE_COSMETICS: PremiumStoreListing[] = [
-  { id: 'frame-carbon', name: 'Carbon Frame', rarity: 'common', cat: 'Frame', priceCoins: 180, col: '#6a7aaa', desc: 'Dark carbon pattern on profile card border.' },
-  { id: 'name-glow', name: 'Name Glow Effect', rarity: 'common', cat: 'FX', priceCoins: 150, col: '#00b8ff', desc: 'Your hunter name glows in your rank accent color.' },
-  { id: 'sigil-gold', name: 'Gold Sigil Trim', rarity: 'uncommon', cat: 'Sigil', priceCoins: 250, col: '#ffc040', desc: 'Adds a gold trim ring to your rank sigil display.' },
-  { id: 'frame-neon', name: 'Neon Frame', rarity: 'uncommon', cat: 'Frame', priceCoins: 320, col: '#00e8d0', desc: 'Animated neon border that pulses to your streak cadence.' },
-  { id: 'name-glitch', name: 'Name Glitch FX', rarity: 'uncommon', cat: 'FX', priceCoins: 350, col: '#c8d0ff', desc: 'SS-tier glitch animation on your hunter name.' },
-  { id: 'bg-matrix', name: 'Matrix Background', rarity: 'uncommon', cat: 'Profile', priceCoins: 400, col: '#00ff88', desc: 'Falling-code background effect on profile card.' },
-  { id: 'sigil-void', name: 'Void Sigil Skin', rarity: 'rare', cat: 'Sigil', priceCoins: 800, col: '#b060ff', desc: 'Replaces sigil background with deep-void particle effect.' },
-  { id: 'bg-void', name: 'Void Background', rarity: 'rare', cat: 'Profile', priceCoins: 900, col: '#b060ff', desc: 'Animated void-rift background.' },
+  ...sets.map((id): PremiumStoreListing => ({
+    id,name:portraitSets[id].name,rarity:'rare',cat:'Profile',col:portraitSets[id].color,
+    priceCoins:portraitSets[id].price,
+    desc:'Includes both male and female versions. Equip as a banner here or select either as your profile picture in Profile.',
+  })),
+  { id: 'frame-solar', name: 'Sunforged Frame', rarity: 'uncommon', cat: 'Frame', priceCoins: 480, col: '#ffca63', desc: 'Gilded sunbursts and amber inlays along the outer edge.' },
+  { id: 'sigil-solar', name: 'Solar Lion', rarity: 'rare', cat: 'Sigil', priceCoins: 540, col: '#ffca63', desc: 'A radiant lion crest beside your rank.' },
+  { id: 'name-solar', name: 'Daybreak', rarity: 'uncommon', cat: 'Name', priceCoins: 260, col: '#ffca63', desc: 'Warm gold lettering with a sunlit flare.' },
+  { id: 'bg-solar', name: 'Sunfall Temple', rarity: 'rare', cat: 'Background', priceCoins: 550, col: '#ffca63', desc: 'An eclipse above the golden mountain sanctuary.' },
+  { id: 'frame-frost', name: 'Glacier Frame', rarity: 'uncommon', cat: 'Frame', priceCoins: 420, col: '#55ffeb', desc: 'Crystal facets with an icy turquoise edge.' },
+  { id: 'sigil-frost', name: 'Polar Star', rarity: 'uncommon', cat: 'Sigil', priceCoins: 320, col: '#55ffeb', desc: 'An eight-pointed ice crystal beside your rank.' },
+  { id: 'name-frost', name: 'Northern Lights', rarity: 'uncommon', cat: 'Name', priceCoins: 220, col: '#55ffeb', desc: 'Mint lettering over ribbons of aurora light.' },
+  { id: 'bg-aurora', name: 'Aurora Lake', rarity: 'uncommon', cat: 'Background', priceCoins: 480, col: '#55ffeb', desc: 'Northern lights reflected in a still mountain lake.' },
+  { id: 'frame-oni', name: 'Shogun Frame', rarity: 'rare', cat: 'Frame', priceCoins: 560, col: '#ff6278', desc: 'Crimson blade cuts across black lacquer.' },
+  { id: 'sigil-oni', name: 'Crimson Oni', rarity: 'rare', cat: 'Sigil', priceCoins: 650, col: '#ff6278', desc: 'A horned scarlet mask beside your rank.' },
+  { id: 'name-oni', name: 'Blood Moon', rarity: 'uncommon', cat: 'Name', priceCoins: 340, col: '#ff6278', desc: 'Rose lettering with scarlet blade trails.' },
+  { id: 'bg-shrine', name: 'Midnight Shrine', rarity: 'rare', cat: 'Background', priceCoins: 700, col: '#ff6278', desc: 'A crimson moon above a secluded mountain shrine.' },
+  { id: 'sigil-drake', name: 'Azure Drake', rarity: 'uncommon', cat: 'Sigil', priceCoins: 450, col: '#55afff', desc: 'A sapphire dragon crest beside your rank.' },
+  { id: 'frame-carbon', name: 'Carbon Frame', rarity: 'common', cat: 'Frame', priceCoins: 180, col: '#6a7aaa', desc: 'Brushed steel and carbon armor with blue light strips around your hunter card.' },
+  { id: 'name-glow', name: 'Name Glow Effect', rarity: 'common', cat: 'Name', priceCoins: 150, col: '#00b8ff', desc: 'A bright blue electric glow around your hunter name.' },
+  { id: 'sigil-gold', name: 'Gold Sigil Trim', rarity: 'uncommon', cat: 'Sigil', priceCoins: 250, col: '#ffc040', desc: 'A winged golden crown beside your rank.' },
+  { id: 'frame-neon', name: 'Neon Frame', rarity: 'uncommon', cat: 'Frame', priceCoins: 320, col: '#00e8d0', desc: 'Pulsing cyan light around your hunter card.' },
+  { id: 'name-glitch', name: 'Name Glitch FX', rarity: 'uncommon', cat: 'Name', priceCoins: 350, col: '#c8d0ff', desc: 'A two-tone split effect on your hunter name.' },
+  { id: 'bg-matrix', name: 'Matrix Background', rarity: 'uncommon', cat: 'Background', priceCoins: 400, col: '#00ff88', desc: 'An emerald skyline and a floating crystal behind your hunter.' },
+  { id: 'sigil-void', name: 'Void Sigil Skin', rarity: 'rare', cat: 'Sigil', priceCoins: 800, col: '#b060ff', desc: 'A violet eye wreathed in amethyst flames beside your rank.' },
+  { id: 'bg-void', name: 'Void Background', rarity: 'rare', cat: 'Background', priceCoins: 900, col: '#b060ff', desc: 'A violet black hole over a distant citadel.' },
 ];
 
 export const PREMIUM_STORE_EMOTES: PremiumStoreListing[] = [
-  { id: 'em-ack', name: 'System Acknowledged', rarity: 'common', cat: 'Status', priceCoins: 80, col: '#00b8ff', icon: '\u25C8', desc: 'Classic system acknowledgement.' },
-  { id: 'em-grind', name: 'In the Grind', rarity: 'common', cat: 'Status', priceCoins: 80, col: '#00ff88', icon: '\u2699', desc: "Show your clan you're deep in a training cycle." },
-  { id: 'em-silent', name: 'Silent Protocol', rarity: 'common', cat: 'Status', priceCoins: 100, col: '#6a7aaa', icon: '\u2014', desc: 'Say nothing. Let the output speak.' },
-  { id: 'em-ranked', name: 'Rank Up', rarity: 'uncommon', cat: 'Flex', priceCoins: 200, col: '#ffc040', icon: '\u25B2', desc: 'Celebrate a rank promotion with your clan.' },
-  { id: 'em-streak', name: 'Streak Fire', rarity: 'uncommon', cat: 'Status', priceCoins: 200, col: '#ff7a20', icon: '\u25C6', desc: 'Flex your active streak.' },
-  { id: 'em-iron', name: 'Iron Will', rarity: 'uncommon', cat: 'Flex', priceCoins: 220, col: '#ff3a5c', icon: '\u2B21', desc: 'For hunters who never skip.' },
-  { id: 'em-void', name: 'Void Signal', rarity: 'rare', cat: 'Rare', priceCoins: 600, col: '#b060ff', icon: '\u221E', desc: 'Only hunters who have glimpsed beyond classification use this.' },
-  { id: 'em-monarch', name: 'Monarch Seal', rarity: 'rare', cat: 'Rare', priceCoins: 999, col: '#b060ff', icon: '?', desc: 'Rumoured to exist. No one knows the unlock condition.' },
+  { id: 'em-ack', name: 'System Acknowledged', rarity: 'common', cat: 'Status', priceCoins: 80, col: '#00b8ff', desc: 'Classic system acknowledgement.' },
+  { id: 'em-grind', name: 'In the Grind', rarity: 'common', cat: 'Status', priceCoins: 80, col: '#00ff88', desc: "A little extra motivation for your next training session." },
+  { id: 'em-silent', name: 'Silent Protocol', rarity: 'common', cat: 'Status', priceCoins: 100, col: '#6a7aaa', desc: 'Say nothing. Let the output speak.' },
+  { id: 'em-ranked', name: 'Rank Up', rarity: 'uncommon', cat: 'Flex', priceCoins: 200, col: '#ffc040', desc: 'Unlock after one camera-checked promotion.' },
+  { id: 'em-streak', name: 'Streak Fire', rarity: 'uncommon', cat: 'Status', priceCoins: 200, col: '#ff7a20', desc: 'Flex your active streak.' },
+  { id: 'em-iron', name: 'Iron Will', rarity: 'uncommon', cat: 'Flex', priceCoins: 220, col: '#ff3a5c', desc: 'For hunters who never skip.' },
+  { id: 'em-void', name: 'Void Signal', rarity: 'rare', cat: 'Emote', priceCoins: 600, col: '#af73ff', desc: 'Call a spectral dragon through a black hole.' },
+  { id: 'em-monarch', name: 'Monarch Seal', rarity: 'rare', cat: 'Emote', priceCoins: 999, col: '#ffc754', desc: 'Send a blazing phoenix crown. Available after ten camera-checked Arena clears.' },
 ];
+
+export function shopImage(id:string) {
+  if (isSet(id)) return portraits[setArt(id,'male')];
+  const version=id==='em-monarch'||id==='em-void'?'-v2':'';
+  return '/shop/'+id+version+'.webp';
+}
+
+export const isEmote = (id:string) => id.startsWith('em-');
+
+export function findSticker(text:string) {
+  return PREMIUM_STORE_EMOTES.find(e=>text===':'+e.id+':');
+}
+
+/** Retire legacy sticker slots on the next outfit change. Ownership is separate. */
+export function outfitWith(outfit: string[], id: string, remove = false) {
+  const slot = id.split('-')[0];
+  const kept = outfit.filter(item => !isEmote(item) && item.split('-')[0] !== slot);
+  return remove || isEmote(id) ? kept : [...kept, id];
+}
 
 export const PREMIUM_STORE_ITEM_PRICE_MAP: Record<string, number> = Object.fromEntries(
   [...PREMIUM_STORE_COSMETICS, ...PREMIUM_STORE_EMOTES].map((item) => [item.id, item.priceCoins]),

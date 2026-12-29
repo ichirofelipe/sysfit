@@ -1,0 +1,81 @@
+.stats {
+  padding:13px 15px;
+  border:1px solid #305781;
+  border-radius:16px;
+  background:radial-gradient(ellipse at top left,#18427977,transparent 65%),linear-gradient(130deg,#101f3b,#0d182e);
+  box-shadow:inset 0 1px #62bfff1a;
+}
+.stats header,.stats header a,.stats dt {display:flex;align-items:center;gap:6px}
+.stats header {justify-content:space-between;flex-wrap:wrap;gap:10px}
+.stats small,.links small {display:block;color:#b2c8e6;font-size:12px;line-height:1.45;font-weight:600}
+.stats small {margin-top:3px}
+.stats header a {
+  background:#143760;color:#86dfff;border:1px solid #3277ac;
+  border-radius:10px;min-height:40px;padding:8px 11px;font:700 13px var(--font-ui);
+}
+.stats dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 22px;margin:12px 0 2px}
+.stats dl>div {display:grid;grid-template-columns:1fr auto;align-items:center;position:relative;padding-bottom:8px}
+.stats dl>div:last-child {grid-column:1/-1}
+.activity {font:600 14px/1.55 var(--font-ui);color:#c1d5f1}
+.activity summary {cursor:pointer;padding:10px 0}
+.activity b {float:right;color:#74d7ff;font-size:13px}
+.activity p {clear:both;font-size:13px}
+.stats dt {color:#d8e7ff;font:600 13px var(--font-ui)}
+.stats dt svg {color:var(--accent)}
+.stats dd {margin:0;color:#f6fbff;font:700 17px var(--font-num)}
+.stats dl span {position:absolute;left:0;right:0;bottom:0;border-radius:4px;height:4px;background:#273b5a}
+.stats i {display:block;height:100%;border-radius:inherit;background:var(--accent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 42%,transparent)}
+.links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.links a {
+  isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;
+  justify-content:flex-end;align-items:flex-start;gap:3px;
+  min-height:102px;padding:10px 13px;border-radius:15px;border:1px solid var(--edge-color);
+  color:#f6faff;background:linear-gradient(12deg,#08132afc 5%,#0c1834df 38%,#09152d39),var(--art) center/cover;
+  text-shadow:0 2px 5px #030a19;
+}
+.links b {font:800 16px/1.25 var(--font-ui)}
+.links a>svg {position:absolute;right:10px;top:12px;color:#d8ebff}
+.links .art {width:46px;aspect-ratio:1;object-fit:contain;position:absolute;top:6px;left:8px;z-index:-1;filter:drop-shadow(0 1px 8px #72a9ff5e)}
+.gear .art {mix-blend-mode:screen}
+.gear {--edge-color:#315c91;--art:radial-gradient(ellipse at 24% 28%,#040b21ec,transparent 58%),url('/arena/gate-C.webp')}
+.skills {--edge-color:#634a94;--art:url('/arena/gate-B.webp')}
+.links .achievements {
+  grid-column:1/-1;
+  min-height:78px;padding:9px 32px 14px 16px;justify-content:center;
+  --edge-color:#856843;
+  background:linear-gradient(95deg,#111a30 10%,#151d33eb 46%,#2e1b1161),url('/shop/bg-solar.webp') center/cover;
+}
+.achievements strong {color:#ffda84;font:700 12px var(--font-ui);margin-top:2px}
+.achievements .art {width:66px;left:auto;right:6%;top:50%;translate:0 -50%;filter:drop-shadow(0 0 12px #ffbf5066)}
+.achievements small {max-width:70%}
+.links .achievements>svg {top:50%;translate:0 -50%}
+.links a:is(:focus-visible,:hover),.stats a:is(:focus-visible,:hover) {border-color:var(--sky);filter:brightness(1.15)}
+.retry {grid-column:1/-1;min-height:44px;color:var(--sky);font-weight:700;background:transparent;border:none}
+@media(min-width:371px) and (max-width:839px) and (max-height:835px) {
+  .stats {padding-block:11px}
+  .stats dl {row-gap:9px;margin-top:10px}
+  .links .achievements {padding-block:6px}
+}
+@media(max-width:370px) {
+  .stats {padding:12px}
+  .stats dl {column-gap:14px}
+  .stats dt {font-size:12px;gap:3px}
+  .stats dd {font-size:15px}
+  .links {gap:9px}
+  .links a {padding:10px;min-height:107px}
+  .links small {font-size:11px}
+  .links .art {width:44px}
+}
+@media(min-width:840px) {
+  .links {gap:16px;align-self:stretch;grid-template-rows:1.15fr 1fr}
+  .links a {min-height:218px;padding:20px}
+  .links b {font-size:20px}
+  .links small,.stats small {font-size:14px}
+  .links .art {width:clamp(96px,11vw,144px);top:12%;left:12px}
+  .links .achievements {min-height:180px;padding:22px}
+  .achievements .art {left:auto;right:6%;top:50%}
+  .stats {padding:22px}
+  .stats dt {font-size:15px}
+  .stats dd {font-size:20px}
+  .stats dl {gap:20px 30px;margin-top:20px}
+}

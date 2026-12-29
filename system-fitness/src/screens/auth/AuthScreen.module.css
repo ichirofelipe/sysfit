@@ -1,9 +1,9 @@
 .screen {
-  background: var(--color-bg-primary);
+  background: var(--night);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 16px 20px 32px;
+  padding: 18px 24px 34px;
   position: relative;
   overflow: hidden;
 }
@@ -26,29 +26,32 @@
   align-items: center;
   gap: 4px;
   padding: 4px 0;
+  min-height: 42px;
+  font-weight: 700;
 }
 
 .backBtn:hover { color: var(--color-text-secondary); }
 
 .sysTag {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-rank-e);
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 8px;
 }
 
 .heading {
-  font-size: 24px;
-  font-weight: 500;
+  font-size: 30px;
+  font-weight: 750;
   color: var(--color-text-primary);
   letter-spacing: 0.04em;
   margin-bottom: 6px;
 }
 
 .sub {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   line-height: 1.6;
   margin-bottom: 28px;
@@ -65,15 +68,15 @@
   width: 100%;
   padding: 14px;
   border-radius: var(--radius-lg);
-  background: var(--color-rank-e);
+  background: var(--primary);
+  box-shadow:0 6px 24px #0c65ff40,inset 0 1px #fff5;
   color: var(--color-text-primary);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: 750;
   font-family: var(--font-sans);
   cursor: pointer;
   border: none;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   position: relative;
   overflow: hidden;
 }
@@ -84,7 +87,7 @@
 }
 
 .errorMsg {
-  font-size: 11px;
+  font-size: 12px;
   color: #e05a5a;
   text-align: center;
   margin-top: -8px;
@@ -92,7 +95,7 @@
 }
 
 .successMsg {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-rank-e);
   text-align: center;
   margin: 10px 0 0;
@@ -114,7 +117,7 @@
 }
 
 .divLabel {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -145,7 +148,7 @@
 .socialBtn:hover { border-color: var(--color-border-focus); }
 
 .authLink {
-  margin-top: auto;
+  margin-top: 22px;
   text-align: center;
   font-size: 13px;
   color: var(--color-text-muted);
@@ -193,7 +196,7 @@
   background: rgba(0, 184, 255,0.08);
   color: var(--color-rank-e);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-sans);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -216,4 +219,27 @@
 @keyframes shimmerSlide {
   0%   { background-position: -200% 0; }
   100% { background-position:  200% 0; }
+}
+
+.banner {display:flex;justify-content:space-between;align-items:start;flex-direction:column;
+  margin:-18px -24px 28px;padding:max(17px,env(safe-area-inset-top)) 24px 20px;
+  min-height:clamp(132px,23dvh,210px);border-bottom:1px solid #2e619b;
+  background:linear-gradient(0deg,#08162bc9,transparent 65%),url('/hunter.webp') 48% 35%/cover;
+}
+.banner .backBtn {background:#0b172aaa;width:40px;height:40px;justify-content:center;border:1px solid #445a77;color:white;border-radius:11px;min-height: 42px;
+  font-weight: 700;
+}
+.submitBtn,.socialBtn {min-height:50px;font-size:15px}
+.errorMsg {color:#ff899f;font-size:13px;margin-bottom:14px;line-height:1.5;overflow-wrap:anywhere}
+.screen .socialBtn {flex:0 0 auto;text-decoration:none;margin-bottom:8px}
+.socialRow .socialBtn {flex:1;margin:0}
+.screen .sub,.noteBox {overflow-wrap:anywhere}
+.noteBox svg {margin-bottom:6px;color:var(--sky)}
+.screen input[autocomplete=one-time-code] {font:700 20px var(--font-mono);letter-spacing:.13em}
+.screen input[autocomplete=one-time-code]::placeholder {font:400 15px var(--font-ui);letter-spacing:normal}
+.authLink {display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.authLink button {min-height:36px;color:var(--sky)}
+@media(min-width:650px){
+  .screen {margin-block:auto;min-height:0;border:1px solid var(--color-b1);border-radius:20px;box-shadow:0 20px 80px #02081688}
+  .banner {min-height:clamp(130px,21dvh,210px)}
 }

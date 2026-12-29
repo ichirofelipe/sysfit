@@ -1,0 +1,46 @@
+.hub {
+  --page:1120px;
+  flex:none; width:100%; min-height:100dvh;
+}
+.header { background:#0b152beb; border-bottom:1px solid #233454; padding-top:env(safe-area-inset-top); }
+.bar,.main { width:min(calc(100% - 32px),var(--page)); margin-inline:auto; }
+.bar,.tools,.brand,.tools :is(button,a) {display:flex;align-items:center}
+.bar {min-height:65px;justify-content:space-between;gap:6px;}
+.brand {font:700 22px/1 var(--font-num);gap:9px;letter-spacing:.035em;transform:skew(-7deg);color:#f3f8ff;}
+.brand b {color:#55c4ff;}
+.brand svg {width:29px;filter:drop-shadow(0 0 9px #127dff66)}
+.tools {gap:4px;}
+.tools :is(button,a) {
+  background:transparent;border:1px solid transparent;color:#bfd2ee;
+  justify-content:center;width:40px;height:40px;border-radius:11px;
+}
+.tools :is(button,a):hover {color:white;background:#182c4f;border-color:#31517f}
+.main {padding:18px 0 calc(var(--bottom-nav-height) + 24px);display:flow-root;}
+@media(max-width:839px) {
+  .hub { --page:550px; }
+  .bar nav {max-width:none; padding-inline:max(5px,calc((100% - 550px)/2))}
+}
+@media(min-width:840px) {
+  .main {padding-bottom:38px}
+  .bar {min-height:78px}
+  .tools {gap:9px}
+  .tools :is(button,a) {background:#13213b;border-color:#253959}
+  .main {padding-top:28px}
+  .brand {font-size:25px}
+  .brand svg {width:34px}
+  .bar,.main {width:min(calc(100% - 64px),var(--page))}
+}
+
+.subpage {display:grid;gap:16px;width:min(100%,700px);margin:auto;grid-template-columns:minmax(0,1fr)}
+.heading,.heading a {display:flex;align-items:center;gap:13px}
+.heading h1 {font-size:clamp(24px,5vw,31px)}
+.heading a {width:42px;height:42px;justify-content:center;border:1px solid #304e75;background:#132441;color:var(--sky);border-radius:13px;flex:none}
+
+.bell {position:relative}
+.bell i {position:absolute;right:7px;top:6px;background:#ff6789;border:2px solid #101e38;border-radius:50%;width:11px;height:11px}
+
+.main [data-secondary] {width:min(100%,660px);margin:auto;overflow-wrap:anywhere}
+.main [data-secondary] h1 {font-size:clamp(24px,5vw,30px);letter-spacing:-.03em}
+.main [data-secondary] :is(input,textarea,select) {font-size:16px;max-width:100%}
+.main [data-secondary] :is(button,a) {transition:filter .2s}
+.main [data-secondary] :is(button:enabled,a):hover {filter:brightness(1.14)}

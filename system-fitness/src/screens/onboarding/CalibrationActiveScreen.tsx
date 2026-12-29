@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { FieldInput, CornerBrackets, ScanLines } from '../../components';
+import { FieldInput } from '../../components';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import type { CalibrationTestId } from '../../domain/types';
 import {
@@ -56,6 +56,10 @@ function fmtTime(s: number): string {
 
 export function CalibrationActiveScreen() {
   const { testId } = useParams<{ testId: string }>();
+  return <CalibrationTest key={testId} testId={testId} />;
+}
+
+function CalibrationTest({ testId }: { testId?: string }) {
   const navigate = useNavigate();
   const addCalibrationInput = useOnboardingStore(s => s.addCalibrationInput);
 
@@ -80,14 +84,6 @@ export function CalibrationActiveScreen() {
   const [inputValue, setInputValue] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
 
-  // Reset when testId changes
-  useEffect(() => {
-    const manual = TEST_CONFIG[(testId ?? 'strength') as CalibrationTestId]?.timerType === 'manual';
-    setPhase(manual ? 'input' : 'active');
-    setElapsed(0);
-    setInputValue('');
-    setInputError(null);
-  }, [testId]);
 
   useEffect(() => {
     if (phase !== 'active' || isManual) return;
@@ -112,13 +108,13 @@ export function CalibrationActiveScreen() {
   };
 
   const handleSubmit = () => {
-    const raw = config.timerType === 'countup' ? elapsed : parseInt(inputValue, 10);
+    const raw = config.timerType === 'countup' ? elapsed : inputValue.trim() ? Number(inputValue) : NaN;
     const validationError = validateCalibrationRawValue(raw, config.validationMode, config.inputLabel);
     if (validationError) {
       setInputError(validationError);
       return;
     }
-    addCalibrationInput({ testId: id, rawValue: raw, completedAt: new Date().toISOString() });
+    addCalibrationInput({ testId: id, staminaTest: id === 'stamina' ? 'distance-6min' : undefined, rawValue: raw, completedAt: new Date().toISOString() });
     navigate(nextRoute);
   };
 
@@ -131,7 +127,7 @@ export function CalibrationActiveScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
+
       {/* Background SVG */}
       <svg className={styles.bgArt} viewBox="0 0 390 844"
         preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
@@ -139,7 +135,6 @@ export function CalibrationActiveScreen() {
         <circle cx="195" cy="420" r="180" stroke="#0d0d1e" strokeWidth="0.4" />
         <circle cx="195" cy="420" r="90" stroke="#0d0d1e" strokeWidth="0.4" />
       </svg>
-      <CornerBrackets color={color} />
 
       {/* Header */}
       <div className={styles.header}>
@@ -181,7 +176,7 @@ export function CalibrationActiveScreen() {
             <p className={styles.inputPhaseTitle} style={{ color }}>{config.name}</p>
             <p className={styles.inputPhaseSubtitle}>
               {config.timerType === 'manual'
-                ? 'Enter your best strict max for this assessment.'
+                ? 'Enter your best count, or 0 if you can’t do this movement.'
                 : config.timerType === 'countup'
                 ? `You held for ${fmtTime(elapsed)}`
                 : 'Timer complete — enter your result'}
@@ -200,7 +195,7 @@ export function CalibrationActiveScreen() {
               autoFocus
             />
             {inputError && (
-              <p style={{ color: '#ff4466', fontSize: 11, lineHeight: 1.5, marginTop: 8 }}>
+              <p style={{ color: '#ff4466', fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
                 {inputError}
               </p>
             )}

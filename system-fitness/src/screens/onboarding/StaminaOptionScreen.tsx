@@ -1,6 +1,7 @@
+import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets } from '../../components';
+
 import styles from './StaminaOptionScreen.module.css';
 
 interface StaminaOption {
@@ -15,8 +16,8 @@ const OPTIONS: StaminaOption[] = [
   {
     id: 'high-knees',
     letter: 'A',
-    title: 'High knees (recommended)',
-    description: '3 minutes in place, count your knee lifts. Phone at waist for best accuracy.',
+    title: 'High knees',
+    description: 'Count knee lifts for 3 minutes. Confirm your total at the end.',
     recommended: true,
   },
   {
@@ -35,6 +36,7 @@ const OPTIONS: StaminaOption[] = [
 
 export function StaminaOptionScreen() {
   const navigate = useNavigate();
+  const record = useOnboardingStore(s => s.addCalibrationInput);
   const [selected, setSelected] = useState<StaminaOption>(OPTIONS[0]);
 
   function handleBegin() {
@@ -49,8 +51,8 @@ export function StaminaOptionScreen() {
 
   return (
     <div className={styles.screen}>
-      <CornerBrackets color="#ffc040" />
-      <p className={styles.sysTag}>// Stamina calibration — choose your test</p>
+
+      <p className={styles.sysTag}>Stamina calibration — choose your test</p>
       <h1 className={styles.heading}>Stamina test</h1>
       <p className={styles.sub}>
         Pick the stamina test that works best for your environment. All three tests
@@ -84,6 +86,10 @@ export function StaminaOptionScreen() {
       <button className={styles.startBtn} onClick={handleBegin}>
         Begin test
       </button>
+      <button className={styles.optionCard} onClick={()=>{
+        record({testId:'stamina',rawValue:0,completedAt:new Date().toISOString()});
+        navigate('/onboarding/results');
+      }}>Skip for now · Start stamina at 0</button>
     </div>
   );
 }

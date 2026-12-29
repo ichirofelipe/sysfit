@@ -1,0 +1,27 @@
+.description {font-size:15px;line-height:1.55;color:#c3d3eb;margin:0 0 19px}
+.choices {display:grid;gap:10px}
+.choice {
+  --tint:#69d8ff;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;
+  align-items:center;gap:10px;padding:14px 12px;
+  background:linear-gradient(110deg,#17355b,#112442);
+  border:1px solid #33557b;border-radius:14px;
+  transition:background .15s,border-color .15s;
+}
+.choice + .choice {--tint:#bda7ff;background:linear-gradient(110deg,#252d55,#152342);border-color:#424d79}
+.choices .choice:hover,.choices .choice:focus-visible {border-color:var(--tint);background:#1e375d}
+.icon {display:grid;place-items:center;width:40px;height:40px;color:var(--tint);background:color-mix(in srgb,var(--tint) 12%,#0b1a35);border-radius:11px}
+.choice strong {display:block;font:700 16px/1.25 var(--font-num);letter-spacing:-.015em}
+.choice small {display:block;font-size:12px;color:#b9cbe6;margin-top:3px}
+.choice>svg {color:#9cb6d9}
+.coins,.done {display:flex;align-items:center;gap:5px;font:700 14px var(--font-num);color:#ffd175}
+.coins span {position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+.done {color:#62efc5;font-size:12px}
+.action {display:flex;justify-content:center;align-items:center;gap:10px;min-height:46px;background:var(--primary);color:white;font-weight:700;border-radius:11px}
+@media(max-width:365px) {
+  .choice {gap:6px;padding:12px 8px}
+  .icon {width:32px;height:34px}
+  .choice strong {font-size:15px}
+  .choice small {font-size:11px}
+  .description {font-size:14px}
+}

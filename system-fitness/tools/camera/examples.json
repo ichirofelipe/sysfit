@@ -1,0 +1,20 @@
+[
+  {"id":"demo-close","move":"push","file":"demo.mp4","start":66.1,"seconds":7.25,"expected":1,"portrait":true},
+  {"id":"demo","move":"push","file":"demo.mp4","start":66.1,"seconds":7.25,"expected":1},
+  {"id":"push2-close","move":"push","file":"push2.mp4","start":32.7,"seconds":3.9,"expected":null,"portrait":true},
+  {"id":"push2","move":"push","file":"push2.mp4","start":32.7,"seconds":3.9,"expected":null},
+  {"id":"squat","move":"squat","file":"squat.mp4","start":12,"seconds":13.9,"expected":3},
+  {"id":"squat-close","move":"squat","file":"squat.mp4","start":12,"seconds":13.9,"expected":3,"portrait":true},
+  {"id":"plank2","move":"plank","file":"plank2.mp4","start":10,"seconds":9,"expected":5,"tolerance":1},
+  {"id":"jacks","move":"jacks","file":"jacks.webm","start":0,"seconds":7.85,"expected":7},
+  {"id":"jacks-close","move":"jacks","file":"jacks.webm","start":0,"seconds":7.85,"expected":7,"portrait":true},
+  {"id":"lunges","move":"lunges","file":"lunges.mp4","start":7.6,"seconds":9.95,"expected":2},
+  {"id":"climbers","move":"climbers","file":"climbers.mp4","start":5,"seconds":4.9,"expected":null},
+  {"id":"wall","move":"wall","file":"wall.mp4","start":34.5,"seconds":11,"expected":6,"tolerance":1},
+  {"id":"burpees","move":"burpees","file":"burpees.mp4","start":6.6,"seconds":6.4,"expected":1},
+  {"id":"bodyweight-jump-squat","move":"jumps","file":"bodyweight-jump-squat.mp4","start":0,"seconds":4.2,"expected":null},
+  {"id":"bodyweight-standing-calf-raise","move":"calves","file":"bodyweight-standing-calf-raise.mp4","start":0,"seconds":3,"expected":null},
+  {"id":"knees","move":"knees","file":"knees.mp4","start":6,"seconds":4,"expected":null},
+  {"id":"push-up","move":"push","file":"push-up.mp4","start":0,"seconds":6.6,"expected":null},
+  {"id":"plank2-close","move":"plank","file":"plank2.mp4","start":58,"seconds":8,"expected":null,"portrait":true,"tolerance":1}
+]

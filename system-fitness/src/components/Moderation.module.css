@@ -1,0 +1,5 @@
+.trigger {display:inline-flex;align-items:center;flex:none;vertical-align:middle}
+.trigger .more {display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:#9cbde4;border:0;min-height:36px;min-width:36px;padding:4px 7px;font:600 13px var(--font-ui);border-radius:10px}
+.trigger .more:hover {background:#173254;color:#81e1ff}
+.error {color:#ff9aaf;font-size:14px}
+button[data-danger=true] {background:#8e2043;border-color:#d75272}

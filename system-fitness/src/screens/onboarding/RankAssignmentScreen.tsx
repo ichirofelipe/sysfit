@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, RankSigil, ScanLines } from '../../components';
+import { RankSigil } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import styles from './RankAssignmentScreen.module.css';
@@ -11,11 +11,6 @@ const RANK_TITLES: Record<string, string> = {
   SS: 'Transcendent', SSS: 'Mythic', Monarch: 'Monarch',
 };
 
-const STAT_META = [
-  { key: 'strength' as const, label: 'STR', color: '#00b8ff' },
-  { key: 'speed'    as const, label: 'SPD', color: '#00ff88' },
-  { key: 'stamina'  as const, label: 'STA', color: '#ffc040' },
-];
 
 export function RankAssignmentScreen() {
   const navigate = useNavigate();
@@ -39,7 +34,7 @@ export function RankAssignmentScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
+
       {/* Background SVG */}
       <svg className={styles.bgArt} viewBox="0 0 390 844"
         preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
@@ -49,10 +44,9 @@ export function RankAssignmentScreen() {
         <line x1="195" y1="0" x2="195" y2="844" stroke="#0d0d22" strokeWidth="0.4" />
         <line x1="0" y1="380" x2="390" y2="380" stroke="#0d0d22" strokeWidth="0.4" />
       </svg>
-      <CornerBrackets color={color} />
 
       <div className={styles.content}>
-        <p className={styles.sysTag}>Rank assignment complete</p>
+        <p className={styles.sysTag}>Everyone starts at E • Earn promotions in the Arena</p>
 
         {/* Big hex sigil */}
         <div className={styles.hexWrap}>
@@ -62,19 +56,7 @@ export function RankAssignmentScreen() {
         <p className={styles.rankTitle} style={{ color }}>Rank {rank}</p>
         <p className={styles.rankName}>{title}</p>
 
-        {/* Mini stats */}
-        {assessmentResult && (
-          <div className={styles.miniStats}>
-            {STAT_META.map(m => (
-              <div key={m.key} className={styles.mstat}>
-                <span className={styles.mstatVal} style={{ color: m.color }}>
-                  {assessmentResult.stats[m.key]}
-                </span>
-                <span className={styles.mstatLabel}>{m.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <p className={styles.sysTag}>Provisional stats · Assess in the Arena</p>
 
         {/* Level 1 XP bar */}
         <div className={styles.xpWrap}>
@@ -88,8 +70,8 @@ export function RankAssignmentScreen() {
         </div>
 
         <button className={styles.continueBtn} style={{ background: color }}
-          onClick={() => navigate('/onboarding/mission')}>
-          Accept first mission
+          onClick={() => navigate('/permissions')}>
+          Continue to permissions
         </button>
       </div>
     </div>

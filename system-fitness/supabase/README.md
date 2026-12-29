@@ -2,6 +2,101 @@
 
 This folder is the home for Sysfit's Supabase rollout.
 
+## SYSFIT 1.0.42 after phase 79
+
+Install the updated client and apply [phase 80](migrations/20270202_phase80_rating_balance.sql) once in the Supabase SQL Editor. The new app supports the old official timer until the database upgrade. Earlier clients need an update to start a new official Speed test after the migration.
+
+| Assessment | Previous full score | New full score |
+| --- | --- | --- |
+| Speed | 18 squats in 30 seconds | 35 squats in 45 seconds |
+| Agility | 40 correct moves | 44 correct moves |
+
+The Speed checkpoint moves to 22.5 seconds. Agility still ends at three misses and keeps survival time as the personal best. Strength, Endurance, Stamina and championship events are unchanged.
+
+Existing attempts finish under their original rules. Previous ratings stay in place until reassessment. The first result under the new rules sets a fresh rating for that attribute. Later ratings average the two latest test scores under those rules. Speed records keep separate bests for the two durations. The daily limit stays in effect.
+
+After upgrading, open Assessment and check that official Speed shows 45 seconds and Agility lists 44 correct moves. The local integration tests cover upgrading during an active test, scoring, records and server timing.
+
+```sh
+npm run test:run -- supabase/tests/rating-balance.test.mjs supabase/tests/boxing.test.mjs src/test/assessment-ui.test.tsx
+```
+
+## SYSFIT 1.0.29 after phase 74
+
+Apply [phase 75](migrations/20270128_phase75_measurements.sql) once in the Supabase SQL Editor after phase 74. Deploy with the matching app. Older clients can read results but cannot initiate a new five-stage assessment. An already-open battery can finish during its original 45-minute window. There is no reset. To confirm the upgrade, run
+
+```sql
+select to_regprocedure('public.measurement_records(uuid)') is not null as records_installed,
+  has_function_privilege('authenticated','public.hunter_assessment(jsonb)','execute') as individual_access,
+  not has_function_privilege('authenticated','public.hunter_assessment_70(jsonb)','execute') as legacy_private;
+```
+
+All three values should be true. See [measurement rules and release checks](../docs/assessments-1.0.29.md).
+
+## SYSFIT 1.0.15 after 1.0.14
+
+Run [phase 68](migrations/20270121_phase68_timing.sql) once after phase 67. Confirm "SYSFIT 1.0.15 precision combat installed" and deploy the matching app. Dungeon Gates requires protocol 4. Active saves receive timing stats on their next sync. An existing incoming hit keeps its original clock, and an existing weapon turn gets a fresh timer. Previous skill cooldowns and stored counters are cleared. No account reset is required.
+
+## SYSFIT 1.0.14 after 1.0.13
+
+Run [phase 67](migrations/20270120_phase67_waves.sql) after phase 66 in Supabase SQL Editor. Check for "SYSFIT 1.0.14 dungeon waves installed". Deploy with the updated app. Dungeon Gates now requires combat protocol 3. Solo bests and pending saves are retained, with new three-wave bests stored separately. No account reset is needed.
+
+## SYSFIT 1.0.13 after 1.0.12
+
+Run [phase 66](migrations/20270119_phase66_defense.sql) in the SQL Editor after phase 65. Check for "SYSFIT 1.0.13 timed defense installed". Deploy the matching app with this RPC change. Dungeon Gates requires combat protocol 2. The update preserves previous saves, records, keys, gear and balances. No reset is needed. A pending enemy strike is settled once on defense or on the first sync after expiry.
+
+## SYSFIT 1.0.11 after 1.0.10
+
+Apply [phase 65](migrations/20270118_phase65_dungeon.sql) once after phase 64. Version 1.0.10 had no migration. Run the whole file in the Supabase SQL Editor and check for "SYSFIT 1.0.11 Dungeon Gates installed" before shipping the new client. This adds private resumable fights, personal bests, daily key usage, companion credits and full workout bonuses. It keeps existing gear and balances. No account reset is required.
+
+## SYSFIT 1.0.9 after 1.0.8
+
+Apply [phase 64](migrations/20270117_phase64_warden.sql) once after phase 63. Run the whole file in the SQL Editor and check for "SYSFIT 1.0.9 Warden progression installed". The Forge counts historical qualifying weeks on access and checks the victory threshold before crafting. Wallet balances, daily rewards and existing gear are preserved.
+
+## SYSFIT 1.0.8 after 1.0.7
+
+Run [phase 63](migrations/20270116_phase63_cosmetics.sql) once as a single SQL Editor query after phase 62. Look for "SYSFIT 1.0.8 cosmetics installed". It adds 16 Gold purchases, expands the portrait options and enables new sigils on the Arena board. It keeps existing balances, ownership, rank and profile settings.
+
+## SYSFIT 1.0.7 after 1.0.6
+
+Run [the portrait upgrade](migrations/20270115_phase62_portraits.sql) once in the SQL Editor as a single query before installing the new Android build. Check for "SYSFIT 1.0.7 portraits installed". It preserves uploaded photos, pinned artwork and existing purchases. The separate admin reset is optional and never runs during an upgrade.
+
+## SYSFIT 1.0.6 after 1.0.5
+
+If the project is on phase 49, apply the 1.0.5 upgrade below first. Back up the database and run [the integrity migration](migrations/20270114_phase60_61_integrity.sql) as one query in Supabase SQL Editor. Look for "SYSFIT 1.0.6 integrity installed" before distributing the new app. The new client reads Hall of Fame positions and clan totals from the upgraded database.
+
+- Existing settled duels supply each hunter's rating changes and personal scoring credit. A completed duel counts toward the 50 Gold milestone only if the claimant scored. Already paid rewards stay paid.
+- Deletion settles expired duels and keeps each remaining player's own result. Unfinished matches grant no credit. Closed championships retain anonymous placement counts by division and score. The open season still updates as players leave.
+- Weekly clan training totals, participant counts and raid phases retain anonymous contributions. A survivor still has to contribute and claim the weekly rally before reset.
+- The migration cannot reconstruct records erased before the upgrade. To rehearse the upgrade locally, run `npm run test:run -- supabase/tests/integrity.test.mjs` from `system-fitness`. The tests use disposable accounts in an in-memory database.
+
+## SYSFIT 1.0.5 after phase 49
+
+Run [the hunter upgrade](migrations/20270113_phase50_57_hunters.sql) once as a single query on a phase 49 project. The earlier rollout checker covers only phases 21–49. Keep a backup and rehearse the upgrade in staging. Install the database changes before distributing the new client. Existing users keep their balances, membership and history. The script removes the 13 known placeholder memberships with no user account and opens the leaderless starter clans. It does not reset accounts.
+
+Verify the result **SYSFIT 1.0.5 installed**. If the connection drops, check the result before retrying.
+
+```sql
+select to_regclass('public.hunter_milestones') is not null as milestones,
+       to_regprocedure('public.remove_my_account(text,uuid)') is not null as account_removal,
+       to_regprocedure('public.clan_office(jsonb)') is not null as clan_office,
+       to_regprocedure('public.chat_history(jsonb)') is not null as chat_history;
+```
+
+All four values should be true. Test with a disposable staging account. Upload an avatar and confirm deletion from Settings during a fresh session. Verify the avatar, profile, session and Auth identity disappear. A leader must transfer leadership or disband first. Avatar deletion runs through Storage before the transactional account removal, so a later failure can leave the account without its picture. Local database tests simulate managed Auth and Storage.
+
+## Upgrading from phase 21 to 49
+
+Run [the read-only rollout check](check_rollout.sql) in the target SQL Editor. The expected starting point has phase 21 detected and all 23 later files undetected. One marker per file can miss custom schema changes.
+
+Back up the database and rehearse on a staging copy first. Pause app activity during the upgrade. Run the entire [phase 21 upgrade](SYSFIT-1.0.3-from-phase21.sql) once in a single query. This bundle replaces the 23 individual migrations for phases 22–49, including the phase 43 upgrade bundle. It credits eligible legacy equipment purchases and creates new wallet opening balances.
+
+Expect `SYSFIT phase 49 verified`, then rerun the rollout check and confirm zero missing markers. On an error or a lost connection, check the rollout status again before retrying. Preserve existing tables and inspect the error for incompatible earlier changes.
+
+Revision 2 handles the older `clan_a_id` / `clan_b_id` extension. It locks both legacy tables, checks their columns, dependencies and row visibility, and stops if either contains data. For the recognized empty layout it moves `clan_wars`, `clan_war_contributions`, `initiate_clan_war` and `contribute_to_clan_war` into the private `sysfit_legacy_wars` schema. These retired functions are archival copies only. The current app uses the new `public.clan_wars` and server-calculated contributions. If anything fails before commit, the transaction also rolls back the archive. Projects without this extension skip the archive step.
+
+To regenerate the bundle from the original migrations, run `node supabase/local/phase21-upgrade.mjs` from the app directory. The generated SQL belongs outside the automatic migrations directory.
+
 Current migration direction:
 
 - Supabase is the single source of truth

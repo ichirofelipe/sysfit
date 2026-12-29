@@ -1,0 +1,28 @@
+.section {display:grid;gap:12px;min-width:0}
+.heading,.link,.inventory button {display:flex;align-items:center;gap:10px}
+.heading {justify-content:space-between}
+.heading h2 {font-size:19px}
+.heading span {font:700 13px var(--font-num);color:var(--sky)}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.slot,.inventory button,.link {border:1px solid #2b486b;background:#101e38;color:#e4eeff;border-radius:12px}
+.slot {position:relative;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:6px;padding:10px 3px;min-height:112px;background:radial-gradient(ellipse at center,#192f50,#0d1a30);isolation:isolate}
+.slot>span:first-child {display:flex;align-items:center;gap:3px;text-transform:uppercase;font:700 clamp(9px,2.5vw,11px) var(--font-num);color:#b1ccec;letter-spacing:.055em}
+.slot>svg {color:#6685ac}
+.slot b {font-size:12px;color:#9cb2d0;overflow-wrap:anywhere}
+.slot[data-filled=true] {background:radial-gradient(ellipse at center,#22467b,#0e2341);border-color:#287daf}
+.slot[data-filled=true]>span:first-child {color:#60f0dd}
+.slot[data-filled=true] b {color:#fff}
+.slot>span:nth-child(2) {width:min(72%,84px)}
+.section p {padding:15px;border:1px dashed #345173;border-radius:13px;background:#0c192e;color:#b8ccea;font-size:14px;line-height:1.55}
+.inventory {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:8px}
+.inventory button {text-align:left;padding:9px 12px;font:700 15px var(--font-ui)}
+.inventory button>span:first-child {width:50px;flex:none}
+.inventory small {display:block;color:#a7bfde;margin-top:3px;font-size:12px}
+.link {background:#142b4c;color:#a8e3ff;padding:14px;font-weight:700;font-size:14px}
+.inventory svg,.link svg:last-child {margin-left:auto;color:var(--sky)}
+.slot:hover,.inventory button:hover,.link:hover {border-color:var(--sky)}
+@media(max-width:360px){.grid{gap:6px}.slot b{font-size:11px}}
+
+.preview summary {cursor:pointer;color:#a8e3ff;background:#142b4c;border:1px solid #2b486b;border-radius:11px;padding:13px;font:700 14px var(--font-ui)}
+.preview[open] summary {margin-bottom:10px}
+.buffs{display:grid;gap:6px;color:#88e5ff;font-size:13px;padding:12px;background:#0f213d;border-radius:10px}

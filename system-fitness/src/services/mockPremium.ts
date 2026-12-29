@@ -21,7 +21,7 @@ export const mockPremiumRepository: PremiumRepository = {
     return PREMIUM_PLANS;
   },
 
-  async getPremiumState(_userId: string) {
+  async getPremiumState() {
     await delay(MOCK_DELAY);
     return DEFAULT_PREMIUM_STATE;
   },
@@ -31,11 +31,11 @@ export const mockPremiumRepository: PremiumRepository = {
     return getPremiumCosmeticsByCategory(category);
   },
 
-  async purchasePlan(_planId: string) {
+  async purchasePlan() {
     await delay(MOCK_DELAY);
   },
 
-  async purchaseCosmetic(_cosmeticId: string) {
+  async purchaseCosmetic() {
     await delay(MOCK_DELAY);
   },
 };

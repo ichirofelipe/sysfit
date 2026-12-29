@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { InputHTMLAttributes, SelectHTMLAttributes } from 'react';
 import styles from './FieldInput.module.css';
 
@@ -10,20 +11,22 @@ interface FieldSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   children: React.ReactNode;
 }
 
-export function FieldInput({ label, ...rest }: FieldInputProps) {
+export function FieldInput({ label, id, ...rest }: FieldInputProps) {
+  const generated = useId();
   return (
     <div className={styles.field}>
-      <label className={styles.label}>{label}</label>
-      <input className={styles.input} {...rest} />
+      <label htmlFor={id ?? generated} className={styles.label}>{label}</label>
+      <input id={id ?? generated} className={styles.input} {...rest} />
     </div>
   );
 }
 
-export function FieldSelect({ label, children, ...rest }: FieldSelectProps) {
+export function FieldSelect({ label, children, id, ...rest }: FieldSelectProps) {
+  const generated = useId();
   return (
     <div className={styles.field}>
-      <label className={styles.label}>{label}</label>
-      <select className={styles.select} {...rest}>
+      <label htmlFor={id ?? generated} className={styles.label}>{label}</label>
+      <select id={id ?? generated} className={styles.select} {...rest}>
         {children}
       </select>
     </div>

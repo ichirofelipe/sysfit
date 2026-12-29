@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { CornerBrackets, ScanLines } from '../../components';
+
 import { services } from '../../services';
 import type { ClanProfile, ClanRankTier } from '../../domain/types';
 import styles from './Social.module.css';
@@ -14,23 +14,37 @@ const CLAN_RANK_COLORS: Record<ClanRankTier, string> = {
 };
 
 const CLAN_RANK_META: Record<ClanRankTier, { pointsRequired: number; memberCap: number; nextThreshold: number | null }> = {
-  Patrol: { pointsRequired: 0, memberCap: 5, nextThreshold: 500 },
-  Squad: { pointsRequired: 500, memberCap: 8, nextThreshold: 1500 },
-  Company: { pointsRequired: 1500, memberCap: 12, nextThreshold: 3500 },
-  Battalion: { pointsRequired: 3500, memberCap: 16, nextThreshold: 7000 },
-  Legion: { pointsRequired: 7000, memberCap: 20, nextThreshold: null },
+  Patrol: { pointsRequired: 0, memberCap: 30, nextThreshold: 500 },
+  Squad: { pointsRequired: 500, memberCap: 30, nextThreshold: 1500 },
+  Company: { pointsRequired: 1500, memberCap: 30, nextThreshold: 3500 },
+  Battalion: { pointsRequired: 3500, memberCap: 30, nextThreshold: 7000 },
+  Legion: { pointsRequired: 7000, memberCap: 30, nextThreshold: null },
 };
 
 export function ClanRankScreen() {
+  const {id}=useParams();
+  return <ProfileView key={id}/>;
+}
+
+function ProfileView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [clan, setClan] = useState<ClanProfile | null>(null);
 
+  const [failure,setFailure]=useState(false);
+  const [retry,setRetry]=useState(0);
   useEffect(() => {
-    if (id) services.social.getClanProfile(id).then(setClan);
-  }, [id]);
-
-  if (!clan || !clan.clanRank) return null;
+    let live=true;
+    if(id)services.social.getClanProfile(id).then(value=>{
+      if(live)setClan(value);
+    },()=>{if(live)setFailure(true);});
+    return ()=>{live=false;};
+  }, [id,retry]);
+  if (failure || !id) return <section role="alert">This profile is unavailable or private.
+    <button onClick={()=>{setFailure(false);setRetry(n=>n+1);}}>Retry</button>
+    <button onClick={()=>navigate(-1)}>Back</button></section>;
+  if (!clan) return <p role="status">Loading profile…</p>;
+  if (!clan.clanRank) return <button onClick={()=>navigate(-1)}>No clan rank yet · Back</button>;
 
   const cr = clan.clanRank;
   const color = CLAN_RANK_COLORS[cr.tier] ?? '#00b8ff';
@@ -39,20 +53,18 @@ export function ClanRankScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
-      <CornerBrackets color={color} />
       <div className={styles.content}>
         <button className={styles.backLink} onClick={() => navigate(`/social/clan/${id}`)}>
           {'<-'} Back
         </button>
 
-        <p className={styles.sysTag} style={{ color }}>// CLAN RANK</p>
+        <p className={styles.sysTag} style={{ color }}>CLAN RANK</p>
 
         <div className={styles.cardAccent} style={{ borderColor: `${color}40` }}>
           <p style={{ fontSize: 24, fontWeight: 600, color, textAlign: 'center', marginBottom: 4 }}>
             {cr.tier}
           </p>
-          <p style={{ fontSize: 10, color: '#0d2a46', textAlign: 'center', marginBottom: 16 }}>
+          <p style={{ fontSize: 13, color: 'var(--color-text-2)', textAlign: 'center', marginBottom: 16 }}>
             {clan.name} - Clan Rank
           </p>
 

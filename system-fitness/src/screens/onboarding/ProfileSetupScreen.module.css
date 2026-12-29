@@ -22,11 +22,11 @@
 }
 
 .stepDotActive {
-  background: var(--color-rank-e);
+  background: var(--primary);
 }
 
 .stepLabel {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -35,15 +35,15 @@
 }
 
 .heading {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   margin-bottom: 4px;
 }
 
 .sub {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   margin-bottom: 24px;
   line-height: 1.6;
@@ -57,7 +57,7 @@
 }
 
 .sectionLabel {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
@@ -78,15 +78,15 @@
   width: 100%;
   padding: 14px;
   border-radius: var(--radius-lg);
-  background: var(--color-rank-e);
+  background: var(--primary);
   color: var(--color-text-primary);
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: 700;
   font-family: var(--font-sans);
   cursor: pointer;
   border: none;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   position: relative;
   overflow: hidden;
 }
@@ -97,10 +97,11 @@
 }
 
 .sysTag {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-rank-e);
+  font-weight: 700;
   font-family: var(--font-mono);
   margin-bottom: 4px;
 }

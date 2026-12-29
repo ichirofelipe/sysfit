@@ -270,31 +270,3 @@ export function WandererIcon({ color = 'currentColor', size = 26 }: IconProps) {
     </svg>
   );
 }
-
-// ── Lookup Map ────────────────────────────────────────────────────────────────
-
-export const SKILL_ICON_MAP: Record<string, React.FC<{ color?: string; size?: number }>> = {
-  // Strength path
-  'iron-body':       IronBodyIcon,
-  'steel-body':      SteelBodyIcon,
-  'titan-body':      TitanBodyIcon,
-  // Speed path
-  'quick-step':      QuickStepIcon,
-  'velocity-boost':  VelocityBoostIcon,
-  'ghost-step':      GhostStepIcon,
-  // Stamina path
-  'endurance-core':  EnduranceCoreIcon,
-  'second-wind':     SecondWindIcon,
-  'iron-lungs':      IronLungsIcon,
-  // Discipline path
-  'unbroken-will':   UnbrokenWillIcon,
-  'system-devotion': SystemDevotionIcon,
-  'absolute-focus':  AbsoluteFocusIcon,
-  // Identity skills
-  'stealth':         StealthIcon,
-  'analyst':         AnalystIcon,
-  'iron-specialist': IronSpecialistIcon,
-  'endurance-monk':  EnduranceMonkIcon,
-  'wanderer':        WandererIcon,
-  'phantom':         PhantomIcon,
-};

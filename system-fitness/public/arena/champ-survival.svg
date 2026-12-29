@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="edge" x2=".4" y2="1"><stop stop-color="white"/><stop offset=".35" stop-color="#cf98ff"/><stop offset=".64" stop-color="#7027b8"/><stop offset=".89" stop-color="#cf98ff"/><stop offset="1" stop-color="white"/></linearGradient>
+    <radialGradient id="gem"><stop stop-color="#7027b8"/><stop offset=".83" stop-color="#0b1330"/><stop offset="1" stop-color="#7027b8"/></radialGradient>
+    <path id="wing" d="M34 41 3 27 14 48 29 57 6 47 20 68 34 74 16 68 30 86 54 97Z"/>
+  </defs>
+  <g fill="url(#edge)" stroke="#cf98ff" stroke-width=".85"><use href="#wing"/><use href="#wing" transform="translate(128) scale(-1 1)"/>
+    <path d="M64 4 106 28 110 65 88 94 64 122 40 94 18 65 22 28Z"/>
+    <path fill="url(#gem)" stroke="#fff" stroke-width="1.4" d="M64 12 101 33 103 65 85 89 64 104 43 89 25 65 27 33Z"/>
+    <path fill-rule="evenodd" fill="url(#edge)" stroke="none" d="M64 28 87 39 83 62 64 79 45 62 41 39Z M64 37 50 44 52 58 64 69 76 58 78 44Z M64 43 69 53 64 63 59 53Z"/>
+    <path d="M64 86 73 96 64 111 55 96Z" fill="#7027b8" stroke-width="3"/>
+    <path d="M64 85 64 105 58 96Z" fill="white"/>
+  </g>
+</svg>

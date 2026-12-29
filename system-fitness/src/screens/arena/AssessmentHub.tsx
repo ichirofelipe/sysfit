@@ -1,0 +1,98 @@
+import {Link,useSearchParams} from 'react-router-dom';
+import {ArrowLeft,Camera,ChevronRight,MapPin,ScanLine} from 'lucide-react';
+import {Hub} from '../../components/Hub/Hub';
+import {assessmentCheck,checks,checkKeys,freshness,useAssessment} from '../../services/hunterAssessment';
+import {experiments,type Experiment} from '../../lib/movementLab';
+import {MovementLab} from './MovementLab';
+import {artwork,units,labSeconds} from './measurementDisplay';
+import {HunterAssessment} from './HunterAssessment';
+import {OutdoorTest} from './OutdoorTest';
+import s from './Arena.module.css';
+import a from './Assessment.module.css';
+
+const labels=['Push-ups','Shadow boxing','Forearm plank','Squat cadence','Sustained squats'];
+const icons=[3,0,5,1,0];
+const exercises=Object.keys(experiments) as Experiment[];
+const modes=[['official','Official',ScanLine],['practice','Practice',Camera],['outdoor','Outdoor',MapPin]] as const;
+const base='/recalibration';
+
+export function AssessmentPage(){
+  const [params]=useSearchParams();
+  const lab=exercises.find(k=>k===params.get('lab'));
+  const idx=checkKeys.findIndex(k=>k===params.get('test'));
+  const mode=params.get('mode');
+  if(idx>=0 || mode==='legacy')return <HunterAssessment key={idx+'-'+mode} selected={idx>=0?idx:undefined} practice={mode==='practice'}/>;
+  if(lab)return <Hub><div className={a.page}>
+    <Link to={base+'?mode=practice'} className={s.back}><ArrowLeft/>All practice tests</Link>
+    <MovementLab key={lab} timedExercise={lab}/>
+  </div></Hub>;
+  return <Picker mode={mode==='practice'||mode==='outdoor'?mode:'official'} profile={params.get('from')==='profile'}/>;
+}
+function Picker({mode,profile}:{mode:string;profile:boolean}){
+  const {data,error,request}=useAssessment();
+  const now=Date.parse(data?.serverTime??'');
+  const practice=mode==='practice';
+  const records=data?.records;
+  const total=Object.keys(records??{}).length;
+  const gate=data?.gate;
+  const legacy=data && !records;
+  return <Hub><div className={a.page}>
+    <div className={s.head}><h1>Assessment</h1>
+      <Link className={s.back} to={profile?'/profile':'/profile?tab=record'}>{profile?'Profile':'Hunter record'}<ChevronRight/></Link>
+    </div>
+    <div className={a.tabs}>{modes.map(([value,label,Icon])=>
+      <Link key={value} aria-current={mode===value?'page':undefined} to={base+'?mode='+value}><Icon size={16}/>{label}</Link>)}</div>
+    {mode==='outdoor'?<OutdoorTest/>:<>
+      {practice?<p className={a.tip}>Unlimited timed tests. Practice never changes your ratings or uses an official attempt.</p>:<>
+        {error && <button className={s.secondary} onClick={()=>void request().catch(()=>{})}>{error} · Retry</button>}
+        {!data && !error && <p role="status">Checking your ratings…</p>}
+        {legacy && <section className={s.card}><p>{data.stage?'Finish your existing assessment before switching to individual tests.':'Individual ratings need the phase 75 database update. Practice and outdoor tests are available.'}</p>
+          <Link className={s.secondary} to={base+'?mode=legacy'}>Open five-check assessment</Link></section>}
+        {records && <section className={a.overview}>
+          <div className={s.head}><span className={s.label}>Current ratings</span><small>{total}/5 measured</small></div>
+          <div className={a.scores}>{checkKeys.map((key,i)=>{
+            const r=records[key];
+            return <Link key={key} to={base+'?test='+key} aria-label={checks[i].name+' '+(r?.recent[0].rating??'unmeasured')}>
+              <b>{r?.recent[0].rating??'—'}</b>{['STR','AGI','END','SPD','STA'][i]}
+            </Link>;
+          })}</div>
+          <small>Your last two results under the same rules set each rating. It can rise or fall.</small>
+          {data.competitive===false && <strong>Refresh all unmeasured or expired ratings to enter ranked duels and championships.</strong>}
+          {gate?.qualified && <Link className={s.back} to="/arena?mode=rank">Ready for Rank {gate.target}<ChevronRight/></Link>}
+        </section>}
+        {records && data.stage && <Link to={base+'?test='+checkKeys[data.stage.index-1]} className={s.secondary}>Review interrupted {checks[data.stage.index-1].name} test</Link>}
+      </>}
+      {(practice || records) && <>
+        <div className={s.head}><h2>{practice?'Camera practice':'Choose a test'}</h2>
+          <span className={s.label}>{practice?'Private':'One per test daily'}</span></div>
+        <div className={a.tests}>
+          {checks.map((check,i)=>{
+            const key=checkKeys[i],r=records?.[key];
+            const state=freshness(r,now);
+            return <Link className={a.test} key={key} to={base+'?test='+key+(practice?'&mode=practice':'')}>
+              <img src={i===1?'/shop/em-iron.webp':'/arena/pose-'+icons[i]+'.webp'} alt=""/>
+              <span>{check.name} · {i===1?'3 misses':assessmentCheck(i,data,practice).seconds+'s'}</span>
+              <b>{labels[i]}</b>
+              <small data-alert={state==='Expired'||state==='Outdated'}>{practice?'Start practice':r?
+                (now<Date.parse(r.next)?'Done today':state)+(r.legacy || (i===3 && r.recent[0].rules===1)?' · Previous rating':' · Best '+r.best+' '+units[i]):'Set your baseline'}</small>
+            </Link>;
+          })}
+          {practice && exercises.map(k=><Link key={k} className={a.test} to={base+'?lab='+k}>
+            <img src={artwork(k)} alt=""/><span>Lab · {labSeconds(k)}s</span>
+            <b>{experiments[k][0]}</b><small>{experiments[k][1]}</small>
+          </Link>)}
+        </div>
+      </>}
+      {!practice && <>
+        <details className={s.card}><summary>How ratings work</summary>
+          <p>Each official camera check updates one game attribute. A completed test counts even if the result is lower or zero. Interrupted checks do not change ratings. The daily reset is midnight UTC+8.</p>
+          <p>The first result sets your rating. After 30 days it’s marked outdated. Inactivity never reduces it. Unmeasured attributes use a provisional 10 in Dungeon Gates.</p>
+          {data?.speedTarget && <p>Full marks take {data.speedTarget} squats in {data.speedSeconds} seconds for Speed or {data.agilityTarget} correct moves for Agility. Your first test under the new rules sets a fresh rating.</p>}
+          <p>Rank exams require all five ratings within 60 days. After your first 60 days, ranked duels and championships require the same freshness.</p>
+          {gate && <p>Rank {gate.target} targets · {checkKeys.map((k,i)=>checks[i].name+' '+gate.requirements[k]).join(' · ')}</p>}
+        </details>
+        <Link className={s.back} to="/missions">Previous training &amp; activity<ChevronRight/></Link>
+      </>}
+    </>}
+  </div></Hub>;
+}

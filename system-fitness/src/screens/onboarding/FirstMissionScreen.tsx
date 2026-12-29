@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AppShell, CornerBrackets, ScanLines } from '../../components';
+import { AppShell } from '../../components';
 import type { FitnessGoal, WorkoutPrescription } from '../../domain/types';
 import { buildDefaultMissionInventory } from '../../lib/equipmentCatalog';
 import { TIER_COLORS, TIER_LABELS, TIER_SESSION_RULES } from '../../lib/formulas';
@@ -70,7 +70,10 @@ export function FirstMissionScreen() {
       setLoading(false);
     }
 
-    void compute();
+    void compute().catch(() => {
+      setActivationError('Could not prepare your first workout. Please review your profile and try again.');
+      setLoading(false);
+    });
   }, [assessmentResult, profileInput, restrictions, setPrescription, setPrescriptionScore, trainingHistory]);
 
   async function ensureOnboardingComplete() {
@@ -79,7 +82,7 @@ export function FirstMissionScreen() {
     }
 
     if (!currentUser || !profileInput || !assessmentResult) {
-      throw new Error('Your onboarding profile is incomplete. Please sign in again and restart calibration.');
+      throw new Error('Your onboarding profile is incomplete. Please sign in again and restart setup.');
     }
 
     setActivating(true);
@@ -112,8 +115,6 @@ export function FirstMissionScreen() {
     return (
       <AppShell>
         <div className={styles.screen}>
-          <ScanLines />
-          <CornerBrackets color="#00b8ff" />
           <p className={styles.sysTag}>System - computing prescription</p>
           <h1 className={styles.heading}>Analyzing your data...</h1>
           <p className={styles.sub}>The system is building your training profile.</p>
@@ -126,27 +127,18 @@ export function FirstMissionScreen() {
     return (
       <AppShell>
         <div className={styles.screen}>
-          <ScanLines />
-          <CornerBrackets color="#00b8ff" />
           <p className={styles.sysTag}>System - mission dispatch</p>
-          <h1 className={styles.heading}>First missions assigned</h1>
-          <p className={styles.sub}>The system has queued your initial sessions.</p>
+          <h1 className={styles.heading}>Workout unavailable</h1>
+          <p className={styles.sub}>Complete your profile and training history to generate your first workout.</p>
           <button
             className={styles.enterBtn}
-            onClick={async () => {
-              try {
-                await ensureOnboardingComplete();
-                navigate('/home', { replace: true });
-              } catch {
-                // Error is rendered below.
-              }
-            }}
+            onClick={() => navigate(currentUser?.onboardingComplete ? '/feed' : '/onboarding/profile', { replace: true })}
           >
             <span className={styles.shimmer} />
-            {activating ? 'Activating...' : 'Enter the system'}
+            {currentUser?.onboardingComplete ? 'Return home' : 'Review profile'}
           </button>
           {activationError && (
-            <p style={{ marginTop: 14, fontSize: 11, color: '#ff7a7a', lineHeight: 1.6 }}>
+            <p style={{ marginTop: 14, fontSize: 12, color: '#ff7a7a', lineHeight: 1.6 }}>
               {activationError}
             </p>
           )}
@@ -163,12 +155,10 @@ export function FirstMissionScreen() {
   return (
     <AppShell>
       <div className={styles.screen}>
-        <ScanLines />
-        <CornerBrackets color={tierColor} />
         <p className={styles.sysTag}>System - session prescription</p>
         <h1 className={styles.heading}>Your first training session</h1>
         <p className={styles.sub}>
-          Based on your calibration and training history, the system has prescribed
+          Based on your training history, the system has prescribed
           your initial session. Select one to begin.
         </p>
 
@@ -199,7 +189,7 @@ export function FirstMissionScreen() {
                 <div className={styles.missionInfo}>
                   <p className={styles.missionType} style={{ color }}>{tag}</p>
                   <p className={styles.missionName}>{session.label}</p>
-                  <p style={{ fontSize: 11, color: 'var(--color-text-muted)', marginBottom: 8, lineHeight: 1.5 }}>
+                  <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 8, lineHeight: 1.5 }}>
                     {session.description}
                   </p>
                   <div className={styles.missionBar}>
@@ -228,7 +218,7 @@ export function FirstMissionScreen() {
           })}
         </div>
 
-        <p style={{ fontSize: 11, color: 'var(--color-text-muted)', lineHeight: 1.5, marginBottom: 16 }}>
+        <p style={{ fontSize: 12, color: 'var(--color-text-muted)', lineHeight: 1.5, marginBottom: 16 }}>
           {rx.reasoning}
         </p>
 
@@ -250,7 +240,7 @@ export function FirstMissionScreen() {
         </button>
 
         {activationError && (
-          <p style={{ marginTop: 14, fontSize: 11, color: '#ff7a7a', lineHeight: 1.6 }}>
+          <p style={{ marginTop: 14, fontSize: 12, color: '#ff7a7a', lineHeight: 1.6 }}>
             {activationError}
           </p>
         )}

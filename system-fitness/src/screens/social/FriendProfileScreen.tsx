@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AppShell, BottomNav, ScanLines, CornerBrackets, MentorBadge } from '../../components';
+import { AppShell, MentorBadge } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
 import { services } from '../../services';
 import type { FriendProfile } from '../../domain/types';
@@ -10,33 +10,45 @@ const STAT_META = [
   { key: 'strength' as const, label: 'Str' },
   { key: 'speed' as const, label: 'Spd' },
   { key: 'stamina' as const, label: 'Sta' },
-  { key: 'discipline' as const, label: 'Disc' },
+  { key: 'discipline' as const, label: 'Activity' },
 ];
 
 export function FriendProfileScreen() {
+  const {id}=useParams();
+  return <ProfileView key={id}/>;
+}
+
+function ProfileView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [friend, setFriend] = useState<FriendProfile | null>(null);
 
+  const [failure,setFailure]=useState(false);
+  const [retry,setRetry]=useState(0);
   useEffect(() => {
-    if (id) services.social.getFriendProfile(id).then(setFriend);
-  }, [id]);
+    let live=true;
+    if(id)services.social.getFriendProfile(id).then(value=>{
+      if(live)setFriend(value);
+    },()=>{if(live)setFailure(true);});
+    return ()=>{live=false;};
+  }, [id,retry]);
+  if (failure || !id) return <section role="alert">This profile is unavailable or private.
+    <button onClick={()=>{setFailure(false);setRetry(n=>n+1);}}>Retry</button>
+    <button onClick={()=>navigate(-1)}>Back</button></section>;
+  if (!friend) return <p role="status">Loading profile…</p>;
 
-  if (!friend) return null;
 
   const color = getRankTheme(friend.rank).c;
   const showMentorBadge = ['A', 'S', 'SS', 'SSS', 'Monarch'].includes(friend.rank);
 
   return (
-    <AppShell bottomNav={<BottomNav />}>
+    <AppShell>
       <div className={styles.screen}>
-        <ScanLines />
-        <CornerBrackets />
         <div className={styles.content}>
           <button className={styles.backLink} onClick={() => navigate('/social/leaderboard')}>
             {'<-'} Leaderboard
           </button>
-          <p className={styles.sysTag}>// Friend profile</p>
+          <p className={styles.sysTag}>Friend profile</p>
 
           <div className={styles.card} style={{ textAlign: 'center', padding: 16 }}>
             <div className={styles.profileHex}>
@@ -51,7 +63,7 @@ export function FriendProfileScreen() {
             <p className={styles.profileName} style={{ color }}>{friend.name}</p>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
               <p className={styles.profileMeta} style={{ color: `${color}80` }}>
-                Apex Hunter - Rank {friend.rank} - Lv {friend.level}
+                Hunter · Rank {friend.rank} - Lv {friend.level}
               </p>
               {showMentorBadge && <MentorBadge size="sm" color={color} />}
             </div>
@@ -71,8 +83,8 @@ export function FriendProfileScreen() {
             <p className={styles.cardTag}>Recent activity</p>
             {friend.recentActivity.map((a, i) => (
               <div key={i} className={styles.row}>
-                <span style={{ fontSize: 11, color: a.color ?? '#7ec8e8' }}>{a.label}</span>
-                <span style={{ fontSize: 9, color: a.color ?? '#0d2a46', fontFamily: 'var(--font-mono)' }}>{a.time}</span>
+                <span style={{ fontSize: 13, color: a.color ?? '#7ec8e8' }}>{a.label}</span>
+                <span style={{ fontSize: 13, color: a.color ?? '#b4c9e6', fontFamily: 'var(--font-mono)' }}>{a.time}</span>
               </div>
             ))}
           </div>

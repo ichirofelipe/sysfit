@@ -33,8 +33,9 @@ function buildPath(offsetFrac: number, waveW: number, waveH: number): string {
   return `M ${pts.join(' L ')}`;
 }
 
-export function HRMonitor({ bpm = 142, compact = false, bpmState = 'live' }: HRMonitorProps) {
-  const [displayBpm, setDisplayBpm] = useState(bpm ?? 142);
+export function HRMonitor({ bpm, compact = false, bpmState = bpm ? 'live' : 'disconnected' }: HRMonitorProps) {
+  const displayBpm = bpm ?? 0;
+  if (bpmState === 'live' && !(displayBpm > 0)) bpmState = 'disconnected';
   const [wave, setWave] = useState(0);
   const zone = getHRZone(displayBpm);
   const c = zone.color;
@@ -44,11 +45,10 @@ export function HRMonitor({ bpm = 142, compact = false, bpmState = 'live' }: HRM
     if (bpmState !== 'live') return;
     const interval = Math.round(60000 / displayBpm);
     const timer = setInterval(() => {
-      setDisplayBpm((prev) => Math.max(60, Math.min(190, prev + Math.round((Math.random() - 0.48) * 4))));
       setWave((value) => value + 1);
     }, interval);
     return () => clearInterval(timer);
-  }, [bpmState]);
+  }, [bpmState, displayBpm]);
 
   const waveW = compact ? 80 : 120;
   const waveH = compact ? 24 : 32;

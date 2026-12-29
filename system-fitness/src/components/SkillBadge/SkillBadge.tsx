@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { SKILL_ICON_MAP } from '../../lib/skillIcons';
+import { SKILL_ICON_MAP } from '../../lib/skillIconMap';
 import styles from './SkillBadge.module.css';
 
 interface SkillBadgeProps {

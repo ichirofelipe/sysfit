@@ -12,7 +12,7 @@ export { OrnateCard } from './OrnateCard/OrnateCard';
 export { ScanLines } from './ScanLines/ScanLines';
 export { FieldInput, FieldSelect } from './FieldInput/FieldInput';
 export { OptionButton } from './OptionButton/OptionButton';
-export { ExercisePostureCard } from './ExercisePostureCard/ExercisePostureCard';
+export { ExercisePostureCard, ExercisePreview } from './ExercisePostureCard/ExercisePostureCard';
 export { WeightLogModal } from './WeightLogModal/WeightLogModal';
 export { SkillBadge } from './SkillBadge/SkillBadge';
 export { TrustBadge } from './TrustBadge/TrustBadge';

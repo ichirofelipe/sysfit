@@ -1,110 +1,34 @@
-import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, OrnateCard, ScanLines } from '../../components';
-import { getRankTheme } from '../../lib/rankColors';
-import styles from './LevelXPScreen.module.css';
-
-const LEVEL = 38;
-const XP_NOW = 6184;
-const XP_NEXT = 8000;
-const RANK = 'E';
-const TITLE = 'Determined Hunter';
-const xpPct = (XP_NOW / XP_NEXT) * 100;
-
-const MILESTONES = [
-  { level: 35, desc: 'Unlock Speed Path skills', unlocked: true },
-  { level: 40, desc: 'Rank D examination available', unlocked: false },
-  { level: 45, desc: 'Discipline path: System Devotion', unlocked: false },
-  { level: 50, desc: 'Prestige mode available', unlocked: false },
-];
-
-const XP_BREAKDOWN = [
-  { label: 'Mission completions', value: 420 },
-  { label: 'Daily bonuses', value: 126 },
-  { label: 'Streak multiplier', value: 84 },
-  { label: 'Exam attempt', value: 0 },
-];
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ChevronRight, LockKeyhole, CircleCheck } from 'lucide-react';
+import { OrnateCard } from '../../components';
+import { xpForLevel } from '../../lib/formulas';
+import { MECHANICAL_SKILLS } from '../../lib/mechanicalSkills';
+import { readProgression } from '../../services/sessionPersistence';
+import { RANK_TITLES } from '../../services/supabaseProgression';
+import s from './LevelXPScreen.module.css';
 
 export function LevelXPScreen() {
   const navigate = useNavigate();
-  const color = getRankTheme(RANK).c;
-
-  return (
-    <div className={styles.screen} style={{ background: 'var(--color-bg0)' }}>
-      <ScanLines />
-      <CornerBrackets color={color} />
-      <div className={styles.topBar}>
-        <button className={styles.back} onClick={() => navigate(-1)}>← Back</button>
-        <h1 className={styles.heading}>Level &amp; XP</h1>
+  const { level, xp, rank } = readProgression();
+  const next = xpForLevel(level);
+  const skills = [...MECHANICAL_SKILLS].sort((a,b) => a.level-b.level);
+  return <section className={s.page}>
+    <button onClick={() => navigate(-1)}><ArrowLeft size={18}/>Back</button>
+    <h1>Level &amp; XP</h1>
+    <OrnateCard>
+      <div className={s.level}>
+        <span>{RANK_TITLES[rank]} · Rank {rank}</span>
+        <strong>Level {level}</strong>
+        <progress value={xp} max={next} aria-label="Experience toward the next level"/>
+        <div><b>{xp} / {next} XP</b><span>{Math.max(0,next-xp)} XP to go</span></div>
       </div>
-
-      {/* Level card */}
-      <OrnateCard accent={color}>
-        <div className={styles.levelCard} style={{ background: 'transparent', border: 'none', marginBottom: 0, padding: 0 }}>
-        <p className={styles.rankLabel}>Rank {RANK} Hunter</p>
-        <div className={styles.levelRow}>
-          <span className={styles.levelNum}>{LEVEL}</span>
-          <span className={styles.levelTitle}>{TITLE}</span>
-        </div>
-        <div className={styles.xpTrack}>
-          <div className={styles.xpFill} style={{ width: `${xpPct}%` }}>
-            <div className={styles.xpShimmer} />
-          </div>
-        </div>
-        <div className={styles.xpRange}>
-          <span className={styles.xpLabel}>Level {LEVEL}</span>
-          <span className={styles.xpNums}>{XP_NOW.toLocaleString()} / {XP_NEXT.toLocaleString()} XP</span>
-        </div>
-        </div>
-      </OrnateCard>
-
-      {/* Milestone unlocks */}
-      <div className={styles.section}>
-        <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-          <span style={{ opacity: 0.5 }}>■</span> Milestones
-        </div>
-        {MILESTONES.map((m, i) => (
-          <div key={i} className={styles.milestoneRow}>
-            <div className={`${styles.milestoneCircle} ${m.unlocked ? styles.milestoneUnlocked : ''}`}>
-              {m.level}
-            </div>
-            <span className={styles.milestoneDesc}
-              style={{ color: m.unlocked ? '#7ec8e8' : '#0d2a46' }}>
-              {m.desc}
-            </span>
-            {m.unlocked ? (
-              <span className={styles.milestoneDone}>✓</span>
-            ) : (
-              <span className={styles.milestoneLock}>🔒</span>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* XP this week breakdown */}
-      <div className={styles.section}>
-        <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-          <span style={{ opacity: 0.5 }}>■</span> XP this week
-        </div>
-        <OrnateCard accent={color}>
-          <div className={styles.card} style={{ background: 'transparent', border: 'none', padding: 0 }}>
-          {XP_BREAKDOWN.map((b, i) => (
-            <div key={i} className={styles.xpBreakRow}>
-              <span className={styles.xpBreakLabel}>{b.label}</span>
-              <span className={styles.xpBreakVal}
-                style={{ color: b.value > 0 ? '#7ec8e8' : '#0d2a46' }}>
-                {b.value > 0 ? `+${b.value}` : '—'}
-              </span>
-            </div>
-          ))}
-          <div className={styles.xpBreakTotal}>
-            <span className={styles.xpBreakLabel} style={{ color: '#7ec8e8' }}>Total</span>
-            <span className={styles.xpBreakVal} style={{ color: '#7ec8e8' }}>
-              +{XP_BREAKDOWN.reduce((s, b) => s + b.value, 0)}
-            </span>
-          </div>
-          </div>
-        </OrnateCard>
-      </div>
-    </div>
-  );
+    </OrnateCard>
+    <Link to="/home?view=activity">Workout history <ChevronRight size={17}/></Link>
+    <h2>Skill milestones</h2>
+    {skills.map(skill => <Link to={`/skills/${skill.id}`} key={skill.id} className={s.skill}>
+      <b>Lv. {skill.level}</b>
+      <span>{skill.name}<small>{skill.effect}</small></span>
+      {skill.level <= level ? <CircleCheck aria-label="Unlocked" color="var(--mint)" size={18}/> : <LockKeyhole aria-label="Locked" size={18}/>}
+    </Link>)}
+  </section>;
 }

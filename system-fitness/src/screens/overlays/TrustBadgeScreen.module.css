@@ -18,23 +18,24 @@
 }
 
 .sysTag {
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  letter-spacing: .08em;
   text-transform: uppercase;
+  font-weight: 700;
   font-family: var(--font-mono);
   color: #00b8ff;
   margin-bottom: 10px;
 }
 
 .title {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   color: var(--color-text-primary);
   margin-bottom: 6px;
 }
 
 .subtitle {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
   line-height: 1.7;
   margin-bottom: 24px;
@@ -53,14 +54,14 @@
 .tierLabel {
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: .08em;
   text-transform: uppercase;
   font-family: var(--font-mono);
   transition: color 0.3s;
 }
 
 .tierDesc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
   text-align: center;
   line-height: 1.6;
@@ -80,9 +81,9 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 14px;
   cursor: pointer;
   transition: border-color 0.2s;
@@ -107,14 +108,14 @@
 }
 
 .toggleDesc {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-text-muted);
   line-height: 1.5;
   margin-bottom: 4px;
 }
 
 .toggleReward {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
@@ -127,7 +128,7 @@
   height: 22px;
   border-radius: 11px;
   background: #0d2a46;
-  border: 0.5px solid #0d2a46;
+  border: 0.5px solid var(--color-b1);
   position: relative;
   flex-shrink: 0;
   transition: background 0.2s, border-color 0.2s;
@@ -158,17 +159,17 @@
 /* ── Tier table ── */
 
 .tierTable {
-  background: #050e1a;
-  border: 0.5px solid #0d2a46;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 0.5px solid var(--color-b1);
+  border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 20px;
 }
 
 .tierTableLabel {
-  font-size: 9px;
-  color: #0d2a46;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  color: var(--color-text-2);
+  letter-spacing: .08em;
   font-family: var(--font-mono);
   margin-bottom: 10px;
 }
@@ -178,7 +179,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 0.5px solid #0f0e1e;
+  border-bottom: 0.5px solid var(--color-b1);
   border-left: 2px solid transparent;
   padding-left: 6px;
   transition: border-color 0.2s;
@@ -193,7 +194,7 @@
 }
 
 .tierRowName {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   font-family: var(--font-mono);
   width: 90px;
@@ -201,14 +202,14 @@
 }
 
 .tierRowReq {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-text-muted);
   flex: 1;
 }
 
 .tierRowGates {
-  font-size: 9px;
-  color: #0d2a46;
+  font-size: 12px;
+  color: var(--color-text-2);
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
   flex-shrink: 0;
@@ -219,7 +220,7 @@
 .doneBtn {
   width: 100%;
   padding: 13px;
-  border-radius: 8px;
+  border-radius: 12px;
   color: #fff;
   font-size: 13px;
   font-weight: 500;
@@ -249,7 +250,7 @@
 }
 
 .note {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--color-text-muted);
   text-align: center;
   line-height: 1.5;

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="metal" x2=".45" y2="1">
+      <stop stop-color="white"/><stop offset=".32" stop-color="#caffd3"/><stop offset=".52" stop-color="#63ec94"/><stop offset=".85" stop-color="#038d6e"/><stop offset="1" stop-color="#caffd3"/>
+    </linearGradient>
+    <radialGradient id="core">
+      <stop stop-color="#038d6e"/><stop offset="1" stop-color="#052b36"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#metal)" d="M32 1 59 16V48L32 63 5 48V16Z"/>
+  <path fill="#038d6e" d="M32 1 59 16 32 8ZM5 16V48L10 45V20ZM59 48 32 63 32 56Z"/>
+  <path fill="url(#core)" stroke="#052b36" stroke-width="2" d="M32 6 55 19V45L32 58 9 45V19Z"/>
+  <path stroke="#63ec94" opacity=".75" fill="none" d="M12 27V21L26 13M39 13 52 21V27M12 37V43L27 51M37 51 52 43V37"/>
+  <path d="M14 33 21 26 28 33 44 17 50 24 28 47Z" fill="url(#metal)" stroke="#dcffe4"/><path d="M28 39 50 24 28 47 14 33Z" fill="#0aa277"/>
+  <path fill="#caffd3" d="M32 1 36 5 32 9 28 5ZM32 55 36 59 32 63 28 59Z"/>
+</svg>

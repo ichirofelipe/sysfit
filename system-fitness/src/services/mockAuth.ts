@@ -24,7 +24,11 @@ export const mockAuthGateway: AuthGateway = {
     void email;
   },
 
-  async logIn(_email: string, _password: string): Promise<UserProfile> {
+  async verifyEmailCode() {
+    throw new Error('Email verification requires the hosted sign-in service.');
+  },
+
+  async logIn(): Promise<UserProfile> {
     await delay(MOCK_DELAY);
 
     if (!storedUser) {

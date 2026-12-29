@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CornerBrackets, ScanLines } from '../../components';
+
 import styles from './EquipmentSelectScreen.module.css';
 
 export function EquipmentSelectScreen() {
@@ -8,9 +8,7 @@ export function EquipmentSelectScreen() {
 
   return (
     <div className={styles.screen}>
-      <ScanLines />
-      <CornerBrackets color="#00b8ff" />
-      <p className={styles.sysTag}>// system - arsenal configuration</p>
+      <p className={styles.sysTag}>system - arsenal configuration</p>
       <div className={styles.stepRow}>
         {[0, 1, 2, 3, 4].map((i) => (
           <Fragment key={i}>
@@ -23,10 +21,10 @@ export function EquipmentSelectScreen() {
 
       <h1 className={styles.heading}>Inventory economy active</h1>
       <p className={styles.sub}>
-        Equipment selection is no longer part of onboarding. New hunters begin bodyweight-only, then earn coins from missions to unlock more gear in the store.
+        Start with bodyweight or select any equipment you have in Training → Setup.
       </p>
 
-      <p className={styles.sectionLabel}>// Starter loadout</p>
+      <p className={styles.sectionLabel}>Starter loadout</p>
       <div className={styles.equipGrid}>
         <div className={styles.equipCard} data-selected="true">
           <span className={styles.equipCode}>BW</span>
@@ -38,7 +36,7 @@ export function EquipmentSelectScreen() {
       <div className={styles.notice}>
         <span className={styles.noticeGlyph}>[i]</span>
         <p className={styles.noticeText}>
-          Rank exams now check what you own, not what you manually declared during onboarding. Daily and weekly missions will let you choose from owned equipment later.
+          The Arena uses bodyweight movements. No equipment purchase is required.
         </p>
       </div>
 
