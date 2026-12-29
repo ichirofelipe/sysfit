@@ -7,6 +7,29 @@
   overflow: hidden;
 }
 
+.activity {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  margin-bottom: 12px;
+  border: 1px solid #315686;
+  border-radius: 14px;
+  padding: 12px;
+  color: white;
+  background: linear-gradient(110deg,#162e54,#0c1931);
+  font: 700 17px/1.25 var(--font-ui);
+}
+.activity:first-of-type {
+  border-color: #8255b1;
+  background: linear-gradient(95deg,#291d48,#201542dd 62%,#321e5c80), url('/arena/gate-B.webp') center/cover;
+}
+.activity img { width: 56px; height: 60px; object-fit: contain }
+.activity small { display: block; margin-top: 5px; color: #c6d8f6; font: 500 13px/1.4 var(--font-ui) }
+.option { min-height: 48px; color: #7cdcff; background: transparent; border: none; font-weight: 600 }
+.activity:disabled, .option:disabled { opacity: .6 }
+
 .sysTag {
   font-size: 11px;
   letter-spacing: 0.1em;

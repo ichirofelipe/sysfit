@@ -4,6 +4,7 @@ import { Camera, Check, Download, LockKeyhole, RotateCcw, Square, Target } from 
 import { detectorVersion, experiments, labCounter, labReader, type Experiment, type LabResult } from '../../lib/movementLab';
 import {edgeCue} from '../../lib/posePipeline';
 import {CameraPlacement} from './CameraPlacement';
+import {prepareOrientation} from './cameraOrientation';
 import {artwork,labSeconds} from './measurementDisplay';
 import { readActiveRestrictions, getSafeSubstituteForRestrictions } from '../../services/sessionPersistence';
 import s from './Arena.module.css';
@@ -87,7 +88,8 @@ export function MovementLab({timedExercise}:{timedExercise?:Experiment}={}){
     function visibility(){if(document.hidden)stop('Camera stopped when this page was hidden.');}
     if(document.hidden){visibility();return;}
     document.addEventListener('visibilitychange',visibility);
-    void import('./camera').then(({capture})=>{
+    void import('./camera').then(async({capture})=>{
+      if(selected==='climbers')await prepareOrientation(selected,controller.signal);
       if(!controller.signal.aborted)return capture(target,controller.signal,()=>{},fail,overlay.current,
         (poses,w,h,ms)=>{
           if(controller.signal.aborted)return false;

@@ -1,4 +1,5 @@
 import { Championships } from './Championships';
+import { modes, type Game } from '../../services/multiplayer';
 import {useAssessment} from '../../services/hunterAssessment';
 import {HunterPath} from '../profile/HunterPath';
 import { pinned, trophies } from '../../lib/trophies';
@@ -192,6 +193,12 @@ function ArenaModes({exam,today,stats,selected}:{exam:Trial|null;today:string;st
       <span><small>Hunter arcade</small><b>Dungeon Gates</b>Timed boss battles <ArrowRight size={14}/></span>
       <img src="/gates/4.webp" alt=""/>
     </Link>
+    {(Object.keys(modes) as Game[]).map((key,i)=><Link key={key} className={s.tile}
+      to={'/arena/multiplayer?game='+key}
+      style={{backgroundImage:'linear-gradient(115deg,#091628de,#14163933),linear-gradient(0deg,#081128f2,transparent),url('+gate(modes[key].art)+')'}}>
+      <img src={'/arena/icon-'+[6,1,11][i]+'.webp'} width="34" height="34" alt=""/>
+      <span>{modes[key].name}<small>{modes[key].caption}</small></span>
+    </Link>)}
     {events.map(([key,label,scene,icon])=>key==='duel'?<DuelCard key={key} current={selected===key}/>:
       <Link className={s.tile} key={key} to={key==='recall'?'/arcade':'/arena?mode='+key}
         aria-current={selected===key?'page':undefined}

@@ -347,7 +347,7 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.change(await screen.findByPlaceholderText('Your callsign'), { target: { value: 'Trial' } });
     fireEvent.change(screen.getByPlaceholderText('hunter@example.test'), { target: { value: `trial-${Date.now()}@example.test` } });
     fireEvent.click(screen.getByRole('button', { name: 'Create test account' }));
-    await screen.findByRole('button', { name: 'Begin your assessment' }, { timeout: 5000 });
+    await screen.findByRole('button', { name: 'Set up your hunter' }, { timeout: 5000 });
     expect(useAuthStore.getState().currentUser?.name).toBe('Trial');
     expect(useAuthStore.getState().currentUser?.onboardingComplete).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Log out' }));

@@ -45,6 +45,7 @@ export const router = createBrowserRouter([
       {
         element: <MainAppLayout />,
         children: [
+          { path: '/arena/multiplayer', lazy: async () => ({ Component: (await import('../screens/arena/Multiplayer')).Multiplayer }) },
           { path: '/arena/dungeon', lazy: async () => ({ Component: (await import('../screens/arena/DungeonGates')).DungeonGates }) },
           { path: '/arcade', lazy: async () => ({ Component: (await import('../screens/arena/RuneRecall')).RuneRecall }) },
           { path: '/arena', lazy: async () => ({ Component: (await import('../screens/arena/Arena')).Arena }) },

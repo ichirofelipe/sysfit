@@ -34,7 +34,8 @@
 .tabs [aria-current],.filters [aria-pressed=true]{color:white;background:linear-gradient(115deg,#235cff,#078aca);box-shadow:0 3px 14px #1675eb30}
 .overview,.gps,.record{display:grid;gap:14px;padding:16px;border-radius:16px;border:1px solid #31649a;background:radial-gradient(ellipse at top right,#0a547777,transparent 68%),linear-gradient(115deg,#142d53,#0b1831)}
 .scores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.scores a{display:grid;gap:5px;text-align:center;font:700 11px var(--font-num);color:#60daff}
+.scores a{display:grid;align-content:start;gap:5px;text-align:center;font:700 11px var(--font-num);color:#60daff}
+.starter{font:500 10px var(--font-body,sans-serif);color:#aac2dd}
 .scores a+a{border-left:1px solid #30507c}
 .scores b,.gps b{color:white;font:800 26px var(--font-num)}
 .tests{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}

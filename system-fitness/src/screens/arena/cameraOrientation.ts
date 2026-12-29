@@ -10,8 +10,8 @@ export function selectSide(move:string,side:boolean){
 }
 export function isSide(move:string){return sideViews.has(move);}
 
-export async function prepareOrientation(move:Move|undefined,signal:AbortSignal){
-  if(!move || move==='squat' || !isSide(move) || signal.aborted)return;
+export async function prepareOrientation(move:Move|'climbers'|undefined,signal:AbortSignal){
+  if(!move || move==='squat' || (move!=='climbers' && !isSide(move)) || signal.aborted)return;
   try{
     if(Capacitor.getPlatform()==='android'){
       signal.addEventListener('abort',()=>{void orientation.setWide({wide:false}).catch(()=>{});},{once:true});

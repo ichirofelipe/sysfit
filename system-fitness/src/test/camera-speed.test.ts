@@ -33,6 +33,15 @@ it('keeps valid source timestamps even after a rejected observation and respects
   }
 });
 
+it('uses the landscape shown in the mountain climber guide and restores orientation on exit',async()=>{
+  vi.stubGlobal('innerWidth',800);vi.stubGlobal('innerHeight',400);
+  const session=new AbortController();
+  await prepareOrientation('climbers',session.signal);
+  expect(setWide).toHaveBeenCalledWith({wide:true});
+  session.abort();
+  expect(setWide).toHaveBeenLastCalledWith({wide:false});
+});
+
 it('requests landscape only for the chosen side view, then restores orientation when closed',async()=>{
   vi.stubGlobal('innerWidth',800);vi.stubGlobal('innerHeight',400);
   const session=new AbortController();

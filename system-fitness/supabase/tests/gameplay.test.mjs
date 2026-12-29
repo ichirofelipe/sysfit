@@ -69,7 +69,7 @@ test('onboarding rolls back invalid input and retries preserve progress', async 
   await assert.rejects(row('select complete_hunter_onboarding($1)', [{...onboarding, age:200}]))
   assert.equal((await row('select onboarding_completed_at from profiles')).onboarding_completed_at, null)
   await row('select complete_hunter_onboarding($1)', [onboarding])
-  assert.equal((await profile()).strength, 0)
+  assert.equal((await profile()).strength, 5)
   const first = session('first','first-prescribed-session')
   const receipt = await finish(first)
   assert.equal(receipt.awardedCoins, 40)
@@ -1828,7 +1828,7 @@ test('each equipped companion has a distinct gate ability and observes the coold
   let baseSpan
   const checks={
     ember:f=>assert.ok(f.damage>f.attack+6),
-    frost:f=>{assert.equal(f.chill,2);assert.equal(f.span,baseSpan+500)},
+    frost:f=>{assert.equal(f.chill,2);assert.ok(Math.abs(f.span-baseSpan-500)<1e-9)},
     storm:f=>assert.match(f.events,/Critical/),
     abyss:f=>assert.equal(f.poison,2),
     shadow:f=>{assert.equal(f.shade,0);assert.match(f.events,/Shade burned/)},
@@ -1897,15 +1897,16 @@ test('timed defense is compulsory, single-use and expires even across reloads',a
   const third=await strike(good)
   const early=(await play('defend',{nonce:third.nonce,grade:2,elapsed:third.defense.impact})).fight
   assert.equal(early.block,'early')
-  assert.equal(early.taken,39)
+  assert.equal(start.resistance,0.0075)
+  assert.equal(early.taken,40)
   assert.equal(early.energy,undefined)
   const last=await strike(early)
   await defenseTime(last,600)
   const expired=await play('view')
   assert.equal(expired.expired,true)
-  assert.equal(expired.fight.taken,39)
+  assert.equal(expired.fight.taken,40)
   assert.equal(expired.fight.block,'miss')
-  assert.equal(expired.fight.hp,start.hp-78)
+  assert.equal(expired.fight.hp,start.hp-80)
   assert.equal((await play('view')).fight.hp,expired.fight.hp)
   await assert.rejects(play('defend',{nonce:last.nonce}),/Turn changed/)
 })

@@ -58,7 +58,7 @@ export function SRankPreviewScreen() {
         </h1>
 
         <p className={styles.sub} style={{ color: sRank.c }}>
-          Start at Rank E. Training builds your stats. Each promotion takes a camera-checked exam.
+          Start at Rank E. Play right away and measure your stats when you’re ready. Each promotion takes a camera-checked exam.
         </p>
 
         <HighTierStatsPanel
@@ -84,7 +84,7 @@ export function SRankPreviewScreen() {
           type="button"
         >
           <span className={styles.btnShimmer} />
-          {saving ? 'Loading...' : 'Begin your assessment'}
+          {saving ? 'Loading...' : 'Set up your hunter'}
         </button>
         <LogoutButton/>
       </div>

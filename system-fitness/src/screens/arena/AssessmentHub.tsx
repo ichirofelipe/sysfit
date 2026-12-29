@@ -1,7 +1,8 @@
 import {Link,useSearchParams} from 'react-router-dom';
 import {ArrowLeft,Camera,ChevronRight,MapPin,ScanLine} from 'lucide-react';
 import {Hub} from '../../components/Hub/Hub';
-import {assessmentCheck,checks,checkKeys,freshness,useAssessment} from '../../services/hunterAssessment';
+import {assessmentCheck,checks,checkKeys,effectiveRating,freshness,useAssessment} from '../../services/hunterAssessment';
+import {STARTER_RATING} from '../../lib/starterStats';
 import {experiments,type Experiment} from '../../lib/movementLab';
 import {MovementLab} from './MovementLab';
 import {artwork,units,labSeconds} from './measurementDisplay';
@@ -52,11 +53,14 @@ function Picker({mode,profile}:{mode:string;profile:boolean}){
           <div className={s.head}><span className={s.label}>Current ratings</span><small>{total}/5 measured</small></div>
           <div className={a.scores}>{checkKeys.map((key,i)=>{
             const r=records[key];
-            return <Link key={key} to={base+'?test='+key} aria-label={checks[i].name+' '+(r?.recent[0].rating??'unmeasured')}>
-              <b>{r?.recent[0].rating??'—'}</b>{['STR','AGI','END','SPD','STA'][i]}
+            const rating=effectiveRating(data,key);
+            return <Link key={key} to={base+'?test='+key} aria-label={checks[i].name+' '+rating+(r?'':' starter')}>
+              <b>{rating}</b>{['STR','AGI','END','SPD','STA'][i]}
+              {!r && <span className={a.starter}>Starter</span>}
             </Link>;
           })}</div>
-          <small>Your last two results under the same rules set each rating. It can rise or fall.</small>
+          <small>{total<5?'Each test replaces one starter stat. Your rating can rise or fall.':'Your last two results under the same rules set each rating. It can rise or fall.'}</small>
+          {total===0 && <Link className={s.back} to="/arena/dungeon">Play Dungeon Gates with starter stats<ChevronRight/></Link>}
           {data.competitive===false && <strong>Refresh all unmeasured or expired ratings to enter ranked duels and championships.</strong>}
           {gate?.qualified && <Link className={s.back} to="/arena?mode=rank">Ready for Rank {gate.target}<ChevronRight/></Link>}
         </section>}
@@ -86,7 +90,7 @@ function Picker({mode,profile}:{mode:string;profile:boolean}){
       {!practice && <>
         <details className={s.card}><summary>How ratings work</summary>
           <p>Each official camera check updates one game attribute. A completed test counts even if the result is lower or zero. Interrupted checks do not change ratings. The daily reset is midnight UTC+8.</p>
-          <p>The first result sets your rating. After 30 days it’s marked outdated. Inactivity never reduces it. Unmeasured attributes use a provisional 10 in Dungeon Gates.</p>
+          <p>Each stat starts at {STARTER_RATING} until you measure it. Your last two results under the same rules set your rating. After 30 days it’s marked outdated. Inactivity never reduces it.</p>
           {data?.speedTarget && <p>Full marks take {data.speedTarget} squats in {data.speedSeconds} seconds for Speed or {data.agilityTarget} correct moves for Agility. Your first test under the new rules sets a fresh rating.</p>}
           <p>Rank exams require all five ratings within 60 days. After your first 60 days, ranked duels and championships require the same freshness.</p>
           {gate && <p>Rank {gate.target} targets · {checkKeys.map((k,i)=>checks[i].name+' '+gate.requirements[k]).join(' · ')}</p>}

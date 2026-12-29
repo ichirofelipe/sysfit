@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { STARTER_RATING } from '../../lib/starterStats';
 import { AppShell } from '../../components';
 import type { FitnessGoal, WorkoutPrescription } from '../../domain/types';
 import { buildDefaultMissionInventory } from '../../lib/equipmentCatalog';
@@ -10,6 +12,12 @@ import { completeSupabaseOnboarding } from '../../services/supabasePlayerState';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import styles from './FirstMissionScreen.module.css';
+
+const firstActivities = [
+  ['/arena/dungeon', 'Dungeon Gates', 'Timed battles · No camera', '/gates/4.webp'],
+  ['/arena?mode=daily', 'Daily trial', 'Camera challenge · Earn Gold', '/arena/icon-0.webp'],
+  ['/recalibration', 'Assessment', 'Measure one stat at a time', '/arena/pose-3.webp'],
+] as const;
 
 const WORKOUT_TYPE_LABEL: Record<string, string> = {
   'upper-body': 'Upper Body',
@@ -37,8 +45,10 @@ export function FirstMissionScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
   const [activationError, setActivationError] = useState('');
+  const [showWorkout, setShowWorkout] = useState(false);
 
   useEffect(() => {
+    if (!showWorkout) return;
     async function compute() {
       if (!profileInput || !trainingHistory || !assessmentResult) {
         setLoading(false);
@@ -74,7 +84,7 @@ export function FirstMissionScreen() {
       setActivationError('Could not prepare your first workout. Please review your profile and try again.');
       setLoading(false);
     });
-  }, [assessmentResult, profileInput, restrictions, setPrescription, setPrescriptionScore, trainingHistory]);
+  }, [showWorkout, assessmentResult, profileInput, restrictions, setPrescription, setPrescriptionScore, trainingHistory]);
 
   async function ensureOnboardingComplete() {
     if (currentUser?.onboardingComplete) {
@@ -111,7 +121,35 @@ export function FirstMissionScreen() {
     }
   }
 
-  if (loading) {
+  if (!showWorkout && profileInput && assessmentResult && !currentUser?.onboardingComplete) {
+    const enter = async (path: string) => {
+      try {
+        await ensureOnboardingComplete();
+        navigate(path, { replace: true });
+      } catch {
+        // Keep the choices available for a retry.
+      }
+    };
+    return <AppShell>
+      <div className={styles.screen}>
+        <p className={styles.sysTag}>Rank E · Level 1</p>
+        <h1 className={styles.heading}>Choose your first activity</h1>
+        <p className={styles.sub}>All five stats start at {STARTER_RATING}. You can play now and assess later.</p>
+        {firstActivities.map(([path, label, description, art]) =>
+          <button key={path} className={styles.activity} disabled={activating} onClick={() => void enter(path)}>
+            <img src={art} alt="" />
+            <span>{label}<small>{description}</small></span>
+            <ArrowRight size={18} />
+          </button>)}
+        {trainingHistory && <button className={styles.option} disabled={activating} onClick={() => setShowWorkout(true)}>Choose a guided workout</button>}
+        <button className={styles.option} disabled={activating} onClick={() => void enter('/feed')}>Go to Community</button>
+        {activating && <p role="status">Saving your hunter…</p>}
+        {activationError && <p role="alert">{activationError}</p>}
+      </div>
+    </AppShell>;
+  }
+
+  if (showWorkout && loading) {
     return (
       <AppShell>
         <div className={styles.screen}>
@@ -128,6 +166,7 @@ export function FirstMissionScreen() {
       <AppShell>
         <div className={styles.screen}>
           <p className={styles.sysTag}>System - mission dispatch</p>
+          {showWorkout && <button className={styles.option} onClick={() => { setShowWorkout(false); setActivationError(''); }}>All activities</button>}
           <h1 className={styles.heading}>Workout unavailable</h1>
           <p className={styles.sub}>Complete your profile and training history to generate your first workout.</p>
           <button
@@ -155,7 +194,7 @@ export function FirstMissionScreen() {
   return (
     <AppShell>
       <div className={styles.screen}>
-        <p className={styles.sysTag}>System - session prescription</p>
+        <button className={styles.option} disabled={activating} onClick={() => setShowWorkout(false)}>All activities</button>
         <h1 className={styles.heading}>Your first training session</h1>
         <p className={styles.sub}>
           Based on your training history, the system has prescribed

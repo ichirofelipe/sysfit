@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import type { AuthGateway } from '../domain/contracts';
 import type { UserProfile } from '../domain/types';
 import { buildAuthRedirectUrl } from '../lib/authRedirects';
-import { getSupabaseBrowserClient, sessionStorageKey } from '../lib/supabase';
+import { getSupabaseBrowserClient, readRuntimeConfig, sessionStorageKey } from '../lib/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
 import { resetLocalCompatibilityState } from './sessionPersistence';
 import {
@@ -171,21 +171,26 @@ export const supabaseAuthGateway: AuthGateway = {
     // OAuth URL generation alone succeeds even for disabled providers.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
+    const { url, anonKey } = readRuntimeConfig();
+    let response: Response;
     let enabled: boolean | undefined;
     try {
-      const url = new URL('/auth/v1/settings', import.meta.env.VITE_SUPABASE_URL.trim());
-      const response = await fetch(url, {
-        headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY.trim() },
+      response = await fetch(new URL('/auth/v1/settings', url), {
+        headers: { apikey: anonKey },
         signal: controller.signal, cache: 'no-store',
       });
-      if (!response.ok) throw new Error();
-      enabled = (await response.json()).external?.google;
+      if (response.ok) enabled = (await response.json()).external?.google;
     } catch {
       throw new Error('Could not reach Google sign-in. Check your connection and try again.');
     } finally {
       clearTimeout(timer);
     }
 
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('SYSFIT’s sign-in configuration was rejected. Please contact support.');
+    }
+    if (response.status === 429) throw new Error('Too many attempts. Please wait before trying again.');
+    if (!response.ok) throw new Error('The sign-in service is temporarily unavailable. Please try again later.');
     if (enabled === false) {
       throw new Error('Google sign-in is currently disabled for SYSFIT. Use email or contact support.');
     }

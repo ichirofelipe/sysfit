@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { BicepsFlexed, ChevronRight, Footprints, HeartPulse, ScanLine, Shield, Zap } from 'lucide-react';
 import { ItemArt } from '../../components/HunterKit';
 import type { Journal } from '../../services/arena';
-import { useAssessment } from '../../services/hunterAssessment';
+import { effectiveRating, useAssessment } from '../../services/hunterAssessment';
 import { HunterPath } from './HunterPath';
 import s from './HunterOverview.module.css';
 
@@ -58,8 +58,7 @@ export function HunterStats(){
     {!data && !error && <small role="status">Loading stats…</small>}
     {(data || !error) && <dl aria-busy={!data}>
       {stats.map(([key,label,Icon,color])=>{
-        // Until the first assessment, Dungeon Gates uses 10 for each physical stat.
-        const score=!data?null:latest?.scores[key]??(data.records?null:10);
+        const score=data?effectiveRating(data,key):null;
         return <div key={key} style={{'--accent':color} as CSSProperties}>
           <dt><Icon size={16} aria-hidden/>{label}</dt>
           <dd>{score??'—'}<span aria-hidden>{score!=null && <i style={{width:score+'%'}}/>}</span></dd>

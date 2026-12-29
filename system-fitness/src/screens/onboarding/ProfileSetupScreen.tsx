@@ -54,7 +54,7 @@ export function ProfileSetupScreen() {
       </div>
 
       <h1 className={styles.heading}>Physical profile</h1>
-      <p className={styles.sub}>The system needs your baseline data to calibrate stat calculations.</p>
+      <p className={styles.sub}>These details personalize your profile. Only camera assessments change your physical stats.</p>
 
       <div className={styles.grid2}>
         <FieldInput label="Age" type="number" inputMode="numeric" value={age}

@@ -18,11 +18,11 @@ export function WelcomeScreen() {
         <Brand />
         {deviceOnly && <p role="status">Signed out on this device. We couldn’t confirm sign-out with the server.</p>}
         <h1>This is where<br/><em>you level up.</em></h1>
-        <p>Build your training plan, take on daily missions and climb the hunter ranks.</p>
+        <p>Play Dungeon Gates, test your fitness and climb the hunter ranks.</p>
         <div className={s.features}>
-          <span><Dumbbell/>Train</span><span><Zap/>Earn XP</span><span><Trophy/>Rank up</span>
+          <span><Dumbbell/>Assess</span><span><Zap/>Earn XP</span><span><Trophy/>Rank up</span>
         </div>
-        <Link className={s.start} to="/auth/signup">Begin your assessment <ArrowRight size={19}/></Link>
+        <Link className={s.start} to="/auth/signup">Create your hunter <ArrowRight size={19}/></Link>
         <Link className={s.login} to="/auth/login">Already a hunter? <strong>Log in</strong></Link>
       </div>
     </div>

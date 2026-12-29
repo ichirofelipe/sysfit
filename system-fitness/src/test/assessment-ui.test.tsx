@@ -21,6 +21,23 @@ const initial:Assessment={serverTime:new Date().toISOString(),next:null,stage:nu
 
 afterEach(()=>{cleanup();vi.useRealTimers();vi.resetAllMocks();});
 
+it('offers immediate play with five starter ratings and no completed tests',async()=>{
+  fake.rpc.mockResolvedValue({data:{...initial,records:{}}});
+  render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
+  expect(await screen.findByText('0/5 measured')).toBeVisible();
+  expect(screen.getAllByRole('link',{name:/5 starter$/})).toHaveLength(5);
+  expect(screen.getByRole('link',{name:/Play Dungeon Gates/})).toHaveAttribute('href','/arena/dungeon');
+});
+
+it('shows a measured zero alongside the remaining four starter stats',async()=>{
+  const speed={finished:initial.serverTime,recent:[{at:initial.serverTime,raw:0,rating:0}]};
+  fake.rpc.mockResolvedValue({data:{...initial,records:{speed},history:[{finished:initial.serverTime,scores:{speed:0}}]}});
+  render(<MemoryRouter><HunterStats/></MemoryRouter>);
+  expect(await screen.findByText('Provisional · 1/5 measured')).toBeVisible();
+  expect(screen.getAllByText('5')).toHaveLength(4);
+  expect(screen.getByText('0')).toBeVisible();
+});
+
 it('opens individual tests in any order and protects a completed daily result',async()=>{
   const record={finished:initial.serverTime,next:new Date(Date.now()+3600000).toISOString(),best:32,count:2,
     recent:[{at:initial.serverTime,raw:8,rating:43},{at:'2026-02-01',raw:32,rating:100}]};
@@ -271,7 +288,7 @@ it('shows provisional stats, routes to calibration and flags unclaimed Journey r
   ]}}));
   render(<MemoryRouter><HunterStats/><ProfileLinks equipped={1} capacity={3} error="" reload={vi.fn()}/></MemoryRouter>);
   expect(await screen.findByText('Provisional stats')).toBeInTheDocument();
-  expect(screen.getAllByText('10')).toHaveLength(5);
+  expect(screen.getAllByText('5')).toHaveLength(5);
   expect(screen.getByRole('link',{name:'Calibrate'})).toHaveAttribute('href','/recalibration?from=profile');
   expect(screen.getByRole('link',{name:/My gear/})).toHaveAttribute('href','/profile/gear');
   expect(screen.getByRole('link',{name:/Skills/})).toHaveAttribute('href','/skills');

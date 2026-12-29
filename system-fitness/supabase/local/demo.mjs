@@ -68,6 +68,7 @@ const calls = new Map([
   ['hunter_standings',['period_key']], ['performance_record',[]], ['hunter_path',['claim_key']],
   ['clan_training_total',['team_id']], ['clan_office',['payload']], ['chat_history',['payload']], ['join_clan_checked',['p_clan_id']],
   ['create_clan_with_cost',['p_name','p_tag','p_description','p_membership']],
+  ['pvp_room',['payload']],
   ['championship',['payload']], ['dungeon_gate',['payload']], ['forge_hub',['payload']], ['rune_recall',['payload']],
   ['log_recovery',['payload']], ['recovery_today',[]],
   ['set_movement_limit',['area_key','enabled']],

@@ -56,7 +56,7 @@ export function RankAssignmentScreen() {
         <p className={styles.rankTitle} style={{ color }}>Rank {rank}</p>
         <p className={styles.rankName}>{title}</p>
 
-        <p className={styles.sysTag}>Provisional stats · Assess in the Arena</p>
+        <p className={styles.sysTag}>Starter stats · Ready to play</p>
 
         {/* Level 1 XP bar */}
         <div className={styles.xpWrap}>

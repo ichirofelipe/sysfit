@@ -93,8 +93,7 @@ export function TrainingHistoryScreen() {
 
       <h1 className={styles.heading}>Training history</h1>
       <p className={styles.sub}>
-        The system needs your recent activity data to calibrate session intensity.
-        Answer honestly — the system adapts, not judges.
+        Your answers help tailor the optional guided workout. They don’t change your starting stats.
       </p>
 
       <p className={styles.sectionLabel}>When did you last train?</p>

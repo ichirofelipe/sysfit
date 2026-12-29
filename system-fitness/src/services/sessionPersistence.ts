@@ -20,6 +20,7 @@ import type {
   SleepSession,
   EquipmentItemId,
 } from '../domain/types';
+import { starterProgressionStats } from '../lib/starterStats';
 import { SKILL_CAPACITY } from '../lib/mechanicalSkills';
 import { computeSkillXpMultiplier, xpForLevel } from '../lib/formulas';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '../lib/supabase';
@@ -415,7 +416,7 @@ const DEFAULT_PROGRESSION: PersistedProgression = {
   xp: 0,
   level: 1,
   rank: 'E',
-  stats: { strength: 12, speed: 8, stamina: 15, discipline: 0 },
+  stats: starterProgressionStats(),
   streakDays: 0,
   lastSessionDate: null,
   totalSessionsCompleted: 0,

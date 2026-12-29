@@ -1,14 +1,63 @@
-.panel{padding:12px 14px;border:1px solid #31557c;border-radius:14px;background:linear-gradient(130deg,#102a4c,#0b1830);text-align:left}
-.head,.head span,.head div{display:flex;align-items:center;gap:6px}
-.head{justify-content:space-between;flex-wrap:wrap}
-.head span{font:700 14px var(--font-ui);color:#f0f6ff}
-.head svg,.head b{color:#6edbff}
-.head b{font-size:13px}
-.head div{border-radius:10px;background:#07162c;padding:3px;gap:0}
-.head button{font:700 13px var(--font-ui);min-height:36px;padding:0 12px;color:#b1c6e0;border:0;border-radius:8px;background:transparent;cursor:pointer}
-.head button[aria-pressed=true]{color:white;background:linear-gradient(105deg,#215fe5,#117fc9)}
-.scene{display:block;width:100%;max-width:380px;margin:2px auto 8px;border-radius:9px;background-image:linear-gradient(#518de40c 1px,transparent 1px),linear-gradient(90deg,#518de40c 1px,transparent 1px);background-size:18px 18px}
-.tip{color:#e5f3ff;font-size:14px;line-height:1.45;font-weight:600}
-.arms{display:block;width:100%;max-width:360px;margin:10px auto 6px;border-radius:10px;background:#07172e}
-.panel small{display:block;margin-top:6px;font:500 12px/1.45 var(--font-ui);color:#abc1de}
-@media(max-width:370px){.panel{padding:10px}.head button{padding:0 9px}.head span{font-size:13px}}
+.panel {
+  min-width:0;
+  overflow:hidden;
+  text-align:left;
+  border:1px solid #335883;
+  border-radius:16px;
+  background:linear-gradient(150deg,#12294c,#0b1932 74%);
+  box-shadow:inset 0 1px #67bdff12;
+  color:#edf7ff;
+  container-type:inline-size;
+}
+.head,.head span,.head div,.metrics dt,.tip,.grip summary {display:flex;align-items:center}
+.head {justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 13px}
+.head span {gap:7px;font:700 15px var(--font-ui);letter-spacing:-.02em}
+.head svg,.head b,.grip svg,.tip svg {color:#5cdaff}
+.head b {font:700 13px var(--font-ui)}
+.head div {background:#07132b;border:1px solid #29456d;padding:3px;border-radius:12px}
+.head button {
+  font:700 13px var(--font-ui);min-height:36px;padding:0 13px;color:#afc6e5;
+  border:0;border-radius:9px;background:transparent;cursor:pointer;
+}
+.head button[aria-pressed=true] {
+  color:#fff;background:linear-gradient(115deg,#215be6,#1086d8);
+  box-shadow:inset 0 1px #91eaff59,0 2px 9px #006fff44;
+}
+.head button:focus-visible,.grip summary:focus-visible {outline:2px solid #78eaff;outline-offset:1px}
+.scene {position:relative;background:#07152d;border-block:1px solid #234669}
+.scene svg {max-width:460px;margin:auto}
+.scene span {
+  position:absolute;bottom:9%;left:4%;color:#9ac7eb;font:700 10px var(--font-num);
+  text-transform:uppercase;letter-spacing:.09em;
+}
+.metrics {display:grid;grid-template-columns:1.18fr .86fr 1.14fr;margin:14px 0 12px}
+.metrics>div {display:grid;justify-items:center;gap:5px}
+.metrics>div+div {border-left:1px solid #2c476c}
+.metrics dt {gap:5px;color:#a5bedf;font:600 12px var(--font-ui)}
+.metrics dt svg {width:15px;height:15px;color:#66ccff;flex:none}
+.wide {transform:rotate(90deg)}
+.metrics dd {margin:0;color:#f1f7ff;white-space:nowrap;font:700 clamp(15px,5cqi,19px)/1.2 var(--font-num);letter-spacing:-.025em}
+.metrics>div:first-child dd {color:#68f6d8}
+.tip {
+  align-items:flex-start;gap:9px;border-radius:10px;margin:0 11px 11px;padding:10px 11px;
+  background:#152f52;color:#dcecff;font:500 14px/1.45 var(--font-ui);
+}
+.tip svg {flex:none;margin-top:2px}
+.grip {border-top:1px solid #243e60;margin:0 13px;font:500 13px/1.5 var(--font-ui);color:#c2d5ea}
+.grip summary {list-style:none;cursor:pointer;justify-content:space-between;min-height:44px;color:#a2dfff;font-weight:700}
+.grip summary::-webkit-details-marker {display:none}
+.grip[open] summary svg {transform:rotate(180deg)}
+.arms {display:block;width:100%;max-width:360px;margin:9px auto 13px;border-radius:10px;background:#07172e}
+@container(max-width:310px) {
+  .head {padding:8px 9px}
+  .head button {padding:0 9px}
+  .head span {font-size:14px;gap:5px}
+  .metrics dt {font-size:11px;gap:3px}
+  .tip {font-size:13px}
+}
+@container(max-width:264px) {
+  .head div {width:100%}
+  .head button {flex:1}
+  .metrics dt svg {display:none}
+  .metrics dd {font-size:14px}
+}

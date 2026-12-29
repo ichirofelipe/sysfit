@@ -2,6 +2,22 @@
 
 This folder is the home for Sysfit's Supabase rollout.
 
+## SYSFIT 1.0.46 after phase 81
+
+Apply [phase 82](migrations/20270204_phase82_multiplayer.sql) once in Supabase SQL Editor. Deploy the web build or install the updated client on all participating devices. Existing seven-day Hunter Duels and ratings are independent.
+
+* Public matches pair hunters by game, rules and entry fee. Private rooms use a ten-character code and are always free. One active room per account. Open any multiplayer mode to resume.
+* Both players have five seconds to strike and five seconds to defend per exchange. The server uses arrival time, with the client estimating latency. Ten exchanges per fight, with two consecutive idle exchanges counting as a forfeit. Battle Royale runs four simultaneous opening fights, then two semifinals and a final. HP resets between rounds. Higher remaining HP percentage wins, then total timing accuracy. Exact ties eliminate both hunters in a bracket.
+* Fitness Duel gives each player 75 seconds to begin, then 60 seconds of squats or push-ups with a camera checkpoint. Only motion samples go to the server. The scores remain hidden from the opponent until settlement.
+* Gold entry is optional in public matches. All seats must be ready and funded before the transaction debits 10 Gold each. The winner takes 20 or 80 Gold. Draws, no winner or fewer than two participants playing refund the entries. Check wallet events for PvP entry, PvP victory and PvP entry refund.
+* The room RPC advances timers on requests. Participants poll while visible. After a total disconnect, returning to the room advances it, and other lobby traffic also settles overdue games. No scheduler is required. The app uses server timestamps and snapshots rather than continuous WebSocket connections.
+
+Before public rollout, test free matches on two devices using different networks, then run a full eight-device bracket. Inspect server timing, camera permission flow, reconnects and wallet history before enabling broad use of paid games. Camera checks cannot verify identity.
+
+## SYSFIT 1.0.45 after phase 80
+
+Apply [phase 81](migrations/20270203_phase81_starter_stats.sql) once in the SQL Editor. New hunters start with 5 in each physical stat. Existing Rank E starter values are updated only for unmeasured stats. Completed results, including zeros, keep their value. New Dungeon Gates fights use these defaults until each stat is measured. No test results or rank qualifications are granted.
+
 ## SYSFIT 1.0.42 after phase 79
 
 Install the updated client and apply [phase 80](migrations/20270202_phase80_rating_balance.sql) once in the Supabase SQL Editor. The new app supports the old official timer until the database upgrade. Earlier clients need an update to start a new official Speed test after the migration.

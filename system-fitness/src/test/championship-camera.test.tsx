@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ChampionshipCamera } from '../screens/arena/ChampionshipCamera';
 import { championship, type Stage } from '../services/championship';
+import {multiplayer} from '../services/multiplayer';
+vi.mock('../services/multiplayer',()=>({multiplayer:vi.fn()}));
 import type { Frame } from '../lib/trials';
 
 let send:(frame:Frame|null)=>void;
@@ -31,6 +33,22 @@ async function align(elbow:number){
     for(let i=0;i<=15;i++)send([i*200,170,elbow,170,10]);
   });
 }
+it('routes a Fitness Duel to its own room with one live checkpoint and no championship attempt',async()=>{
+  const done=vi.fn();
+  const duel=vi.mocked(multiplayer);
+  duel.mockResolvedValue({nonce:'room-nonce'});
+  render(<ChampionshipCamera done={done} owner="hunter" duelId="room" stage={{kind:'strength',move:'push',season:''}}/>);
+  await waitFor(()=>expect(capture).toHaveBeenCalled());
+  await align(170);
+  await act(async()=>{
+    for(let i=0;i<=300;i++)send([3200+i*200,170,i%5===2?90:170,170,10]);
+  });
+  expect(duel.mock.calls.map(([,action])=>action)).toEqual(['begin','checkpoint','submit']);
+  expect(duel.mock.calls[2][2]).toMatchObject({id:'room',nonce:'room-nonce'});
+  expect(duel.mock.calls[1][2]?.frames).toEqual((duel.mock.calls[2][2]?.frames as Frame[]).slice(0,151));
+  expect(rpc).not.toHaveBeenCalled();
+  expect(done).toHaveBeenCalledOnce();
+});
 it('does not consume a try during camera framing',async()=>{
   const done=await setup('speed');
   fireEvent.click(screen.getByRole('button',{name:'Cancel camera'}));

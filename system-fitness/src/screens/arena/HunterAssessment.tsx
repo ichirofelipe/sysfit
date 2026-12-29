@@ -11,7 +11,7 @@ import {CameraPlacement} from './CameraPlacement';
 import {RecordDetail} from './RecordDetail';
 import {ShadowBoxing} from './ShadowBoxing';
 import {units} from './measurementDisplay';
-import {assessmentCheck,checkKeys,checkpoint, attributes, checks, recommendation, useAssessment, type Assessment } from '../../services/hunterAssessment';
+import {assessmentCheck,checkKeys,checkpoint, attributes, checks, effectiveRating, recommendation, useAssessment, type Assessment } from '../../services/hunterAssessment';
 import {useAuthStore} from '../../stores/useAuthStore';
 import { readActiveRestrictions } from '../../services/sessionPersistence';
 import { restrictedMoves } from '../../services/trainingRestrictions';
@@ -31,11 +31,11 @@ function Results({data}:{data:Assessment}){
     {!latest && <p>Keep your rank, gear and previous records. Complete all five checks to replace provisional stats and qualify for exams.</p>}
     {gate && <strong>Rank {gate.target} · {gate.qualified?'Assessment passed':'Requirements'}</strong>}
     {attributes.map(key=>{
-      const score=latest?.scores[key], goal=gate?.requirements[key];
-      const delta=previous?latest.scores[key]-previous.scores[key]:0;
+      const score=effectiveRating(data,key), goal=gate?.requirements[key];
+      const delta=previous?.scores[key]!=null && latest.scores[key]!=null?score-previous.scores[key]:0;
       return <div className={a.line} key={key}>
-        <span>{key}</span><div><i style={{width:(score??0)+'%'}}/>{goal && <em style={{left:goal+'%'}}/>}</div>
-        <b>{score??'—'}{goal?' / '+goal:''}</b>
+        <span>{key}</span><div><i style={{width:score+'%'}}/>{goal && <em style={{left:goal+'%'}}/>}</div>
+        <b>{score}{goal?' / '+goal:''}</b>
         {delta!==0?<small>{delta>0?'+':''}{delta}</small>:score!=null && goal && score>=goal?<Check size={15}/>:null}
       </div>;
     })}

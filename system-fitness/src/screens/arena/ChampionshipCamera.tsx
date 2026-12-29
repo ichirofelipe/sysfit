@@ -4,14 +4,16 @@ import { poseStart } from '../../lib/poseStart';
 import { PoseSetup } from './PoseSetup';
 import type {CameraRate} from '../../lib/cameraSampling';
 import { championship, title, type Competition, type Stage } from '../../services/championship';
+import { multiplayer } from '../../services/multiplayer';
 
 type Props={
   owner:string;stage:Stage;
+  duelId?:string;
   tone?:(hz:number)=>void;
   done:(result?:Competition,message?:string)=>void;
 };
 
-export function ChampionshipCamera({owner,stage,done,tone}:Props){
+export function ChampionshipCamera({owner,stage,done,tone,duelId}:Props){
   const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const cancel=useRef<()=>void>(()=>{});
   const {kind,move,goal}=stage;
@@ -45,7 +47,8 @@ export function ChampionshipCamera({owner,stage,done,tone}:Props){
       pending=pending.then(()=>disposed?undefined:action()).catch(fail);
     };
     const begin=async()=>{
-      const result=await championship<{nonce:string}>(owner,stage.nonce?'continue':'begin',
+      const result=duelId?await multiplayer<{nonce:string}>(owner,'begin',{id:duelId}):
+        await championship<{nonce:string}>(owner,stage.nonce?'continue':'begin',
         {event:kind,season:stage.season,nonce:stage.nonce});
       if(disposed)return;
       nonce=result.nonce;last=performance.now();setStatus('live');
@@ -56,6 +59,12 @@ export function ChampionshipCamera({owner,stage,done,tone}:Props){
       if(!starting){done(undefined,message);return;}
       const evidence=frames;
       queue(async()=>{
+        if(duelId){
+          const complete=submit && checked && evidence.length>1;
+          await multiplayer(owner,complete?'submit':'stop',{id:duelId,nonce,frames:complete?evidence:undefined});
+          if(!disposed)done(undefined,complete?'Score submitted.':message);
+          return;
+        }
         const result=submit && checked && evidence.length>1
           ?await championship(owner,'submit',{nonce,frames:evidence})
           :await championship(owner,'stop',{nonce});
@@ -101,7 +110,10 @@ export function ChampionshipCamera({owner,stage,done,tone}:Props){
         if(!checked && elapsed>=(hold||goal?1000:30000)){
           checked=true;
           const prefix=frames.slice();
-          queue(async()=>{await championship(owner,'checkpoint',{nonce,frames:prefix});});
+          queue(async()=>{
+            if(duelId)await multiplayer(owner,'checkpoint',{id:duelId,nonce,frames:prefix});
+            else await championship(owner,'checkpoint',{nonce,frames:prefix});
+          });
         }
         if(hold && sample[0]>=30000){
           const chunk=frames;
@@ -116,8 +128,8 @@ export function ChampionshipCamera({owner,stage,done,tone}:Props){
       },()=>finish(hold,'Camera unavailable. Check permissions and lighting.'),canvas.current,undefined,move==='push'?()=>true:undefined,()=>move,{onRate:setRate});
     }).catch(fail);
     return ()=>{disposed=true;controller.abort();};
-  },[owner,kind,move,goal,seconds,stage,hold,done,tone]);
-  return <PoseSetup video={video} canvas={canvas} rate={rate} label={'Championship · '+title(kind)}
+  },[owner,kind,move,goal,seconds,stage,hold,done,tone,duelId]);
+  return <PoseSetup video={video} canvas={canvas} rate={rate} label={(duelId?'Fitness Duel · ':'Championship · ')+title(kind)}
     phase={status} move={move} progress={progress} countdown={countdown} hint={hint} score={score} goal={goal}
     left={hold?undefined:left} duration={seconds} lost={lost} stop={()=>cancel.current()}
     stopLabel={status==='align'?'Cancel camera':hold?'Finish hold':'Stop attempt'}/>;

@@ -35,6 +35,7 @@ begin
     raise exception 'Install the SYSFIT 1.0.6 integrity migration before resetting hunters.';
   end if;
   foreach relation_name in array array['dungeon_state','hunter_assessments','training_days_69',
+    'pvp_seats','pvp_rooms',
     'championship_activity','championship_attempts','championship_entries'] loop
     if to_regclass('public.'||relation_name) is not null then cleared:=array_append(cleared,relation_name); end if;
   end loop;
@@ -108,6 +109,7 @@ begin
     delete from public.forge_victories where true;
     delete from public.forge_inventory where true;
     delete from public.recall_state where true;
+    if to_regclass('public.pvp_rooms') is not null then delete from public.pvp_rooms where true; end if;
     if to_regclass('public.dungeon_state') is not null then
       delete from public.dungeon_state where true;
     end if;

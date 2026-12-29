@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSupabaseBrowserClient } from '../lib/supabase';
+import { STARTER_RATING } from '../lib/starterStats';
 import { useMissionDay } from './useMissionDay';
 import { useAuthStore } from '../stores/useAuthStore';
 import type { Move } from '../lib/trials';
@@ -43,6 +44,7 @@ export const boons:Record<string,string>={
   'mobility-recovery':'Flow State · 8% wider outer zone',
 };
 export type Assessment={
+  baseStats?:Scores;
   speedSeconds?:number;
   speedTarget?:number;
   agilityTarget?:number;
@@ -65,10 +67,17 @@ export function assessmentCheck(index:number,data?:Assessment,practice=false){
   if(index!==3 || practice)return check;
   return {...check,seconds:data?.speedSeconds??30};
 }
+// An official zero replaces the starter rating. Never write these fallbacks
+// into history, which represents only completed camera tests.
+export function effectiveRating(data:Assessment,key:Attribute) {
+  return data.records?.[key]?.recent[0]?.rating ?? data.history[0]?.scores[key]
+    ?? data.baseStats?.[key] ?? STARTER_RATING;
+}
+
 export function recommendation(data:Assessment) {
   const latest=data.history[0], gate=data.gate;
   if(!latest || !gate)return;
-  const gap=(key:Attribute)=>gate.requirements[key]-(latest.scores[key]??0);
+  const gap=(key:Attribute)=>gate.requirements[key]-effectiveRating(data,key);
   const key=attributes.reduce((a,b)=>gap(b)>gap(a)?b:a);
   if(gap(key)<=0)return;
   const kind={strength:'upper-body',speed:'lower-body',agility:'lower-body',stamina:'cardio-endurance',endurance:'core-stability'}[key];

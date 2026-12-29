@@ -9,10 +9,13 @@ export interface SupabaseRuntimeConfig {
   anonKey: string;
 }
 
-function readRuntimeConfig(): SupabaseRuntimeConfig {
+export function readRuntimeConfig(): SupabaseRuntimeConfig {
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '';
   return {
     url: import.meta.env.VITE_SUPABASE_URL?.trim() ?? '',
-    anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '',
+    // Render's example value was left immediately before the real public key.
+    // Remove only that literal prefix for the two supported public key formats.
+    anonKey: key.replace(/^your_anon_key(?=eyJ[\w-]+\.[\w-]+\.[\w-]+$|sb_publishable_[\w-]+$)/, ''),
   };
 }
 
@@ -29,6 +32,10 @@ export function getSupabaseConfigError(): string | null {
 
   if (!anonKey) {
     return 'Missing VITE_SUPABASE_ANON_KEY.';
+  }
+
+  if (/^your[-_]anon[-_]key/i.test(anonKey)) {
+    return 'Replace the VITE_SUPABASE_ANON_KEY placeholder with the project’s public key and rebuild SYSFIT.';
   }
 
   return null;

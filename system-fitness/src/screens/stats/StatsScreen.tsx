@@ -1,4 +1,4 @@
-import {useAssessment} from '../../services/hunterAssessment';
+import {effectiveRating,useAssessment,type Attribute} from '../../services/hunterAssessment';
 import { useNavigate } from 'react-router-dom';
 import { OrnateCard } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
@@ -22,8 +22,14 @@ function radarPoints(values: number[]): string {
 export function StatsScreen() {
   const navigate = useNavigate();
   const prog = readProgression();
-  const {data}=useAssessment();
-  const measured=data?.history[0]?.scores;
+  const {data,error,request}=useAssessment();
+  if (!data) return <div className={styles.screen}>
+    <button className={styles.back} onClick={() => navigate(-1)}>Back</button>
+    {error ? <button className={styles.back} onClick={()=>void request().catch(()=>{})}>Stats unavailable · Retry</button>
+      : <p role="status">Loading stats…</p>}
+  </div>;
+  const measured=data.history[0]?.scores;
+  const rating=(key:Attribute)=>effectiveRating(data,key);
   const theme = getRankTheme(prog.rank);
   const color = theme.c;
 
@@ -39,16 +45,17 @@ export function StatsScreen() {
   }).some((skill) => skill.skillId === 'analyst' && skill.isUnlocked);
 
   const STATS = [
-    { key: 'strength', label: 'Strength', value: measured?.strength??0, max: 100, color: '#00b8ff' },
-    { key: 'stamina', label: 'Stamina', value: measured?.stamina??0, max: 100, color: '#00ff88' },
-    { key: 'speed', label: 'Speed', value: measured?.speed??0, max: 100, color: '#ffc040' },
-    { key: 'agility', label: 'Agility', value:measured?.agility??0,max:100,color:'#cf94ff' },
-    { key: 'endurance',label:'Endurance',value:measured?.endurance??0,max:100,color:'#58d7f3' },
+    { key: 'strength', label: 'Strength', value: rating('strength'), max: 100, color: '#00b8ff' },
+    { key: 'stamina', label: 'Stamina', value: rating('stamina'), max: 100, color: '#00ff88' },
+    { key: 'speed', label: 'Speed', value: rating('speed'), max: 100, color: '#ffc040' },
+    { key: 'agility', label: 'Agility', value:rating('agility'),max:100,color:'#cf94ff' },
+    { key: 'endurance',label:'Endurance',value:rating('endurance'),max:100,color:'#58d7f3' },
   ] as const;
 
   const vals = STATS.map(s => s.value);
-  const strongest = STATS.reduce((a, b) => a.value > b.value ? a : b);
-  const weakest = STATS.reduce((a, b) => a.value < b.value ? a : b);
+  const tested = STATS.filter(s=>measured?.[s.key]!=null);
+  const strongest = tested.reduce((a, b) => a.value > b.value ? a : b, tested[0]);
+  const weakest = tested.reduce((a, b) => a.value < b.value ? a : b, tested[0]);
 
   return (
     <div className={styles.screen} style={{ background: 'var(--night)' }}>
@@ -116,7 +123,7 @@ export function StatsScreen() {
           <OrnateCard key={s.key} accent={s.color}>
             <div className={styles.statCard} style={{ borderLeftColor: 'transparent', background: 'transparent', border: 'none', padding: 0 }}>
               <div className={styles.statCardTop}>
-                <span className={styles.statLabel}>{s.label}</span>
+                <span className={styles.statLabel}>{s.label}{measured?.[s.key]==null?' · Starter':''}</span>
                 <span className={styles.statValue} style={{ color: s.color }}>{s.value}</span>
               </div>
               <div className={styles.statTrack}>
@@ -127,10 +134,7 @@ export function StatsScreen() {
         ))}
       </div>
 
-      <div style={{ fontSize: 12, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, marginTop: 4 }}>
-        <span style={{ opacity: 0.5 }}>■</span> Summary
-      </div>
-      {measured && <div className={styles.summaryRow}>
+      {tested.length>1 && strongest.value!==weakest.value && <div className={styles.summaryRow}>
         <OrnateCard accent={strongest.color}>
           <div className={styles.summaryBox} style={{ background: 'transparent', border: 'none', padding: 0 }}>
             <p className={styles.summaryLabel}>Strongest</p>

@@ -7,7 +7,7 @@ import { Browser } from '@capacitor/browser';
 import { supabaseAuthGateway as auth } from '../services/supabaseAuth';
 import { completeCallback } from '../services/authCallback';
 import { initAuthDeepLinks, mapIncomingAuthUrl } from '../services/authDeepLinks';
-import { getSupabaseBrowserClient } from '../lib/supabase';
+import { getSupabaseBrowserClient, getSupabaseConfigError, readRuntimeConfig } from '../lib/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
 import { AuthCallbackScreen } from '../screens/auth/AuthCallbackScreen';
 import { SignupScreen } from '../screens/auth/SignupScreen';
@@ -159,6 +159,39 @@ it('uses the initiating web origin for signup, resend and password reset', async
   await auth.requestPasswordReset(address);
   expect(calls.map(c => c.url.searchParams.get('redirect_to'))).toEqual(
     ['callback','callback','reset-password'].map(p => window.location.origin+'/auth/'+p));
+});
+
+it.each(['eyJexample.payload.signature','sb_publishable_example'])('uses the same public key for browser Google settings and the SDK with %s', async key => {
+  vi.stubEnv('VITE_SUPABASE_ANON_KEY', ' your_anon_key'+key+' ');
+  vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
+  const oauth = vi.spyOn(getSupabaseBrowserClient().auth, 'signInWithOAuth')
+    .mockResolvedValue({data:{provider:'google',url:'https://test.supabase.co/auth/v1/authorize'},error:null});
+  await auth.signInWithGoogle();
+  expect(readRuntimeConfig().anonKey).toBe(key);
+  expect(fetch).toHaveBeenCalledWith(new URL('https://test.supabase.co/auth/v1/settings'),
+    expect.objectContaining({headers:{apikey:key}}));
+  expect(oauth).toHaveBeenCalledWith({provider:'google',options:{
+    redirectTo:window.location.origin+'/auth/callback',skipBrowserRedirect:false,queryParams:{prompt:'select_account'},
+  }});
+  expect(Browser.open).not.toHaveBeenCalled();
+});
+
+it('detects a leftover example key and leaves unrelated keys unchanged',()=>{
+  vi.stubEnv('VITE_SUPABASE_ANON_KEY','your_anon_key');
+  expect(getSupabaseConfigError()).toMatch(/placeholder/);
+  vi.stubEnv('VITE_SUPABASE_ANON_KEY','your_anon_keyinvalid');
+  expect(getSupabaseConfigError()).toMatch(/placeholder/);
+  vi.stubEnv('VITE_SUPABASE_ANON_KEY','sb_publishable_your_anon_key');
+  expect(readRuntimeConfig().anonKey).toBe('sb_publishable_your_anon_key');
+});
+
+it.each([401,403])('reports a rejected site configuration for HTTP %i and allows retry',async status=>{
+  vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(null,{status}));
+  render(<MemoryRouter><LoginScreen/></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button',{name:/Continue with Google/}));
+  expect(await screen.findByRole('alert')).toHaveTextContent('configuration was rejected');
+  expect(screen.getByRole('button',{name:/Continue with Google/})).toBeEnabled();
 });
 
 it('does not launch a disabled Google provider and releases the login buttons', async () => {
