@@ -90,7 +90,10 @@ test('upgrading keeps favorites, checks every rank, respects privacy and sells e
     const outfit=['frame-solar','bg-aurora','sigil-oni','name-frost']
     const equip=()=>run('select save_training_preferences($1::jsonb)',[JSON.stringify({outfit})])
     await expect(equip()).rejects.toThrow(/Cosmetic unavailable/)
-    for(const {id,priceCoins} of PREMIUM_STORE_COSMETICS.filter(item=>!sets.includes(item.id))){
+    // This upgrade fixture intentionally stops at phase 63. Phase 83 offers
+    // are purchased and equipped against the current schema in relics.test.mjs.
+    const phase63=PREMIUM_STORE_COSMETICS.filter(item=>!sets.includes(item.id)&&!/(brass|grove|tempest|regent)$/.test(item.id))
+    for(const {id,priceCoins} of phase63){
       gold-=priceCoins
       expect((await buy(id)).remaining_coins,id).toBe(gold)
       expect((await buy(id)).remaining_coins,id).toBe(gold)

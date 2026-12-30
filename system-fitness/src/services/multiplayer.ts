@@ -13,6 +13,7 @@ export type Player={
   withdrawn:boolean;started:string|null;done:boolean;reps:number|null;
 };
 export type Room={
+  gear?:import('../lib/dungeon').GearStats|null;
   id:string;code:string|null;mode:Game;rules:Rule;seats:number;me:number;players:Player[];
   status:'waiting'|'playing'|'finished'|'expired';balance:number;fee:number;credit:number;
   now:string;expires:string;starts:string;turn:number;stage:number;target:number;guard:number;
@@ -20,7 +21,7 @@ export type Room={
   feedback:{dealt:number;taken:number;attack:number|null;defense:number|null}|null;
   champion:number|null;results:{stage:number;pair:number[];winner:number|null;forfeit:boolean;tieBreak:boolean}[];
 };
-export type Lobby=Room|{id?:undefined;balance:number};
+export type Lobby=Room|{id?:undefined;balance:number;relics?:boolean};
 export type Action='view'|'find'|'create'|'join'|'ready'|'leave'|'attack'|'defend'|'begin'|'submit'|'stop'|'checkpoint';
 export async function multiplayer<T=Lobby>(owner:string,action:Action,params:Record<string,unknown>={}):Promise<T>{
   const {data,error}=await getSupabaseBrowserClient().rpc('pvp_room',{payload:{...params,owner,action}});

@@ -49,6 +49,10 @@ export function ShareCardScreen() {
   const portrait=portraits[resolveArt(record?.art,rank,user?.sex)];
   const slot=(key:string)=>record?.outfit.find(id=>id.startsWith(key+'-'));
   const bg=slot('bg'),frame=slot('frame'),sigil=slot('sigil'),fx=slot('name');
+  const nameColors:Record<string,string>={
+    'name-solar':'#ffecae','name-frost':'#affff5','name-oni':'#ffb6bd',
+    'name-brass':'#ffdda4','name-grove':'#b4ffe0','name-tempest':'#cff6ff','name-regent':'#ffe9a3',
+  };
   const svg=useRef<SVGSVGElement>(null);
   const [file,setFile]=useState<File>();
   const [notice,setNotice]=useState('');
@@ -122,7 +126,7 @@ export function ShareCardScreen() {
         <g textAnchor="start">
           <text x="35" y="65" fontSize="16" letterSpacing="5" fontWeight="bold">SYSFIT</text>
           {fx && <image href={shopImage(fx)} x="24" y="80" width="206" height="48" preserveAspectRatio="none" opacity=".55"/>}
-          <text fill={fx==='name-solar'?'#ffecae':fx==='name-frost'?'#affff5':fx==='name-oni'?'#ffb6bd':'#edf8ff'} x="35" y="112" fontSize={Math.min(25,223/name.length)} textLength={name.length>12?182:undefined} lengthAdjust="spacingAndGlyphs" fontWeight="bold">{name}</text>
+          <text fill={nameColors[fx??'']??'#edf8ff'} x="35" y="112" fontSize={Math.min(25,223/name.length)} textLength={name.length>12?182:undefined} lengthAdjust="spacingAndGlyphs" fontWeight="bold">{name}</text>
         </g>
         <image href={crest(rank)} x="130" y="199" width="172" height="172"/>
         {sigil && <image href={shopImage(sigil)} x="35" y="129" width="47" height="47"/>}

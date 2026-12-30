@@ -1,4 +1,4 @@
-import { powers } from '../lib/dungeon';
+import { perk, statLabels, type GearStats } from '../lib/dungeon';
 import { useEffect, useId, useState } from 'react';
 import { Popup } from './Popup/Popup';
 import { useAuthStore } from '../stores/useAuthStore';
@@ -6,9 +6,18 @@ import { evolution, origin, ownership, type Piece } from '../services/forge';
 import s from './HunterKit.module.css';
 
 export function ItemArt({piece}:{piece:Pick<Piece,'art'>}){
-  const x=piece.art%4, y=Math.floor(piece.art/4);
-  return <span className={s.sprite} aria-hidden="true"
-    style={{backgroundPosition:(100*x/3)+'% '+(100*y/3)+'%'}}/>;
+  const relic=piece.art>=16;
+  const x=piece.art%4, y=Math.floor((piece.art-(relic?16:0))/4);
+  return <span className={s.sprite} data-relic={relic} aria-hidden="true"
+    style={{backgroundPosition:(100*x/3)+'% '+(100*y/(relic?4:3))+'%'}}/>;
+}
+
+export function CombatBonuses({stats}:{stats?:GearStats|null}){
+  if(!stats||!Object.values(stats).some(Boolean))return null;
+  return <div className={s.bonuses} aria-label="Relic bonuses">
+    {(Object.keys(statLabels) as (keyof GearStats)[]).map(key=>
+      <span key={key} data-active={stats[key]>0}><b>+{stats[key]}{key==='guard'?'%':''}</b>{statLabels[key]}</span>)}
+  </div>;
 }
 
 export function KitIcons({items}:{items:Piece[]}){
@@ -52,7 +61,8 @@ export function Provenance({piece}:{piece:Piece}){
   },[owner,piece.item,piece.acquired]);
   const dates=[['Acquired',piece.acquired],['Juvenile',piece.juvenile],['Awakened',piece.awakened],['Ascended',piece.ascended]];
   return <div className={s.details}>
-    <strong>{powers[piece.item]}</strong>
+    <strong>{piece.rarity && piece.rarity+' · '}{perk(piece)}</strong>
+    {!!piece.bonus && <p>Active in Dungeon Gates and Hunter Stats matches. Locks in at entry. {piece.slot==='Aura' && 'Guard reduces incoming damage before rounding.'}</p>}
     {piece.iron>0 && <p>With the Warden helmet, armor and sword equipped, a gold Power attack blocks the next enemy combo in Dungeon Gates.</p>}
     {piece.item==='solar' && <p>Every 10 qualifying workouts or clears with these wings grant an extra point toward awakening. The final mastery challenge is still required.</p>}
     <p>{origin(piece)}</p>

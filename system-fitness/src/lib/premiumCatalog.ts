@@ -46,6 +46,18 @@ const COSMETIC_LIBRARY: Record<Exclude<StoreCategory, 'equipment'>, CosmeticItem
 };
 
 export const PREMIUM_STORE_COSMETICS: PremiumStoreListing[] = [
+  { id: 'bg-brass', name: 'Clocktower Harbor', rarity: 'common', cat: 'Background', priceCoins: 240, col: '#ffca82', desc: 'Watch the last airships sail past a city of clocks.' },
+  { id: 'name-brass', name: 'Copper Sunset', rarity: 'common', cat: 'Name', priceCoins: 130, col: '#ffca82', desc: 'Amber lettering with a deep copper shadow.' },
+  { id: 'sigil-brass', name: 'Hourglass', rarity: 'common', cat: 'Sigil', priceCoins: 180, col: '#ffca82', desc: 'A brass hourglass beside your rank.' },
+  { id: 'bg-grove', name: 'Evergreen Falls', rarity: 'uncommon', cat: 'Background', priceCoins: 430, col: '#60ffc0', desc: 'A hidden gate above a forest waterfall.' },
+  { id: 'name-grove', name: 'Springwater', rarity: 'uncommon', cat: 'Name', priceCoins: 230, col: '#60ffc0', desc: 'Mint lettering with an emerald glow.' },
+  { id: 'sigil-grove', name: 'Forest Guardian', rarity: 'uncommon', cat: 'Sigil', priceCoins: 350, col: '#60ffc0', desc: 'A stag crowned with emerald antlers.' },
+  { id: 'bg-tempest', name: 'Storm Spire', rarity: 'rare', cat: 'Background', priceCoins: 680, col: '#79caff', desc: 'A floating citadel in the eye of a storm.' },
+  { id: 'name-tempest', name: 'Arc Light', rarity: 'rare', cat: 'Name', priceCoins: 350, col: '#79caff', desc: 'Ice blue lettering with a cobalt shadow.' },
+  { id: 'sigil-tempest', name: 'Skybreaker', rarity: 'rare', cat: 'Sigil', priceCoins: 560, col: '#79caff', desc: 'A hawk forged from lightning.' },
+  { id: 'bg-regent', name: 'Dragon Eclipse', rarity: 'rare', cat: 'Background', priceCoins: 950, col: '#ff9c71', desc: 'A dragon circles the last light above the capital.' },
+  { id: 'name-regent', name: 'Imperial Flame', rarity: 'rare', cat: 'Name', priceCoins: 490, col: '#ff9c71', desc: 'Pale gold lettering over a crimson glow.' },
+  { id: 'sigil-regent', name: 'Dragon Regent', rarity: 'rare', cat: 'Sigil', priceCoins: 800, col: '#ff9c71', desc: 'A golden dragon guards your rank.' },
   ...sets.map((id): PremiumStoreListing => ({
     id,name:portraitSets[id].name,rarity:'rare',cat:'Profile',col:portraitSets[id].color,
     priceCoins:portraitSets[id].price,
@@ -75,6 +87,10 @@ export const PREMIUM_STORE_COSMETICS: PremiumStoreListing[] = [
 ];
 
 export const PREMIUM_STORE_EMOTES: PremiumStoreListing[] = [
+  { id: 'em-brass', name: 'Last Laugh', rarity: 'common', cat: 'Emote', priceCoins: 100, col: '#ffca82', desc: 'Share a laugh with the crew.' },
+  { id: 'em-grove', name: 'Forest Heart', rarity: 'uncommon', cat: 'Emote', priceCoins: 210, col: '#60ffc0', desc: 'Send your squad a little love.' },
+  { id: 'em-tempest', name: 'Thunderstruck', rarity: 'rare', cat: 'Emote', priceCoins: 620, col: '#79caff', desc: 'React to a close finish with a bolt of lightning.' },
+  { id: 'em-regent', name: 'Royal Smirk', rarity: 'rare', cat: 'Emote', priceCoins: 890, col: '#ff9c71', desc: 'Give your rivals a royal smile.' },
   { id: 'em-ack', name: 'System Acknowledged', rarity: 'common', cat: 'Status', priceCoins: 80, col: '#00b8ff', desc: 'Classic system acknowledgement.' },
   { id: 'em-grind', name: 'In the Grind', rarity: 'common', cat: 'Status', priceCoins: 80, col: '#00ff88', desc: "A little extra motivation for your next training session." },
   { id: 'em-silent', name: 'Silent Protocol', rarity: 'common', cat: 'Status', priceCoins: 100, col: '#6a7aaa', desc: 'Say nothing. Let the output speak.' },

@@ -12,6 +12,10 @@
 
 /* Fade just the scenery on the left of the full, opaque portrait. */
 .subject {mask-image:linear-gradient(90deg,transparent 40%,black 54%)}
+[data-effect=name-brass] {color:#ffdda4;text-shadow:0 2px 1px #77321b,0 0 10px #e57923}
+[data-effect=name-grove] {color:#b4ffe0;text-shadow:0 1px 2px #044433,0 0 12px #10d98f}
+[data-effect=name-tempest] {color:#cff6ff;text-shadow:1px 2px 0 #284cd4,0 0 10px #22adff}
+[data-effect=name-regent] {color:#ffe9a3;text-shadow:0 2px 1px #971426,0 0 12px #ff4e22}
 [data-effect=name-solar] {color:#ffecae;text-shadow:0 1px 2px #8b3805,0 0 10px #ffac11}
 [data-effect=name-frost] {color:#affff5;text-shadow:0 1px 3px #025e6f,0 0 10px #14efde}
 [data-effect=name-oni] {color:#ffb6bd;text-shadow:1px 2px 0 #ac0020,0 0 10px #ff1033}

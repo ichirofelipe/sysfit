@@ -10,6 +10,16 @@ const weapon:Item={
   required_rank:'E',gold:180,tokens:0,iron:0,sessions:0,clears:0,
 };
 
+it('shows only worn relic stats and previews the spare bonus separately',()=>{
+  const current:Item={...weapon,item:'brass-weapon',label:'Rover Shortsword',rarity:'Uncommon',art:18,bonus:1};
+  const spare:Item={...weapon,item:'regent-weapon',label:'Dragon Axe',rarity:'Legendary',art:30,bonus:4,worn:false};
+  render(<MemoryRouter><GearLoadout owned={[current,spare]} inspect={vi.fn()}/></MemoryRouter>);
+  const bonuses=within(screen.getByLabelText('Relic bonuses'));
+  expect(bonuses.getByText('+1')).toBeVisible();
+  expect(bonuses.queryByText('+4')).toBeNull();
+  expect(screen.getByText('Legendary · +4 Attack')).toBeVisible();
+});
+
 it('keeps all six slots and the backpack accessible with no equipment',()=>{
   render(<MemoryRouter><GearLoadout owned={[]} inspect={vi.fn()}/></MemoryRouter>);
   expect(screen.getAllByRole('button',{name:/Empty/})).toHaveLength(6);

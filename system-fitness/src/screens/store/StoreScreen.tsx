@@ -191,9 +191,9 @@ function StoreContent({personal}:{personal:boolean}) {
             </div>
           </div>
           {tab!=='inventory' && <>
-          <Link className={fs.portal} to="/store/forge">
-            <span><strong>Hunter forge</strong><small>Companions · Gear · Crafting · Wallet</small></span>
-            <span aria-hidden="true">{[0,14].map(n=><ForgeArt key={n} piece={{art:n}}/>)}</span>
+          <Link className={fs.portal} to="/store/forge?tab=gear">
+            <span><strong>Hunter forge</strong><small>Gear · Companions · Crafting · Wallet</small></span>
+            <span aria-hidden="true">{[24,30].map(n=><ForgeArt key={n} piece={{art:n}}/>)}</span>
           </Link>
           <p className={styles.intro}>{tab==='emotes'?(rank==='E'?'Chat emotes unlock for use at Rank D.':'Send owned emotes in clan, friend and public chats.'):<>
             Tap an item to preview it on your <Link to="/profile">hunter card</Link>.</>}</p>

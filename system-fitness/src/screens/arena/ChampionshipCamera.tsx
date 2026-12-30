@@ -9,11 +9,12 @@ import { multiplayer } from '../../services/multiplayer';
 type Props={
   owner:string;stage:Stage;
   duelId?:string;
+  setupDeadline?:number;
   tone?:(hz:number)=>void;
   done:(result?:Competition,message?:string)=>void;
 };
 
-export function ChampionshipCamera({owner,stage,done,tone,duelId}:Props){
+export function ChampionshipCamera({owner,stage,done,tone,duelId,setupDeadline}:Props){
   const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const cancel=useRef<()=>void>(()=>{});
   const {kind,move,goal}=stage;
@@ -26,6 +27,18 @@ export function ChampionshipCamera({owner,stage,done,tone,duelId}:Props){
   const [rate,setRate]=useState<CameraRate>();
   const [score,setScore]=useState(0),[left,setLeft]=useState(seconds);
   const [status,setStatus]=useState<'align'|'starting'|'live'|'saving'>('align');
+  const [setupLeft,setSetupLeft]=useState<number>();
+  useEffect(()=>{
+    if(setupDeadline==null||status!=='align')return;
+    const timer=setInterval(()=>{
+      const left=Math.ceil((setupDeadline-performance.now())/1000);
+      if(left<=0){
+        clearInterval(timer);
+        done(undefined,'Camera setup time expired.');
+      }else setSetupLeft(left);
+    },200);
+    return ()=>clearInterval(timer);
+  },[setupDeadline,status,done]);
   // The camera owns one fixed event and RPC sequence until unmount.
   useEffect(()=>{
     const controller=new AbortController();
@@ -129,7 +142,8 @@ export function ChampionshipCamera({owner,stage,done,tone,duelId}:Props){
     }).catch(fail);
     return ()=>{disposed=true;controller.abort();};
   },[owner,kind,move,goal,seconds,stage,hold,done,tone,duelId]);
-  return <PoseSetup video={video} canvas={canvas} rate={rate} label={(duelId?'Fitness Duel · ':'Championship · ')+title(kind)}
+  return <PoseSetup video={video} canvas={canvas} rate={rate} label={duelId&&status==='align'&&setupLeft?
+    'Duel · Align in '+setupLeft+'s':(duelId?'Fitness Duel · ':'Championship · ')+title(kind)}
     phase={status} move={move} progress={progress} countdown={countdown} hint={hint} score={score} goal={goal}
     left={hold?undefined:left} duration={seconds} lost={lost} stop={()=>cancel.current()}
     stopLabel={status==='align'?'Cancel camera':hold?'Finish hold':'Stop attempt'}/>;

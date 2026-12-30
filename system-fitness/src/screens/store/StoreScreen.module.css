@@ -77,11 +77,11 @@
 }
 .storeCard[data-rare-emote] .tier {letter-spacing:.12em}
 .storeCard[data-rare-emote] .buy {background:color-mix(in srgb,var(--accent) 26%,#0b142d);border-color:var(--accent)}
-.art:is([data-item=em-monarch],[data-item=em-void]) {
+.art:is([data-item=em-monarch],[data-item=em-void],[data-item=em-tempest],[data-item=em-regent]) {
   background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 62%,#301774),#281852 52%,#080e22 85%);
   border-color:color-mix(in srgb,var(--accent) 56%,transparent);
 }
-.art:is([data-item=em-monarch],[data-item=em-void]) img {width:91%;height:91%;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 53%,transparent))}
+.art:is([data-item=em-monarch],[data-item=em-void],[data-item=em-tempest],[data-item=em-regent]) img {width:91%;height:91%;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 53%,transparent))}
 .storeCard[data-rare-emote] .art::before {
   content:'';position:absolute;z-index:-2;inset:-20%;
   background:repeating-conic-gradient(from 3deg,transparent 0 8deg,var(--accent) 9deg,transparent 11deg 18deg);
@@ -119,6 +119,7 @@ a.equip{display:flex;align-items:center;justify-content:center;gap:8px}
 @container(min-width:368px){.filters:has(:nth-child(7)) button:nth-child(n+4){flex-basis:22%}}
 @container(max-width:315px){.filters button {font-size:11px;gap:3px}.filters button svg{width:12px}}
 @container(min-width:648px){.filters button,.filters:has(:nth-child(7)) button:nth-child(n+4){flex-basis:13%}}
+.art:is([data-item=name-brass],[data-item=name-grove],[data-item=name-tempest],[data-item=name-regent]) img{height:46%;opacity:.56;object-fit:cover;mask-image:linear-gradient(transparent,#000 25% 75%,transparent)}
 .art:is([data-item=name-solar],[data-item=name-frost],[data-item=name-oni]) img{height:40%}
 .lock {color:#c7d6ea;font-size:13px}
 .confirm button {max-width:53%}

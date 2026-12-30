@@ -25,6 +25,27 @@ export function enemies(tier:number){
     {name:gate.boss,art:gate.art,role:'Boss'},
   ];
 }
+export type GearStats={attack:number;hp:number;agility:number;speed:number;guard:number};
+const relicSlots={Weapon:'attack',Armor:'hp',Head:'agility',Back:'speed',Aura:'guard'} as const;
+export const statLabels={attack:'Attack',hp:'HP',agility:'Agility',speed:'Speed',guard:'Guard'};
+
+export function perk(piece:import('../services/forge').Piece){
+  if(piece.slot==='Companion')return powers[piece.item];
+  // Older public card snapshots only include the art index.
+  const {art}=piece;
+  const n=piece.bonus??(art<16||art>35?0:art<32?Math.floor((art-16)/4)+1:art-31);
+  const stat=relicSlots[piece.slot];
+  return n?'+'+n+(stat==='guard'?'% ':' ')+statLabels[stat]:powers[piece.item];
+}
+
+export function gearStats(worn:import('../services/forge').Item[]):GearStats {
+  const stats={attack:0,hp:0,agility:0,speed:0,guard:0};
+  for(const item of worn){
+    if(item.slot!=='Companion' && item.worn && item.bonus)stats[relicSlots[item.slot]]=item.bonus;
+  }
+  return stats;
+}
+
 export const powers:Record<string,string>={
   arc:'+5% workout XP · Arc Slash (+3 attack)',
   veil:'+5% training Gold',
@@ -80,7 +101,7 @@ export function defensePosition(ms:number,d:Omit<Defense,'index'|'count'>,intent
 export type Fight={
   tier:number;turn:number;nonce:string;status:'active'|'won'|'lost';rewarded:boolean;
   hp:number;maxHp:number;boss:number;maxBoss:number;hit:number;intent:string;
-  kit:string[];buddy:string|null;power:number;petCd:number;attackLimit:number;
+  gear?:GearStats;kit:string[];buddy:string|null;power:number;petCd:number;attackLimit:number;
   warden:boolean;target:number;span:number;counter:boolean;poison:number;revive:boolean;
   boost?:string;resistance?:number;guard?:number;
   attack:number;goldZone:number;outerZone:number;agility:number;enemyAgility:number;
@@ -92,6 +113,6 @@ export type Fight={
 export type GateData={
   rank:typeof hunterRanks[number];keys:number;trained:boolean;records:Record<number,number>;soloRecords:Record<number,number>;
   boost?:string;remaining?:number;provisional?:boolean;
-  speed:number;agility:number;scouting:[hp:number,speed:number,enemyHits:number,agility:number,hunterHits:number][]|null;
+  gear?:GearStats;speed:number;agility:number;scouting:[hp:number,speed:number,enemyHits:number,agility:number,hunterHits:number][]|null;
   elapsed:number;expired:boolean;fight:Fight|null;
 };

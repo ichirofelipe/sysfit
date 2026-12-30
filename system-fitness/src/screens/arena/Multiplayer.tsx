@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {Camera,ChevronLeft,Coins,Copy,Crown,Shield,Swords,Users} from 'lucide-react';
 import {Hub} from '../../components/Hub/Hub';
+import {CombatBonuses} from '../../components/HunterKit';
 import {gate} from '../../lib/hunterArt';
 import {meterPosition} from '../../lib/dungeon';
 import {useAuthStore} from '../../stores/useAuthStore';
@@ -18,7 +19,7 @@ type Send=(action:Action,params?:Record<string,unknown>)=>void;
 const rounds=['Quarterfinals','Semifinals','Final'];
 const label=(room:Room,seat:number)=>seat===room.me?'You':room.players.find(p=>p.seat===seat)?.name??'Hunter';
 
-function Pick({game,balance,busy,send}:{game:Game;balance:number;busy:boolean;send:Send}){
+function Pick({game,balance,busy,send,relics}:{game:Game;balance:number;busy:boolean;send:Send;relics:boolean}){
   const fitness=game==='fitness';
   const options:Rule[]=fitness?['squat','push']:['hunter','equal'];
   const [rule,setRule]=useState<Rule>(options[0]);
@@ -30,7 +31,10 @@ function Pick({game,balance,busy,send}:{game:Game;balance:number;busy:boolean;se
       <div className={s.head}><h2>Find a match</h2><span className={s.label}>{seats} players</span></div>
       <div className={s.tabs}>{options.map(v=><button key={v} disabled={busy} aria-pressed={rule===v} onClick={()=>setRule(v)}>{rules[v]}</button>)}</div>
       <p>{fitness?'One camera attempt each. Most full reps in 60 seconds wins. Both hunters perform the same exercise.':
-        (rule==='hunter'?'Your five stats set power, HP, resistance, speed and timing zones.':'Both hunters start with 50 in every stat.')+' Gear and companions sit out.'}</p>
+        rule==='hunter'?'Your stats set power, HP, resistance, speed and timing zones. '+(relics?'Equipped relics apply. Companions stay out.':'Gear and companions sit out.'):
+        'Everyone starts with 50 in every stat. Gear and companions stay out.'}</p>
+      {rule==='hunter' && relics && <Link className={s.back} to="/profile/gear">Review equipped relics →</Link>}
+      {fitness && <details><summary>Check your camera setup</summary><CameraPlacement move={rule==='push'?'push':'squat'}/></details>}
       <div className={s.tabs}><button disabled={busy} aria-pressed={!paid} onClick={()=>pay(false)}>Free</button>
         <button disabled={busy} aria-pressed={paid} onClick={()=>pay(true)}>10 Gold entry</button></div>
       {paid && <div className={m.pool}><Coins size={22}/><span>Winner takes {seats*10} Gold<small>Net win +{seats*10-10} · Loss −10 · Draw refunded</small></span></div>}
@@ -51,6 +55,7 @@ function Pick({game,balance,busy,send}:{game:Game;balance:number;busy:boolean;se
 
 function Combat({room,offset,busy,send}:{room:Room;offset:number;busy:boolean;send:Send}){
   const marker=useRef<HTMLSpanElement>(null);
+  const windowBar=useRef<HTMLSpanElement>(null);
   const [phase,setPhase]=useState({seconds:0,step:'wait'});
   const start=Date.parse(room.starts);
   const span=room.meter!.span;
@@ -62,7 +67,9 @@ function Combat({room,offset,busy,send}:{room:Room;offset:number;busy:boolean;se
       const step=elapsed<0?'wait':elapsed<5000?'attack':elapsed<10000?'defend':'resolve';
       const seconds=Math.max(0,Math.ceil(((elapsed<0?0:elapsed<5000?5000:10000)-elapsed)/1000));
       if(prior!==step+seconds){prior=step+seconds;setPhase({step,seconds});}
-      if(marker.current)marker.current.style.left=meterPosition(Math.max(0,elapsed-(step==='defend'?5000:0)),span)+'%';
+      const phaseTime=Math.min(5000,Math.max(0,elapsed-(elapsed>=5000?5000:0)));
+      if(marker.current)marker.current.style.left=meterPosition(phaseTime,span)+'%';
+      if(windowBar.current)windowBar.current.style.transform='scaleX('+(1-phaseTime/5000)+')';
       raf=requestAnimationFrame(draw);
     };
     raf=requestAnimationFrame(draw);
@@ -74,23 +81,32 @@ function Combat({room,offset,busy,send}:{room:Room;offset:number;busy:boolean;se
   const target=defend?room.guard:room.target;
   const mine=room.players.find(p=>p.seat===room.me)!;
   const rival=room.players.find(p=>p.seat===room.rival)!;
-  return <section className={s.card}>
+  const feedback=room.feedback;
+  const idle=feedback?.attack===null && feedback.defense===null;
+  const tap=()=>{if(!busy&&!locked)send(attack?'attack':'defend',{stage:room.stage,turn:room.turn});};
+  return <section className={s.card+' '+m.battle} data-phase={phase.step}>
     <div className={s.head}><span className={s.label}>{room.mode==='royale'?rounds[room.stage-1]:'Hunter Clash'}</span>
       <b>Exchange {room.turn}/10</b></div>
     <div className={m.duo}>{[mine,rival].map(p=><div key={p.seat}>
       <b>{label(room,p.seat)}</b><progress max={p.max} value={p.hp}/><small>{p.hp} / {p.max} HP {p.counter?' · Power ×2':''}</small>
     </div>)}</div>
-    {room.feedback && <small role="status">Last exchange · {room.feedback.dealt} dealt · {room.feedback.taken} taken
-      {room.feedback.defense===1?' · Gold guard':room.feedback.defense===.5?' · Dodge':''}</small>}
+    <div className={m.exchange} role="status">{idle?<b>Act this turn to avoid a forfeit</b>:feedback?<>
+      <span>{feedback.dealt} dealt</span>
+      <b>{mine.counter?'Parry · ×2 ready':feedback.defense===1?'Gold guard':feedback.defense===.5?'Dodge':feedback.attack===1?'Gold strike':feedback.attack===.5?'Glancing hit':'Miss'}</b>
+      <span>{feedback.taken} taken</span>
+    </>:'Attack first · Defend second'}</div>
     <div className={m.clock}>{phase.step==='wait'?'Get ready':attack?'Attack':defend?'Defend':'Resolving'} {phase.seconds>0&&phase.seconds+'s'}</div>
+    <div className={m.window} aria-hidden><span ref={windowBar}/></div>
     <div className={m.meter} data-guard={defend}>
       {[room.meter!.blue,room.meter!.gold].map(zone=><i key={zone} style={{left:(target-zone)+'%',width:zone*2+'%'}}/>)}
       <span ref={marker}/>
     </div>
-    <button className={s.action+' '+m.tap} disabled={busy||locked} onClick={()=>send(attack?'attack':'defend',{stage:room.stage,turn:room.turn})}>
+    <button className={s.action+' '+m.tap} disabled={busy||locked}
+      onPointerDown={e=>{if(e.isPrimary&&e.button===0)tap();}} onClick={e=>{if(e.detail===0)tap();}}>
       {defend?<Shield/>:<Swords/>}{!attack&&!defend?'Stand by':locked?'Locked in':defend?'Defend':mine.counter?'Power attack':'Attack'}
     </button>
     <small>{defend?'Gold parries a hit and charges your next attack. Blue dodges.':'Aim for gold to hit at full power. Blue deals half damage.'}</small>
+    <CombatBonuses stats={room.gear}/>
   </section>;
 }
 
@@ -104,6 +120,17 @@ function Board({room}:{room:Room}){
     {waiting && room.code && <button className={s.secondary} onClick={async()=>{
       try{await navigator.clipboard.writeText(room.code!);copy('Copied');}catch{copy('Share this code');}
     }}><Copy/>{room.code} {copied}</button>}
+    {room.mode==='royale' && room.status==='playing' && <div className={m.bracket}>
+      <span className={s.label}>{rounds[room.stage-1]} · Live</span>
+      {Array.from({length:8>>room.stage},(_,i)=>{
+        const pair=room.players.filter(p=>!p.out && (p.seat-1)>>room.stage===i);
+        if(!pair.length)return null;
+        return <div key={i} data-mine={pair.some(p=>p.seat===room.me)}>
+          <span>{label(room,pair[0].seat)}</span><b>{pair.length===2?'VS':'→'}</b>
+          <span>{pair.length===2?label(room,pair[1].seat):'Advancing'}</span>
+        </div>;
+      })}
+    </div>}
     <div className={s.rows}>{room.players.map(p=><div className={s.row} key={p.seat}>
       <span>#{p.seat} · {label(room,p.seat)}</span>
       <b>{waiting?p.ready?'Ready':'Joined':p.withdrawn?'Forfeit':fitness?
@@ -113,7 +140,7 @@ function Board({room}:{room:Room}){
     {room.mode==='royale' && rounds.map((name,i)=>{
       const pairs=room.results.filter(result=>result.stage===i+1);
       return pairs.length>0 && <div key={name}><span className={s.label}>{name}</span>
-        {pairs.map(match=><p key={match.pair.join()}>#{match.pair.join(' vs #')} · {match.winner?'#'+match.winner+' advances':'Both out'}{match.forfeit?' · Forfeit':''}</p>)}
+        {pairs.map(match=><p key={match.pair.join()}>{match.pair.map(n=>label(room,n)).join(' vs ')} · {match.winner?label(room,match.winner)+(i===2?' · Final winner':' · Advanced'):'Both out'}{match.forfeit?' · Forfeit':match.tieBreak?' · Exact tie':''}</p>)}
       </div>;
     })}
   </section>;
@@ -188,6 +215,11 @@ function LiveRoom({owner,selected}:{owner:string;selected:string|null}){
   const active=room?.status==='playing';
   const waiting=room?.status==='waiting';
   useEffect(()=>{
+    if(!state||camera||(!waiting&&!(active&&game==='fitness')))return;
+    const timer=setInterval(()=>setNow(performance.now()+state.offset),250);
+    return ()=>clearInterval(timer);
+  },[state,camera,waiting,active,game]);
+  useEffect(()=>{
     if(camera||(!active&&!waiting))return;
     const refresh=()=>{if(!document.hidden)void load();};
     const timer=setInterval(refresh,active&&game!=='fitness'?1200:3000);
@@ -203,7 +235,8 @@ function LiveRoom({owner,selected}:{owner:string;selected:string|null}){
   const canExit=!active||mine?.out||mine?.withdrawn;
   const pool=(room?.fee??0)*(room?.seats??0);
   const move=room?.rules==='push'?'push':'squat';
-  if(camera&&room)return <ChampionshipCamera owner={owner} stage={camera} duelId={room.id} tone={tone} done={done}/>;
+  if(camera&&room)return <ChampionshipCamera owner={owner} stage={camera} duelId={room.id}
+    setupDeadline={Date.parse(room.starts)+75000-state!.offset} tone={tone} done={done}/>;
   return <Hub><div className={m.page}>
     <div className={s.head}><Link className={s.back} to="/arena"><ChevronLeft/>Arena</Link>
       {state && <span className={m.gold}><Coins size={16}/>{state.data.balance} Gold</span>}</div>
@@ -215,11 +248,13 @@ function LiveRoom({owner,selected}:{owner:string;selected:string|null}){
     {error && <button className={s.secondary} role="alert" onClick={()=>{fail('');void load();}}>{error} · Refresh</button>}
     {notice && <p role="status">{notice}</p>}
     {!state&&!error&&<p role="status">Looking for your room…</p>}
-    {state&&!room&&<Pick key={game} game={game} balance={state.data.balance} busy={busy} send={send}/>}
+    {state&&!room&&<Pick key={game} game={game} balance={state.data.balance} busy={busy} send={send} relics={!!('relics' in state.data && state.data.relics)}/>}
     {room&&mine&&<>
       {waiting && <section className={s.card}>
         <span className={s.label}>{room.code?'Private room':'Public matchmaking'} · {Math.max(0,Math.ceil((Date.parse(room.expires)-now)/1000))}s left</span>
         <p>{room.players.length<room.seats?'Waiting for more hunters. Keep this screen open.':'The match starts when everyone is ready.'}</p>
+        {room.gear && <><small>Relic bonuses lock in when everyone is ready.</small><CombatBonuses stats={room.gear}/></>}
+        {game==='fitness' && <details><summary>Camera setup · 75s to align after ready</summary><CameraPlacement move={move}/></details>}
         {pool>0 && <div className={m.pool}><Coins/><span>Winner takes {pool} Gold<small>Entry charged at start · Draw refunded · Forfeit risks 10 Gold</small></span></div>}
         <button className={mine.ready?s.secondary:s.action} disabled={busy} onClick={()=>send('ready',{ready:!mine.ready,fee:room.fee})}>
           {mine.ready?'Cancel ready':pool?'Ready · Pay 10 Gold at start':'Ready up'}</button>

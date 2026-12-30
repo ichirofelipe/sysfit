@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Backpack, ChevronRight, Crown, KeyRound, Lock, Shield, Sword, Swords, Trophy } from 'lucide-react';
 import { Popup } from '../../components/Popup/Popup';
 import { gate, hunterRanks } from '../../lib/hunterArt';
+import { CombatBonuses } from '../../components/HunterKit';
 import { blockLabels, defensePosition, enemies, gates, meterPosition, powers, type Fight, type GateData } from '../../lib/dungeon';
 import { syncSupabasePlayerCompatibilityState } from '../../services/supabasePlayerState';
 import { getSupabaseBrowserClient } from '../../lib/supabase';
@@ -294,7 +295,8 @@ function Dungeon({owner}:{owner:string}){
           <button className={s.primary} disabled={busy||!!error||locked} onClick={()=>void send('start')}>
             {locked?'Reach Rank '+gates[pick-1].rank:busy?'Entering…':data.keys?'Enter gate · 30 Gold on victory':'Practice · No reward'} <ChevronRight size={18}/>
           </button>
-          <p>Rank {data.rank} · {data.speed} SPD / {data.agility} AGI. Only boss wins spend keys. Get one daily and one for a rewarded workout.</p>
+          <p>Rank {data.rank} · {data.speed} SPD / {data.agility} AGI including equipped gear. Only boss wins spend keys. Get one daily and one for a rewarded workout.</p>
+          <CombatBonuses stats={data.gear}/>
           {data.provisional && <Link to="/recalibration">Starter stats · Take the Hunter Assessment</Link>}
           {data.boost && !!data.remaining && <p>{boons[data.boost]} · {data.remaining} entries left</p>}
           <div className={s.row}><small>{data.trained?'Workout key earned':'Workout key available'}</small>
@@ -319,7 +321,7 @@ function Dungeon({owner}:{owner:string}){
           <p><b>Warden set.</b> Equip the helmet, armor and sword together. A gold Power attack shields you from the next enemy combo.</p>
           <p><b>Companion.</b> Your companion assists automatically on a successful hit, then rests for three attacks. Shields protect against every hit in the next enemy chain. Higher evolution adds damage. {companion??'Equip a companion from My gear before entering.'}</p>
           <p><b>Training.</b> Base attack starts at 15 and rises by 1 per 10 Strength up to 25. Higher Stamina raises HP. The Katana adds 3 weapon damage and the Greatsword adds 6. Your stats and gear are fixed at entry.</p>
-          {active && <p>{fight.boost && boons[fight.boost]+' · '}Base attack {fight.attack} · Agility {fight.agility}</p>}
+          {active && <><p>{fight.boost && boons[fight.boost]+' · '}Attack {fight.attack} · Agility {fight.agility}</p><CombatBonuses stats={fight.gear}/></>}
           <p>Read the rules before entering or between waves. Dungeon wins never grant rank, raid credit or competitive points.</p>
         </div>
       </Popup>}

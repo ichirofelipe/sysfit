@@ -3,6 +3,7 @@ import { getSupabaseBrowserClient } from '../lib/supabase';
 import { useAuthStore } from '../stores/useAuthStore';
 
 export type Piece = {
+  rarity?:'Uncommon'|'Rare'|'Epic'|'Legendary'|null; bonus?:number;
   item:string; label:string; art:number; slot:'Companion'|'Head'|'Weapon'|'Back'|'Aura'|'Armor';
   acquired:string|null; juvenile:string|null; awakened:string|null; ascended:string|null;
   required_wins?:number; mastery:string|null; required_rank:Rank; tokens:number; iron:number;

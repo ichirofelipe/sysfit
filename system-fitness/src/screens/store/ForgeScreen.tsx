@@ -1,11 +1,11 @@
-import { powers } from '../../lib/dungeon';
+import { gearStats, perk } from '../../lib/dungeon';
 import { GearLoadout } from '../profile/GearLoadout';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Check, ChevronRight, Coins, Hammer, History, LockKeyhole, PawPrint, Shield, Sparkles } from 'lucide-react';
 import { Subpage } from '../../components/Hub/Hub';
 import { Popup } from '../../components/Popup/Popup';
-import { ItemArt, Loadout, Provenance } from '../../components/HunterKit';
+import { CombatBonuses, ItemArt, Loadout, Provenance } from '../../components/HunterKit';
 import { forge, historyPage, cost, victoryGoal, evolution, requirement, shortfall, type Entry, type Forge, type Item } from '../../services/forge';
 import { useAuthStore } from '../../stores/useAuthStore';
 import s from './ForgeScreen.module.css';
@@ -85,6 +85,8 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
   const tab=tabs.find(([id])=>id===params.get('tab'))?.[0]??'companions';
   const [state,setState]=useState<Forge>();
   const [selection,select]=useState('');
+  const [slot,filterSlot]=useState('All');
+  const [tier,filterTier]=useState('All tiers');
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
@@ -113,6 +115,9 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
   const shown=state.items.filter(i=>tab==='companions'?i.slot==='Companion':tab==='craft'?isCraft(i):i.slot!=='Companion');
   if(tab==='craft')shown.sort((a,b)=>Number(a.item==='sentinel')-Number(b.item==='sentinel'));
   const worn=state.items.filter(i=>i.worn);
+  const relics=shown.some(i=>i.bonus);
+  const listings=tab!=='gear'?shown:shown.filter(i=>(slot==='All'||slot===i.slot) &&
+    (tier==='All tiers'||tier===(i.rarity??'Classic'))).sort((a,b)=>(a.bonus||5)-(b.bonus||5));
   const pet=worn.find(i=>i.slot==='Companion');
   const owned=state.items.filter(i=>i.owned);
   const selected=(personal?owned:state.items).find(i=>i.item===selection);
@@ -146,24 +151,37 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
           </div>
           <p className={s.note}>Earn 2 Iron fragments per daily raid clear. Craft all three pieces to claim the aura.</p>
         </>:
-          tab==='gear'?<p className={s.note}>Full workouts earn extra XP or Gold with matching gear. Equipment never changes competitive scores.</p>:
+          tab==='gear'?<>
+            <CombatBonuses stats={gearStats(worn)}/>
+            <p className={s.note}>{relics?'Equip one piece per slot. Relics boost Dungeon Gates and Hunter Stats matches. Your fitness scores stay unchanged.':'Classic gear and companions give perks in Dungeon Gates and workouts.'}</p>
+            <div className={s.filters}>
+              <select aria-label="Equipment slot" value={slot} onChange={e=>filterSlot(e.target.value)}>
+                {['All','Weapon','Armor','Head','Back','Aura'].map(v=><option key={v} value={v}>{v==='All'?'All slots':v}</option>)}
+              </select>
+              {relics && <select aria-label="Equipment rarity" value={tier} onChange={e=>filterTier(e.target.value)}>
+                {['All tiers','Uncommon','Rare','Epic','Legendary','Classic'].map(v=><option key={v}>{v}</option>)}
+              </select>}
+            </div>
+            {!listings.length && <button className={s.secondary} onClick={()=>{filterSlot('All');filterTier('All tiers');}}>No matching pieces · Reset filters</button>}
+          </>:
           <p className={s.note}>{pet?pet.label+' · '+evolution(pet)+' · '+(pet.ascended?'Mastery complete':pet.awakened?'Next mastery clear · '+pet.mastery:pet.juvenile?pet.clears+' / 15 Arena clears':pet.sessions+' / 10 full workouts'):
             'Equip a companion to evolve it through full workouts and camera-checked Arena clears.'}</p>}
         <div className={s.grid}>
-          {shown.map(i=>{
+          {listings.map(i=>{
             const blocked=requirement(i,state);
-            return <button className={s.tile} key={i.item} data-equipped={i.worn} onClick={()=>{select(i.item);setNotice('');}}>
+            return <button className={s.tile} key={i.item} data-rarity={i.rarity} data-equipped={i.worn} onClick={()=>{select(i.item);setNotice('');}}>
               <span className={s.top}>{i.worn?<><Check size={13}/> Equipped</>:i.owned?'Owned':blocked?<><LockKeyhole size={12}/>{blocked}</>:isCraft(i)?'Forge':i.required_rank+' Rank'}</span>
               <ItemArt piece={i}/>
+              {i.rarity && <span className={s.tier}>{i.rarity} · {i.slot}</span>}
               <strong>{i.label}</strong>
-              <span className={s.perk}>{powers[i.item]}</span>
-              <small>{i.owned?i.slot==='Companion'?evolution(i):i.slot:cost(i)}</small>
+              <span className={s.perk}>{perk(i)}</span>
+              {(!i.owned||!i.rarity) && <small>{i.owned?i.slot==='Companion'?evolution(i):i.slot:cost(i)}</small>}
             </button>;
           })}
         </div>
         <Link className={s.secondary} to={tab==='craft'?'/arena?mode=raid':'/arena'}>{tab==='craft'?'Enter boss raids':'Earn Gold and Tokens in Arena'}<ChevronRight size={16}/></Link>
         <details className={s.help}><summary>Currency and visibility</summary>
-          <p>Daily missions award 40 Gold and weekly missions award 120. Rank exams give 5 Tokens, weekly trials give 3, and other camera clears give 1. Your first camera-checked raid clear of the day also gives 2 Iron fragments. A weekly win counts when you contribute and your clan clears all three phases with at least two hunters.</p>
+          <p>Rank exams give 5 Tokens, weekly trials give 3, and other rewarded camera clears give 1. Your first camera-checked raid clear of the day also gives 2 Iron fragments. A weekly win counts when you contribute and your clan clears all three phases with at least two hunters.</p>
           <p>Enable Show hunter card and game stats sharing in Profile to show equipped items. Stealth and blocks still apply. Wallet activity stays private.</p>
         </details>
       </>}
@@ -182,6 +200,9 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
       <div className={s.list}>
         <Loadout items={[...worn.filter(i=>i.slot!==selected.slot),selected]}/>
         {replaced && <p>Equipping {selected.label} returns {replaced.label} to your backpack.</p>}
+        {replaced && (!!selected.bonus||!!replaced.bonus) && <div className={s.compare}>
+          <span>Current<b>{perk(replaced)}</b></span><ChevronRight size={18}/><span>Preview<b>{perk(selected)}</b></span>
+        </div>}
         <Provenance piece={selected}/>
         {!selected.owned && selected.iron>0 && <div className={s.steps}>
           <div data-done={state.wins>=victoryGoal(selected)}><b>Winning weeks</b><span>{Math.min(state.wins,victoryGoal(selected))} / {victoryGoal(selected)}</span></div>

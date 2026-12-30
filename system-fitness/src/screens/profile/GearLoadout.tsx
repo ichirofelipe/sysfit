@@ -1,8 +1,8 @@
-import { powers, fullSet } from '../../lib/dungeon';
+import { perk, gearStats, fullSet } from '../../lib/dungeon';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronRight, Crown, Feather, Hammer, Orbit, PawPrint, Shield, Sword } from 'lucide-react';
-import { ItemArt, Loadout } from '../../components/HunterKit';
+import { CombatBonuses, ItemArt, Loadout } from '../../components/HunterKit';
 import { Popup } from '../../components/Popup/Popup';
 import { evolution, type Item } from '../../services/forge';
 import s from './GearLoadout.module.css';
@@ -16,7 +16,7 @@ function Backpack({items, inspect}:{items:Item[]; inspect:(id:string)=>void}) {
   return <div className={s.inventory}>
     {items.map(item=><button key={item.item} onClick={()=>inspect(item.item)} aria-haspopup="dialog">
       <ItemArt piece={item}/>
-      <span>{item.label}<small>{item.slot==='Companion'?evolution(item):item.slot}</small></span>
+      <span>{item.label}<small>{item.slot==='Companion'?evolution(item):item.bonus?item.rarity+' · '+perk(item):item.slot}</small></span>
       <ChevronRight aria-hidden size={16}/>
     </button>)}
   </div>;
@@ -27,7 +27,7 @@ export function GearLoadout({owned, inspect}:{owned:Item[]; inspect:(id:string)=
   const worn=owned.filter(i=>i.worn);
   const spare=owned.filter(i=>!i.worn);
   const choices=spare.filter(i=>i.slot===slotChoice);
-  const source=slotChoice==='Companion'?'companions':slotChoice==='Head'||slotChoice==='Aura'?'craft':'gear';
+  const source=slotChoice==='Companion'?'companions':'gear';
   return <>
     <section className={s.section} aria-label="Current loadout">
       <div className={s.heading}><h2>Equipped</h2><span>{worn.length} / {slots.length} slots</span></div>
@@ -44,11 +44,12 @@ export function GearLoadout({owned, inspect}:{owned:Item[]; inspect:(id:string)=
           </button>;
         })}
       </div>
+      <CombatBonuses stats={gearStats(worn)}/>
       {!!worn.length && <details className={s.preview}>
         <summary>Loadout &amp; bonuses</summary>
         <Loadout items={worn}/>
         <div className={s.buffs}>
-          {worn.map(i=><span key={i.item}>{powers[i.item]}</span>)}
+          {worn.filter(i=>!i.bonus).map(i=><span key={i.item}>{perk(i)}</span>)}
           {fullSet(worn.map(i=>i.item)) && <strong>Warden set · Gold Power attacks shield the next enemy combo</strong>}
         </div>
       </details>}
@@ -66,11 +67,11 @@ export function GearLoadout({owned, inspect}:{owned:Item[]; inspect:(id:string)=
       </Popup>:
       <Popup title={slotChoice} eyebrow="Empty slot" onClose={()=>setSlotChoice(undefined)}
       footer={<Link className={s.link} to={'/store/forge?tab='+source}>
-        {source==='craft'?'View crafting requirements':source==='companions'?'Browse companions':'Browse equipment'}
+        {source==='companions'?'Browse companions':'Browse equipment'}
         <ChevronRight size={16}/>
       </Link>}>
-      <p>{slotChoice==='Aura'?'Craft all three Warden pieces to claim the Warden Aura.':
-        slotChoice==='Head'?'Contribute to one weekly clan victory to unlock the Warden Helmet recipe.':
+      <p>{slotChoice==='Aura'?'Equip a halo for Guard or craft the Warden set to claim its aura.':
+        slotChoice==='Head'?'Look for helmets and hoods with Agility or earn the Warden Helmet recipe in a weekly clan raid.':
         slotChoice==='Companion'?'Choose a companion in the Forge. Equip it here to earn evolution progress.':
         'You don’t own an item for this slot yet. Check the Forge for available gear.'}</p>
     </Popup>)}
