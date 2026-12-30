@@ -69,7 +69,7 @@ export function HunterBanner(props:Props) {
         await setHunterIcon(next);
         const owner=useAuthStore.getState().currentUser;
         if(owner?.id!==user.id)return;
-        if(owner.displayMode==='avatar')useAuthStore.getState().syncUser({...owner,displayMode:'rank'});
+        useAuthStore.getState().syncUser({...owner,displayMode:'rank',hunterIcon:next});
         setIconSelection(next);
       } else if(next!=='badge') {
         await setHunterArt(user.id,next);

@@ -1,4 +1,7 @@
 .screen {position:relative;width:min(100%,720px);margin:auto}
+.rooms {display:flex;align-items:center;gap:9px;padding:0 13px;min-height:48px;margin-bottom:12px;border-radius:13px;border:1px solid #315580;background:linear-gradient(100deg,#102442,#0a1834a6),url(/arena/gate-daily.webp) center 45%/cover;font:700 16px var(--font-num)}
+.rooms svg {color:var(--sky)}
+.rooms span {margin-left:auto;font:650 12px var(--font-ui);color:#b9d9f7}
 .lockedSub {color:var(--color-text-1);line-height:1.6}
 .feedHeader,.postBtn,.filterRow {display:flex;align-items:center}
 .clansLink {display:flex;align-items:center;min-height:42px;color:var(--sky);font-weight:700;font-size:14px;padding:0 3px}

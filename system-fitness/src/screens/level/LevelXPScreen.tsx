@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, LockKeyhole, CircleCheck } from 'lucide-react';
 import { OrnateCard } from '../../components';
 import { xpForLevel } from '../../lib/formulas';
-import { MECHANICAL_SKILLS } from '../../lib/mechanicalSkills';
+import { MECHANICAL_SKILLS,describePerks,gatePerks } from '../../lib/mechanicalSkills';
 import { readProgression } from '../../services/sessionPersistence';
 import { RANK_TITLES } from '../../services/supabaseProgression';
 import s from './LevelXPScreen.module.css';
@@ -27,7 +27,7 @@ export function LevelXPScreen() {
     <h2>Skill milestones</h2>
     {skills.map(skill => <Link to={`/skills/${skill.id}`} key={skill.id} className={s.skill}>
       <b>Lv. {skill.level}</b>
-      <span>{skill.name}<small>{skill.effect}</small></span>
+      <span>{skill.name}<small>{describePerks(gatePerks[skill.id])} in gates · {skill.effect}</small></span>
       {skill.level <= level ? <CircleCheck aria-label="Unlocked" color="var(--mint)" size={18}/> : <LockKeyhole aria-label="Locked" size={18}/>}
     </Link>)}
   </section>;

@@ -82,7 +82,7 @@ import type {
   SessionLength,
   TrainingHistoryInput,
 } from '../domain/types';
-import { countDistinctLocations } from '../services/locationService';
+import { MECHANICAL_SKILLS } from './mechanicalSkills';
 
 // ── Training History Score ──
 
@@ -127,26 +127,12 @@ export function computeSkillXpMultiplier(
   equippedSkillIds: string[],
   streakDays: number,
 ): number {
-  let bonus = 0;
-
-  const statBonuses: Record<string, { stat: 'strength' | 'speed' | 'stamina' | 'discipline'; bonus: number }> = {
-    'iron-body': { stat: 'strength', bonus: 0.12 },
-    'steel-body': { stat: 'strength', bonus: 0.18 },
-    'titan-body': { stat: 'strength', bonus: 0.25 },
-    'endurance-core': { stat: 'stamina', bonus: 0.12 },
-    'second-wind': { stat: 'stamina', bonus: 0.18 },
-    'iron-lungs': { stat: 'stamina', bonus: 0.25 },
-    'ghost-step': { stat: 'speed', bonus: 0.25 },
-    'quick-step': { stat: 'speed', bonus: 0.12 },
-    'velocity-boost': { stat: 'speed', bonus: 0.18 },
-  };
-
-  equippedSkillIds.forEach((skillId) => {
-    const entry = statBonuses[skillId];
-    if (entry && entry.stat === stat) {
-      bonus += entry.bonus;
+  let bonus=0;
+  for(const skill of MECHANICAL_SKILLS){
+    if('xp' in skill && equippedSkillIds.includes(skill.id)){
+      bonus+=(skill.path.toLowerCase()===stat?skill.xp:5)/100;
     }
-  });
+  }
 
   if (equippedSkillIds.includes('unbroken-will') && streakDays >= 30) {
     bonus += 0.15;
@@ -420,7 +406,7 @@ export const computeIdentitySkillProgress = (opts: {
   const { sessionsByType, highSqsSessionCount, hasInteractedWithClan, rank } = opts;
   const justRightStreak = opts.justRightStreak ?? 0;
   const nightSessionCount = opts.nightSessionCount ?? 0;
-  const distinctLocationCount = countDistinctLocations(opts.sessionLocations ?? []);
+  const workoutTypes = Object.values(sessionsByType).filter(n=>n>0).length;
   const ri = rankIndex(rank);
 
   const strengthSessions = (sessionsByType['upper-body'] ?? 0) + (sessionsByType['lower-body'] ?? 0) + (sessionsByType['full-body'] ?? 0);
@@ -466,11 +452,11 @@ export const computeIdentitySkillProgress = (opts: {
     {
       skillId: 'wanderer',
       skillName: 'Wanderer',
-      unlockConditionLabel: 'Complete sessions in 5 different GPS locations',
-      progressPercent: Math.min(100, Math.round((distinctLocationCount / 5) * 100)),
-      isUnlocked: distinctLocationCount >= 5,
-      isVisible: Math.min(100, Math.round((distinctLocationCount / 5) * 100)) >= 70,
-      effect: 'Location history indicator on profile — small dot map of training locations.',
+      unlockConditionLabel: 'Complete 5 different workout types',
+      progressPercent: Math.min(100, workoutTypes*20),
+      isUnlocked: workoutTypes >= 5,
+      isVisible: workoutTypes >= 4,
+      effect: '+8 HP and +3 Speed in Dungeon Gates.',
     },
     {
       skillId: 'phantom',

@@ -14,7 +14,9 @@ it('starts only with usable fixes and does not accumulate stationary jitter',()=
   expect(read(fix(25000,.02),25000).state).toBe('jump');
   expect(read(fix(40000,.001),40000).state).toBe('lost');
   expect(formatTime(125)).toBe('2:05');
-  expect(runTests).toHaveLength(7);
+  expect(runTests).toHaveLength(8);
+  expect(runTests[6]).toMatchObject({label:'30 min walk'});
+  expect(runTests[7]).toEqual({label:'60 sec',seconds:60});
 });
 it('shows a negative change and ages each rating without decaying the value',()=>{
   const then=Date.parse('2027-01-01T00:00:00Z');

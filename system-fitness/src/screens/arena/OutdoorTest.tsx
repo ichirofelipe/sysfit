@@ -6,8 +6,8 @@ import {useAuthStore} from '../../stores/useAuthStore';
 import s from './Arena.module.css';
 import a from './Assessment.module.css';
 
-export function OutdoorTest(){
-  const [index,select]=useState(0);
+export function OutdoorTest({minute=false}:{minute?:boolean}={}){
+  const [index,select]=useState(minute?runTests.length-1:0);
   const goal=runTests[index];
   const timed='seconds' in goal;
   const [running,start]=useState(false);

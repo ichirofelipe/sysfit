@@ -280,11 +280,15 @@ function mapProfileRowToUser(user: User, profile: ProfileRow): UserProfile {
 
 export async function readSupabaseUserProfile(user: User): Promise<UserProfile> {
   const supabase = getSupabaseBrowserClient();
-  const { data, error } = await supabase
+  const [{ data, error }, preferences] = await Promise.all([
+    supabase
     .from('profiles')
     .select('id, share_game_stats, name, age, sex, height_cm, weight_kg, fitness_goal, body_profile, onboarding_completed_at, has_seen_s_rank_preview, bio, pronoun, preferred_focus, avatar_url, display_mode, created_at')
     .eq('id', user.id)
-    .maybeSingle<ProfileRow>();
+    .maybeSingle<ProfileRow>(),
+    supabase.from('training_preferences').select('hunter_icon').eq('user_id',user.id)
+      .maybeSingle<{hunter_icon:UserProfile['hunterIcon']}>(),
+  ]);
 
   if (error) {
     throw new Error(error.message);
@@ -294,7 +298,7 @@ export async function readSupabaseUserProfile(user: User): Promise<UserProfile> 
     return mapMetadataUser(user);
   }
 
-  return mapProfileRowToUser(user, data);
+  return {...mapProfileRowToUser(user, data),hunterIcon:preferences.data?.hunter_icon??undefined};
 }
 
 export async function syncSupabasePlayerCompatibilityState(userId: string): Promise<void> {

@@ -238,7 +238,7 @@ function LiveRoom({owner,selected}:{owner:string;selected:string|null}){
   if(camera&&room)return <ChampionshipCamera owner={owner} stage={camera} duelId={room.id}
     setupDeadline={Date.parse(room.starts)+75000-state!.offset} tone={tone} done={done}/>;
   return <Hub><div className={m.page}>
-    <div className={s.head}><Link className={s.back} to="/arena"><ChevronLeft/>Arena</Link>
+    <div className={s.head}><Link className={s.back} to="/arena?group=versus"><ChevronLeft/>Versus</Link>
       {state && <span className={m.gold}><Coins size={16}/>{state.data.balance} Gold</span>}</div>
     {(!active||game==='fitness') && <header className={m.hero} style={{backgroundImage:'linear-gradient(95deg,#07132afc,#0a1b3760),url('+gate(modes[game].art)+')'}}>
       <span className={s.label}>Multiplayer · {room?rules[room.rules]:modes[game].caption}</span>

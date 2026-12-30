@@ -115,6 +115,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
     (checking && betweenStages));
   const best=trial.movements.map(m=>record?.stats?.records?.[m]?.best??record?.stats?.best[m]??0);
   const back=drill?'/arena?mode=practice':'/arena?mode='+trial.mode;
+  const practiceHome=trial.mode==='raid'?'/arena?group=dungeons':'/arena';
   const cleared=results.filter((n,i)=>n>=trial.goals[i]).length;
   const banked=trial.mode==='survival' && cleared>=9;
   const passed=benchmark ? results[0]>0 : banked || cleared===trial.goals.length;
@@ -565,7 +566,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       {drill && <button className={s.secondary} onClick={repeat}>Practice again</button>}
       {trial.mode==='survival' && <p>{cleared} stages cleared{!practice && cleared>(record?.stats?.survivalBest??0)?' · New survival best':''}</p>}
       {trial.mode==='raid' && passed && !practice && <Link className={s.secondary} to={back}>View raid · +2 personal credit</Link>}
-      <Link className={s.action} to={drill?back:!passed?'/missions':practice?'/arena':'/profile?tab=record'}>{drill?'Practice grounds':!passed?'View training plan':practice?'Return to Arena':'View hunter record'}</Link>
+      <Link className={s.action} to={drill?back:!passed?'/missions':practice?practiceHome:'/profile?tab=record'}>{drill?'Practice grounds':!passed?'View training plan':practice?'Return to Arena':'View hunter record'}</Link>
     </section>}
     {phase==='error' && <section className={s.card}><p role="alert" className={s.danger}>{message}</p>
       {failedSave && <button className={s.action} onClick={()=>void finish(value)}>Retry submission</button>}

@@ -2,6 +2,17 @@
 
 This folder is the home for Sysfit's Supabase rollout.
 
+## Outdoor Speed and skill perks after phase 84
+
+1. Apply [phase 85](migrations/20270207_phase85_outdoor_speed.sql) and release the matching client together. Older clients must update to begin a new official Speed test. Existing scores and tests in progress keep their original rules. New camera squats use version 3 and runs use version 4. A daily limit applies across both.
+2. Apply [phase 86](migrations/20270208_phase86_skill_perks.sql) to enable the new workout XP rates and solo gate bonuses. The migration checks the expected training and dungeon functions before patching. Existing fights keep their entry stats. Existing equipped identities remain equipped.
+
+Test a one-minute outdoor run on a physical phone before release. Check denied permission, poor reception, the start and finish tones, switching away and returning, and the next daily reset. The server checks timing, the halfway sample prefix, reported GPS accuracy, distance changes and duplicate recordings. It receives elapsed milliseconds, cumulative centimetres and accuracy in decimetres. It cannot prove that a phone was carried by a runner. Coordinates stay on the device.
+
+## Hunter Rooms after phase 83
+
+Follow the [database, LiveKit, moderator and test instructions](HUNTER_ROOMS.md). The new function uses the signed-in hunter's database permissions. Keep LiveKit credentials in Edge Function secrets.
+
 ## SYSFIT 1.0.46 after phase 81
 
 Apply [phase 82](migrations/20270204_phase82_multiplayer.sql) once in Supabase SQL Editor. Deploy the web build or install the updated client on all participating devices. Existing seven-day Hunter Duels and ratings are independent.

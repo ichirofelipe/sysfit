@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'vite'
 import { createLocalDatabase } from './database.mjs'
+import { voiceRequest } from '../functions/hunter-voice/voice.mjs'
 
 const host = '127.0.0.1'
 const port = Number(process.env.SYSFIT_DEMO_PORT ?? 5180)
@@ -12,6 +13,7 @@ const password = 'Hunter123!'
 const db = await createLocalDatabase()
 const users = new Map()
 const sessions = new Map()
+const roomDemo = process.env.SYSFIT_ROOM_DEMO === '1'
 
 async function register(email, name) {
   const user = { id: randomUUID(), email, role: 'authenticated', aud: 'authenticated',
@@ -56,6 +58,18 @@ await db.query(`update progression_state set rank='C',level=8, xp=165, coins=100
   sqs_history=(select jsonb_agg(jsonb_build_object('sqs',sqs,'recordedAt',created_at) order by created_at)
     from session_runs where user_id=$1) where user_id=$1`, [hunter.id])
 
+// Opt-in disposable accounts for multi-browser voice tests only.
+if (roomDemo) {
+  const peer = await register('mira@example.test', 'Mira')
+  await db.query("update profiles set name='Mira',sex='female',onboarding_completed_at=now() where id=$1", [peer.id])
+  await db.query("update progression_state set rank='C' where user_id=$1", [peer.id])
+  for (const member of [hunter, peer]) {
+    await db.query("update profiles set share_game_stats=true where id=$1", [member.id])
+    await asUser(member, tx => tx.query("select join_clan_checked('c1'), set_showcase(true)"))
+  }
+  await db.query("insert into hunter_room_staff(space,hunter) values ('public',$1),('clan-c1',$1)", [hunter.id])
+}
+
 // Keep this adapter restricted to the app's demo flows. All queries run under player RLS.
 const tables = new Set([
   'training_preferences','arena_runs','profiles','progression_state','adaptation_profile','equipment_ownership','equipment_loadouts',
@@ -68,7 +82,7 @@ const calls = new Map([
   ['hunter_standings',['period_key']], ['performance_record',[]], ['hunter_path',['claim_key']],
   ['clan_training_total',['team_id']], ['clan_office',['payload']], ['chat_history',['payload']], ['join_clan_checked',['p_clan_id']],
   ['create_clan_with_cost',['p_name','p_tag','p_description','p_membership']],
-  ['pvp_room',['payload']],
+  ['pvp_room',['payload']], ['hunter_room',['payload']],
   ['championship',['payload']], ['dungeon_gate',['payload']], ['forge_hub',['payload']], ['rune_recall',['payload']],
   ['log_recovery',['payload']], ['recovery_today',[]],
   ['set_movement_limit',['area_key','enabled']],
@@ -140,7 +154,8 @@ async function rest(tx, url, method, body) {
 
 async function api(req, res, next) {
   const url = new URL(req.url, origin)
-  if (!/^\/(auth|rest)\/v1\//.test(url.pathname)) return next()
+  const voice = url.pathname === '/functions/v1/hunter-voice'
+  if (!voice && !/^\/(auth|rest)\/v1\//.test(url.pathname)) return next()
   const send = (status, data) => {
     res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
     res.end(JSON.stringify(data ?? null))
@@ -173,6 +188,12 @@ async function api(req, res, next) {
       return send(200,{ access_token, refresh_token: randomUUID(), token_type: 'bearer', expires_in: 86400, user: account })
     }
     if (!user) return fail(401,'Sign in to the local demo again.')
+    if (voice) {
+      const access = payload => asUser(user, async tx =>
+        (await tx.query('select hunter_room($1) as result', [payload])).rows[0].result)
+      return send(200, await voiceRequest(body,access,roomDemo
+        ? { url: 'ws://127.0.0.1:7880', apiKey: 'devkey', secret: 'secret' } : {}))
+    }
     if (url.pathname === '/auth/v1/logout') {
       sessions.delete(token)
       return send(200,{})
@@ -183,7 +204,7 @@ async function api(req, res, next) {
     if (req.method === 'HEAD') res.setHeader('Content-Range','*/'+data.length)
     send(200, req.headers.accept?.includes('vnd.pgrst.object') && Array.isArray(data) ? data[0] : data)
   } catch (error) {
-    fail(400,error.message)
+    send(400,{ message:error.message, msg:error.message, code:error.code })
   }
 }
 

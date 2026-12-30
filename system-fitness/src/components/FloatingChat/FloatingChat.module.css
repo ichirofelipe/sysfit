@@ -56,6 +56,7 @@
   overscroll-behavior:contain;
 }
 .history {padding-inline:2px}
+.rooms {display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;color:var(--sky);font:700 14px var(--font-ui)}
 .loading {text-align:center;color:#aec3df;padding:44px 0}
 .error {color:#ffbbba;font-size:14px;padding:8px}
 .error button {background:transparent;border:0;color:#88daff;font-weight:700;text-decoration:underline}

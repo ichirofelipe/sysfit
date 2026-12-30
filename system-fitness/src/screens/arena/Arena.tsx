@@ -7,7 +7,7 @@ import { restrictedMoves } from '../../services/trainingRestrictions';
 import { exams,gate } from '../../lib/hunterArt';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, Camera, Coins, Crown, Swords, Trophy } from 'lucide-react';
+import { ArrowRight, Castle, ChevronLeft, Camera, Coins, Crown, Dumbbell, Swords, Trophy } from 'lucide-react';
 import { ExercisePreview } from '../../components/ExercisePostureCard/ExercisePostureCard';
 import { Hub } from '../../components/Hub/Hub';
 import { getLocalMissionDayKey, getLocalMissionWeekKey, readActiveRestrictions, readPendingCalibration, readProgression } from '../../services/sessionPersistence';
@@ -154,19 +154,27 @@ function Standings({publish,reload,stats}:{publish:boolean;reload:()=>void;stats
   </section>;
 }
 
-const events=[
-  ['daily','Daily trial','Daily',0],
-  ['weekly','Weekly trial','Weekly',4],
-  ['duel'],
-  ['championship','Championships','SSS',11],
-  ['raid','Boss raids','A',7],
-  ['survival','Survival','S',9],
-  ['practice','Practice grounds','D',12],
-  ['recall','Rune Recall','SS',8],
-  ['season','Season Pass','C',10],
+const categories=[
+  {id:'training',name:'Training',icon:Dumbbell,events:[
+    ['daily','Daily trial','Daily',0],
+    ['weekly','Weekly trial','Weekly',4],
+    ['practice','Practice grounds','D',3],
+    ['survival','Survival','S',9],
+  ]},
+  {id:'versus',name:'Versus',icon:Swords,events:[['duel']]},
+  {id:'dungeons',name:'Dungeons',icon:Castle,events:[
+    ['raid','Boss raids','A',7],
+    ['recall','Rune Recall','SS',8],
+  ]},
+  {id:'season',name:'Season',icon:Crown,events:[
+    ['championship','Championships','SSS',2],
+    ['season','Season Pass','C',14],
+  ]},
 ] as const;
+type Category=typeof categories[number];
+const categoryPath=(category:Category)=>category.id==='training'?'/arena':'/arena?group='+category.id;
 
-function ArenaModes({exam,today,stats,selected}:{exam:Trial|null;today:string;stats?:Journal;selected:string|null}) {
+function ArenaModes({category,exam,today,stats,selected}:{category:Category;exam:Trial|null;today:string;stats?:Journal;selected:string|null}) {
   const target=(exam?.target??'Monarch') as Rank;
   const rule=rankRules[target];
   const status=!exam?'All exams cleared'
@@ -180,26 +188,26 @@ function ArenaModes({exam,today,stats,selected}:{exam:Trial|null;today:string;st
   const captions={
     daily:cleared('daily',today)?'Cleared today':getTrial(target,'daily',today)!.goals.length+' stages',
     weekly:cleared('weekly',getLocalMissionWeekKey())?'Cleared this week':weeklyTheme(today).name,
-    raid:'Clan co-op',survival:'Endless rounds',season:'Monthly rewards',championship:'4 events · Ranked',
-    practice:'Camera coaching',recall:'Up to 30 Gold',
+    raid:'Clan co-op',survival:'Endless rounds',season:stats?stats.seasonPoints+' pts · Monthly rewards':'Monthly rewards',
+    championship:'4 ranked events',practice:'Camera coaching',recall:'Up to 30 Gold',
   };
-  return <nav className={s.events} aria-label="Arena modes">
-    <Link to="/arena?mode=rank" aria-current={selected==='rank'?'page':undefined} className={s.feature+' '+s.exam}
+  return <nav className={s.events} data-group={category.id} aria-label="Arena modes">
+    {category.id==='training' && <Link to="/arena?mode=rank" aria-current={selected==='rank'?'page':undefined} className={s.feature+' '+s.exam}
       style={{backgroundImage:'linear-gradient(95deg,#06152bf7,#0a1b3cbd 48%,#0811261c),url('+gate(target)+')'}}>
       <span><small>{exam?'Next promotion':'Highest rank'}</small><b>{exam?titleOf(exam):'Monarch achieved'}</b>{status} <ArrowRight size={14}/></span>
       <RankBadgeImg rankKey={target} size={76} glowIntensity={0.45}/>
-    </Link>
-    <Link className={s.feature+' '+s.gates} to="/arena/dungeon">
+    </Link>}
+    {category.id==='dungeons' && <Link className={s.feature+' '+s.gates} to="/arena/dungeon">
       <span><small>Hunter arcade</small><b>Dungeon Gates</b>Timed boss battles <ArrowRight size={14}/></span>
       <img src="/gates/4.webp" alt=""/>
-    </Link>
-    {(Object.keys(modes) as Game[]).map((key,i)=><Link key={key} className={s.tile}
+    </Link>}
+    {category.id==='versus' && (Object.keys(modes) as Game[]).map((key,i)=><Link key={key} className={s.tile}
       to={'/arena/multiplayer?game='+key}
       style={{backgroundImage:'linear-gradient(115deg,#091628de,#14163933),linear-gradient(0deg,#081128f2,transparent),url('+gate(modes[key].art)+')'}}>
       <img src={'/arena/icon-'+[6,1,11][i]+'.webp'} width="34" height="34" alt=""/>
       <span>{modes[key].name}<small>{modes[key].caption}</small></span>
     </Link>)}
-    {events.map(([key,label,scene,icon])=>key==='duel'?<DuelCard key={key} current={selected===key}/>:
+    {category.events.map(([key,label,scene,icon])=>key==='duel'?<DuelCard key={key} current={selected===key}/>:
       <Link className={s.tile} key={key} to={key==='recall'?'/arcade':'/arena?mode='+key}
         aria-current={selected===key?'page':undefined}
         style={{backgroundImage:'linear-gradient(105deg,#0c1c38e8 5%,#0a16327d 72%,#10294222),linear-gradient(0deg,#061125da,transparent 80%),url('+(key==='raid'?raidBoss(today,stats?.raid.damage).art:gate(scene))+')'}}>
@@ -311,7 +319,12 @@ export function Arena() {
   useLayoutEffect(()=>{
     (document.scrollingElement ?? document.documentElement).scrollTop=0;
   },[selected]);
-  const picker=selected!=='rank' && !events.some(([key])=>key!=='recall' && key===selected);
+  const detail=selected==='rank'?categories[0]:categories.find(group=>group.events.some(([key])=>key!=='recall' && key===selected));
+  const picker=!detail;
+  const category=detail??categories.find(group=>group.id===params.get('group'))??categories[0];
+  const showRankedReminder=assessment.data?.competitive===false && (
+    selected==='duel' || selected==='championship' || (picker && (category.id==='versus' || category.id==='season'))
+  );
   const mode:Mode=selected==='raid'||selected==='survival'||selected==='daily'||selected==='weekly'?selected:'rank';
   const {rank}=readProgression();
   const {record,error,reload,today}=useRecord();
@@ -339,14 +352,19 @@ export function Arena() {
     <div className={s.layout} data-picker={picker}>
       <div className={s.stack}>
         <div className={s.head}>
-          {picker?<h1>Arena</h1>:<Link className={s.back} to="/arena"><ChevronLeft/>All modes</Link>}
+          {picker?<h1>Arena</h1>:<Link className={s.back} to={categoryPath(category)}><ChevronLeft/>{category.name}</Link>}
           <Link className={s.back} to="/profile?tab=record"><Trophy/>My record</Link>
         </div>
+        {picker && <nav className={s.categories} aria-label="Arena categories">
+          {categories.map(group=><Link key={group.id} replace to={categoryPath(group)}
+            aria-current={category===group?'page':undefined}>
+            <group.icon size={19} aria-hidden/>{group.name}
+          </Link>)}
+        </nav>}
         {error && <button className={s.secondary} onClick={reload}>{error} Retry</button>}
         {record?.legacy && <p className={s.danger}>{restartDemo}</p>}
-        {assessment.data?.competitive===false && (picker || selected==='duel'||selected==='championship') &&
+        {showRankedReminder &&
           <Link to="/recalibration" className={s.secondary}>Refresh ratings for ranked duels and championships <ArrowRight/></Link>}
-        {picker && <Link className={s.secondary} to="/recalibration"><Camera/>Hunter Assessment · {assessment.data?.history.length?'Review stats':'Set your stats'}</Link>}
         {!picker && <>
         {selected==='practice'?<><PracticeGrounds/><MovementLab/>{stats && <Benchmarks stats={stats}/>}</>:selected==='duel'?<Duels/>:selected==='championship'?<Championships/>:selected==='season'?<>
           <h1>Season Pass</h1>
@@ -425,8 +443,8 @@ export function Arena() {
         </>}
       </div>
       <aside className={s.stack}>
-        <ArenaModes exam={exam} today={today} stats={stats} selected={selected}/>
-        <Link to="/recalibration" className={s.secondary}>Measure your capabilities <ArrowRight/></Link>
+        <ArenaModes category={category} exam={exam} today={today} stats={stats} selected={selected}/>
+        {category.id==='training' && <Link className={s.secondary} to="/recalibration"><Camera/>Hunter Assessment · {assessment.data?.history.length?'Review stats':'Set stats'}</Link>}
       </aside>
     </div>
   </Hub>;

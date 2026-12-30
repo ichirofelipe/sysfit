@@ -4,9 +4,10 @@ import type {ClanProfile} from '../../domain/types';
 import {useAuthStore} from '../../stores/useAuthStore';
 import {getSupabaseBrowserClient} from '../../lib/supabase';
 import {HunterPath} from '../profile/HunterPath';
+import {halls,hallArt} from '../../services/hunterRooms';
+import {AudioLines} from 'lucide-react';
 import a from '../arena/Arena.module.css';
 
-const halls=['Outpost','Sky citadel','Shadow keep','Solar court'];
 const thresholds=[0,10,30,60];
 type Office={style:number;lifetime:number;pending:string|null; requests:{id:string;name:string;rank:string}[];days:number;hunters:number;mine:number};
 async function office(team:string,action:string,target?:string,confirm?:string){
@@ -54,10 +55,11 @@ export function ClanOffice({clan,publicView=false,refresh}:{clan:ClanProfile;pub
       <p>Application pending · {data.pending===clan.id?clan.name:<Link to={'/social/clan/'+data.pending}>View your application</Link>}</p>
       {data.pending===clan.id && <button className={a.secondary} disabled={busy} onClick={()=>act('withdraw')}>Withdraw request</button>}
     </>:<button className={a.action} disabled={busy || !clan.leaderId} onClick={()=>act('apply')}>{clan.leaderId?'Request to join':'Recruitment paused'}</button> : <>
-      <div className={a.card} style={{backgroundImage:'linear-gradient(90deg,#091329ee,#10173188),url(/arena/gate-'+['daily','A','SS','SSS'][data.style]+'.webp)',backgroundSize:'cover'}}>
+      <div className={a.card} style={{backgroundImage:'linear-gradient(90deg,#091329ee,#10173188),url('+hallArt(data.style)+')',backgroundSize:'cover'}}>
         <span className={a.label}>Shared hall · {data.lifetime} training days</span>
         <h2>{halls[data.style]}</h2>
         <small>Permanent styles unlock at 10, 30 and 60 combined training days.</small>
+        <Link className={a.action} to="/rooms/clan"><AudioLines/>Enter clan room</Link>
       </div>
       {leader && <div className={a.choices}>{halls.map((name,i)=><button key={name} disabled={busy || thresholds[i]>data.lifetime}
         aria-pressed={data.style===i} onClick={()=>act('decorate',undefined,i)}>{name}{thresholds[i]>data.lifetime?' · '+thresholds[i]:''}</button>)}</div>}

@@ -282,7 +282,7 @@ export function SessionSummaryScreen() {
             {skillBonusXp > 0 && (
               <div className={styles.xpRow}>
                 <span className={styles.xpRowLabel}>Skill XP bonus</span>
-                <span className={styles.xpRowVal} style={{ color: '#ffc040' }}>+{skillBonusXp}</span>
+                <span className={styles.xpRowVal} style={{ color: '#ffc040' }}>+{skillBonusXp} XP</span>
               </div>
             )}
             <div className={styles.xpDivider} />

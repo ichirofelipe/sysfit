@@ -22,6 +22,8 @@ export type MeasurementRecord={
   legacy?:boolean;
   finished:string;best:number;next:string;count:number;
   previousBest?:number|null;
+  runBest?:number|null;
+  squatBest?:number|null;
   recent:{at:string;raw:number;rating:number;rules?:number|null}[];
 };
 export type RecordsByAttribute=Partial<Record<Attribute,MeasurementRecord>>;
@@ -47,6 +49,7 @@ export type Assessment={
   baseStats?:Scores;
   speedSeconds?:number;
   speedTarget?:number;
+  speedRun?:{seconds:60;meters:number;squatCap:number};
   agilityTarget?:number;
   agilityMode?:'reps'|'boxing';
   boxingMotion?:boolean;
@@ -68,7 +71,7 @@ export function assessmentCheck(index:number,data?:Assessment,practice=false){
   return {...check,seconds:data?.speedSeconds??30};
 }
 // An official zero replaces the starter rating. Never write these fallbacks
-// into history, which represents only completed camera tests.
+// into history, which represents only completed official tests.
 export function effectiveRating(data:Assessment,key:Attribute) {
   return data.records?.[key]?.recent[0]?.rating ?? data.history[0]?.scores[key]
     ?? data.baseStats?.[key] ?? STARTER_RATING;
@@ -84,9 +87,9 @@ export function recommendation(data:Assessment) {
   return {key,kind,gap:gap(key)};
 }
 
-export async function checkpoint(owner:string,nonce:string,frames:import('../lib/trials').Frame[]|import('../lib/shadowBoxing').BoxFrame[]){
+export async function checkpoint(owner:string,nonce:string,frames:import('../lib/trials').Frame[]|import('../lib/shadowBoxing').BoxFrame[]|import('./speedRun').SpeedSample[]){
   const {data,error}=await getSupabaseBrowserClient().rpc('hunter_assessment',{payload:{owner,action:'checkpoint',nonce,frames}});
-  if(error || !data?.ok)throw new Error(error?.message??'Failed live camera check.');
+  if(error || !data?.ok)throw new Error(error?.message??'Failed live assessment check.');
 }
 
 export function useAssessment(){

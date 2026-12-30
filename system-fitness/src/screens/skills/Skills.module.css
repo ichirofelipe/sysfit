@@ -1,3 +1,19 @@
+.summary {display:grid;gap:5px;border-top:1px solid #294969;padding-top:13px}
+.summary a,.summary details div {display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:#c9e7ff}
+.summary strong,.path strong {color:var(--mint);font:700 15px/1.35 var(--font-num)}
+.summary summary {font-weight:700;font-size:14px;cursor:pointer;color:var(--sky);padding:7px 0}
+.summary details div,.summary small {font-size:13px;line-height:1.6}
+.summary small {margin-top:6px}
+.intro {display:grid;gap:4px}
+.intro p,.note {font-size:13px;line-height:1.5;color:#afc4dc}
+.paths button {font-size:clamp(12px,3vw,14px);padding-inline:7px;min-height:42px}
+@media(max-width:382px) {
+  .paths {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .paths button {grid-column:span 2}
+  .paths button:nth-child(n+4) {grid-column:span 3}
+}
+.path strong {display:block;margin-top:5px;font-size:14px}
+.path article>div {min-width:0;overflow-wrap:anywhere}
 .slots,.slots button,.path button {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .slots>span {font-size:14px;color:#b4cce9}
 .slots button,.path button {font-size:13px;font-weight:700;border-radius:11px;border:1px solid #357cbd;background:#193a69;color:#b6e6ff;min-height:42px;padding:8px 10px;justify-content:center}

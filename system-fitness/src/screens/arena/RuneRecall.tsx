@@ -77,7 +77,7 @@ function Game({owner}:{owner:string}){
     phase==='show'?'Watch the runes':phase==='repeat'?'Your turn':
     round?.success===false?'Sequence missed':round?.success?(pattern?'Sequence cleared':'All six cleared!'):
     pattern?'Resume your run':'Ready to play?';
-  return <Subpage title="Rune Recall" back="/arena">
+  return <Subpage title="Rune Recall" back="/arena?group=dungeons">
     <div className={s.game}>
       <div className={s.stats}>
         <span><Coins size={17}/>{round?.earned??'–'} / 30 Gold today</span>

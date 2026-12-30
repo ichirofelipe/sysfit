@@ -99,6 +99,7 @@ export function defensePosition(ms:number,d:Omit<Defense,'index'|'count'>,intent
   return 52*(intent==='Crush'?t*t:t*(.35+.65*t));
 }
 export type Fight={
+  skills?:GearStats;
   tier:number;turn:number;nonce:string;status:'active'|'won'|'lost';rewarded:boolean;
   hp:number;maxHp:number;boss:number;maxBoss:number;hit:number;intent:string;
   gear?:GearStats;kit:string[];buddy:string|null;power:number;petCd:number;attackLimit:number;
@@ -111,6 +112,7 @@ export type Fight={
   shade?:number;chill?:number;damage?:number;taken?:number;grade?:number;events?:string;loot?:number;
 };
 export type GateData={
+  skills?:GearStats;
   rank:typeof hunterRanks[number];keys:number;trained:boolean;records:Record<number,number>;soloRecords:Record<number,number>;
   boost?:string;remaining?:number;provisional?:boolean;
   gear?:GearStats;speed:number;agility:number;scouting:[hp:number,speed:number,enemyHits:number,agility:number,hunterHits:number][]|null;

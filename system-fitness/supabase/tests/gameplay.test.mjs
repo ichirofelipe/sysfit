@@ -248,6 +248,13 @@ test('skill capacity, unlocks, fatigue and bonuses use persisted state', async (
   const plain=await finish(session('no-skill','weekly-strength-sessions'))
   assert.equal(plain.skillXp,0)
   assert.equal(plain.awardedXp-plain.missionXp,result.awardedXp-result.missionXp-result.skillXp)
+  await row("select set_skill_equipped('quick-step',true)")
+  await nextTrainingDay()
+  const cross=await finish(session('other-focus','weekly-strength-sessions'))
+  assert.equal(cross.skillXp,Math.round((cross.awardedXp-cross.skillXp-cross.missionXp)*.05))
+  assert.ok(cross.skillXp>0)
+  assert.equal((await finish(session('repeat-focus','weekly-strength-sessions'))).skillXp,0)
+  await row("select set_skill_equipped('quick-step',false)")
 })
 
 test('clan access, weekly contributions and mutual chat stay scoped to members', async () => {

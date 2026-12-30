@@ -43,7 +43,7 @@ test('starter ratings unlock immediate play without creating assessment credit',
     await gate('leave',{nonce:fight.fight.nonce})
 
     // A first official Speed result replaces only Speed, even with zero reps.
-    const {stage}=await assess('begin',{stage:4,speedSeconds:45})
+    const {stage}=await assess('begin',{stage:4,speedSeconds:45,speedMethod:'squat'})
     const trace=Array.from({length:450},(_,i)=>[100*i,170,0,170,85])
     const advance=seconds=>db.exec("reset role; update hunter_assessments set started=now()-interval '"
       +seconds+" seconds' where finished is null; set role authenticated")

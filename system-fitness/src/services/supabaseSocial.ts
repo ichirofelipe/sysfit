@@ -234,10 +234,19 @@ async function attachClanProfileIdentities(profile: ClanProfile): Promise<ClanPr
   };
 }
 
-async function readClanRows() {
+async function readMyClan(userId: string) {
+  const { data, error } = await getSupabaseBrowserClient().from('clan_members')
+    .select('clan_id').eq('user_id',userId).maybeSingle<{clan_id:string}>();
+  if (error) throw error;
+  if (!data) return null;
+  const {clans,members}=await readClanRows(data.clan_id);
+  if (!clans.length || !members.some(member=>member.user_id===userId)) return null;
+  return {clan:clans[0],members};
+}
+
+async function readClanRows(team?: string) {
   const supabase = getSupabaseBrowserClient();
-  const [clansResult, membersResult] = await Promise.all([
-    supabase
+  const clans = supabase
       .from('clans')
       .select([
         'id',
@@ -261,13 +270,18 @@ async function readClanRows() {
         'clan_rank_perks',
         'created_at',
       ].join(', '))
-      .order('week_rank', { ascending: true })
-      .returns<ClanRow[]>(),
-    supabase
+      .order('week_rank', { ascending: true });
+  const members = supabase
       .from('clan_members')
       .select('clan_id, user_id, display_name, hunter_rank, sessions, is_leader, contribution_week')
-      .order('sessions', { ascending: false })
-      .returns<ClanMemberRow[]>(),
+      .order('sessions', { ascending: false });
+  if (team) {
+    clans.eq('id',team);
+    members.eq('clan_id',team);
+  }
+  const [clansResult, membersResult] = await Promise.all([
+    clans.returns<ClanRow[]>(),
+    members.returns<ClanMemberRow[]>(),
   ]);
 
   if (clansResult.error) throw new Error(clansResult.error.message);
@@ -335,10 +349,8 @@ export const supabaseSocialRepository: SocialRepository = {
     if (!currentUser) return null;
 
     try {
-      const { clans, members } = await readClanRows();
-      const membership = members.find((member) => member.user_id === currentUser.id);
-      const clan = membership ? clans.find((entry) => entry.id === membership.clan_id) : undefined;
-      return clan ? mapClanSummary(clan, members.filter((member) => member.clan_id === clan.id)) : null;
+      const mine=await readMyClan(currentUser.id);
+      return mine ? mapClanSummary(mine.clan,mine.members) : null;
     } catch {
       throw new Error('Unable to load clans.');
     }
@@ -354,11 +366,8 @@ export const supabaseSocialRepository: SocialRepository = {
     if (!currentUser) return null;
 
     try {
-      const { clans, members } = await readClanRows();
-      const membership = members.find((member) => member.user_id === currentUser.id);
-      const clan = membership ? clans.find((entry) => entry.id === membership.clan_id) : undefined;
-      if (!clan) return null;
-      return attachClanProfileIdentities(mapClanProfile(clan, members.filter((member) => member.clan_id === clan.id)));
+      const mine=await readMyClan(currentUser.id);
+      return mine ? attachClanProfileIdentities(mapClanProfile(mine.clan,mine.members)) : null;
     } catch {
       throw new Error('Unable to load clans.');
     }
@@ -371,7 +380,7 @@ export const supabaseSocialRepository: SocialRepository = {
     }
 
     try {
-      const { clans, members } = await readClanRows();
+      const { clans, members } = await readClanRows(clanId);
       const clan = clans.find((entry) => entry.id === clanId);
       if (!clan) {
         throw new Error('Clan not found.');

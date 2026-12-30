@@ -9,12 +9,12 @@ export function hunterSkills(progress:ReturnType<typeof readProgression>) {
       id:skill.id, name:skill.name, path:skill.path, description:skill.effect,
       unlocked:progress.level>=skill.level, percent:0,
     })),
-    ...identities.filter(skill=>skill.isVisible || progress.equippedSkillIds.includes(skill.skillId)).map(skill=>({
+    ...identities.map(skill=>({
       id:skill.skillId, name:skill.skillName, path:'Identity',
       description:!skill.isUnlocked ? skill.unlockConditionLabel :
         skill.skillId==='stealth' ? 'Hide your shared stats listing. Posts and messages stay visible.' :
         skill.skillId==='analyst' ? 'Detailed training analytics unlocked.' :
-        'Display this identity on your hunter profile.',
+        'Unlocked · Equip to activate the gate bonus.',
       unlocked:skill.isUnlocked, percent:skill.progressPercent,
     })),
   ];

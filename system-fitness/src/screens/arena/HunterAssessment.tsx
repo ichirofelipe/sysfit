@@ -10,6 +10,7 @@ import type {CameraRate} from '../../lib/cameraSampling';
 import {CameraPlacement} from './CameraPlacement';
 import {RecordDetail} from './RecordDetail';
 import {ShadowBoxing} from './ShadowBoxing';
+import {OutdoorSpeed} from './OutdoorSpeed';
 import {units} from './measurementDisplay';
 import {assessmentCheck,checkKeys,checkpoint, attributes, checks, effectiveRating, recommendation, useAssessment, type Assessment } from '../../services/hunterAssessment';
 import {useAuthStore} from '../../stores/useAuthStore';
@@ -142,7 +143,7 @@ function TimedAssessment({selected,practice=false}:{selected?:number;practice?:b
           return;
         }
         const fresh=await request('begin',{stage:index+1,...(individual?{protocol:'individual'}:{}),
-          ...(individual && index===3 && data?.speedSeconds?{speedSeconds:check.seconds}:{})});
+          ...(individual && index===3 && data?.speedSeconds?{speedSeconds:check.seconds,speedMethod:'squat'}:{})});
         if(signal.aborted)return;
         token=fresh.stage!.nonce!;
         if(pushTest && fresh.pushRecoveryMs===3000)gapLimit=3000;
@@ -287,11 +288,15 @@ function TimedAssessment({selected,practice=false}:{selected?:number;practice?:b
     catch(e){setMessage((e as Error).message);}
   }
   if(!individual && data?.records && !running)return <Navigate to="/recalibration" replace/>;
+  const outdoor=individual && index===3 && !practice && data?.speedRun;
+  if(outdoor && data && owner && params.get('method')!=='squat')
+    return <OutdoorSpeed key={owner} owner={owner} data={data} rules={outdoor} request={request} now={now}/>;
   return <Hub><div className={a.page}>
     <div className={s.head}><Link className={s.back} to={individual?'/recalibration'+(practice?'?mode=practice':''):fromProfile?'/profile':'/arena'}><ArrowLeft/>{individual?'All tests':fromProfile?'Profile':'Arena'}</Link><span className={s.label}>{practice?'Private practice':individual?'Official test':'Camera assessment'}</span></div>
     {!running && !individual && <div className={a.intro}><h1>Hunter Assessment</h1><p>Five timed checks · One score every 14 days</p></div>}
     {!running && individual && <>
       <h1>{check.name}</h1>
+      {outdoor && <Link className={s.back} to="/recalibration?test=speed"><ArrowLeft/>Outdoor Speed test</Link>}
       {rate && <section className={s.card} aria-label="Camera performance">
         <strong>Last camera check</strong>
         <div className={s.row}>Detection<b>{rate.detector} FPS · {rate.background?'Background':'Standard'}</b></div>
@@ -330,7 +335,8 @@ function TimedAssessment({selected,practice=false}:{selected?:number;practice?:b
           <img src={'/arena/pose-'+({squat:0,push:3,plank:5}[check.move])+'.webp'} alt={MOVES[check.move].name+' starting position'}/>
         </div>
         <p>{check.instruction}</p>
-        {individual && index===3 && !practice && <p>{data?.speedTarget??18} full squats score 100 for this test.
+        {outdoor?<p className={a.notice}>One point per full squat, capped at {outdoor.squatCap}/100. Saving replaces your current Speed even if it is higher and uses today’s Speed test.</p>:
+          individual && index===3 && !practice && <p>{data?.speedTarget??18} full squats score 100 for this test.
           {!data?.speedSeconds && ' The 45-second official test needs the phase 80 database update.'}</p>}
         {individual && !practice && check.move==='push' && data?.pushRecoveryMs===3000 &&
           <p>If tracking drops, return to straight arms within 3 seconds. Completed reps stay. Long gaps switch this test to practice.</p>}

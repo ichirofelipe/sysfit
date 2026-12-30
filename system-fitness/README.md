@@ -2,6 +2,31 @@
 
 System Fitness is a React, TypeScript and Capacitor training app backed by Supabase. The review uses [the v7 design](../sysfit/SystemFitness_GDD_v7.md) and the existing application rules. The main release risk was disagreement between local workout results and saved player progress.
 
+## Speed and skills
+
+Apply [phases 85 and 86](supabase/README.md) after Hunter Rooms. The in-app header opens your profile from the selected photo, hunter icon or badge.
+
+**Assessment → Speed** defaults to a 60-second outdoor run. A clear GPS signal starts the clock. Each 3 metres earns one game point up to 100 at 300 m. The camera alternative earns one point per full squat in 45 seconds, capped at 20. This reaches the Speed requirement for ranks D and C. Rank B needs 30. Both methods share one official daily result. Saving a lower result can reduce your rating. Only tests using the same scoring rules are averaged. Earlier records remain available. Choose the private practice link for an unscored minute.
+
+**Profile → Skills** shows the combined bonuses from equipped skills. Each skill adds a perk to solo Dungeon Gates. Gear and skill bonuses stack at entry and remain fixed until that fight ends. Strength, Speed and Stamina skills add 12%, 18% or 25% base workout XP for a matching focus, or 5% for other focuses. The first qualifying workout of the day earns XP. Streak perks keep their existing conditions. Wanderer unlocks through five different workout types. Skills have no effect on measured ratings, championship results or Versus combat.
+
+## Arena categories
+
+Arena opens on **Training**. Choose a category above the cards to switch modes. Each mode still has its own direct link, and its back arrow returns to the matching category.
+
+| Category | Activities |
+| --- | --- |
+| Training | Rank exam, Daily trial, Weekly trial, Practice grounds, Survival and Hunter Assessment |
+| Versus | Hunter Clash, Fitness Duel, Battle Royale and Hunter duels |
+| Dungeons | Dungeon Gates, Boss raids and Rune Recall |
+| Season | Championships and Season Pass |
+
+## Hunter Rooms
+
+Open **Community → Hunter rooms** at Rank D or higher. The public lounge and each clan hall have six speaker seats, room chat and a 30-person limit. Clan headquarters and Hunter chat also link directly to the rooms. Joining starts with the mic off.
+
+Install [Phase 84 and the voice service](supabase/HUNTER_ROOMS.md) before rollout. The guide includes a two-browser demo and moderator setup.
+
 ## Release 1.0.43
 
 Community opens on Latest at every rank. Hunters can post, comment and like updates immediately. Scrolling loads older posts with a manual fallback. Events have their own filter. Chat and clans still require Rank D. Find Awakening in Arena and Hunter Journey under Profile → Achievements.

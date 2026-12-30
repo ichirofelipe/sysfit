@@ -98,6 +98,9 @@ export function FloatingChat({ rankColor, rankKey, visible, toolbar }: FloatingC
     <Popup title="Hunter chat" icon={<MessagesSquare size={24} />} closeLabel="Close chat"
       onClose={close} bodyClassName={styles.chat}>
       <PopupTabs label="Chat channels" options={TABS} value={activeTab} onChange={setActiveTab} />
+      {activeTab !== 'friends' && userId && <Link className={styles.rooms} to={'/rooms/'+activeTab} onClick={close}>
+        {activeTab==='clan'?'Enter clan room':'Enter public voice room'} <ChevronRight size={16}/>
+      </Link>}
       {userId && isSupabaseConfigured()
         ? <ChannelPicker key={userId + activeTab + revision} tab={activeTab} onClose={close} />
         : <PopupEmpty icon={MessagesSquare} title="Chat unavailable">Sign in to use chat.</PopupEmpty>}

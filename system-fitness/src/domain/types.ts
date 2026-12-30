@@ -27,6 +27,7 @@ export interface UserProfile {
   pronoun?: 'he/him' | 'she/her' | 'they/them';
   avatarUrl?: string;
   displayMode?: 'rank' | 'avatar';
+  hunterIcon?: import('../lib/hunterArt').IconChoice;
   preferredFocus?: FitnessGoal;
   trainingTier?: ExperienceTier;
   fitnessGoal: FitnessGoal;

@@ -16,7 +16,7 @@ export const SKILL_ICON_MAP: Record<string, React.FC<{ color?: string; size?: nu
   // Discipline path
   'unbroken-will':   icons.UnbrokenWillIcon,
   'system-devotion': icons.SystemDevotionIcon,
-  'absolute-focus':  icons.AbsoluteFocusIcon,
+  'streak-guard':    icons.AbsoluteFocusIcon,
   // Identity skills
   'stealth':         icons.StealthIcon,
   'analyst':         icons.AnalystIcon,

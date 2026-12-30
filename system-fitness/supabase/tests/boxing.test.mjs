@@ -56,7 +56,7 @@ test('the server replays live shadow boxing, rejects early finishes and preserve
     await expect(db.exec("select boxing_segment('{}','[]')")).rejects.toThrow(/permission denied/)
     const begin=await rpc('begin',{stage:2,agilityMode:'boxing'})
     expect(begin.boxingMotion).toBe(true)
-    expect(begin).toMatchObject({agilityTarget:44,speedTarget:35,speedSeconds:45})
+    expect(begin).toMatchObject({agilityTarget:44,speedTarget:20,speedSeconds:45})
     expect(begin.agilityMode).toBe('boxing')
     const {nonce,seed}=begin.stage
     const play=boxingRun(seed)
@@ -101,7 +101,7 @@ test('the server replays live shadow boxing, rejects early finishes and preserve
     await expect(rpc('begin',{stage:2,agilityMode:'boxing'})).rejects.toThrow(/today/)
     await expect(rpc('begin',{stage:4})).rejects.toThrow(/45-second/)
     await expect(rpc('begin',{stage:4,speedSeconds:30})).rejects.toThrow(/45-second/)
-    const speed=await rpc('begin',{stage:4,speedSeconds:45})
+    const speed=await rpc('begin',{stage:4,speedSeconds:45,speedMethod:'squat'})
     expect(speed.stage.index).toBe(4)
     const trace=Array.from({length:450},(_,i)=>i<260 && i%20>=5 && i%20<11?[100*i,95,0,100,55]:[100*i,170,0,170,85])
     await advance(15000)
@@ -112,7 +112,7 @@ test('the server replays live shadow boxing, rejects early finishes and preserve
     await expect(rpc('submit',{nonce:speed.stage.nonce,frames:trace.slice(0,300)})).rejects.toThrow(/Incomplete test window/)
     await advance(45000)
     const result=await rpc('submit',{nonce:speed.stage.nonce,frames:trace})
-    expect(result.records.speed).toMatchObject({best:13,recent:[{raw:13,rating:37,rules:2}]})
+    expect(result.records.speed).toMatchObject({best:13,recent:[{raw:13,rating:13,rules:3}]})
     expect(result.records.agility.best).toBe(raw)
   }finally{await db.close()}
 },60000)

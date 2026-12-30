@@ -22,14 +22,14 @@ export function AssessmentPage(){
   const lab=exercises.find(k=>k===params.get('lab'));
   const idx=checkKeys.findIndex(k=>k===params.get('test'));
   const mode=params.get('mode');
-  if(idx>=0 || mode==='legacy')return <HunterAssessment key={idx+'-'+mode} selected={idx>=0?idx:undefined} practice={mode==='practice'}/>;
+  if(idx>=0 || mode==='legacy')return <HunterAssessment key={idx+'-'+mode+'-'+params.get('method')} selected={idx>=0?idx:undefined} practice={mode==='practice'}/>;
   if(lab)return <Hub><div className={a.page}>
     <Link to={base+'?mode=practice'} className={s.back}><ArrowLeft/>All practice tests</Link>
     <MovementLab key={lab} timedExercise={lab}/>
   </div></Hub>;
-  return <Picker mode={mode==='practice'||mode==='outdoor'?mode:'official'} profile={params.get('from')==='profile'}/>;
+  return <Picker mode={mode==='practice'||mode==='outdoor'?mode:'official'} profile={params.get('from')==='profile'} minute={params.get('duration')==='60'}/>;
 }
-function Picker({mode,profile}:{mode:string;profile:boolean}){
+function Picker({mode,profile,minute}:{mode:string;profile:boolean;minute:boolean}){
   const {data,error,request}=useAssessment();
   const now=Date.parse(data?.serverTime??'');
   const practice=mode==='practice';
@@ -43,7 +43,10 @@ function Picker({mode,profile}:{mode:string;profile:boolean}){
     </div>
     <div className={a.tabs}>{modes.map(([value,label,Icon])=>
       <Link key={value} aria-current={mode===value?'page':undefined} to={base+'?mode='+value}><Icon size={16}/>{label}</Link>)}</div>
-    {mode==='outdoor'?<OutdoorTest/>:<>
+    {mode==='outdoor'?<>
+      {data?.speedRun && <Link className={s.secondary} to={base+'?test=speed'}>Official Speed · 60s run<ChevronRight/></Link>}
+      <OutdoorTest key={String(minute)} minute={minute}/>
+    </>:<>
       {practice?<p className={a.tip}>Unlimited timed tests. Practice never changes your ratings or uses an official attempt.</p>:<>
         {error && <button className={s.secondary} onClick={()=>void request().catch(()=>{})}>{error} · Retry</button>}
         {!data && !error && <p role="status">Checking your ratings…</p>}
@@ -73,12 +76,15 @@ function Picker({mode,profile}:{mode:string;profile:boolean}){
           {checks.map((check,i)=>{
             const key=checkKeys[i],r=records?.[key];
             const state=freshness(r,now);
+            const run=i===3 && !practice && data?.speedRun;
+            const previous=r?.legacy || (i===3 && (r?.recent[0].rules===1 || (run && r?.recent[0].rules===2)));
+            const bestUnit=i===3 && r?.recent[0].rules===4?'m':units[i];
             return <Link className={a.test} key={key} to={base+'?test='+key+(practice?'&mode=practice':'')}>
-              <img src={i===1?'/shop/em-iron.webp':'/arena/pose-'+icons[i]+'.webp'} alt=""/>
-              <span>{check.name} · {i===1?'3 misses':assessmentCheck(i,data,practice).seconds+'s'}</span>
-              <b>{labels[i]}</b>
+              <img src={run?'/poses/steady-jog.png':i===1?'/shop/em-iron.webp':'/arena/pose-'+icons[i]+'.webp'} alt=""/>
+              <span>{check.name} · {i===1?'3 misses':(run?run.seconds:assessmentCheck(i,data,practice).seconds)+'s'}</span>
+              <b>{run?'Outdoor run':labels[i]}</b>
               <small data-alert={state==='Expired'||state==='Outdated'}>{practice?'Start practice':r?
-                (now<Date.parse(r.next)?'Done today':state)+(r.legacy || (i===3 && r.recent[0].rules===1)?' · Previous rating':' · Best '+r.best+' '+units[i]):'Set your baseline'}</small>
+                (now<Date.parse(r.next)?'Done today':state)+(previous?' · Previous rating':' · Best '+r.best+' '+bestUnit):run?'GPS or squats':'Set your baseline'}</small>
             </Link>;
           })}
           {practice && exercises.map(k=><Link key={k} className={a.test} to={base+'?lab='+k}>
@@ -89,9 +95,10 @@ function Picker({mode,profile}:{mode:string;profile:boolean}){
       </>}
       {!practice && <>
         <details className={s.card}><summary>How ratings work</summary>
-          <p>Each official camera check updates one game attribute. A completed test counts even if the result is lower or zero. Interrupted checks do not change ratings. The daily reset is midnight UTC+8.</p>
+          <p>Each official test updates one game attribute. A completed test counts even if the result is lower or zero. Interrupted checks do not change ratings. The daily reset is midnight UTC+8.</p>
           <p>Each stat starts at {STARTER_RATING} until you measure it. Your last two results under the same rules set your rating. After 30 days it’s marked outdated. Inactivity never reduces it.</p>
-          {data?.speedTarget && <p>Full marks take {data.speedTarget} squats in {data.speedSeconds} seconds for Speed or {data.agilityTarget} correct moves for Agility. Your first test under the new rules sets a fresh rating.</p>}
+          {data?.speedRun?<p>Speed uses distance in {data.speedRun.seconds} seconds. {data.speedRun.meters} m earns 100 points. Camera squats earn up to {data.speedRun.squatCap}. Both share one daily result and have separate averages. Agility takes {data.agilityTarget} correct moves for full marks.</p>:
+            data?.speedTarget && <p>Full marks take {data.speedTarget} squats in {data.speedSeconds} seconds for Speed or {data.agilityTarget} correct moves for Agility. Your first test under the new rules sets a fresh rating.</p>}
           <p>Rank exams require all five ratings within 60 days. After your first 60 days, ranked duels and championships require the same freshness.</p>
           {gate && <p>Rank {gate.target} targets · {checkKeys.map((k,i)=>checks[i].name+' '+gate.requirements[k]).join(' · ')}</p>}
         </details>

@@ -3,6 +3,7 @@ export const runTests=[
   {label:'3 min',seconds:180},{label:'6 min',seconds:360},{label:'12 min',seconds:720},
   {label:'1 km',meters:1000},{label:'3 km',meters:3000},{label:'5 km',meters:5000},
   {label:'30 min walk',seconds:1800},
+  {label:'60 sec',seconds:60},
 ] as const;
 export function distance(a:Fix,b:Fix){
   const rad=Math.PI/180;

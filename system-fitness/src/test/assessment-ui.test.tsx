@@ -14,7 +14,7 @@ vi.mock('../services/supabasePlayerState',()=>({syncSupabasePlayerCompatibilityS
 vi.mock('../stores/useAuthStore',()=>({useAuthStore:Object.assign(()=> 'hunter',{getState:()=>({currentUser:{id:'hunter'}})})}));
 vi.mock('../lib/supabase',()=>({getSupabaseBrowserClient:()=>({rpc:fake.rpc})}));
 vi.mock('../services/useMissionDay',()=>({useMissionDay:()=> '2026-12-28'}));
-vi.mock('../services/sessionPersistence',()=>({readActiveRestrictions:()=>[],readProgression:()=>({rank:'E'})}));
+vi.mock('../services/sessionPersistence',()=>({readActiveRestrictions:()=>[],getSafeSubstituteForRestrictions:()=>({restricted:false}),readProgression:()=>({rank:'E'})}));
 vi.mock('../services/trainingRestrictions',()=>({restrictedMoves:fake.limits}));
 const initial:Assessment={serverTime:new Date().toISOString(),next:null,stage:null,history:[],mastery:{},buff:null,reward:null,
   discipline:0,gate:{target:'D',requirements:{strength:10,speed:10,agility:10,endurance:10,stamina:10},qualified:false}};
@@ -183,6 +183,19 @@ it('keeps old Agility points separate until the server supports boxing',async()=
   expect(await screen.findByText(/Previous Agility rating/)).toBeVisible();
   expect(screen.queryByText(/96 reps|Enable camera/)).toBeNull();
   expect(screen.getByRole('link',{name:'Practice shadow boxing'})).toHaveAttribute('href','/recalibration?test=agility&mode=practice');
+});
+
+it('defaults to outdoor Speed and warns before using the lower cap for camera squats',async()=>{
+  fake.limits.mockReturnValue([]);
+  fake.rpc.mockResolvedValue({data:{...initial,speedSeconds:45,speedTarget:20,
+    speedRun:{seconds:60,meters:300,squatCap:20},records:{}}});
+  render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
+  fireEvent.click(await screen.findByText('Speed · 60s'));
+  expect(await screen.findByRole('button',{name:'Start outdoor run'})).toBeEnabled();
+  expect(screen.queryByText(/Enable camera/)).toBeNull();
+  fireEvent.click(screen.getByRole('link',{name:/Use squats instead/}));
+  expect(await screen.findByText(/capped at 20\/100/)).toBeVisible();
+  expect(screen.queryByText(/squats score 100/)).toBeNull();
 });
 
 it('labels Speed records by duration and keeps the old best separate after the update',async()=>{

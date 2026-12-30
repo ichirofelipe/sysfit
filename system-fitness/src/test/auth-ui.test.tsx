@@ -22,6 +22,9 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/feed'), { timeout: 7000 });
     expect(useAuthStore.getState().currentUser?.name).toBe('Demo Hunter');
+    const profileShortcut=await screen.findByRole('link',{name:'Open my profile'});
+    expect(profileShortcut).toHaveAttribute('href','/profile');
+    expect(profileShortcut.querySelector('img')).toHaveAttribute('src','/hunters/icons/rank-C-male.webp');
     expect(readProgression().rank).toBe('C');
     expect(await screen.findByRole('heading',{name:'Community'})).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open chat' }));
@@ -33,6 +36,16 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(chat.getByRole('button', { name: 'Clan' }));
     expect(await chat.findByRole('link', { name: 'Browse clans' })).toHaveAttribute('href', '/social/clans');
     fireEvent.click(chat.getByRole('button', { name: 'Close chat' }));
+    fireEvent.click(screen.getByRole('link',{name:/Hunter rooms/}));
+    fireEvent.click(await screen.findByRole('link',{name:/Hunter Lounge/}));
+    fireEvent.click(await screen.findByRole('button',{name:'Take seat 3'}));
+    await screen.findByText('Mic off');
+    fireEvent.change(screen.getByLabelText('Room message'),{target:{value:'Room test'}});
+    fireEvent.click(screen.getByRole('button',{name:'Send room message'}));
+    await screen.findByText('Room test');
+    fireEvent.click(screen.getByRole('link',{name:'Leave'}));
+    fireEvent.click(await screen.findByRole('link',{name:'Community'}));
+    await screen.findByRole('heading',{name:'Community'});
     fireEvent.click(screen.getByRole('button',{name:'Post'}));
     const draft=screen.getByRole('textbox',{name:'Post text'});
     expect(draft).toHaveFocus();
@@ -90,6 +103,8 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(screen.getByRole('link',{name:/^Skills/}));
     fireEvent.click(await screen.findByRole('button',{name:'Equip Iron Body'}));
     await screen.findByRole('button',{name:'Unequip Iron Body'});
+    expect(screen.getByText('+2 Attack')).toBeVisible();
+    expect(screen.getByText(/Workout XP ·/)).toHaveTextContent('+5–12%');
     expect(readProgression().equippedSkillIds).toContain('iron-body');
     fireEvent.click(screen.getByRole('link',{name:'Back'}));
     expect(await screen.findByRole('link',{name:/Skills 1 \/ 3 equipped/})).toBeInTheDocument();
@@ -126,13 +141,15 @@ if (import.meta.env.MODE === 'demo') {
     expect(screen.queryByText('Rank progression')).toBeNull();
     expect(screen.queryByRole('link',{name:'Practice without camera'})).toBeNull();
     expect(within(modes).getAllByRole('link')[0]).toHaveAttribute('href','/arena?mode=rank');
-    expect(within(modes).getByRole('link',{name:/Dungeon Gates/})).toHaveAttribute('href','/arena/dungeon');
+    expect(within(modes).queryByRole('link',{name:/Dungeon Gates/})).toBeNull();
     const survival=within(modes).getByRole('link',{name:/Survival/});
     document.documentElement.scrollTop=650;
     fireEvent.click(survival);
     await screen.findByText('Survival · Endless rounds');
     expect(document.documentElement.scrollTop).toBe(0);
-    fireEvent.click(screen.getByRole('link',{name:'All modes'}));
+    fireEvent.click(screen.getByRole('link',{name:'Training'}));
+    fireEvent.click(await screen.findByRole('link',{name:'Dungeons'}));
+    expect(await screen.findByRole('link',{name:/Dungeon Gates/})).toHaveAttribute('href','/arena/dungeon');
     fireEvent.click(screen.getByRole('link',{name:/Boss raids/}));
     await screen.findByText(/Join a clan to challenge/);
     expect(screen.getByText(/2 Iron fragments/)).toBeInTheDocument();
@@ -143,16 +160,19 @@ if (import.meta.env.MODE === 'demo') {
     expect(await screen.findByText('Winning weeks')).toBeInTheDocument();
     expect(screen.queryByRole('button',{name:/Craft ·/})).toBeNull();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('link',{name:/Enter boss raids/}));
-    fireEvent.click(await screen.findByRole('link',{name:'All modes'}));
+    fireEvent.click(await screen.findByRole('link',{name:'Dungeons'}));
+    expect(await screen.findByRole('link',{name:'Dungeons',current:'page'})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link',{name:'Season'}));
     fireEvent.click(await screen.findByRole('link',{name:/Championships/}));
     await screen.findByRole('heading',{name:'Championships'});
     expect(screen.queryByText(/Season Pass points/)).toBeNull();
-    fireEvent.click(screen.getByRole('link',{name:'All modes'}));
+    fireEvent.click(screen.getByRole('link',{name:'Season'}));
     fireEvent.click(await screen.findByRole('link',{name:/Season Pass/}));
     await screen.findByRole('heading',{name:'Season Pass'});
     await screen.findByRole('heading',{name:'Season standings'});
-    fireEvent.click(screen.getByRole('link',{name:'All modes'}));
-    fireEvent.click(screen.getByRole('link',{name:/Practice grounds/}));
+    fireEvent.click(screen.getByRole('link',{name:'Season'}));
+    fireEvent.click(await screen.findByRole('link',{name:'Training'}));
+    fireEvent.click(await screen.findByRole('link',{name:/Practice grounds/}));
     await screen.findByRole('heading',{name:'Practice grounds'});
     await screen.findByRole('heading',{name:'Movement lab'});
     fireEvent.click(screen.getByRole('button',{name:'Calf raises'}));
@@ -276,11 +296,13 @@ if (import.meta.env.MODE === 'demo') {
     await act(()=>router.navigate('/profile'));
     await screen.findByRole('img',{name:/Jade Serpent .*female/});
     expect(screen.getByRole('button',{name:'Choose profile picture'}).querySelector('img')).toHaveAttribute('src','/hunters/icons/rank-D-female.webp');
+    expect(screen.getByRole('link',{name:'Open my profile'}).querySelector('img')).toHaveAttribute('src','/hunters/icons/rank-D-female.webp');
     fireEvent.click(screen.getByRole('button',{name:'Choose hunter artwork'}));
     fireEvent.click(screen.getByRole('button',{name:'Female hunter'}));
     await screen.findByRole('img',{name:'Female hunter'});
     await act(()=>router.navigate('/store'));
     fireEvent.click(await screen.findByRole('link',{name:/Hunter forge/}));
+    fireEvent.click(await screen.findByRole('button',{name:'Companions'}));
     fireEvent.click(await screen.findByRole('button',{name:/Ember Wolf/}));
     fireEvent.click(await screen.findByRole('button',{name:'Buy · 300 Gold'}));
     fireEvent.click(await screen.findByRole('button',{name:'Equip'}));
@@ -319,6 +341,7 @@ if (import.meta.env.MODE === 'demo') {
     await screen.findByRole('heading',{name:'Community'});
     expect(screen.queryByText(/Hunter duel/i)).toBeNull();
     fireEvent.click(screen.getByRole('link',{name:'Arena'}));
+    fireEvent.click(await screen.findByRole('link',{name:'Versus'}));
     const duelCard=await screen.findByRole('link',{name:/Hunter duels/});
     expect(duelCard).toHaveAttribute('href','/arena?mode=duel');
     fireEvent.click(duelCard);
@@ -365,7 +388,7 @@ if (import.meta.env.MODE === 'demo') {
     await screen.findByRole('link',{name:/Already a hunter/});
     expect(await services.auth.getCurrentUser()).toBeNull();
     vi.unstubAllEnvs();
-  }, 120000);
+  }, 240000);
 } else {
   it('keeps both credentials empty outside the demo', async () => {
     const { LoginScreen } = await import('../screens/auth/LoginScreen');

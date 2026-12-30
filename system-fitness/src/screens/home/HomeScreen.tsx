@@ -6,7 +6,7 @@ import { findSticker } from '../../lib/premiumCatalog';
 import { usePages } from './usePages';
 import a from '../arena/Arena.module.css';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Bell, Globe2, Heart, MessageCircle, Send, Plus, RefreshCw } from 'lucide-react';
+import { Bell, Globe2, Heart, MessageCircle, Send, Plus, RefreshCw, AudioLines, ChevronRight } from 'lucide-react';
 import { Popup } from '../../components/Popup/Popup';
 import { EventPopup } from './EventPopup';
 import { useNavigate } from 'react-router-dom';
@@ -306,6 +306,9 @@ export function HomeScreen() {
             <Plus size={18} aria-hidden/>Post
           </button>
         </div>
+        {canJoinClan && <Link className={styles.rooms} to="/rooms">
+          <AudioLines size={21}/>Hunter rooms <span>Voice &amp; text</span><ChevronRight size={17}/>
+        </Link>}
         <div className={styles.feedScroll}>
           <div className={styles.filterRow} aria-label="Feed filters">
             {FEED_FILTERS.filter(filter=>canJoinClan || filter.id!=='clan').map((filter) => {
@@ -377,8 +380,13 @@ export function HomeScreen() {
           {showPosts && filteredPosts.length===0 && <div className={styles.emptyFeed}>
             <img src="/arena/icon-12.webp" alt="" width="70" style={{margin:'auto'}}/>
             <strong>{feedFilter==='mine'?'Your first post starts here':'No posts here yet'}</strong>
-            <p>{feedFilter==='following'?'Follow hunters from their posts to see their updates here.':'Share a training update or challenge your fellow hunters.'}</p>
-            <button type="button" onClick={()=>setPostOpen(true)}>Write a post</button>
+            {feedFilter==='clan' ? <>
+              <p>Talk privately with your clan in its shared hall.</p>
+              <button type="button" onClick={()=>navigate('/rooms/clan')}>Open clan room</button>
+            </> : <>
+              <p>{feedFilter==='following'?'Follow hunters from their posts to see their updates here.':'Share a training update or challenge your fellow hunters.'}</p>
+              <button type="button" onClick={()=>setPostOpen(true)}>Write a post</button>
+            </>}
           </div>}
           {showPosts && filteredPosts.length>0 && feedFilter!=='all' &&
             <div className={styles.feedSectionLabel} style={{color}}>{postSectionLabel}</div>}
