@@ -6,7 +6,7 @@
   scrollbar-width:thin;
   scrollbar-color:#335882 transparent;
 }
-.list li {
+.list a {
   display:grid;
   grid-template-columns:auto minmax(0,1fr) auto;
   align-items:center;
@@ -15,8 +15,10 @@
 }
 .list li + li {border-top:1px solid #45649255}
 .list strong {font-size:15px;color:#f0f7ff}
+.list a {overflow-wrap:anywhere}
+.list a:hover strong {color:var(--sky)}
 .list p {font-size:13px;color:#b4c8e6;line-height:1.4;margin-top:3px}
 .list small {color:#94b3d9;font:500 12px var(--font-num);max-width:9ch;text-align:right}
 @media(max-width:390px) {
-  .list li {gap:8px}
+  .list a {gap:8px}
 }

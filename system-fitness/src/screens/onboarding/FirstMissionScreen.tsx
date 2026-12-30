@@ -142,7 +142,7 @@ export function FirstMissionScreen() {
             <ArrowRight size={18} />
           </button>)}
         {trainingHistory && <button className={styles.option} disabled={activating} onClick={() => setShowWorkout(true)}>Choose a guided workout</button>}
-        <button className={styles.option} disabled={activating} onClick={() => void enter('/feed')}>Go to Community</button>
+        <button className={styles.option} disabled={activating} onClick={() => void enter('/feed')}>Go to News</button>
         {activating && <p role="status">Saving your hunter…</p>}
         {activationError && <p role="alert">{activationError}</p>}
       </div>

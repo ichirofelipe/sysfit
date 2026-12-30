@@ -1,7 +1,6 @@
 import type { Rank, StatBlock, TrustBadgeTier } from '../domain/types';
 import {
   EMPTY_SOCIAL_DATA,
-  type OtherHunterPost,
   type OtherHunterProfileData,
   type ProfileSocialData,
   type SocialListItem,
@@ -53,13 +52,6 @@ type FollowRow = {
 type ReactionRow = {
   post_id: string;
   user_id: string;
-  created_at: string;
-};
-
-type FeedPostRow = {
-  id: string;
-  content: string;
-  likes_count: number;
   created_at: string;
 };
 
@@ -307,66 +299,35 @@ export async function readOtherHunterProfileData(
   }
 
   const supabase = getSupabaseBrowserClient();
-  const [profileResult, progressionResult, trustResult, postsResult] = await Promise.all([
-    supabase
-      .from('hunter_directory')
-      .select('id, name')
-      .eq('id', targetUserId)
-      .maybeSingle<ProfileRow>(),
-    supabase
-      .from('hunter_directory')
-      .select('user_id, rank, level, strength, speed, stamina, discipline, streak_days')
-      .eq('user_id', targetUserId)
-      .maybeSingle<ProgressionRow>(),
-    supabase
-      .from('hunter_directory')
-      .select('tier')
-      .eq('user_id', targetUserId)
-      .maybeSingle<TrustBadgeRow>(),
-    supabase
-      .from('feed_posts')
-      .select('id, content, likes_count, created_at')
-      .eq('user_id', targetUserId)
-      .order('created_at', { ascending: false })
-      .limit(10)
-      .returns<FeedPostRow[]>(),
-  ]);
+  const {data:profile,error} = await supabase
+    .from('hunter_directory')
+    .select('id, name, user_id, rank, level, strength, speed, stamina, discipline, streak_days, tier')
+    .eq('id', targetUserId)
+    .maybeSingle<ProfileRow & ProgressionRow & TrustBadgeRow>();
+  if (error) throw new Error(error.message);
+  if (!profile) return null;
 
-  const firstError = [profileResult.error, progressionResult.error, trustResult.error, postsResult.error].find(Boolean);
-  if (firstError) throw new Error(firstError.message);
-
-  const profile = profileResult.data;
-  const progression = progressionResult.data;
-  if (!profile || !progression) return null;
-
-  const rankKey = normalizeRank(progression.rank);
+  const rankKey = normalizeRank(profile.rank);
   const social = await readProfileSocialData(targetUserId, currentUserId).catch(() => EMPTY_SOCIAL_DATA);
-  const posts: OtherHunterPost[] = (postsResult.data ?? []).map((post) => ({
-    id: post.id,
-    content: post.content,
-    likes: post.likes_count,
-    time: formatRelativeTime(post.created_at),
-  }));
 
   const stats: StatBlock = {
-    strength: progression.strength,
-    speed: progression.speed,
-    stamina: progression.stamina,
-    discipline: progression.discipline,
+    strength: profile.strength,
+    speed: profile.speed,
+    stamina: profile.stamina,
+    discipline: profile.discipline,
   };
 
   return {
     userId: targetUserId,
     name: profile.name?.trim() || 'Hunter',
     rankKey,
-    level: progression.level,
+    level: profile.level,
     title: RANK_TITLES[rankKey] ?? 'Hunter',
     stats,
-    streakDays: progression.streak_days,
-    trustBadge: trustResult.data?.tier ?? 'none',
+    streakDays: profile.streak_days,
+    trustBadge: profile.tier ?? 'none',
     stealthMode: false,
     social,
-    posts,
     isSelf: currentUserId === targetUserId,
   };
 }

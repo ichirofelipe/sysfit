@@ -70,6 +70,8 @@ it('keeps the text draft after failure and exits on backgrounding',async()=>{
 it('keeps Rank E out even on a direct link',()=>{
   api.rank='E'
   mount()
+  expect(screen.getByRole('link',{name:'Voice Rooms'})).toHaveAttribute('aria-current','page')
+  expect(screen.getByRole('link',{name:'News'})).toHaveAttribute('href','/feed')
   expect(screen.getByRole('link',{name:/Earn Rank D/})).toHaveAttribute('href','/arena?mode=rank')
   expect(api.room).not.toHaveBeenCalled()
 })

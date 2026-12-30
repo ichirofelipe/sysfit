@@ -13,7 +13,7 @@ function isActiveSessionPath(pathname: string): boolean {
 }
 
 function shouldHideFloatingChat(pathname: string): boolean {
-  return HIDDEN_EXACT_PATHS.includes(pathname) || isActiveSessionPath(pathname) || pathname.startsWith('/rooms');
+  return HIDDEN_EXACT_PATHS.includes(pathname) || isActiveSessionPath(pathname) || /^\/rooms\/(public|clan)\/?$/.test(pathname);
 }
 
 export function MainAppLayout() {

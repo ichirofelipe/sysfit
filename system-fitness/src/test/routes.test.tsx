@@ -20,19 +20,24 @@ describe('Routes', () => {
     expect(screen.getByText(/this is where/i)).toBeInTheDocument();
   });
 
-  it('sends old home links to community and shows a single profile tab', async () => {
+  it('sends old home links to News and places Voice Rooms immediately beside it', async () => {
     const router=createMemoryRouter([{path:'/home',element:<Dashboard/>},{path:'/feed',element:<HomeScreen/>}],{initialEntries:['/home']});
     render(<RouterProvider router={router}/>);
     expect(await screen.findByRole('link',{name:'Profile'})).toHaveAttribute('href','/profile');
     expect(router.state.location.pathname).toBe('/feed');
     expect(screen.queryByRole('link',{name:'Home'})).toBeNull();
-    expect(screen.getByRole('link', { name: 'Community' })).toHaveAttribute('href', '/feed');
+    const news=screen.getByRole('link',{name:'News'});
+    expect(news).toHaveAttribute('href','/feed');
+    expect(news.nextElementSibling).toBe(screen.getByRole('link',{name:'Voice Rooms'}));
+    expect(news.nextElementSibling).toHaveAttribute('href','/rooms');
     expect(screen.queryByText(/INFO SYSTEM LOCKED/i)).not.toBeInTheDocument();
   });
 
-  it('renders the social feed at /feed', () => {
+  it('renders the social feed at /feed', async () => {
     renderWithRouter(<HomeScreen />, '/feed');
-    expect(screen.getByRole('heading',{name:'Community'})).toBeInTheDocument();
+    expect(await screen.findByRole('heading',{name:'News'})).toBeInTheDocument();
+    expect(screen.getByRole('link',{name:'My posts'})).toHaveAttribute('href','/profile?tab=posts');
+    expect(screen.queryByRole('button',{name:'Mine'})).toBeNull();
     expect(screen.queryByText(/Hunter duel/i)).toBeNull();
   });
 

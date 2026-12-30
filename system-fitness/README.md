@@ -2,6 +2,12 @@
 
 System Fitness is a React, TypeScript and Capacitor training app backed by Supabase. The review uses [the v7 design](../sysfit/SystemFitness_GDD_v7.md) and the existing application rules. The main release risk was disagreement between local workout results and saved player progress.
 
+## News, Voice Rooms and profiles
+
+**News** opens on Latest. **Voice Rooms** sits beside it in the main navigation. Open **My posts** from News or Profile to publish updates, read replies or delete your posts. Tap a name or picture in News to see that hunter's public posts. The same likes and discussions appear in both places.
+
+Apply [phase 87](supabase/migrations/20270209_phase87_hunter_posts.sql) after phase 86 before releasing this client. The new filter loads public posts by author, even when game stats are private. It excludes clan posts and respects blocks in both directions.
+
 ## Speed and skills
 
 Apply [phases 85 and 86](supabase/README.md) after Hunter Rooms. The in-app header opens your profile from the selected photo, hunter icon or badge.
@@ -21,19 +27,19 @@ Arena opens on **Training**. Choose a category above the cards to switch modes. 
 | Dungeons | Dungeon Gates, Boss raids and Rune Recall |
 | Season | Championships and Season Pass |
 
-## Hunter Rooms
+## Voice Rooms
 
-Open **Community → Hunter rooms** at Rank D or higher. The public lounge and each clan hall have six speaker seats, room chat and a 30-person limit. Clan headquarters and Hunter chat also link directly to the rooms. Joining starts with the mic off.
+Open **Voice Rooms** at any rank. Rank E hunters see how to unlock rooms at Rank D. The public lounge and each clan hall have six speaker seats, room chat and a 30-person limit. Clan headquarters and Hunter chat also link directly to the rooms. Joining starts with the mic off.
 
 Install [Phase 84 and the voice service](supabase/HUNTER_ROOMS.md) before rollout. The guide includes a two-browser demo and moderator setup.
 
 ## Release 1.0.43
 
-Community opens on Latest at every rank. Hunters can post, comment and like updates immediately. Scrolling loads older posts with a manual fallback. Events have their own filter. Chat and clans still require Rank D. Find Awakening in Arena and Hunter Journey under Profile → Achievements.
+News opens on Latest at every rank. Hunters can post, comment and like updates immediately. Scrolling loads older posts with a manual fallback. Events have their own filter. Chat and clans still require Rank D. Find Awakening in Arena and Hunter Journey under Profile → Achievements.
 
 Profile shows five physical ratings. Profile → Record shows Arena activity separately, measured in days with a successful camera trial in the last 30 days. The existing bonus caps at 20 days and contributes to all-time and by-rank standings at assessment time.
 
-This client includes the [phase 80 assessment update](supabase/README.md). Apply the migrations in order through phase 80 to enable the 45-second Speed assessment and 44-hit Agility target. Community and profile changes need no additional migration.
+This client includes the [phase 80 assessment update](supabase/README.md). Apply the migrations in order through phase 80 to enable the 45-second Speed assessment and 44-hit Agility target. The profile updates in 1.0.43 use the phase 80 database.
 
 ## Release 1.0.22
 
@@ -144,7 +150,7 @@ Apply the [integrity migration](supabase/README.md) before installing the update
 Install the [database upgrade after phase 49](supabase/README.md) before using this release. Run npm ci and npm run build followed by npx cap sync android when building locally.
 
 - Profile → Overview lists Hunter Journey chapters. Profile → Record compares your first, latest and best independent camera checks as well as monthly bests. Lifetime standings use cumulative level XP plus attributes. The weekly and championship formulas are unchanged.
-- Community → Clans lets a hunter request admission to a private clan. In My Clan, leaders review applications, pass leadership to another member, or disband an empty clan after confirming the tag. Disbanding removes chat and war records and does not refund Gold. Clan training days from Rank C onward unlock headquarters styles at 10, 30 and 60 days. Weekly rally rewards require six combined days, two hunters and a personal contribution.
+- News → Clans lets a hunter request admission to a private clan. In My Clan, leaders review applications, pass leadership to another member, or disband an empty clan after confirming the tag. Disbanding removes chat and war records and does not refund Gold. Clan training days from Rank C onward unlock headquarters styles at 10, 30 and 60 days. Weekly rally rewards require six combined days, two hunters and a personal contribution.
 - Arena → Seasonal championships offers three monthly crests at 3, 8 and 16 points. Claim before the monthly reset at UTC+8. The highest crest of the latest collected season is visible on the shared card under existing privacy controls.
 - Training → Setup can schedule Android reminders at device local time. Save changes on each device. Sign-out cancels reminders. Test permission denial, notification taps, app restart and delivery on a physical phone. Calendar export is still available.
 - Settings → Delete my account requires a fresh sign-in and typed confirmation. This permanently removes the current player only. The local demo has no managed Auth sessions and hides the control.
@@ -191,7 +197,7 @@ For an existing phase 41 database apply [phase 42 training](supabase/migrations/
 
 ## Arena and training
 
-- Community opens after login. Profile shows the hunter banner, next exam and today's priorities. Tap the picture icon on the banner to change hunters. The three social counts open Followers, Following and Likes. Training has the weekly plan, activity calendar, missions, available days and free equipment choices. Profile holds the hunter record and shareable card. The store sells cosmetics.
+- News opens after login. Profile shows the hunter banner, next exam and today's priorities. Tap the picture icon on the banner to change hunters. The three social counts open Followers, Following and Likes. Training has the weekly plan, activity calendar, missions, available days and free equipment choices. Profile holds the hunter record and shareable card. The store sells cosmetics.
 - New players start at E. Existing ranks remain visible as previous ranks until a promotion is recorded. Only a passed camera exam can promote a player. Monarch is the final rank. Practice Grounds offers single-movement camera drills, and each trial can be rehearsed manually. Both stay on the device and pay no rewards.
 - Each exam has up to four minutes per movement with 45 seconds between stages. Initial targets are game settings for testing. Validate the thresholds, timing and accessibility with real participants before release.
 
@@ -265,7 +271,7 @@ The table above shows the main targets. Exam qualification counts successful dai
 - Survival rotates Mirror, Carousel and Reversal stage orders across days with a shared sequence for all hunters. Milestone trophies unlock at 9, 12 and 18 cleared stages in one run. Survival banks 20 coins and a single clear at nine stages once per day. Choose to continue during each round break. A timeout, exit or miss preserves the banked clear. Further rounds increase by two squats, one push-up and five seconds of plank up to 35, 30 and 75 seconds, respectively. Rounds continue at those caps without additional rewards.
 - Boss Raids alternate weekly between the Iron Warden and Night Sovereign. The opening phase has three stages. Guard and core split the Warden’s squats or Sovereign’s plank across the first and last stages, with the longer set first for guard and last for core. A phase clear earns 10 coins and two personal damage once per hunter per day. Finish on the same day in the same clan. The clan earns two damage once per phase in order, from armor through guard to core. Hunters who start a phase together all receive personal credit. A win requires all three phases and at least two hunters.
 - Seasonal Championships award one point per shared daily or weekly trial cleared before its reset and within its opening month (UTC+8). All scored modes count toward the personal eight-clear crest in Profile → Record. The first championship point of the month fixes the division. Open covers E through B, Elite covers A and S, and Apex covers SS through Monarch. Hunters who share results at the end of the season compete for gold, silver and bronze profile medals. Ties share a place and skip the following places. Previous champions are shown while sharing stays on and Stealth is off. Blocking hides names without recalculating placements.
-- Arena records use lifetime totals for promotions and best stages. History loads eight attempts at a time. Community loads 12 posts at a time and opens discussions on demand in pages of 20 comments.
+- Arena records use lifetime totals for promotions and best stages. History loads eight attempts at a time. News loads 12 posts at a time and opens discussions on demand in pages of 20 comments.
 
 Practice Grounds checks each drill’s starting position and reports tracked frames and detected movement range or hold breaks. Arena → Practice grounds → Movement lab offers eight illustrated camera drills with free practice, optional automatic targets and a local comparison download. Counts stay out of training history and competitive scoring. The separate [Movement Lab test guide](docs/movement-lab.md) covers the eight experimental movements. The competitive scorer remains limited to squats, push-ups and forearm planks.
 

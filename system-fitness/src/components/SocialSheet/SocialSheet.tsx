@@ -1,4 +1,5 @@
 import { Heart, UserPlus, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Popup } from '../Popup/Popup';
 import { PopupEmpty, PopupTabs } from '../Popup/PopupContent';
 import type { SocialListItem, SocialTab } from '../../lib/socialTypes';
@@ -15,8 +16,8 @@ interface SocialSheetProps {
 
 const tabs = [
   { id: 'followers', label: 'Followers', icon: Users, hint: 'Hunters who follow you will appear here.' },
-  { id: 'following', label: 'Following', icon: UserPlus, hint: 'Follow hunters in Community to see them here.' },
-  { id: 'likes', label: 'Likes', icon: Heart, hint: 'See who liked your Community posts.' },
+  { id: 'following', label: 'Following', icon: UserPlus, hint: 'Follow hunters in News to see them here.' },
+  { id: 'likes', label: 'Likes', icon: Heart, hint: 'See who liked your posts.' },
 ] as const;
 
 export function SocialSheet({ open, activeTab, onTabChange, onClose, data }: SocialSheetProps) {
@@ -30,12 +31,15 @@ export function SocialSheet({ open, activeTab, onTabChange, onClose, data }: Soc
         <ul className={styles.list} key={activeTab}>
           {items.map((item, index) => (
             <li key={item.userId + '-' + index}>
-              <RankBadgeImg rankKey={item.rankKey} size={40} glowIntensity={0.16} />
-              <div>
-                <strong>{item.name}</strong>
-                <p>{item.note}</p>
-              </div>
-              <small>{item.time}</small>
+              <Link to={'/social/hunter/'+item.userId} onClick={onClose}
+                state={{hunterName:item.name,rankKey:item.rankKey}}>
+                <RankBadgeImg rankKey={item.rankKey} size={40} glowIntensity={0.16} />
+                <div>
+                  <strong>{item.name}</strong>
+                  <p>{item.note}</p>
+                </div>
+                <small>{item.time}</small>
+              </Link>
             </li>
           ))}
         </ul>

@@ -23,13 +23,6 @@ export interface ProfileSocialData {
   isFollowing: boolean;
 }
 
-export interface OtherHunterPost {
-  id: string;
-  time: string;
-  content: string;
-  likes: number;
-}
-
 export interface OtherHunterProfileData {
   userId: string;
   name: string;
@@ -41,7 +34,6 @@ export interface OtherHunterProfileData {
   trustBadge: TrustBadgeTier;
   stealthMode: boolean;
   social: ProfileSocialData;
-  posts: OtherHunterPost[];
   isSelf: boolean;
 }
 

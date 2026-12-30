@@ -45,6 +45,6 @@ export function ClanBrowserScreen() {
           <ChevronRight size={20}/>
         </Link>)}
     {!unlocks.canCreateClan && <p>Clan creation unlocks at Rank A.</p>}
-    <Link className={a.back} to="/feed">Community feed</Link>
+    <Link className={a.back} to="/feed">Back to News</Link>
   </div>;
 }

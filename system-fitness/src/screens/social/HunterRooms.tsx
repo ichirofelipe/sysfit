@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  ArrowLeft, ArrowRight, AudioLines, Ban, Check, ChevronRight, Crown, Flag, Globe2, Headphones,
+  ArrowRight, AudioLines, Ban, Check, ChevronRight, Crown, Flag, Globe2, Headphones,
   LogOut, Mic, MicOff, Plus, Send, Shield, ShieldCheck, Trash2, UserRound, Users, Volume2, VolumeX,
 } from 'lucide-react'
+import { Hub } from '../../components/Hub/Hub'
 import { HunterIdentityBadge } from '../../components/HunterIdentityBadge/HunterIdentityBadge'
 import { Popup } from '../../components/Popup/Popup'
 import { MessageBody, StickerDraft, Stickers } from '../../components/Stickers'
@@ -21,15 +22,11 @@ const art = (style:number) => ({'--scene':'url('+hallArt(style)+')'}) as CSSProp
 const emblem = (id:number|null,name:string) => '/arena/icon-'+(id??4+name.charCodeAt(0)%8)+'.webp'
 const seats = [1,2,3,4,5,6]
 
-function Title({inside=false}:{inside?:boolean}) {
+function RoomHeader() {
   return <header className={s.header}>
-    <svg viewBox="0 0 36 34" width="31" height="29" aria-hidden="true">
-      <path d="M10 2H36L30 9H14L11 13H27L21 20H0L5 13Z" fill="#67dcff"/>
-      <path d="M26 32H0L6 25H22L25 21H14L20 14H36L31 21Z" fill="#398cff"/>
-    </svg>
-    <h1>Hunter rooms</h1>
-    {inside ? <Link className={s.exit} to="/rooms" replace><LogOut size={17}/>Leave</Link>
-      : <Link to="/feed"><ArrowLeft size={17}/>Community</Link>}
+    <AudioLines size={25} aria-hidden/>
+    <h1>Voice Rooms</h1>
+    <Link className={s.exit} to="/rooms" replace><LogOut size={17}/>Leave</Link>
   </header>
 }
 
@@ -43,24 +40,22 @@ function Lobby({owner}:{owner:string}) {
       .catch(e=>{if(active)setError(e.message)})
     return ()=>{active=false}
   },[owner,attempt])
-  return <main className={s.page}>
-    <Title/>
-    <div className={s.directory}>
-      {error ? <><p role="alert">{error}</p><button className={controls.secondary}
-        onClick={()=>{setError('');retry(n=>n+1)}}>Try again</button></> :
-        !data ? <p role="status">Checking rooms…</p> : <>
-          <Link className={s.listing} style={art(1)} to="/rooms/public" replace>
-            <span><Globe2 size={16}/>Public · {data.public} / 30 here</span>
-            <strong>Hunter Lounge</strong><span>Join as listener <ArrowRight size={17}/></span>
-          </Link>
-          {data.clan ? <Link className={s.listing} style={art(data.clan.style)} to="/rooms/clan" replace>
-            <span><Shield size={16}/>{halls[data.clan.style]} · {data.clan.count} / 30 here</span>
-            <strong>{data.clan.name}</strong><span>Join clan room <ArrowRight size={17}/></span>
-          </Link> : <Link className={controls.secondary} to="/social/clans"><Shield/>Find a clan <ChevronRight/></Link>}
-          <p>Join with your mic off. Everyone in the room sees your hunter name and can read the last 50 room messages. Leaving the screen disconnects voice.</p>
-        </>}
-    </div>
-  </main>
+  if(error) return <>
+    <p role="alert">{error}</p>
+    <button className={controls.secondary} onClick={()=>{setError('');retry(n=>n+1)}}>Try again</button>
+  </>
+  if(!data) return <p role="status">Checking rooms…</p>
+  return <>
+    <Link className={s.listing} style={art(1)} to="/rooms/public" replace>
+      <span><Globe2 size={16}/>Public · {data.public} / 30 here</span>
+      <strong>Hunter Lounge</strong><span>Join as listener <ArrowRight size={17}/></span>
+    </Link>
+    {data.clan ? <Link className={s.listing} style={art(data.clan.style)} to="/rooms/clan" replace>
+      <span><Shield size={16}/>{halls[data.clan.style]} · {data.clan.count} / 30 here</span>
+      <strong>{data.clan.name}</strong><span>Join clan room <ArrowRight size={17}/></span>
+    </Link> : <Link className={controls.secondary} to="/social/clans"><Shield/>Find a clan <ChevronRight/></Link>}
+    <p>Join with your mic off. Everyone in the room sees your hunter name and can read the last 50 room messages. Leaving the screen disconnects voice.</p>
+  </>
 }
 
 function Portrait({person,size}:{person:RoomMember;size:number}) {
@@ -188,7 +183,7 @@ function Session({owner,scope,rejoin}:{owner:string;scope:Scope;rejoin:()=>void}
     showRoster(false)
     setChoice(next)
   }
-  if(!view||!me) return <main className={s.page}><Title inside/>
+  if(!view||!me) return <main className={s.page}><RoomHeader/>
     <div className={s.directory}>{ended ? <>
       <p role="alert">{ended}</p>
       {scope==='clan' && <Link className={controls.secondary} to="/social/clans">Browse clans</Link>}
@@ -199,7 +194,7 @@ function Session({owner,scope,rejoin}:{owner:string;scope:Scope;rejoin:()=>void}
   const open=sound.open.includes(view.session)
   const clan=scope==='clan'
   return <main className={s.page}>
-    <Title inside/>
+    <RoomHeader/>
     <div role="group" aria-label="Voice room" className={s.tabs}>
       {(['public','clan'] as const).map(type=><button key={type} aria-pressed={scope===type}
         onClick={()=>{if(scope!==type)navigate('/rooms/'+type,{replace:true})}}>
@@ -267,10 +262,22 @@ export function HunterRooms(){
   const owner=useAuthStore(state=>state.currentUser?.id)??''
   const {scope}=useParams()
   const [attempt,retry]=useState(0)
-  if(readProgression().rank==='E')return <main className={s.page}><Title/>
-    <div className={s.directory}><Link className={controls.primary} to="/arena?mode=rank">Earn Rank D to join Hunter Rooms</Link></div>
-  </main>
-  return scope==='public'||scope==='clan' ?
-    <Session key={owner+scope+attempt} owner={owner} scope={scope} rejoin={()=>retry(n=>n+1)}/> :
-    <Lobby key={owner} owner={owner}/>
+  const unlocked=readProgression().rank!=='E'
+  if(unlocked && (scope==='public'||scope==='clan')) {
+    return <Session key={owner+scope+attempt} owner={owner} scope={scope} rejoin={()=>retry(n=>n+1)}/>
+  }
+  return <Hub>
+    <section className={s.directory}>
+      <h1>Voice Rooms</h1>
+      {unlocked ? <Lobby key={owner} owner={owner}/> : <>
+        <div className={s.listing} style={art(1)}>
+          <span><Headphones size={17}/>Unlocks at Rank D</span>
+          <strong>Hunter Lounge</strong>
+          <span>Listen, take a seat or join the chat.</span>
+        </div>
+        <p>Meet hunters in the public lounge or join your clan in a private voice room.</p>
+        <Link className={s.unlock} to="/arena?mode=rank">Earn Rank D to join Voice Rooms <ArrowRight size={17}/></Link>
+      </>}
+    </section>
+  </Hub>
 }

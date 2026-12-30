@@ -59,7 +59,7 @@ export function HallOfFameScreen() {
       <div className={styles.screen}>
         <div className={styles.content}>
           <div className={styles.row} style={{ marginBottom: 12 }}>
-            <button className={styles.backLink} onClick={() => navigate('/social/feed')}>Feed</button>
+            <button className={styles.backLink} onClick={() => navigate('/feed')}>News</button>
           </div>
           <p className={styles.sysTag}>Hall of fame</p>
           <h1 className={styles.title}>The upper ledger</h1>

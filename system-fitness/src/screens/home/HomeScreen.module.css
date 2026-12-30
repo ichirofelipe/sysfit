@@ -1,7 +1,4 @@
-.screen {position:relative;width:min(100%,720px);margin:auto}
-.rooms {display:flex;align-items:center;gap:9px;padding:0 13px;min-height:48px;margin-bottom:12px;border-radius:13px;border:1px solid #315580;background:linear-gradient(100deg,#102442,#0a1834a6),url(/arena/gate-daily.webp) center 45%/cover;font:700 16px var(--font-num)}
-.rooms svg {color:var(--sky)}
-.rooms span {margin-left:auto;font:650 12px var(--font-ui);color:#b9d9f7}
+.screen {position:relative;width:min(100%,720px);margin-inline:auto}
 .lockedSub {color:var(--color-text-1);line-height:1.6}
 .feedHeader,.postBtn,.filterRow {display:flex;align-items:center}
 .clansLink {display:flex;align-items:center;min-height:42px;color:var(--sky);font-weight:700;font-size:14px;padding:0 3px}
@@ -10,7 +7,6 @@
 .feedHeader {flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:16px}
 .feedTitle {font:700 clamp(26px,4vw,36px)/1.15 var(--font-num);letter-spacing:-.04em}
 .postBtn {justify-content:center;gap:6px;padding:10px 18px;border-radius:12px;background:var(--primary);border:1px solid #509dff;color:white;font:800 14px var(--font-ui);min-height:42px}
-.feedScroll {position:relative}
 .filterRow {background:#0a152b;border:1px solid #2c4365;border-radius:13px;gap:2px;padding:4px;margin-bottom:18px;flex-wrap:wrap}
 .filterPill {flex:1 0 auto;min-height:40px;color:#b5cce8;background:none;border:0;border-radius:9px;font:700 clamp(12px,3.35vw,14px) var(--font-ui);padding:6px}
 .filterPill:hover {color:white}
@@ -116,6 +112,8 @@
 .eventDesc {font-size:14px}
 .postHeader {gap:10px;margin-bottom:14px}
 .postMeta {flex:1;min-width:0}
+.postAuthor {flex:1;display:flex;align-items:center;gap:10px;min-width:0;border:none;background:none;font:inherit;text-align:left}
+.postAuthor:hover .postHunterName {color:var(--sky)}
 .postMenuTrigger {padding:6px 9px;font-size:18px;color:#b9cde9;border:0;background:transparent}
 .postDeleteMenu {
   position:absolute;top:46px;right:10px;z-index:5;
@@ -179,6 +177,13 @@
   .feedHeader{gap:5px}
   .feedTitle{font-size:22px}
   .postBtn{padding-inline:10px}
+  .clansLink{font-size:13px;padding-inline:2px}
+}
+@media(max-width:350px){
+  .postBtn{padding-inline:8px;font-size:13px;gap:3px}
+  .refresh{width:32px}
+  .clansLink{font-size:12px}
 }
 .filterRow{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
-.filterPill{padding-inline:10px}
+.filterPill{padding-inline:clamp(3px, 1.4vw, 10px)}
+@media(max-width:350px){.filterPill{font-size:11px;padding-inline:2px}}

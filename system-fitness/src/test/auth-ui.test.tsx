@@ -26,7 +26,7 @@ if (import.meta.env.MODE === 'demo') {
     expect(profileShortcut).toHaveAttribute('href','/profile');
     expect(profileShortcut.querySelector('img')).toHaveAttribute('src','/hunters/icons/rank-C-male.webp');
     expect(readProgression().rank).toBe('C');
-    expect(await screen.findByRole('heading',{name:'Community'})).toBeInTheDocument();
+    expect(await screen.findByRole('heading',{name:'News'})).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open chat' }));
     const chat = within(await screen.findByRole('dialog', { name: 'Hunter chat' }));
     fireEvent.click(await chat.findByRole('button', { name: 'Say hello' }));
@@ -36,7 +36,9 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(chat.getByRole('button', { name: 'Clan' }));
     expect(await chat.findByRole('link', { name: 'Browse clans' })).toHaveAttribute('href', '/social/clans');
     fireEvent.click(chat.getByRole('button', { name: 'Close chat' }));
-    fireEvent.click(screen.getByRole('link',{name:/Hunter rooms/}));
+    fireEvent.click(screen.getByRole('link',{name:'Voice Rooms'}));
+    await screen.findByRole('heading',{name:'Voice Rooms'});
+    expect(screen.getByRole('link',{name:'Voice Rooms'})).toHaveAttribute('aria-current','page');
     fireEvent.click(await screen.findByRole('link',{name:/Hunter Lounge/}));
     fireEvent.click(await screen.findByRole('button',{name:'Take seat 3'}));
     await screen.findByText('Mic off');
@@ -44,8 +46,8 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(screen.getByRole('button',{name:'Send room message'}));
     await screen.findByText('Room test');
     fireEvent.click(screen.getByRole('link',{name:'Leave'}));
-    fireEvent.click(await screen.findByRole('link',{name:'Community'}));
-    await screen.findByRole('heading',{name:'Community'});
+    fireEvent.click(await screen.findByRole('link',{name:'News'}));
+    await screen.findByRole('heading',{name:'News'});
     fireEvent.click(screen.getByRole('button',{name:'Post'}));
     const draft=screen.getByRole('textbox',{name:'Post text'});
     expect(draft).toHaveFocus();
@@ -66,6 +68,9 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(screen.getByRole('button',{name:'Send comment'}));
     await screen.findByText(comment);
     fireEvent.click(screen.getByRole('button',{name:'Close dialog'}));
+    fireEvent.click(screen.getByRole('link',{name:'My posts'}));
+    expect(await screen.findByRole('button',{name:'My posts',pressed:true})).toBeVisible();
+    expect(router.state.location.search).toBe('?tab=posts');
     fireEvent.click(await screen.findByText(postText));
     await screen.findByText(comment);
     fireEvent.click(screen.getByRole('button',{name:'Close dialog'}));
@@ -74,6 +79,8 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(screen.getByRole('button',{name:'Delete permanently'}));
     await waitFor(()=>expect(screen.queryByText(postText)).toBeNull(),{timeout:4000});
     expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('link',{name:'News'}));
+    await screen.findByRole('heading',{name:'News'});
     fireEvent.click(screen.getByRole('button',{name:'Notifications'}));
     fireEvent.click(screen.getByRole('dialog',{name:'Notifications'}));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -338,7 +345,7 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(await screen.findByRole('button',{name:'Share record'}));
     expect(await screen.findByRole('img',{name:/Demo Ranger · SYSFIT Rank C · Previous rank/})).toBeInTheDocument();
     await act(() => router.navigate('/feed'));
-    await screen.findByRole('heading',{name:'Community'});
+    await screen.findByRole('heading',{name:'News'});
     expect(screen.queryByText(/Hunter duel/i)).toBeNull();
     fireEvent.click(screen.getByRole('link',{name:'Arena'}));
     fireEvent.click(await screen.findByRole('link',{name:'Versus'}));

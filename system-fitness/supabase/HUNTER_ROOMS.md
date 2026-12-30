@@ -1,5 +1,7 @@
 # Hunter Rooms
 
+Choose **Voice Rooms** next to **News** in the main navigation. Rank E hunters can see the unlock requirement. From Rank D, hunters can choose the public lounge or their own clan hall.
+
 ## Enable the feature
 
 1. Start with the database at phase 83. If the latest installed migration is phase 82, apply [phase 83](migrations/20270205_phase83_relics.sql) first. Run [phase 84](migrations/20270206_phase84_hunter_rooms.sql) once in the Supabase SQL Editor.

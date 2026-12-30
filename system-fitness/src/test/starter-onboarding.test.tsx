@@ -30,7 +30,7 @@ it.each([
   ['Dungeon Gates', '/arena/dungeon'],
   ['Daily trial', '/arena?mode=daily'],
   ['Assessment', '/recalibration'],
-  ['Go to Community', '/feed'],
+  ['Go to News', '/feed'],
 ])('saves the starter profile and opens %s without a prescribed session', async (label, path) => {
   useOnboardingStore.setState({ profileInput: { age: 27, sex: 'other', heightCm: 165, weightKg: 62 } });
   fake.save.mockResolvedValue({ id: 'rookie', onboardingComplete: true });

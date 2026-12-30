@@ -1,3 +1,4 @@
+import { ProfilePosts } from '../home/ProfilePosts';
 import { RankCore } from '../home/Dashboard';
 import { exams } from '../../lib/hunterArt';
 import { RankBadgeImg } from '../../components/RankBadgeImg/RankBadgeImg';
@@ -44,7 +45,7 @@ function ProfileContent({userId,sharing}:{userId:string;sharing:boolean}) {
   const navigate = useNavigate();
   const [params,setParams]=useSearchParams();
   const view=params.get('tab');
-  const tab=view==='record' || view==='manage'?view:'overview';
+  const tab=view==='record' || view==='posts' || view==='manage'?view:'overview';
 
   const [changing,setChanging]=useState(false);
   const [notice,setNotice]=useState('');
@@ -123,9 +124,8 @@ function ProfileContent({userId,sharing}:{userId:string;sharing:boolean}) {
             outfit={record?.outfit} art={record?.art} icon={record?.icon} showcase={record?.showcase} reload={reload}
             counts={socialData.counts} onSocial={setSocialSheet}/>:<LoadingBanner/>}
           <div className={a.tabs} aria-label="Profile sections">
-            {['Overview','Record','Manage'].map(label=><button key={label}
-              aria-pressed={tab===label.toLowerCase()}
-              onClick={()=>setParams({tab:label.toLowerCase()},{replace:true})}>{label}</button>)}
+            {Object.entries({overview:'Overview',posts:'My posts',record:'Record',manage:'Manage'}).map(([id,label])=>
+              <button key={id} aria-pressed={tab===id} onClick={()=>setParams({tab:id},{replace:true})}>{label}</button>)}
           </div>
           {!profile && tab!=='overview' && <div aria-hidden className={a.card+' '+styles.lines}><i/><i/><i/></div>}
           {profile && tab==='manage' && <section className={styles.actions} aria-label="Account">
@@ -180,7 +180,7 @@ function ProfileContent({userId,sharing}:{userId:string;sharing:boolean}) {
             {notice && <p role="alert">{notice}</p>}
           </section>}
         </div>
-        {tab==='overview'?<ProfileLinks stats={stats} equipped={progression.equippedSkillIds.length} capacity={SKILL_CAPACITY[rank]} error={error} reload={reload}/>:!profile?null:tab==='record'?<History journal={stats}/>:
+        {tab==='overview'?<ProfileLinks stats={stats} equipped={progression.equippedSkillIds.length} capacity={SKILL_CAPACITY[rank]} error={error} reload={reload}/>:!profile?null:tab==='posts'?<ProfilePosts/>:tab==='record'?<History journal={stats}/>:
           <section className={styles.actions}>
             {([
               ['Edit profile', Pencil, '/profile/edit'],

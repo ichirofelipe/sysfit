@@ -1,7 +1,9 @@
 import {act,cleanup,fireEvent,render,screen,within} from '@testing-library/react';
-import {MemoryRouter} from 'react-router-dom';
+import {MemoryRouter,Route,Routes} from 'react-router-dom';
 import {afterEach,expect,it,vi} from 'vitest';
 import {HomeScreen} from '../screens/home/HomeScreen';
+import {ProfilePosts} from '../screens/home/ProfilePosts';
+import {OtherHunterProfileScreen} from '../screens/social/OtherHunterProfileScreen';
 
 const api=vi.hoisted(()=>({posts:vi.fn(),comments:vi.fn(),reply:vi.fn(),post:vi.fn(),like:vi.fn()}));
 vi.mock('../services/supabaseFeed',()=>({
@@ -12,9 +14,52 @@ vi.mock('../services/sessionPersistence',()=>({readProgression:()=>({rank:'E'})}
 vi.mock('../services/hunterAssessment',()=>({useAssessment:()=>({})}));
 vi.mock('../stores/useAuthStore',()=>({useAuthStore:()=>({id:'new',name:'Rookie'})}));
 vi.mock('../screens/overlays/useInbox',()=>({useInbox:()=>({items:[]})}));
+vi.mock('../services/supabaseSocialGraph',()=>({readOtherHunterProfileData:async()=>null}));
 afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.resetAllMocks();});
 const first={id:'one',userId:'other',hunter:'Scout',rankKey:'D',time:'Just now',content:'My first clear!',likes:0,comments:0};
 const renderFeed=()=>render(<MemoryRouter initialEntries={['/feed']}><HomeScreen/></MemoryRouter>);
+
+it('opens public posts from a hunter name even when game stats are private',async()=>{
+  const next={id:'one',created_at:'2026-12-29'};
+  api.posts.mockResolvedValueOnce({items:[first]})
+    .mockResolvedValueOnce({items:[first],next,liked:{one:true}})
+    .mockResolvedValueOnce({items:[{...first,id:'two',content:'My earlier clear'}]})
+    .mockResolvedValue({items:[]});
+  api.comments.mockResolvedValue({items:[]});
+  render(<MemoryRouter initialEntries={['/feed']}><Routes>
+    <Route path="/feed" element={<HomeScreen/>}/>
+    <Route path="/social/hunter/:id" element={<OtherHunterProfileScreen/>}/>
+  </Routes></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button',{name:"View Scout's profile"}));
+  await screen.findByText('Game stats are private.');
+  const wall=within(await screen.findByRole('region',{name:'Public posts'}));
+  await wall.findByText(first.content);
+  expect(api.posts).toHaveBeenLastCalledWith('new',{authorId:'other'},undefined);
+  expect(wall.queryByRole('button',{name:'Post'})).toBeNull();
+  expect(wall.getByRole('button',{name:'Like',pressed:true})).toBeVisible();
+  fireEvent.click(wall.getByRole('button',{name:'Load more posts'}));
+  fireEvent.click(await wall.findByText('My earlier clear'));
+  expect(api.posts).toHaveBeenLastCalledWith('new',{authorId:'other'},next);
+  await screen.findByText('Be the first to comment.');
+  expect(api.comments).toHaveBeenLastCalledWith('new','two',undefined);
+  act(()=>window.dispatchEvent(new Event('sysfit:blocks')));
+  expect(await wall.findByText('No public posts yet')).toBeVisible();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(wall.queryByText('My earlier clear')).toBeNull();
+});
+
+it('lets a hunter publish their first post directly from My posts',async()=>{
+  api.posts.mockResolvedValue({items:[]});
+  api.post.mockResolvedValue({...first,userId:'new'});
+  render(<MemoryRouter><ProfilePosts/></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button',{name:'Write a post'}));
+  expect(api.posts).toHaveBeenCalledWith('new','mine',undefined);
+  fireEvent.change(screen.getByLabelText('Post text'),{target:{value:first.content}});
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:'Post'}));
+  expect(await screen.findByText(first.content,{selector:'div'})).toBeVisible();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('button',{name:'Open post menu'})).toBeVisible();
+});
 
 it('opens Latest for Rank E and allows liking, commenting and publishing without leaving it',async()=>{
   api.posts.mockResolvedValue({items:[first]});

@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { Swords, UserRound, ScanLine, Radio } from 'lucide-react';
+import { Swords, UserRound, ScanLine, Newspaper, AudioLines } from 'lucide-react';
 import styles from './BottomNav.module.css';
 
 const tabs = [
-  ['Community','/feed',Radio], ['Assessment','/recalibration',ScanLine], ['Arena','/arena',Swords],
+  ['News','/feed',Newspaper], ['Voice Rooms','/rooms',AudioLines],
+  ['Assessment','/recalibration',ScanLine], ['Arena','/arena',Swords],
   ['Profile','/profile',UserRound],
 ] as const;
 

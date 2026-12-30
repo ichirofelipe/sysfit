@@ -136,7 +136,7 @@ function ChannelPicker({ tab, onClose }: { tab: ChatTab; onClose: () => void }) 
         Join a clan to plan training and chat with your team.
       </PopupEmpty>
     : <PopupEmpty icon={Users} title="No friends yet"
-        action={<Link to="/feed" onClick={onClose}>Explore Community <ChevronRight size={16} /></Link>}>
+        action={<Link to="/feed" onClick={onClose}>Explore News <ChevronRight size={16} /></Link>}>
         Follow each other to start a private chat. You both need Rank D or higher.
       </PopupEmpty>;
 

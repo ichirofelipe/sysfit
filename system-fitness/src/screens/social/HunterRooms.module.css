@@ -6,12 +6,12 @@
   display:flex; flex-direction:column; overflow-wrap:anywhere;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
-.page :is(button,a) {
+.page :is(button,a),.directory :is(button,a) {
   border:0;display:flex;align-items:center;justify-content:center;gap:7px;
   background:transparent;min-height:44px;color:inherit;font:750 13px var(--font-ui);
   border-radius:11px;touch-action:manipulation
 }
-.page :is(button:enabled,a):hover {filter:brightness(1.14)}
+.page :is(button:enabled,a):hover,.directory :is(button:enabled,a):hover {filter:brightness(1.14)}
 .page button:disabled{opacity:.55}
 .page svg {flex:none}
 .page h1,.page h2 {letter-spacing:-.6px}
@@ -24,16 +24,18 @@
 .header .exit {color:#ff9ca9}
 .tabs {margin:0 14px 12px;padding:4px;gap:4px;background:#101f38;border:1px solid var(--line);border-radius:15px}
 .tabs button {flex:1;color:var(--soft);font-size:14px}
-.tabs [aria-pressed=true],.floor .mic,.composer>button[type=submit],.directory>a:first-child:not(.listing){
+.tabs [aria-pressed=true],.floor .mic,.composer>button[type=submit],.directory .unlock{
   background:linear-gradient(110deg,#2356da,#0678da);color:#f4f9ff;box-shadow:inset 0 0 0 1px #6bcaff5c
 }
 .stage,.directory .listing{
   background:linear-gradient(180deg,#040b20cd,#050c229e 34%,#030b2199 64%,#071226f5),var(--scene) 55% 44%/cover;
   color:#f4f9ff
 }
-.directory {display:grid;gap:14px;padding:4px 16px 20px}
+.directory {--soft:#b1c5e1;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:min(100%,720px);margin:auto}
+.page .directory {padding:4px 16px 20px;margin:0 auto}
+.directory h1 {font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}
 .directory :is(a,button){background-color:#162a49;border:1px solid #354e71}
-.directory .listing {border-radius:16px;padding:20px 16px;align-items:start;flex-direction:column;min-height:140px}
+.directory .listing {display:flex;justify-content:center;gap:7px;border:1px solid #354e71;font-size:13px;font-weight:750;overflow-wrap:anywhere;border-radius:16px;padding:20px 16px;align-items:start;flex-direction:column;min-height:140px}
 .listing strong {font:700 23px var(--font-num)}
 .listing span:last-child {color:#a6ecff;margin-top:9px}
 .directory p {color:var(--soft);font-size:13px;line-height:1.65}

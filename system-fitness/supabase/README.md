@@ -2,6 +2,10 @@
 
 This folder is the home for Sysfit's Supabase rollout.
 
+## Profile posts after phase 86
+
+Apply [phase 87](migrations/20270209_phase87_hunter_posts.sql) before releasing the updated client. The existing `feed_page` function accepts a new `author` filter and an `author_id`. It uses the caller's permissions and excludes clan posts. It works independently of the game stats directory. The original filters and cursor format still work.
+
 ## Outdoor Speed and skill perks after phase 84
 
 1. Apply [phase 85](migrations/20270207_phase85_outdoor_speed.sql) and release the matching client together. Older clients must update to begin a new official Speed test. Existing scores and tests in progress keep their original rules. New camera squats use version 3 and runs use version 4. A daily limit applies across both.

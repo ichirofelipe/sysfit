@@ -557,7 +557,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       {!practice && record && results.map((n,i)=>n>best[i] && n===Math.max(...results.map((x,j)=>trial.movements[i]===trial.movements[j]?x:0)) && <strong key={i}>Personal best · {MOVES[trial.movements[i]].name} · {n} {MOVES[trial.movements[i]].unit}</strong>)}
       {!passed && !mock && <p>Next focus · {name}. {practice?'Try this movement in your next session.':'Review your next training day for practice options.'}</p>}
       {passed && !practice && (trial.mode==='rank' || readProgression().rank!=='E') &&
-        <Link className={s.secondary} to="/feed" state={{achievement:runId,draft:boss?'I contributed to the fight against '+boss.name+' in our clan raid!':'I cleared the '+titleOf(trial)+'!'}}>Post to Community</Link>}
+        <Link className={s.secondary} to="/feed" state={{achievement:runId,draft:boss?'I contributed to the fight against '+boss.name+' in our clan raid!':'I cleared the '+titleOf(trial)+'!'}}>Post to News</Link>}
       {passed && !practice && trial.mode==='rank' && <Link className={s.secondary} to="/social/share">Share rank card</Link>}
       {drill && <><span className={s.label}>Camera feedback</span><strong>{drillResult}</strong>
         <p>{move==='plank'?'The longest continuous hold counts. Breaking alignment starts a new hold.':

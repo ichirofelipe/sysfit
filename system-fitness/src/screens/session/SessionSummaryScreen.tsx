@@ -352,7 +352,7 @@ export function SessionSummaryScreen() {
           </div>
 
           {receipt && completionRatio>=1 && blocksDone===sv3.totalBlocks && readProgression().rank!=='E' &&
-            <button className={styles.ctaBtn} onClick={()=>navigate('/feed',{state:{achievement:receipt.sessionRunId,draft:'Finished a '+(WORKOUT_LABEL[sv3.workoutType]??'training')+' session!'}})}>Post workout to Community</button>}
+            <button className={styles.ctaBtn} onClick={()=>navigate('/feed',{state:{achievement:receipt.sessionRunId,draft:'Finished a '+(WORKOUT_LABEL[sv3.workoutType]??'training')+' session!'}})}>Post workout to News</button>}
           <div style={{ display: 'flex', gap: 12, flexDirection: 'column' }}>
             <button className={styles.ctaBtn} onClick={() => navigate('/profile', { replace: true })}>
               <span className={styles.shim} />

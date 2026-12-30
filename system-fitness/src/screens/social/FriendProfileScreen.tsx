@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { ProfilePosts } from '../home/ProfilePosts';
 import { AppShell, MentorBadge } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
 import { services } from '../../services';
@@ -88,6 +89,8 @@ function ProfileView() {
               </div>
             ))}
           </div>
+
+          <ProfilePosts authorId={friend.userId}/>
 
           <button className={styles.cta}>
             Add friend

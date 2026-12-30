@@ -28,7 +28,7 @@ type Request = {
 export async function hunterRoom<T = RoomView>(payload: Request): Promise<T> {
   const { data, error } = await getSupabaseBrowserClient().rpc('hunter_room', { payload })
     .abortSignal(AbortSignal.timeout(10000))
-  if (error?.code === 'PGRST202') throw Error('Hunter Rooms needs the Phase 84 database update.')
+  if (error?.code === 'PGRST202') throw Error('Voice Rooms needs the Phase 84 database update.')
   if (error || !data) throw Error(error?.code === 'P0001' ? error.message : 'Room unavailable. Check your connection and retry.')
   return data as T
 }
