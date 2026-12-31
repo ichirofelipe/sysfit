@@ -23,7 +23,7 @@ export function LevelXPScreen() {
         <div><b>{xp} / {next} XP</b><span>{Math.max(0,next-xp)} XP to go</span></div>
       </div>
     </OrnateCard>
-    <Link to="/home?view=activity">Workout history <ChevronRight size={17}/></Link>
+    <Link to="/profile?tab=record">Hunter record <ChevronRight size={17}/></Link>
     <h2>Skill milestones</h2>
     {skills.map(skill => <Link to={`/skills/${skill.id}`} key={skill.id} className={s.skill}>
       <b>Lv. {skill.level}</b>

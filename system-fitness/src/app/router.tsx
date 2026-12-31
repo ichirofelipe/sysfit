@@ -2,6 +2,7 @@ import { Navigate, createBrowserRouter } from 'react-router-dom';
 import { SplashScreen } from '../screens/splash/SplashScreen';
 import { WelcomeScreen } from '../screens/welcome/WelcomeScreen';
 import { MainAppLayout } from './MainAppLayout';
+import { legacyTrainingEnabled } from '../lib/legacyTraining';
 import { PublicOnlyGate, RequireAuthGate, RequireCompletedOnboardingGate } from './RouteGates';
 
 export const router = createBrowserRouter([
@@ -55,11 +56,20 @@ export const router = createBrowserRouter([
           { path: '/feed', lazy: async () => ({ Component: (await import('../screens/home/HomeScreen')).HomeScreen }) },
           { path: '/store/forge', lazy: async () => ({ Component: (await import('../screens/store/ForgeScreen')).ForgeScreen }) },
           { path: '/store', lazy: async () => ({ Component: (await import('../screens/store/StoreScreen')).StoreScreen }) },
-          { path: '/missions', lazy: async () => ({ Component: (await import('../screens/missions/MissionBoardScreen')).MissionBoardScreen }) },
-          { path: '/missions/:id', lazy: async () => ({ Component: (await import('../screens/missions/MissionDetailScreen')).MissionDetailScreen }) },
-          { path: '/session/focus', lazy: async () => ({ Component: (await import('../screens/session/FocusSelectScreen')).FocusSelectScreen }) },
-          { path: '/session/complete', lazy: async () => ({ Component: (await import('../screens/session/SessionSummaryScreen')).SessionSummaryScreen }) },
-          { path: '/session/:missionId', lazy: async () => ({ Component: (await import('../screens/session/ActiveSessionScreen')).ActiveSessionScreen }) },
+          ...(legacyTrainingEnabled ? [
+            { path: '/missions', lazy: async () => ({ Component: (await import('../screens/missions/MissionBoardScreen')).MissionBoardScreen }) },
+            { path: '/missions/:id', lazy: async () => ({ Component: (await import('../screens/missions/MissionDetailScreen')).MissionDetailScreen }) },
+            { path: '/session/focus', lazy: async () => ({ Component: (await import('../screens/session/FocusSelectScreen')).FocusSelectScreen }) },
+            { path: '/session/complete', lazy: async () => ({ Component: (await import('../screens/session/SessionSummaryScreen')).SessionSummaryScreen }) },
+            { path: '/session/:missionId', lazy: async () => ({ Component: (await import('../screens/session/ActiveSessionScreen')).ActiveSessionScreen }) },
+            { path: '/fatigue/return', lazy: async () => ({ Component: (await import('../screens/fatigue/ReturnProtocolScreen')).ReturnProtocolScreen }) },
+            { path: '/level-up', lazy: async () => ({ Component: (await import('../screens/overlays/LevelUpScreen')).LevelUpScreen }) },
+          ] : [
+            { path: '/missions/*', element: <Navigate to="/arena" replace /> },
+            { path: '/session/*', element: <Navigate to="/arena" replace /> },
+            { path: '/fatigue/return', element: <Navigate to="/fatigue" replace /> },
+            { path: '/level-up', element: <Navigate to="/level" replace /> },
+          ]),
           { path: '/profile', lazy: async () => ({ Component: (await import('../screens/profile/ProfileScreen')).ProfileScreen }) },
           { path: '/profile/achievements', lazy: async () => ({ Component: (await import('../screens/profile/Achievements')).Achievements }) },
           { path: '/profile/gear', lazy: async () => ({ Component: (await import('../screens/store/StoreScreen')).MyGearScreen }) },
@@ -71,7 +81,7 @@ export const router = createBrowserRouter([
           { path: '/skills', lazy: async () => ({ Component: (await import('../screens/skills/SkillTreeScreen')).SkillTreeScreen }) },
           { path: '/skills/identity/:skillId', lazy: async () => ({ Component: (await import('../screens/skills/IdentitySkillDetailScreen')).IdentitySkillDetailScreen }) },
           { path: '/skills/:id', lazy: async () => ({ Component: (await import('../screens/skills/SkillDetailScreen')).SkillDetailScreen }) },
-          { path: '/exam/intro', lazy: async () => ({ Component: (await import('../screens/exam/RankExamIntroScreen')).RankExamIntroScreen }) },
+          { path: '/exam/intro', element: <Navigate to="/arena?mode=rank" replace /> },
           { path: '/exam/active', lazy: async () => ({ Component: (await import('../screens/exam/ExamActiveScreen')).ExamActiveScreen }) },
           { path: '/exam/pass', element: <Navigate to="/arena" replace /> },
           { path: '/exam/fail', element: <Navigate to="/arena" replace /> },
@@ -82,7 +92,6 @@ export const router = createBrowserRouter([
           { path: '/fatigue', lazy: async () => ({ Component: (await import('../screens/fatigue/FatigueDetailScreen')).FatigueDetailScreen }) },
           { path: '/fatigue/rest', lazy: async () => ({ Component: (await import('../screens/fatigue/LogRestDayScreen')).LogRestDayScreen }) },
           { path: '/fatigue/sleep', lazy: async () => ({ Component: (await import('../screens/fatigue/LogSleepScreen')).LogSleepScreen }) },
-          { path: '/fatigue/return', lazy: async () => ({ Component: (await import('../screens/fatigue/ReturnProtocolScreen')).ReturnProtocolScreen }) },
           { path: '/fatigue/injury', lazy: async () => ({ Component: (await import('../screens/fatigue/InjuryModeScreen')).InjuryModeScreen }) },
           { path: '/social/clans', lazy: async () => ({ Component: (await import('../screens/social/ClanBrowserScreen')).ClanBrowserScreen }) },
           { path: '/social/clan/create', lazy: async () => ({ Component: (await import('../screens/social/ClanCreationScreen')).ClanCreationScreen }) },
@@ -101,7 +110,6 @@ export const router = createBrowserRouter([
           { path: '/premium/store', lazy: async () => ({ Component: (await import('../screens/premium/CosmeticsStoreScreen')).CosmeticsStoreScreen }) },
           { path: '/premium/confirm/:planId', lazy: async () => ({ Component: (await import('../screens/premium/PurchaseConfirmScreen')).PurchaseConfirmScreen }) },
           { path: '/trust-badge', lazy: async () => ({ Component: (await import('../screens/overlays/TrustBadgeScreen')).TrustBadgeScreen }) },
-          { path: '/level-up', lazy: async () => ({ Component: (await import('../screens/overlays/LevelUpScreen')).LevelUpScreen }) },
           { path: '/achievement', lazy: async () => ({ Component: (await import('../screens/overlays/AchievementUnlockScreen')).AchievementUnlockScreen }) },
           { path: '/empty', lazy: async () => ({ Component: (await import('../screens/overlays/EmptyStateScreen')).EmptyStateScreen }) },
           { path: '/error', lazy: async () => ({ Component: (await import('../screens/overlays/ErrorOfflineScreen')).ErrorOfflineScreen }) },

@@ -93,9 +93,9 @@ async function nextTrainingDay(){
   await db.exec(`reset role; update training_days_69 set day=(select min(day)-1 from training_days_69 where hunter=auth.uid())
     where hunter=auth.uid() and day=timezone('Asia/Manila',now())::date; set role authenticated`)
 }
-async function assessed(speed=100,strength=100,agility=100,stamina=100){
+async function assessed(speed=100,strength=100,agility=100,stamina=100,endurance=100){
   await db.exec('reset role')
-  await db.query("insert into hunter_assessments(hunter,finished,scores) values(auth.uid(),clock_timestamp(),$1)",[{strength,speed,agility,stamina,endurance:100}])
+  await db.query("insert into hunter_assessments(hunter,finished,scores) values(auth.uid(),clock_timestamp(),$1)",[{strength,speed,agility,stamina,endurance}])
   await db.exec('set role authenticated')
 }
 async function previousCreditDay(){
@@ -170,6 +170,7 @@ test('free equipment and camera-only rank promotions', async () => {
   await assessed()
   const start = async ()=>(await row("select start_arena('rank') r")).r
   const send = async (r,stage,frames)=>(await row('select submit_arena_stage($1) r',[{id:r.id,stage,frames}])).r
+  const prepare = async (r,stage)=>(await row('select prepare_arena_stage($1) ok',[{id:r.id,stage}])).ok
   const verify = async r=>{
     const heights={up:75,down:-70,level:0}
     const samples=r.cues.map((cue,i)=>[0,250,500].map(ms=>[ms+i*750,heights[cue]]))
@@ -178,6 +179,7 @@ test('free equipment and camera-only rank promotions', async () => {
     await row('select confirm_presence($1)',[{id:r.id,samples}])
   }
   const failed=await start()
+  await assert.rejects(prepare(failed,1),/live camera/)
   await assert.rejects(send(failed,1,[[0,180,160,170,90]]), /live camera/)
   await verify(failed)
   assert.equal(failed.target,'D')
@@ -187,19 +189,34 @@ test('free equipment and camera-only rank promotions', async () => {
   assert.equal((await profile()).rank,'E')
   const run=await start()
   await verify(run)
-  assert.deepEqual(run.goals,[6,3,10])
+  await assert.rejects(prepare(failed,1),/Attempt ended/)
+  await assert.rejects(prepare(run,2),/Invalid stage/)
+  assert.equal(await prepare(run,1),true)
+  assert.deepEqual(run.goals,[10,5,15])
   const advance=()=>db.exec("reset role; update arena_runs set ready_at=now()-interval '15 seconds'; set role authenticated")
   const reps=(n,up,down)=>Array.from({length:2*n+1},(_,i)=>[i*500,...(i%2===0?up:down)])
-  const squats=reps(6,[170,160,170,80],[90,160,100,55])
+  const squats=reps(10,[170,160,170,80],[90,160,100,55])
   await assert.rejects(send(run,1,squats),/timing/)
   await advance()
-  assert.deepEqual((await send(run,1,squats)).results,[6])
+  const first=await send(run,1,squats)
+  assert.deepEqual(first.results,[10])
+  await assert.rejects(prepare(run,1),/Invalid stage/)
+  await assert.rejects(prepare(run,2),/Rest is still in progress/)
+  // Let the hunter return well beyond both rest and the old stage deadline.
+  await db.exec(`reset role;update arena_runs set ready_at=now()-interval '6 minutes' where id='${run.id}';set role authenticated`)
+  const push=reps(5,[175,170,170,5],[175,85,170,5])
+  await assert.rejects(send(run,2,push),/timing/)
+  assert.equal(await prepare(run,2),true)
+  await assert.rejects(send(run,2,push),/timing/)
   await advance()
-  assert.deepEqual((await send(run,2,reps(3,[175,170,170,5],[175,85,170,5]))).results,[6,3])
+  const second=await send(run,2,push)
+  assert.deepEqual(second.results,[10,5])
+  assert.equal(second.active_ms,first.active_ms+5000)
   await advance()
-  const holds=Array.from({length:21},(_,i)=>[i*500,170,90,170,5])
+  const holds=Array.from({length:31},(_,i)=>[i*500,170,90,170,5])
   assert.equal((await send(run,3,holds)).passed,true)
   assert.equal((await send(run,3,holds)).passed,true)
+  await assert.rejects(prepare(run,4),/Attempt ended/)
   assert.equal((await profile()).rank,'D')
   assert.equal((await profile()).coins,wallet+250)
   await assert.rejects(start(),/daily clears/)
@@ -208,15 +225,15 @@ test('free equipment and camera-only rank promotions', async () => {
       values(auth.uid(),'daily','Daily','{squat}','{8}','{8}',current_date-10,true,now()-interval '10 days');
     set role authenticated`)
   const next=await start()
-  assert.deepEqual(next.movements,['push','plank','squat'])
-  assert.deepEqual(next.goals,[6,20,10])
+  assert.deepEqual(next.movements,['squat','push','plank'])
+  assert.deepEqual(next.goals,[15,10,25])
   await verify(next)
   await advance()
-  const pushTrace=reps(6,[175,170,170,5],[175,85,170,5])
+  const squatTrace=reps(15,[170,165,170,80],[90,165,100,55])
   await db.exec("reset role; begin")
-  await row("insert into stage_traces values(md5($1::jsonb::text),$2)",[JSON.stringify(pushTrace),run.id])
+  await row("insert into stage_traces values(md5($1::jsonb::text),$2)",[JSON.stringify(squatTrace),run.id])
   await db.exec("set role authenticated")
-  await assert.rejects(send(next,1,pushTrace),/Duplicate movement/)
+  await assert.rejects(send(next,1,squatTrace),/Duplicate movement/)
   await db.exec("rollback; set role authenticated")
   const post=id=>row("insert into feed_posts(user_id,hunter_name,rank_key,content,milestone) values(auth.uid(),'Example','D','Completed', $1) returning milestone",[id])
   await assert.rejects(post(failed.id),/No completed result/)
@@ -531,7 +548,7 @@ const veteran='00000000-0000-4000-8000-000000000029'
 const teammate='00000000-0000-4000-8000-000000000030'
 const journal=async()=> (await row('select arena_journal() data')).data
 const startMode=async mode=>{
-  if(mode==='rank')await assessed()
+  if(mode==='rank')await assessed(300,300,300,300,300)
   return (await row('select start_arena($1) data',[mode])).data
 }
 
@@ -600,7 +617,7 @@ async function clearScoredRun(run,coins,detectedAngle) {
   assert.equal((await profile()).coins,before+coins)
 }
 
-test('Monarch needs SSS and three separate weekly clears. Elite openers keep their movement goals',async()=>{
+test('Monarch needs SSS and three separate weekly clears. Elite circuits get progressively harder',async()=>{
   const rank=async tier=>db.exec("reset role; update progression_state set rank='"+tier+"' where user_id=auth.uid(); set role authenticated")
   await rank('S')
   await assert.rejects(startMode('rank'),/weekly trials/)
@@ -610,11 +627,11 @@ test('Monarch needs SSS and three separate weekly clears. Elite openers keep the
     set role authenticated`)
   await seedWeeks(1)
   await seedWeeks(2)
-  assert.deepEqual((await startMode('rank')).goals,[6,60,30,25])
+  assert.deepEqual((await startMode('rank')).goals,[40,30,75,55,40,105])
   await rank('SS')
   await assert.rejects(startMode('rank'),/weekly trials/)
   await seedWeeks(3)
-  assert.deepEqual((await startMode('rank')).goals,[3,10,35,30,75])
+  assert.deepEqual((await startMode('rank')).goals,[30,22,60,45,33,90,60,45,120])
   await rank('SSS')
   await assert.rejects(startMode('rank'),/Survival/)
   await db.exec(`reset role; insert into arena_runs(user_id,mode,target,movements,goals,results,period,passed,finished_at)
@@ -624,7 +641,7 @@ test('Monarch needs SSS and three separate weekly clears. Elite openers keep the
   const final=await startMode('rank')
   await assert.rejects(row("select submit_stage_v27('{}'::jsonb)"),/permission denied/)
   assert.equal(final.target,'Monarch')
-  assert.deepEqual(final.goals,[6,3,10,35,30,75])
+  assert.deepEqual(final.goals,[40,25,75,55,40,105,70,55,150])
   await assert.rejects(row("select start_arena_v28('rank')"),/permission denied/)
   await assert.rejects(row('select submit_arena_stage($1)',[{id:final.id,stage:1,frames:[]}]),/live camera/)
   await clearScoredRun(final,1500)
@@ -713,7 +730,7 @@ test('lifetime promotions, season medals and bests survive over 500 newer attemp
     set role authenticated`)
   const stats=await journal()
   assert.deepEqual(stats.promotions,['D','Monarch'])
-  assert.equal(stats.best.push,30)
+  assert.equal(stats.best.push,55)
   assert.ok(stats.clears>=12)
   assert.ok(stats.medals.includes(stats.season))
   assert.equal(stats.survivalBest,10)
@@ -1026,7 +1043,7 @@ test('weekly relics and daily records come only from the corresponding camera re
 })
 
 test('all eight scored exams issue the same sequence as their preview',async()=>{
-  const {getTrial}=await import('../../src/lib/trials')
+  const {getTrial,rankRules}=await import('../../src/lib/trials')
   await db.exec('reset role;begin')
   try{
     await db.exec(`insert into arena_runs(user_id,mode,target,movements,goals,results,period,passed,finished_at)
@@ -1038,8 +1055,22 @@ test('all eight scored exams issue the same sequence as their preview',async()=>
     for(const tier of ['E','D','C','B','A','S','SS','SSS']){
       await db.exec('reset role')
       await db.query('update progression_state set rank=$1 where user_id=auth.uid()',[tier])
-      const run=await startMode('rank')
-      const expected=getTrial(tier,'rank',run.period)
+      const expected=getTrial(tier,'rank','')
+      const {physical,quick}=rankRules[expected.target]
+      await assessed(quick,physical,quick,physical,physical)
+      const run=(await row("select start_arena('rank') data")).data
+      await db.exec('reset role')
+      const {gate}=await row('select assessment_gate(auth.uid()) gate')
+      assert.equal(gate.qualified,true)
+      assert.deepEqual(gate.requirements,{strength:physical,stamina:physical,endurance:physical,speed:quick,agility:quick})
+      // Every individual stat must meet its minimum, even at Rank D.
+      for(const [stat,minimum] of Object.entries(gate.requirements)){
+        await db.exec('savepoint under_goal')
+        await db.query("update hunter_assessments set scores=scores||jsonb_build_object($1::text,$2::int) where hunter=auth.uid()",[stat,minimum-1])
+        await db.exec('set role authenticated')
+        await assert.rejects(row("select start_arena('rank')"),/Hunter Assessment/)
+        await db.exec('rollback to under_goal;release under_goal')
+      }
       assert.equal(run.target,expected.target)
       assert.deepEqual(run.movements,expected.movements)
       assert.deepEqual(run.goals,expected.goals)
@@ -1170,12 +1201,12 @@ test('camera effort updates fatigue once, joins the private calendar and stays s
   const today=(await row("select timezone('Asia/Manila',now())::date::text d")).d
   const month=async()=> (await row('select training_month($1) m',[today])).m
   const day=async()=> (await row('select training_day($1) d',[{day:today}])).d
-  assert.deepEqual((await month()).days[today],{sessions:1,completed:1,xp:0,seconds:19})
+  assert.deepEqual((await month()).days[today],{sessions:1,completed:1,xp:0,seconds:30})
   const [exam]=await day()
   assert.equal(exam.id,run.id)
   assert.equal(exam.arena_mode,'rank')
-  assert.deepEqual(exam.blocks.map(b=>b.target),['6','3','10s'])
-  assert.deepEqual(exam.blocks.map(b=>b.amounts),[[6],[3],[10]])
+  assert.deepEqual(exam.blocks.map(b=>b.target),['10','5','15s'])
+  assert.deepEqual(exam.blocks.map(b=>b.amounts),[[10],[5],[15]])
   const second=await startMode('survival')
   await db.exec(`reset role; update arena_runs set started_at=now()-interval '3 seconds' where id='${second.id}'; set role authenticated`)
   const heights={up:75,down:-70,level:0}
@@ -1185,7 +1216,7 @@ test('camera effort updates fatigue once, joins the private calendar and stays s
   const frames=Array.from({length:5},(_,i)=>[i*500,i%2?90:170,178,i%2?100:170,i%2?55:80])
   for(let i=0;i<2;i++)await row('select submit_arena_stage($1)',[{id:second.id,stage:1,frames}])
   assert.equal(await fatigue(),before+21)
-  assert.deepEqual((await month()).days[today],{sessions:2,completed:1,xp:0,seconds:21})
+  assert.deepEqual((await month()).days[today],{sessions:2,completed:1,xp:0,seconds:32})
   assert.equal((await day()).find(r=>r.id===second.id).completed,false)
   const training=await finish(session('same-day','general-training'))
   assert.equal((await month()).days[today].xp,training.awardedXp)
@@ -1624,7 +1655,7 @@ test('companions require full unique workouts, checked clears and a subsequent m
   assert.equal((await pet()).sessions,10)
   assert.ok((await pet()).juvenile)
   await db.exec("reset role;update forge_inventory set clears=14 where hunter=auth.uid();set role authenticated")
-  await clearScoredRun(await startMode('weekly'),150,177)
+  await clearScoredRun(await startMode('weekly'),150,169)
   assert.ok((await pet()).awakened)
   assert.equal((await pet()).ascended,null)
   await clearScoredRun(await startMode('daily'),25,178)
@@ -1925,10 +1956,10 @@ test('wave difficulty, speed threshold and two separate blocks are server-side',
   await stats(10)
   let f=(await play('start',{tier:0})).fight
   assert.equal(f.attack,20)
-  assert.equal(f.enemySpeed,18)
+  assert.equal(f.enemySpeed,6)
   assert.equal(f.enemyHits,1)
   await play('leave',{nonce:f.nonce})
-  await stats(9)
+  await stats(3)
   f=(await play('start',{tier:0})).fight
   assert.equal(f.wave,0)
   assert.equal(f.enemyHits,2)
@@ -1955,7 +1986,7 @@ test('wave difficulty, speed threshold and two separate blocks are server-side',
   assert.equal(c.counter,true)
   assert.equal(c.defense,undefined)
   await play('leave',{nonce:c.nonce})
-  await stats(26)
+  await stats(7)
   const high=(await play('start',{tier:1,higher:false})).fight
   assert.equal(high.enemyHits,2)
   assert.equal(high.higher,true)
@@ -1981,8 +2012,8 @@ test('wave difficulty, speed threshold and two separate blocks are server-side',
 test('precision combat gives exact damage, earns one power attack, and settles both deadlines',async()=>{
   const owner=await newHunter('a1')
   const play=async(action,extra={})=>(await row('select dungeon_gate($1) r',[{owner,combat:5,action,...extra}])).r
-  await assessed(25,50,30,36)
-  await db.exec(`reset role; update progression_state set speed=25,stamina=36,discipline=24,strength=50 where user_id=auth.uid();set role authenticated`)
+  await assessed(10,50,30,36)
+  await db.exec(`reset role; update progression_state set speed=10,stamina=36,discipline=24,strength=50 where user_id=auth.uid();set role authenticated`)
   const start=(await play('start',{tier:0})).fight
   assert.equal(start.agility,30)
   assert.equal(start.attack,20)
@@ -2083,7 +2114,7 @@ async function goldSwing(play,f,move='attack'){
 
 test('hunter chains use fresh clocks, carry actual HP to both later waves and stop on a kill or timeout',async()=>{
   const play=combatFor(await newHunter('b3'))
-  await assessed(54,50,50,50)
+  await assessed(18,50,50,50)
   const start=await play('start',{tier:0})
   let f=start.fight
   assert.equal(f.hunterHits,3)
@@ -2116,7 +2147,7 @@ test('hunter chains use fresh clocks, carry actual HP to both later waves and st
   assert.equal(elite.hp,hurt.hp)
   assert.equal(elite.energy,undefined)
   assert.equal(elite.swing,1)
-  assert.equal(elite.hunterHits,5)
+  assert.equal(elite.hunterHits,2)
   f=await goldSwing(play,elite)
   await db.exec("reset role;update dungeon_state set started=now()-interval '1 hour' where hunter=auth.uid();set role authenticated")
   f=(await play('view')).fight
@@ -2126,7 +2157,13 @@ test('hunter chains use fresh clocks, carry actual HP to both later waves and st
   const second=(await play('defend',{nonce:f.nonce})).fight
   assert.ok(second.hp<hurt.hp)
   f=second
-  for(let n=0;n<5 && f.boss;n++) f=await goldSwing(play,f)
+  for(let n=0;n<5 && f.boss;n++){
+    f=await goldSwing(play,f)
+    if(f.defense){
+      await defenseTime(f)
+      f=(await play('defend',{nonce:f.nonce})).fight
+    }
+  }
   assert.equal(f.boss,0)
   const boss=(await play('advance',{nonce:f.nonce})).fight
   assert.equal(boss.wave,2)
@@ -2137,7 +2174,7 @@ test('hunter chains use fresh clocks, carry actual HP to both later waves and st
 
 test('enemy chains require every reaction, keep one counter, apply a boss drain once and stop on death',async()=>{
   const play=combatFor(await newHunter('b4'))
-  await assessed(10,50,55,100)
+  await assessed(3,50,55,100)
   const f=(await play('start',{tier:1})).fight
   assert.equal(f.enemyHits,5)
   assert.equal(f.hunterHits,1)
@@ -2186,12 +2223,12 @@ test('uncapped scouting agrees with the actual zero-speed encounter, and no mini
   await db.exec("reset role;update progression_state set rank='Monarch' where user_id=auth.uid();set role authenticated")
   const scout=(await play('view')).scouting[24]
   const f=(await play('start',{tier:8})).fight
-  assert.deepEqual(scout,[f.maxBoss,290,290,f.enemyAgility,1])
-  assert.equal(f.enemyHits,290)
+  assert.deepEqual(scout,[f.maxBoss,280,280,f.enemyAgility,1])
+  assert.equal(f.enemyHits,280)
   assert.ok(f.span<300 && f.span>0)
   assert.ok(f.outerZone<1 && f.goldZone>0)
   const d=(await goldSwing(play,f)).defense
-  assert.equal(d.count,290)
+  assert.equal(d.count,280)
   assert.equal(d.extent,f.outerZone)
   assert.ok(d.perfect>0 && d.perfect<d.radius)
   assert.ok(Math.abs(defensePosition(d.impact,d,'Strike')-68)<1e-6)
@@ -2199,7 +2236,7 @@ test('uncapped scouting agrees with the actual zero-speed encounter, and no mini
 
 test('a pending phase 72 split hit keeps its deadline and damage before switching to full strikes',async()=>{
   const play=combatFor(await newHunter('b6'))
-  await assessed(6,50,50)
+  await assessed(2,50,50)
   const f=(await play('start',{tier:0})).fight
   await db.exec(`reset role;update dungeon_state set fight=(fight-array['swing','hunterHits','enemyHits'])||
     '{"double":true,"energy":100,"recovery":7,"defense":{"impact":2100,"radius":220,"perfect":85,"hit":5,"reverse":true,"followup":4}}'

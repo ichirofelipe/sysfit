@@ -521,6 +521,20 @@ describe('Session UI regressions', () => {
     expect(container.textContent).not.toMatch(/[\u00C2\u00C3\u00E2]/);
   });
 
+  it('waits for the hunter to start the next set after a camera-free rest',async()=>{
+    const store=useSessionStore.getState;
+    store().startSessionV3('daily-prescribed-session',createTemplate('starter'));
+    store().setPhase('block-active');
+    store().completeSet();
+    renderWithRouter('/session/:missionId',<ActiveSessionScreen/>);
+    await screen.findByText('Rest period');
+    act(()=>{for(let i=0;i<70;i++)store().tickWorkout();});
+    expect(store().sessionV3).toMatchObject({phase:'resting',restSecondsRemaining:0,elapsedSeconds:60});
+    expect(store().sessionV3?.blocks[0].restTaken).toEqual([60]);
+    fireEvent.click(screen.getByRole('button',{name:'Start next set'}));
+    expect(store().sessionV3?.phase).toBe('block-active');
+  });
+
   it('prompts for weight logging after a weighted set and clears the prompt on skip', async () => {
     useSessionStore.getState().startSessionV3('daily-prescribed-session', createWeightedTemplate());
     useSessionStore.getState().setPhase('block-active');

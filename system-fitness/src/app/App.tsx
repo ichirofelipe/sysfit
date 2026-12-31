@@ -1,4 +1,5 @@
 import {watchTrainingReminders} from '../services/trainingNotifications';
+import {legacyTrainingEnabled} from '../lib/legacyTraining';
 import { watchTrainingAccounts } from '../services/checkpoint';
 import { useEffect } from 'react';
 import { RouterProvider } from 'react-router-dom';
@@ -15,7 +16,7 @@ import { useSessionStore } from '../stores/useSessionStore';
 export function App() {
   const supabaseConfigError = getSupabaseConfigError();
   useEffect(watchTrainingAccounts, []);
-  useEffect(()=>watchTrainingReminders(()=>void router.navigate('/missions')),[]);
+  useEffect(()=>watchTrainingReminders(()=>void router.navigate(legacyTrainingEnabled?'/missions':'/arena')),[]);
   const syncUser = useAuthStore((state) => state.syncUser);
   const setReady = useAuthStore((state) => state.setReady);
   const syncRememberedFocusFromStorage = useSessionStore((state) => state.syncRememberedFocusFromStorage);

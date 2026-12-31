@@ -68,7 +68,7 @@ export function OutdoorSpeed({owner,data,rules,request,now}:Props){
       const saved=await request('submit',{nonce,frames});
       const latest=saved.records?.speed?.recent[0];
       if(!latest || latest.rules!==4)throw Error('Check your record to confirm the result.');
-      tell('Run saved · '+latest.raw+' m · Speed '+latest.rating+'/100');
+      tell('Run saved · '+latest.raw+' m · Speed '+latest.rating+'/'+(latest.cap??100));
     }catch(e){
       controller.abort();
       if(nonce && !submitting)await request('retry',{nonce}).catch(()=>{});
@@ -96,7 +96,7 @@ export function OutdoorSpeed({owner,data,rules,request,now}:Props){
         stage && stage.index!==4?<Link className={s.secondary} to={'/recalibration?test='+checkKeys[stage.index-1]}>Review interrupted {checks[stage.index-1].name} test</Link>:
         stage?<button className={s.secondary} onClick={reset}>Reset interrupted Speed test</button>:
         locked?<p>Speed recorded today. Both tests reopen at midnight UTC+8.</p>:<>
-          <p>Cover distance in one minute. Every 3 metres earns a point, up to 100 at {rules.meters} m.</p>
+          <p>Cover distance in one minute. Earn one point per {rules.meters===(data.ratingCap??100)?'metre':'3 metres'}, up to {data.ratingCap??100} at {rules.meters} m.</p>
           <p>Choose a clear, traffic-free path. Warm up first. Keep SYSFIT open and carry your phone securely. Tones mark the start and finish.</p>
           {restricted?<Link className={s.secondary} to="/fatigue/injury">Paused · Review movement restrictions</Link>:
             <button className={s.action} onClick={start}><Navigation/>Start outdoor run</button>}
@@ -105,7 +105,7 @@ export function OutdoorSpeed({owner,data,rules,request,now}:Props){
         </>}
     </section>
     {!busy && <>
-      {!locked && !stage && <Link className={s.secondary} to="/recalibration?test=speed&method=squat"><Camera/>Use squats instead · Max {rules.squatCap}/100</Link>}
+      {!locked && !stage && <Link className={s.secondary} to="/recalibration?test=speed&method=squat"><Camera/>Use squats instead · Max {rules.squatCap}/{data.ratingCap??100}</Link>}
       {record && <RecordDetail record={record} index={3}/>}
       <Link className={s.back} to="/recalibration?mode=outdoor&duration=60">Practice run · No score changes</Link>
     </>}

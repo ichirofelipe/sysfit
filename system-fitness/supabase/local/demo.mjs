@@ -87,6 +87,7 @@ const calls = new Map([
   ['log_recovery',['payload']], ['recovery_today',[]],
   ['set_movement_limit',['area_key','enabled']],
   ['rival_hub',['payload']], ['pin_trophies',['payload']], ['latest_training_weights',[]], ['program_rules',[]], ['training_progress',[]], ['start_training_cycle',[]],
+  ['prepare_arena_stage',['payload']],
   ['start_benchmark',['move']], ['submit_benchmark',['payload']], ['training_month',['period']], ['training_day',['payload']],
   ['arena_journal',[]], ['attempt_page',['cursor_key']], ['profile_likes',['hunter']],
   ['feed_page',['payload']], ['discussion_page',['payload']],

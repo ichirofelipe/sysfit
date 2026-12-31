@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { STARTER_RATING } from '../../lib/starterStats';
+import { legacyTrainingEnabled } from '../../lib/legacyTraining';
 import { AppShell } from '../../components';
 import type { FitnessGoal, WorkoutPrescription } from '../../domain/types';
 import { buildDefaultMissionInventory } from '../../lib/equipmentCatalog';
@@ -141,7 +142,7 @@ export function FirstMissionScreen() {
             <span>{label}<small>{description}</small></span>
             <ArrowRight size={18} />
           </button>)}
-        {trainingHistory && <button className={styles.option} disabled={activating} onClick={() => setShowWorkout(true)}>Choose a guided workout</button>}
+        {legacyTrainingEnabled && trainingHistory && <button className={styles.option} disabled={activating} onClick={() => setShowWorkout(true)}>Choose a guided workout</button>}
         <button className={styles.option} disabled={activating} onClick={() => void enter('/feed')}>Go to News</button>
         {activating && <p role="status">Saving your hunter…</p>}
         {activationError && <p role="alert">{activationError}</p>}

@@ -113,7 +113,7 @@ export function boxerIndex(poses:Pixel[][],width:number,height:number,privatePla
 
 // Unmirrored input. Lock the user's left to the right of the raw image at
 // calibration, so a turning shoulder can't switch the requested hand.
-export function boxingReader(motion=true,privatePlay=false){
+export function boxingReader(motion=true,privatePlay=false,guardMs=2000){
   type Sample={ms:number;elbow:number;x:number;y:number;imageX:number;imageY:number};
   const history:Sample[][]=[[],[]];
   let base:Base|undefined,first=-1,last=-1,ready=false;
@@ -182,7 +182,7 @@ export function boxingReader(motion=true,privatePlay=false){
         base.size=average(base.size,size);
       }
       last=ms;
-      if(ms-first<2000)return {hint:'Hold your guard',frame:null,progress:(ms-first)/2000};
+      if(ms-first<guardMs)return {hint:'Hold your guard',frame:null,progress:(ms-first)/guardMs};
       ready=true;
     }
     const ref=base!;

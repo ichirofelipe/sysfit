@@ -2,6 +2,7 @@ import {calibrationCue, onePersonCue, type Frame, type Move} from './trials';
 
 // One dropped observation at four samples per second, plus timing jitter.
 export const setupGraceMs=550;
+export const cameraStartMs=3000;
 
 // Hysteresis is confined to setup. A borderline reading can preserve progress,
 // but can neither advance the clock nor start an attempt.
@@ -11,7 +12,7 @@ function nearStart(move:Move, [,knee,elbow,hip,tilt]:Frame){
     (move==='push'?elbow>=138:elbow>=50 && elbow<=130);
 }
 
-export function poseStart(move:Move|'body',duration=3000,allowPushRecovery=false){
+export function poseStart(move:Move|'body',duration=cameraStartMs,allowPushRecovery=false){
   const recover=allowPushRecovery && move==='push';
   const grace=recover?900:setupGraceMs;
   const windowSize=recover?16:8;

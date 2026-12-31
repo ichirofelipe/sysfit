@@ -6,6 +6,7 @@ import { Popup } from '../../components/Popup/Popup';
 import { gate, hunterRanks } from '../../lib/hunterArt';
 import { CombatBonuses } from '../../components/HunterKit';
 import { describePerks } from '../../lib/mechanicalSkills';
+import { legacyTrainingEnabled } from '../../lib/legacyTraining';
 import { blockLabels, defensePosition, enemies, gates, meterPosition, powers, type Fight, type GateData } from '../../lib/dungeon';
 import { syncSupabasePlayerCompatibilityState } from '../../services/supabasePlayerState';
 import { getSupabaseBrowserClient } from '../../lib/supabase';
@@ -127,6 +128,9 @@ function Dungeon({owner}:{owner:string}){
   const tier=fight && (active||summary)?fight.tier:pick;
   const room=gates[tier];
   const lineup=enemies(tier);
+  const bossSpeed=data?.scouting?.[tier*3+2]?.[1];
+  // One more than half prevents a second strike even on the fastest wave.
+  const singleHitSpeed=bossSpeed && Math.floor(bossSpeed/2)+1;
   const wave=fight && (active||summary)?fight.wave??2:2;
   const enemy=lineup[wave];
   const between=active && fight.boss===0 && wave<2;
@@ -296,12 +300,16 @@ function Dungeon({owner}:{owner:string}){
           <button className={s.primary} disabled={busy||!!error||locked} onClick={()=>void send('start')}>
             {locked?'Reach Rank '+gates[pick-1].rank:busy?'Entering…':data.keys?'Enter gate · 30 Gold on victory':'Practice · No reward'} <ChevronRight size={18}/>
           </button>
-          <p>Rank {data.rank} · {data.speed} SPD / {data.agility} AGI with gear and skills. Only boss wins spend keys. Get one daily and one for a rewarded workout.</p>
+          <p>Rank {data.rank} · {data.speed} SPD / {data.agility} AGI with gear and skills. Both cap at 300. Only boss wins spend keys. Get one daily{legacyTrainingEnabled && ' and one for a rewarded workout'}.</p>
+          {!locked && !!singleHitSpeed && data.speed<singleHitSpeed &&
+            <Link className={s.speedTest} to="/recalibration?test=speed">
+              <span>Stop enemy combos at {singleHitSpeed} SPD</span>Test Speed <ChevronRight size={15}/>
+            </Link>}
           {data.skills && <Link to="/skills">{describePerks(data.skills)?'Skills · '+describePerks(data.skills):'Equip skills for dungeon bonuses'} <ChevronRight size={15}/></Link>}
           <CombatBonuses stats={data.gear}/>
           {data.provisional && <Link to="/recalibration">Starter stats · Take the Hunter Assessment</Link>}
           {data.boost && !!data.remaining && <p>{boons[data.boost]} · {data.remaining} entries left</p>}
-          <div className={s.row}><small>{data.trained?'Workout key earned':'Workout key available'}</small>
+          <div className={s.row}>{(legacyTrainingEnabled || data.trained) && <small>{data.trained?'Workout key earned':'Workout key available'}</small>}
             <Link to="/profile/gear"><Backpack size={16}/>My gear</Link></div>
         </div>}
       </section>}
@@ -313,16 +321,16 @@ function Dungeon({owner}:{owner:string}){
         <div className={s.guide}>
           <p><b>{room.boss}.</b> {traits[tier]}</p>
           <p><b>Clear three waves.</b> Fight the scout, elite and boss. HP and companion cooldowns carry over. There’s no healing between waves. Only the boss pays Gold. Keys reset at midnight UTC+8.</p>
-          <p><b>Speed.</b> At 2× your opponent’s Speed you attack twice, at 3× you attack three times, and so on. The same goes for enemies. Zero Speed counts as one for this comparison. Time each strike separately. A timeout forfeits your remaining strikes.</p>
+          <p><b>Speed.</b> Higher gates have faster enemies. The scout is slowest and the boss is fastest. At 2× your opponent’s Speed you attack twice, at 3× you attack three times, and so on. The same goes for enemies. Zero Speed counts as one for this comparison. Time each strike separately. A timeout forfeits your remaining strikes.</p>
           <p><b>Higher ranks.</b> Challenge one rank above yours for 35% more enemy health and 20% more damage. Only fitness exams grant ranks.</p>
           <p><b>Attack.</b> Gold deals full damage, blue deals half rounded up, and outside misses. Let the countdown expire and the enemy attacks. The timer keeps running when you leave.</p>
-          <p><b>Timing.</b> The faster the enemy is relative to you, the faster both markers move. The response check sets Agility. Endurance reduces incoming damage by up to 15%. Higher Agility than the enemy widens both zones. Lower Agility narrows them. Timing uses server arrival, so connection changes can affect it.</p>
+          <p><b>Timing.</b> The faster the enemy is relative to you, the faster both markers move. Shadow boxing sets Agility. Endurance reduces incoming damage by up to 45%. Higher Agility than the enemy widens both zones. Lower Agility narrows them. Timing uses server arrival, so connection changes can affect it.</p>
           <p><b>Read the boss.</b> You hit first. Defend each incoming hit. The blade switches sides after each pass. Watch for false starts and sudden reversals on either side. Crush has a longer windup.</p>
           <p><b>Defend.</b> Blue dodges all damage. Gold parries and turns your next weapon attack into a Power attack. Land it on gold for double damage. One parry anywhere in a chain is enough. The bonus expires after your next action and never stacks. Missing or waiting too long takes the hit.</p>
           <p><b>Enrage.</b> The boss gets stronger at half health. Rank C and higher bosses summon a shade that absorbs 12 damage first.</p>
           <p><b>Warden set.</b> Equip the helmet, armor and sword together. A gold Power attack shields you from the next enemy combo.</p>
           <p><b>Companion.</b> Your companion assists automatically on a successful hit, then rests for three attacks. Shields protect against every hit in the next enemy chain. Higher evolution adds damage. {companion??'Equip a companion from My gear before entering.'}</p>
-          <p><b>Training.</b> Base attack starts at 15 and rises by 1 per 10 Strength up to 25. Higher Stamina raises HP. The Katana adds 3 weapon damage and the Greatsword adds 6. Your stats and gear are fixed at entry.</p>
+          <p><b>Training.</b> Base attack starts at 15 and rises by 1 per 10 Strength up to 45. Stamina adds 1 HP per 2 points. The Katana adds 3 weapon damage and the Greatsword adds 6. Your stats and gear are fixed at entry.</p>
           {active && <><p>{fight.boost && boons[fight.boost]+' · '}Attack {fight.attack} · Agility {fight.agility}</p><CombatBonuses stats={fight.gear}/></>}
           {active && fight.skills && describePerks(fight.skills) && <p>Skills at entry · {describePerks(fight.skills)}</p>}
           <p>Read the rules before entering or between waves. Dungeon wins never grant rank, raid credit or competitive points.</p>

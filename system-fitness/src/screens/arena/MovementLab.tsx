@@ -1,6 +1,7 @@
 import {detectionReview,type ObserverCheck} from '../../lib/detectionReview';
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Check, Download, LockKeyhole, RotateCcw, Square, Target } from 'lucide-react';
+import { cameraStartMs } from '../../lib/poseStart';
 import { detectorVersion, experiments, labCounter, labReader, type Experiment, type LabResult } from '../../lib/movementLab';
 import {edgeCue} from '../../lib/posePipeline';
 import {CameraPlacement} from './CameraPlacement';
@@ -74,7 +75,7 @@ export function MovementLab({timedExercise}:{timedExercise?:Experiment}={}){
     if(!active || !video.current || disabled)return;
     const controller=new AbortController();
     const target=video.current;
-    const count=labCounter(selected);
+    const count=labCounter(selected,cameraStartMs);
     const read=labReader(selected);
     let started:number|undefined;
     let previous=0,ready=false;
@@ -149,6 +150,7 @@ export function MovementLab({timedExercise}:{timedExercise?:Experiment}={}){
           status={!result?'Setup':!result.tracked?'Adjust':result.calibrated?'Calibrated':'Calibrating'}
           tone={!result?'waiting':!result.tracked?'warning':result.calibrated?'tracking':'waiting'}
           hint={result?.cue??'Keep your full body in view.'}
+          countdown={result?.tracked && !result.calibrations && result.progress>0?Math.ceil(3*(1-result.progress)):undefined}
           detail={blind?'Estimate hidden':wall?'Best hold · '+(result?.total??0)+'s':goal?'Target drill':'Free practice'}
           metric={!blind && result?.calibrated?{value:result.current,unit,goal}:undefined}
           progress={!result?.calibrated?{label:'Calibration',percent:100*(result?.progress??0)}:
@@ -175,10 +177,8 @@ export function MovementLab({timedExercise}:{timedExercise?:Experiment}={}){
             <button key={n} aria-pressed={goal===n} onClick={()=>setGoal(n)}>{n?(wall?n+'s':n):'Free'}</button>)}</div>
           </>}
           <small>{duration?'The timer keeps running if tracking drops.':goal?'The camera stops automatically at your target.':'Stop the camera whenever you’re done.'}{' '}
-            {selected==='knees'?'Stand still or do two alternating setup lifts. These lifts don’t count.':
-              selected==='wall'?'Hold still standing or seated. Wait for the timer before counting.':
-              selected==='calves'?'Set both heels down where you’ll exercise. Moving your feet can restart setup.':
-              'Hold the starting pose for calibration.'}</small>
+            Hold your starting position for 3 seconds to begin.
+            {selected==='calves' && ' Keep both heels down where you’ll exercise.'}</small>
         </>}
         <button className={s.action} onClick={()=>{enableAudio();reset();setLeft(duration);setActive(true);}}>
           {finished?<RotateCcw/>:<Camera/>}{finished?'Recalibrate and retry':'Calibrate camera'}

@@ -4,7 +4,7 @@ import {jointContinuity} from './jointContinuity';
 export const experiments={
   jacks:['Jumping jacks','Front view','Start with feet together and arms down. Open both arms and legs, then return.'],
   lunges:['Reverse lunges','Side view','Start with feet together. Step back, bend both knees, then return to your starting spot.'],
-  knees:['High knees','Front view','Stand tall or march into position. After calibration, alternate knee lifts to hip height.'],
+  knees:['High knees','Front view','Stand tall with both feet planted. After calibration, alternate knee lifts to hip height.'],
   climbers:['Mountain climbers','Side view','Start in a high plank. Alternate knee drives toward your chest.'],
   jumps:['Squat jumps','Front or side','Start standing. Squat, jump with both feet and land under control. You can land into the next squat.'],
   burpees:['Burpees','Side view','Start standing. Move through a crouch to a straight plank, then return to standing. No jump required.'],
@@ -113,7 +113,8 @@ function startCue(key:Experiment,o:Observation){
 
 export const detectorVersion=6;
 export type LabResult=ReturnType<ReturnType<typeof labCounter>>;
-export function labCounter(key:Experiment){
+// Live workouts require a full starting hold before the first calibration.
+export function labCounter(key:Experiment,initialHoldMs=0){
   let base:Observation|undefined, candidate:Observation|undefined;
   let first:number|undefined, prior:number|undefined, lastGood:number|undefined;
   let stableSince=0,stableFrames=0,stage=0,stageAt=0,side=-1;
@@ -171,7 +172,7 @@ export function labCounter(key:Experiment){
     if(!base){
       // For a moving start, measure the floor under each supporting foot
       // independently. Neither of the two setup lifts scores.
-      if(key==='knees'){
+      if(key==='knees' && (calibrations>0 || !initialHoldMs)){
         const high=o.lift.findIndex((lift,i)=>o.upright && lift<.3 && o.lift[1-i]>.55 &&
           o.knee[1-i]>150 && o.ankleY[1-i]-o.ankleY[i]>.5*o.scale);
         if(high<0)pending='';
@@ -219,7 +220,8 @@ export function labCounter(key:Experiment){
       // Short stances before explosive movements still require a stable
       // sequence of clean samples. Use the longer window after flicker.
       const quick=clean && (key==='climbers'||key==='jumps'||key==='burpees'||key==='jacks');
-      progress=Math.min(1,(now-stableSince)/(quick?600:1200),stableFrames/(quick?8:6));
+      const required=Math.max(quick?600:1200,calibrations?0:initialHoldMs);
+      progress=Math.min(1,(now-stableSince)/required,stableFrames/(quick?8:6));
       if(cue || progress<1)return report(cue || 'Hold your starting position…',key==='wall'?0:total);
       base=footBase??o;pending='';stride=undefined;waiting=false;side=-1;calibrations++;
       return report('Calibrated · start when ready',key==='wall'?0:total);

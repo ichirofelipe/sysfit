@@ -86,8 +86,19 @@
 .brief summary,.fold summary {cursor:pointer;font-size:14px;font-weight:700;color:#bcdafa;padding:12px 0}
 .fold {padding:2px 16px}
 .fold[open] {padding-bottom:15px}
+.exams {width:100%;border-collapse:collapse;table-layout:fixed;margin-block:12px;text-align:center;font:700 16px var(--font-num)}
+.exams thead th,.exams tbody th,.exams td[colspan] {font:600 12px var(--font-ui)}
+.exams th,.exams td {padding:4px 0}
+.exams thead,.exams td[colspan] {color:#a9bedc;border-bottom:1px solid #273856}
+.exams tbody tr:first-child>* {padding-top:12px}
+.exams td[colspan] {padding:4px 0 12px}
+.exams td span {display:inline-block;margin-inline:6px}
+.exams td b {color:#e3efff}
+.exams tbody[data-next=true] {background:#1675eb20;color:var(--sky)}
+.exams small {display:block;margin-top:3px;color:#a9bedc;font:500 12px var(--font-ui)}
 .brief details[open],.fold[open] {display:grid;gap:10px}
 .brief .action,.brief .secondary {border-radius:11px;min-height:48px}
+.brief .action[aria-describedby="exam-requirements"] {opacity:1;filter:none;background:#203e68;color:#c4ddff;cursor:not-allowed}
 
 .portal {background-position:center;background-size:cover}
 .portal h2,.portal .label{max-width:calc(100% - 78px)}

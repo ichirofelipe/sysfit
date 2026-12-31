@@ -20,9 +20,9 @@ export function Inbox({inbox}:{inbox:ReturnType<typeof useInbox>}) {
   const visible=items.filter(n=>!unread || !n.read);
   const warning=error && <p role="alert" className={a.danger}>{error}</p>;
   const destinations:Record<string,[string,string]>={
-    mission:['/missions','Open training'],rank:['/arena?mode=rank','View exam'],badge:['/profile/achievements','View badges'],
+    mission:['/arena','Open Arena'],rank:['/arena?mode=rank','View exam'],badge:['/profile/achievements','View badges'],
     achievement:['/profile/achievements','View achievements'],skill:['/skills','View skills'],fatigue:['/fatigue','Review recovery'],
-    streak:['/missions?tab=activity','View activity'],
+    streak:['/profile?tab=record','View hunter record'],
   };
   const target=entry && destinations[entry.type];
   if(entry)return <section className={a.stack}>
@@ -36,7 +36,7 @@ export function Inbox({inbox}:{inbox:ReturnType<typeof useInbox>}) {
     {warning}
     <button className={a.secondary} disabled={busy} onClick={()=>update('dismiss',entry.id)}>Dismiss</button>
   </section>;
-  if(!items.length)return <PopupEmpty icon={Bell} title="You’re caught up"><img src="/arena/icon-12.webp" width="68" style={{margin:'auto'}} alt=""/>New mission, rank and training updates will appear here.</PopupEmpty>;
+  if(!items.length)return <PopupEmpty icon={Bell} title="You’re caught up"><img src="/arena/icon-12.webp" width="68" style={{margin:'auto'}} alt=""/>New Arena and rank updates will appear here.</PopupEmpty>;
   return <div className={a.stack}>
     <div className={a.head}>
       <div className={a.choices}>

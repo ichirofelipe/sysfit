@@ -287,6 +287,7 @@ export const useSessionStore = create<SessionStoreState>()((set) => ({
   tickWorkout: () => set(state => {
     const s = state.sessionV3;
     if (!s || s.isPaused || s.swapAlternatives || (s.phase !== 'resting' && s.phase !== 'block-active')) return state;
+    if (s.phase === 'resting' && s.restSecondsRemaining <= 0) return state;
     const next = { ...s, elapsedSeconds: s.elapsedSeconds + 1 };
     if (s.phase === 'block-active') return { sessionV3: tickTimedSet(next) };
     if (s.restSecondsRemaining > 0) {

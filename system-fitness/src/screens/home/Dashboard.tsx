@@ -3,6 +3,7 @@ import { LockKeyhole } from 'lucide-react';
 import { getNextManualExamTarget, xpForLevel } from '../../lib/formulas';
 import { readProgression } from '../../services/sessionPersistence';
 import { RANK_TITLES } from '../../services/supabaseProgression';
+import { legacyTrainingEnabled } from '../../lib/legacyTraining';
 import s from './Dashboard.module.css';
 
 export function RankCore() {
@@ -41,7 +42,7 @@ export function RankCore() {
 // Keep bookmarks to the old dashboard and its activity / rank tabs working.
 export function Dashboard() {
   const [params]=useSearchParams();
-  if(params.get('view')==='activity')return <Navigate to="/missions?tab=activity" replace/>;
+  if(params.get('view')==='activity')return <Navigate to={legacyTrainingEnabled?'/missions?tab=activity':'/profile?tab=record'} replace/>;
   if(params.get('view')==='rank')return <Navigate to="/arena?mode=rank" replace/>;
   return <Navigate to="/feed" replace/>;
 }

@@ -20,6 +20,7 @@ export async function interruptTrial(run_id:string,userId:string) {
   await syncSupabasePlayerCompatibilityState(userId);
 }
 export const confirmPresence=(id:string,samples:number[][][])=>call<boolean>('confirm_presence',{payload:{id,samples}});
+export const prepareStage=(id:string,stage:number)=>call<boolean>('prepare_arena_stage',{payload:{id,stage}});
 export const submitStage=(id:string,stage:number,frames:Frame[])=>
   call<Run>('submit_arena_stage',{payload:{id,stage,frames}});
 export const savePreferences=(payload:{days?:number[];publish?:boolean;outfit?:string[]})=>call('save_training_preferences',{payload});

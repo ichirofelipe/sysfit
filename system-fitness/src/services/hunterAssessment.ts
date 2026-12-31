@@ -24,7 +24,7 @@ export type MeasurementRecord={
   previousBest?:number|null;
   runBest?:number|null;
   squatBest?:number|null;
-  recent:{at:string;raw:number;rating:number;rules?:number|null}[];
+  recent:{at:string;raw:number;rating:number;cap?:number;rules?:number|null}[];
 };
 export type RecordsByAttribute=Partial<Record<Attribute,MeasurementRecord>>;
 export const checkKeys:Attribute[]=['strength','agility','endurance','speed','stamina'];
@@ -35,7 +35,7 @@ export function freshness(record:MeasurementRecord|undefined,now:number){
 }
 export function ratingChange(record:MeasurementRecord|undefined){
   const [latest,prior]=record?.recent??[];
-  return latest && prior && latest.rules===prior.rules?latest.rating-prior.rating:null;
+  return latest && prior && latest.rules===prior.rules && latest.cap===prior.cap?latest.rating-prior.rating:null;
 }
 export const boons:Record<string,string>={
   'upper-body':'Iron Fist · +8% base attack',
@@ -46,6 +46,7 @@ export const boons:Record<string,string>={
   'mobility-recovery':'Flow State · 8% wider outer zone',
 };
 export type Assessment={
+  ratingCap?:number;
   baseStats?:Scores;
   speedSeconds?:number;
   speedTarget?:number;

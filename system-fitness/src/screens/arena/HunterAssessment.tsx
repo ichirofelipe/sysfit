@@ -3,7 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Camera, Check, ShieldCheck, Timer } from 'lucide-react';
 import { Hub } from '../../components/Hub/Hub';
 import { counter, MOVES, onePersonCue, type Frame } from '../../lib/trials';
-import { poseStart } from '../../lib/poseStart';
+import { cameraStartMs, poseStart } from '../../lib/poseStart';
 import { PoseSetup } from './PoseSetup';
 import {useCameraTones} from './useCameraTones';
 import type {CameraRate} from '../../lib/cameraSampling';
@@ -12,6 +12,8 @@ import {RecordDetail} from './RecordDetail';
 import {ShadowBoxing} from './ShadowBoxing';
 import {OutdoorSpeed} from './OutdoorSpeed';
 import {units} from './measurementDisplay';
+import {ratingPercent} from '../../lib/starterStats';
+import {legacyTrainingEnabled} from '../../lib/legacyTraining';
 import {assessmentCheck,checkKeys,checkpoint, attributes, checks, effectiveRating, recommendation, useAssessment, type Assessment } from '../../services/hunterAssessment';
 import {useAuthStore} from '../../stores/useAuthStore';
 import { readActiveRestrictions } from '../../services/sessionPersistence';
@@ -35,13 +37,14 @@ function Results({data}:{data:Assessment}){
       const score=effectiveRating(data,key), goal=gate?.requirements[key];
       const delta=previous?.scores[key]!=null && latest.scores[key]!=null?score-previous.scores[key]:0;
       return <div className={a.line} key={key}>
-        <span>{key}</span><div><i style={{width:score+'%'}}/>{goal && <em style={{left:goal+'%'}}/>}</div>
+        <span>{key}</span><div><i style={{width:ratingPercent(score,data.ratingCap??100)+'%'}}/>{goal && <em style={{left:ratingPercent(goal,data.ratingCap??100)+'%'}}/>}</div>
         <b>{score}{goal?' / '+goal:''}</b>
         {delta!==0?<small>{delta>0?'+':''}{delta}</small>:score!=null && goal && score>=goal?<Check size={15}/>:null}
       </div>;
     })}
     {stale && <small>Assessment expired. Complete a new check to reopen your exam.</small>}
-    {focus && <Link className={s.secondary} to="/missions">Train for {focus.key} · {focus.gap} points to go</Link>}
+    {focus && (legacyTrainingEnabled?<Link className={s.secondary} to="/missions">Train for {focus.key} · {focus.gap} points to go</Link>:
+      <small>Next focus · {focus.key} · {focus.gap} points to go</small>)}
     {gate?.qualified && <Link className={s.action} to="/arena?mode=rank">Review Rank {gate.target} exam</Link>}
     {latest && <details><summary>Measurement history</summary>
       <p>Scores average your last two assessments. Exam eligibility lasts 60 days. The gold marks show the next exam targets.</p>
@@ -111,7 +114,7 @@ function TimedAssessment({selected,practice=false}:{selected?:number;practice?:b
     setMessage('');setMode('framing');setTimer(check.seconds);setCount(0);setHint('Opening camera…');
     const frames:Frame[]=[];
     setProgress(0);setCountdown(0);setLost(false);setPracticeOnly(false);
-    const align=poseStart(check.move,3000,individual);
+    const align=poseStart(check.move,cameraStartMs,individual);
     const score=counter(check.move,setHint);
     let live=false, token='',origin=-1,lastSeen=performance.now(),waiting=false;
     let lossCue='',localScore=0;
@@ -335,7 +338,7 @@ function TimedAssessment({selected,practice=false}:{selected?:number;practice?:b
           <img src={'/arena/pose-'+({squat:0,push:3,plank:5}[check.move])+'.webp'} alt={MOVES[check.move].name+' starting position'}/>
         </div>
         <p>{check.instruction}</p>
-        {outdoor?<p className={a.notice}>One point per full squat, capped at {outdoor.squatCap}/100. Saving replaces your current Speed even if it is higher and uses today’s Speed test.</p>:
+        {outdoor?<p className={a.notice}>One point per full squat, capped at {outdoor.squatCap}/{data?.ratingCap??100}. Saving replaces your current Speed even if it is higher and uses today’s Speed test.</p>:
           individual && index===3 && !practice && <p>{data?.speedTarget??18} full squats score 100 for this test.
           {!data?.speedSeconds && ' The 45-second official test needs the phase 80 database update.'}</p>}
         {individual && !practice && check.move==='push' && data?.pushRecoveryMs===3000 &&

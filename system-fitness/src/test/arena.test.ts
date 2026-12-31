@@ -3,7 +3,7 @@ import { durationSeconds, intervalLabel } from '../lib/workoutTarget';
 import { trainingCalendar } from '../lib/reminders';
 import { filterTraining, hasMainWork } from '../services/trainingRestrictions';
 import { describe, expect, it } from 'vitest';
-import { framingCue, counter, sample, getTrial, type Run } from '../lib/trials';
+import { framingCue, counter, sample, getTrial, rankRules, type Run } from '../lib/trials';
 import { weekPlan, sessionMinutes, fitWorkout } from '../lib/plan';
 import { runtimeAssessmentEngine } from '../services/runtimeAssessment';
 import { resumeTraining, trackTraining } from '../services/checkpoint';
@@ -29,7 +29,7 @@ describe('Arena and training',()=>{
       {testId:'stamina',rawValue:3000,completedAt:day},
     ]);
     expect(result.assignedRank).toBe('E');
-    expect(getTrial('E','rank',day)?.goals).toEqual([6,3,10]);
+    expect(getTrial('E','rank',day)?.goals).toEqual([10,5,15]);
     expect(getTrial('SSS','rank',day)?.target).toBe('Monarch');
     expect(getTrial('Monarch','rank',day)).toBeNull();
     expect(getTrial('SSS','weekly',day)?.movements).toHaveLength(3);
@@ -38,12 +38,41 @@ describe('Arena and training',()=>{
     const weekly=['2026-12-21','2026-12-28','2027-01-04'].map(date=>getTrial('B','weekly',date)!);
     expect(new Set(weekly.map(t=>t.movements[0])).size).toBe(3);
     expect(weekly.map(t=>t.goals.join()).sort()).toEqual(['16,6,20','10,20,10','35,10,6'].sort());
-    expect(getTrial('D','rank',day)).toMatchObject({movements:['push','plank','squat'],goals:[6,20,10]});
+    expect(getTrial('D','rank',day)).toMatchObject({movements:['squat','push','plank'],goals:[15,10,25]});
+  });
+  it('raises both the largest set and total for each exercise and all five stat gates at every rank',()=>{
+    expect(rankRules.D).toMatchObject({physical:15,quick:15});
+    let prior=[0,0,0,0,0,0,0,0];
+    for(const rank of ['E','D','C','B','A','S','SS','SSS'] as const){
+      const trial=getTrial(rank,'rank',day)!;
+      const {physical,quick}=rankRules[trial.target];
+      expect(trial.movements).toEqual(Array(trial.goals.length/3).fill(['squat','push','plank']).flat());
+      const next=[physical,quick,...['squat','push','plank'].flatMap(move=>{
+        const sets=trial.goals.filter((_,i)=>trial.movements[i]===move);
+        return [Math.max(...sets),sets.reduce((a,b)=>a+b)];
+      })];
+      next.forEach((n,i)=>expect(n).toBeGreaterThan(prior[i]));
+      prior=next;
+    }
+  });
+  it('at least doubles the work at S, with harder circuits through Monarch',()=>{
+    const totals=(rank:string)=>[0,1,2].map(i=>
+      rankRules[rank].goals.reduce((sum,goal,j)=>sum+(j%3===i?goal:0),0));
+    const a=totals('A');
+    totals('S').forEach((goal,i)=>expect(goal).toBeGreaterThanOrEqual(2*a[i]));
+    expect(['S','SS','SSS','Monarch'].map(rank=>totals(rank)[1])).toEqual([55,70,100,120]);
+    for(const {physical,quick,goals} of Object.values(rankRules)){
+      expect(Math.max(physical,quick)).toBeLessThanOrEqual(300);
+      goals.forEach((goal,i)=>{
+        expect(goal).toBeLessThan(240);
+        if(i>=3)expect(goal).toBeGreaterThan(goals[i-3]);
+      });
+    }
   });
   it('uses separate elite stages, escalating survival rounds and week-long boss rotations',()=>{
-    expect(getTrial('S','rank',day)).toMatchObject({movements:['squat','plank','squat','push'],goals:[6,60,30,25]});
-    expect(getTrial('SS','rank',day)?.goals).toEqual([3,10,35,30,75]);
-    expect(getTrial('SSS','rank',day)?.goals).toEqual([6,3,10,35,30,75]);
+    expect(getTrial('S','rank',day)?.goals).toEqual([40,30,75,55,40,105]);
+    expect(getTrial('SS','rank',day)?.goals).toEqual([30,22,60,45,33,90,60,45,120]);
+    expect(getTrial('SSS','rank',day)?.goals).toEqual([40,25,75,55,40,105,70,55,150]);
     const patterns=new Set<string>();
     for(let d=1;d<=20;d++){
       const trial=getTrial('E','survival','2026-12-'+String(d).padStart(2,'0'))!;

@@ -4,6 +4,7 @@ import { BicepsFlexed, ChevronRight, Footprints, HeartPulse, ScanLine, Shield, Z
 import { ItemArt } from '../../components/HunterKit';
 import type { Journal } from '../../services/arena';
 import { effectiveRating, useAssessment } from '../../services/hunterAssessment';
+import { ratingPercent } from '../../lib/starterStats';
 import { HunterPath } from './HunterPath';
 import s from './HunterOverview.module.css';
 
@@ -46,7 +47,7 @@ export function HunterStats(){
   return <section className={s.stats} aria-labelledby="hunter-stats">
     <header>
       <div><h2 id="hunter-stats">Hunter stats</h2>
-        {data && <small>{status}</small>}
+        {data && <small>{status}{data.ratingCap && ' · Max '+data.ratingCap}</small>}
       </div>
       {data && <Link to="/recalibration?from=profile"><ScanLine size={16}/>{action}</Link>}
     </header>
@@ -61,7 +62,7 @@ export function HunterStats(){
         const score=data?effectiveRating(data,key):null;
         return <div key={key} style={{'--accent':color} as CSSProperties}>
           <dt><Icon size={16} aria-hidden/>{label}</dt>
-          <dd>{score??'—'}<span aria-hidden>{score!=null && <i style={{width:score+'%'}}/>}</span></dd>
+          <dd>{score??'—'}<span aria-hidden>{score!=null && <i style={{width:ratingPercent(score,data?.ratingCap??100)+'%'}}/>}</span></dd>
         </div>;
       })}
     </dl>}

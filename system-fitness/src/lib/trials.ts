@@ -38,9 +38,6 @@ export interface Run extends Trial {
   interrupted?: boolean;
   finished_at: string | null;
 }
-const targets: Partial<Record<Rank, number[]>> = {
-  D:[6,3,10], C:[10,6,20], SS:[30,25,60], SSS:[35,30,75],
-};
 // Shared reset calendar. The database chooses the same card before issuing camera cues.
 const dailyCards:Pick<Trial,'movements'|'goals'>[]=[
   {movements:["squat","push"],goals:[6,3]},
@@ -77,20 +74,20 @@ export function dailyIndex(day:string){
   return deck[dayNo%9];
 }
 
-const circuits:Partial<Record<Rank,Pick<Trial,'movements'|'goals'>>>={
-  B:{movements:["squat","push","plank","squat","push","plank"],goals:[7,5,15,8,5,15]},
-  A:{movements:["plank","squat","push","plank"],goals:[20,20,15,20]},
-  S:{movements:["push","plank","squat","push"],goals:[10,50,25,10]},
+// Each circuit is squats, push-ups, then a forearm plank in seconds.
+// The server issues the same circuits and checks all five ratings via rank_exam_plan.
+export type RankRule={
+  physical:number;quick:number;daily:number;weekly:number;goals:number[];brief:string;
 };
-export const rankRules:Record<string,{daily:number;weekly:number;brief:string}>={
-  D:{daily:0,weekly:0,brief:'Complete your first three movement checks.'},
-  C:{daily:1,weekly:0,brief:'Open with push-ups and hold steady before the squat finish.'},
-  B:{daily:2,weekly:0,brief:'Two circuits. The second adds a squat to the opening set.'},
-  A:{daily:3,weekly:0,brief:'Bookend the strength stages with two uninterrupted holds.'},
-  S:{daily:4,weekly:1,brief:'Open with ten push-ups. Return for ten after the hold and squats.'},
-  SS:{daily:0,weekly:2,brief:'Clear the squat opener, then a full minute of control before the strength stages.'},
-  SSS:{daily:0,weekly:3,brief:'Two opening checks lead into three mastery targets.'},
-  Monarch:{daily:0,weekly:3,brief:'Bank nine Survival stages. Repeat the Awakening circuit, then clear all three mastery targets.'},
+export const rankRules:Record<string,RankRule>={
+  D:{physical:15,quick:15,daily:0,weekly:0,goals:[10,5,15],brief:'Start with 10 squats, 5 push-ups and a 15-second forearm plank.'},
+  C:{physical:35,quick:20,daily:1,weekly:0,goals:[15,10,25],brief:'Double the push-ups from Rank D and finish with a 25-second plank.'},
+  B:{physical:65,quick:55,daily:2,weekly:0,goals:[25,15,40],brief:'Clear 25 squats and 15 push-ups before a 40-second hold.'},
+  A:{physical:110,quick:90,daily:3,weekly:0,goals:[35,22,60],brief:'Finish the single circuit with a full minute on your forearms.'},
+  S:{physical:180,quick:140,daily:4,weekly:1,goals:[35,25,60,45,30,90],brief:'Two circuits with 55 push-ups in total. Finish with a 90-second plank.'},
+  SS:{physical:220,quick:180,daily:0,weekly:2,goals:[40,30,75,55,40,105],brief:'Complete 70 push-ups across two circuits and finish with a 105-second plank.'},
+  SSS:{physical:255,quick:225,daily:0,weekly:3,goals:[30,22,60,45,33,90,60,45,120],brief:'Three circuits with 100 push-ups in total. Hold the final plank for two minutes.'},
+  Monarch:{physical:285,quick:280,daily:0,weekly:3,goals:[40,25,75,55,40,105,70,55,150],brief:'Bank nine Survival stages. Clear three circuits ending with 70 squats, 55 push-ups and a 150-second plank.'},
 };
 
 export const bossPhases=['Breach the armor','Break the guard','Strike the core'];
@@ -122,18 +119,10 @@ export function getTrial(rank: Rank, mode: Mode, today: string, damage=0): Trial
     return {mode,target:'Survival',movements:order.map(i=>movements[i%3]),goals:order.map(i=>goals[i])};
   }
   if(mode==='raid')return raidBoss(today,damage).trial;
-  // Monarch qualification is checked on the server before creating a scored run.
-  if(mode==='rank' && rank==='SSS')return {mode,target:'Monarch',movements:[...movements,...movements],goals:[6,3,10,35,30,75]};
-  const target = getNextManualExamTarget(rank);
+  const target=rank==='SSS'?'Monarch':getNextManualExamTarget(rank);
   if(!target)return null;
-  const circuit=circuits[target as Rank];
-  if(circuit)return {mode,target,...circuit};
-  const goals=targets[target as Rank]!;
-  const rotation=target==='C'?1:target==='SS'?2:0;
-  const order=[rotation,(rotation+1)%3,(rotation+2)%3];
-  const opening:Move[]=target==='SS'?['squat']:target==='SSS'?['push','plank']:[];
-  const openGoals=target==='SS'?[6]:target==='SSS'?[3,10]:[];
-  return {mode,target,movements:[...opening,...order.map(i=>movements[i])],goals:[...openGoals,...order.map(i=>goals[i])]};
+  const goals=rankRules[target].goals;
+  return {mode,target,movements:goals.map((_,i)=>movements[i%3]),goals:[...goals]};
 }
 
 export function raidBoss(today:string,damage=0):{trophy:'warden'|'sovereign';name:string;art:string;trial:Trial;ability:string;detail:string} {

@@ -1,3 +1,4 @@
+import { cameraStartMs } from '../../lib/poseStart';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,Camera,ChevronsDown,Square} from 'lucide-react';
 import {Link} from 'react-router-dom';
@@ -51,7 +52,7 @@ export function ShadowBoxing({practice}:{practice:boolean}){
     const controller=new AbortController(),signal=controller.signal;
     active.current=controller;
     const target=video.current;
-    const read=boxingReader(checkOnly || practice || !!data?.boxingMotion,checkOnly || practice);
+    const read=boxingReader(checkOnly || practice || !!data?.boxingMotion,checkOnly || practice,cameraStartMs);
     let play:ReturnType<typeof boxingRun>|undefined;
     let nonce='',origin=-1,last=-1,chunk=0,frames:BoxFrame[]=[],starting=false,saving=false;
     let uploads=Promise.resolve(),recovering=false,local=practice,samples=0;
@@ -216,7 +217,7 @@ export function ShadowBoxing({practice}:{practice:boolean}){
       <label className={b.toggle}><input type="checkbox" checked={simple} onChange={e=>setSimple(e.target.checked)}/>Use arrows only · No red flashes</label>
       <label className={b.toggle}><input type="checkbox" checked={gpu} onChange={e=>setGpu(e.target.checked)}/>Use GPU when available</label>
       {!practice && data?.agilityMode==='boxing' && !data.boxingMotion && <small>Fast punch recognition is available in practice. Official tests need the phase 79 update for the same detection.</small>}
-      <small>Face the front camera. Keep your head and hips in view and leave room for both fists at full reach. Hold guard for 2 seconds to start.</small>
+      <small>Face the front camera. Keep your head and hips in view and leave room for both fists at full reach. Hold guard for 3 seconds to start.</small>
       {blocked?<Link className={s.secondary} to="/fatigue/injury">Paused · Review movement restrictions</Link>:
         !practice && stage?stage.index===2?<button className={s.secondary} onClick={()=>void request('retry',{nonce:stage.nonce}).catch(()=>request().catch(()=>{}))}>Reset interrupted run</button>:
           <Link className={s.secondary} to={'/recalibration?test='+checkKeys[stage.index-1]}>Review active check</Link>:
@@ -225,13 +226,14 @@ export function ShadowBoxing({practice}:{practice:boolean}){
         <button className={s.action} disabled={!ready} onClick={()=>start()}><Camera/>Enable camera · {practice?'Practice':'Start test'}</button>}
       {!blocked && <button className={s.secondary} disabled={!ready} onClick={()=>start(true)}>Check my moves · No timer</button>}
       {!practice && <><Link className={s.secondary} to={practicePath}>Practice shadow boxing</Link>
-        <small>Survival time sets your personal best. {data && (data.agilityTarget??40)+' correct moves score 100 for this test. '}One official result per day. Only timing and movement measurements are sent for scoring. Video stays on your device.</small></>}
+        <small>Survival time sets your personal best. {data && (data.agilityTarget??40)+' correct moves score '+(data.ratingCap??100)+' for this test. '}One official result per day. Only timing and movement measurements are sent for scoring. Video stays on your device.</small></>}
     </section>
     {!practice && record && <RecordDetail record={record} index={1}/>}
     <CameraStage open={!ready} video={video} canvas={canvas} name="Shadow boxing" label={checking?'Agility · Camera check':practiceOnly?'Agility · Practice only':practice?'Agility · Practice':'Agility · Official'}
       detail={checking?'Try each move at your own pace. Return to guard between moves.':practiceOnly?'Tracking interrupted · Your rating is safe. Retry the official test today.':undefined}
       tone={paused || needsGuard || current?.feedback && current.feedback!=='Hit'?'warning':current || check?'tracking':'waiting'}
       status={check?'Checking':paused?'Paused':current?current.hits+' hits':mode==='saving'?'Saving':'Guard'} hint={hint} rate={rate}
+      countdown={!current && !check && progress>0 && progress<1?Math.ceil(3*(1-progress)):undefined}
       metric={current?{value:current.misses,unit:'Misses',goal:3}:undefined}
       clock={current?{seconds:Math.floor(current.elapsed/1000),label:'Survived'}:undefined}
       progress={check?undefined:current?{label:'Time to react',percent:100*current.left/interval(current.round)}:{label:'Guard ready',percent:100*progress}}

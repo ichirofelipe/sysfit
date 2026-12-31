@@ -4,6 +4,7 @@ import {CameraPlacement} from '../arena/CameraPlacement';
 import { poseStart, setupGraceMs } from '../../lib/poseStart';
 import { pinned } from '../../lib/trophies';
 import { prepState, rehearsal } from '../../lib/examProgress';
+import { legacyTrainingEnabled } from '../../lib/legacyTraining';
 import { restrictedMoves } from '../../services/trainingRestrictions';
 import { gate,exams,rankArt,iconPath,variants } from '../../lib/hunterArt';
 import { useRecord } from '../arena/useRecord';
@@ -12,7 +13,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Camera, ChevronLeft } from 'lucide-react';
 import { calibrationCue, onePersonCue, extraRound, weeklyTheme, rankRules, raidBoss, practiceTrial, cueText, matchesCue, trialReward, getTrial, counter, MOVES, titleOf, type Frame, type Mode, type Run, type Trial } from '../../lib/trials';
 import { getLocalMissionDayKey, readProgression, readActiveRestrictions } from '../../services/sessionPersistence';
-import { startBenchmark, submitBenchmark, interruptTrial, confirmPresence, startTrial, submitStage } from '../../services/arena';
+import { startBenchmark, submitBenchmark, prepareStage, interruptTrial, confirmPresence, startTrial, submitStage } from '../../services/arena';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { RankSigil } from '../../components/RankSigil/RankSigil';
 import type { Rank } from '../../domain/types';
@@ -21,7 +22,7 @@ import { CameraStage, type CameraProps } from '../arena/CameraStage';
 import type {CameraRate} from '../../lib/cameraSampling';
 import s from '../arena/Arena.module.css';
 
-type Phase='intro'|'presence'|'setup'|'countdown'|'active'|'saving'|'rest'|'result'|'error';
+type Phase='intro'|'presence'|'setup'|'align'|'countdown'|'active'|'saving'|'rest'|'result'|'error';
 export function ExamActiveScreen() {
   const [params]=useSearchParams();
   const owner=useAuthStore(state=>state.currentUser?.id);
@@ -59,13 +60,14 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
   const id=useAuthStore(st=>st.currentUser!.id);
   const [phase,setPhase]=useState<Phase>('intro');
   useLayoutEffect(()=>{
-    if(['intro','setup','result','error'].includes(phase)) (document.scrollingElement??document.documentElement).scrollTop=0;
+    if(['intro','setup','align','result','error'].includes(phase)) (document.scrollingElement??document.documentElement).scrollTop=0;
   },[phase]);
   const [index,setIndex]=useState(0);
-  const [handsFree,setHandsFree]=useState(false);
+  const [countdown,setCountdown]=useState(0);
+  const [setupError,setSetupError]=useState('');
+  const [connecting,setConnecting]=useState(false);
   const [visible,setVisible]=useState(false);
   const [rate,setRate]=useState<CameraRate>();
-  const [aligning,setAligning]=useState(false);
   const [setupProgress,setSetupProgress]=useState(0);
   const [value,setValue]=useState(0);
   const [framing,setFraming]=useState('');
@@ -76,10 +78,11 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
   const [trial,setTrial]=useState(initial);
   const sequence=rehearsal(trial,results);
   const [offer,setOffer]=useState(false);
-  const [alignment,setAlignment]=useState('');
   const [drillResult,setDrillResult]=useState('');
   const measured=useRef({frames:0,detected:0,min:180,max:0,breaks:0,holding:false});
-  const setup=useRef(poseStart(drill?initial.movements[0]:'body',drill?900:700));
+  const alignment=useRef(poseStart('squat'));
+  const setupSince=useRef(0);
+  const preparedAt=useRef(-Infinity);
   const overlay=useRef<HTMLCanvasElement>(null);
   const {enableAudio,tone}=useCameraTones();
   const video=useRef<HTMLVideoElement>(null);
@@ -111,7 +114,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
   const displayed=liveHold?current:value;
   const checking = phase==='saving' || (phase==='error' && failedSave);
   const betweenStages = !practice && (index+1 < trial.goals.length || trial.mode==='survival');
-  const camera=!manual && (['setup','presence','countdown','active','rest'].includes(phase) ||
+  const camera=!manual && (['setup','presence','align','active','rest'].includes(phase) ||
     (checking && betweenStages));
   const best=trial.movements.map(m=>record?.stats?.records?.[m]?.best??record?.stats?.best[m]??0);
   const back=drill?'/arena?mode=practice':'/arena?mode='+trial.mode;
@@ -145,43 +148,72 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
     setMessage(reason);
     setPhase('error');
   }
-  function timer(next:Phase,length:number) {
-    deadline.current=Math.round(performance.now())+length*1000;
+  function timer(next:Phase,length:number,from=Math.round(performance.now())) {
+    deadline.current=from+length*1000;
     setSeconds(length);
     if(next==='active')tone(960);
     setPhase(next);
   }
-  async function start() {
-    if(busy.current) return;
+  function alignStage() {
+    if(phase==='rest')tone(600);
+    alignment.current=poseStart(move);
+    setupSince.current=Math.round(performance.now());
+    preparedAt.current=-Infinity;
+    setSetupProgress(0);
+    setCountdown(0);
+    setVisible(false);
+    setFraming('');
+    setPhase('align');
+  }
+
+  async function startHandCheck() {
+    if(busy.current)return;
     busy.current=true;
+    setConnecting(true);
+    try {
+      const r=await startTrial(trial.mode);
+      run.current=r;
+      if(!live.current || stopped.current){interrupt();return;}
+      if(r.target!==trial.target || r.goals.join()!==trial.goals.join() || r.movements.join()!==trial.movements.join())
+        throw new Error('Targets changed. Reopen the Arena. If this repeats, check that the app and database are up to date.');
+      if(r.cues?.length!==3)throw new Error('Camera check unavailable. Update the database or restart the local demo to enable it.');
+      setRunId(r.id);
+      challengeStart.current=Math.round(performance.now());
+      setSeconds(40);
+      setCountdown(0);
+      setFraming('');
+      setPhase('presence');
+    } catch(e) {if(live.current && !stopped.current)fail(e instanceof Error?e.message:'Unable to start trial.');}
+    finally {busy.current=false;setConnecting(false);}
+  }
+
+  // Open the server window during the hold. Leave room in its 25s timing
+  // allowance for upload latency, even after a long or interrupted setup.
+  async function prepare(now:number) {
+    busy.current=true;
+    setConnecting(true);
     try {
       if(benchmark){
         const key=await startBenchmark(move);
-        if(!live.current || stopped.current)return;
+        if(!key)throw new Error('Benchmark unavailable.');
         setRunId(key);
-      } else if(!practice) {
-        const r=await startTrial(trial.mode);
-        run.current=r;
-        if(!live.current || stopped.current){interrupt();return;}
-        if(r.target!==trial.target || r.goals.join()!==trial.goals.join() || r.movements.join()!==trial.movements.join())
-          throw new Error('Targets changed. Reopen the Arena. If this repeats, check that the app and database are up to date.');
-        if(stopped.current)return;
-        if(r.cues?.length!==3)throw new Error('Camera check unavailable. Update the database or restart the local demo to enable it.');
-        setRunId(r.id);
-        challengeStart.current=Math.round(performance.now());
-        setSeconds(40);
-        setPhase('presence');
-        return;
+      } else if(!await prepareStage(run.current!.id,index+1)){
+        throw new Error('Stage unavailable.');
       }
-      timer('countdown',5);
-    } catch(e) {fail(e instanceof Error?e.message:'Unable to start trial.');}
-    finally {busy.current=false;}
+      preparedAt.current=now;
+    } catch(e) {
+      if(!live.current || stopped.current)return;
+      const reason=e instanceof Error?e.message:'Unable to prepare stage.';
+      if(/Attempt ended|Invalid stage|live camera check|restricted/i.test(reason))fail(reason);
+      else setSetupError(reason);
+    } finally {busy.current=false;setConnecting(false);}
   }
+
   async function verifyPresence() {
     busy.current=true;
     try {
       if(!await confirmPresence(run.current!.id,evidence.current))throw new Error();
-      if(live.current && !stopped.current)timer('countdown',5);
+      if(live.current && !stopped.current)alignStage();
     } catch {fail('Camera check failed. Check your connection, then restart the trial.');}
     finally {busy.current=false;}
   }
@@ -241,6 +273,8 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       setValue(0);
       setIndex(index+1);
       feedback('',0);
+      setVisible(false);
+      setFraming('');
       count.current=counter(extend?'squat':trial.movements[index+1],feedback);
       timer('rest',45);
     } catch(e) {
@@ -250,12 +284,15 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
     } finally {busy.current=false;}
   }
 
-  const receive=useEffectEvent((frame:Frame|null,height?:number,hint?:string)=>{
-    const now=Math.round(performance.now());
-    if(stopped.current)return;
+  const receive=useEffectEvent((frame:Frame|null,height?:number,hint?:string,capturedAt?:number)=>{
+    const now=capturedAt??frame?.[0]??Math.round(performance.now());
+    if(stopped.current || document.hidden)return false;
+    // Rest and receipt checks never collect scoring or setup observations.
+    if(phase==='rest' || checking)return false;
     if(phase==='presence' && !busy.current && step<3) {
-      const packet=evidence.current[step];
       const ms=now-challengeStart.current;
+      if(ms<0)return false;
+      const packet=evidence.current[step];
       const last=packet.at(-1)?.[0];
       const match=!!frame && height!==undefined && matchesCue(run.current!.cues![step],height);
       setMatching(match);
@@ -270,16 +307,34 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
         }
       }
     }
-    if(phase==='setup'){
-      const state=setup.current(frame,hint,now);
-      setSetupProgress(handsFree?Math.min(100,state.elapsed/20):state.progress);
-      setAligning(state.tracking);
-      setFraming(state.tracking?'Hold position':state.hint);
-      setAlignment(!state.tracking?state.hint:state.ready?'Camera aligned · ready for practice':'Hold this position for one second.');
-      setVisible(state.ready);
+    if(phase==='setup' || phase==='align'){
+      if(now<setupSince.current || setupError || performance.now()-now>setupGraceMs)return false;
+      const state=alignment.current(frame,hint,now);
+      setSetupProgress(state.progress);
+      setCountdown(state.countdown);
+      const upright=phase==='align' && frame && !hint && frame[4]>60;
+      setFraming(upright && move==='push'?'Get into a high plank with arms extended.':
+        upright && move==='plank'?'Set up on your forearms.':state.hint);
+      setVisible(state.tracking);
       if(frame)lastSeen.current=now;
-      firstSeen.current=state.tracking?now-state.elapsed:0;
-      if(handsFree && state.ready && state.elapsed>=2000 && !busy.current)void start();
+      if(phase==='setup'){
+        if(state.ready && !busy.current)void startHandCheck();
+        return state.tracking;
+      }
+      if(state.tracking && (!practice || benchmark) && now-preparedAt.current>=15000 && !busy.current){
+        void prepare(now);
+      }
+      if(state.ready && frame && !busy.current){
+        // This frame is the origin, never a rep or a second of plank credit.
+        // No rest time or earlier pose samples enter the scored trace.
+        const first:Frame=[0,frame[1],frame[2],frame[3],frame[4]];
+        firstSeen.current=now;
+        samples.current=(!practice || benchmark)?[first]:[];
+        count.current(first);
+        setCountdown(0);
+        setFraming('');
+        timer('active',240,now);
+      }
       return state.tracking;
     }
     setFraming(hint??'');
@@ -306,7 +361,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
     }
     if(!firstSeen.current || now-lastSeen.current>900) firstSeen.current=now;
     lastSeen.current=now;
-    setVisible(now-firstSeen.current>=700);
+    setVisible(visible || now-firstSeen.current>=700);
     if(phase!=='active' || busy.current) return;
     frame[0]=Math.max(0,frame[0]-(deadline.current-240000));
     if(frame[0]>240000) return;
@@ -321,26 +376,22 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
     if(camera && document.hidden) {
       fail('The exam was interrupted. Return to the Arena to retry.');return;
     }
-    if(checking && camera && now-lastSeen.current>8000){
-      fail('Tracking lost while checking the stage. Review your Arena history before restarting.');return;
-    }
     if(phase==='presence'){
       const left=40-Math.floor((now-challengeStart.current)/1000);
       setSeconds(Math.max(0,left));
       if(left<=0 && !busy.current)fail('Camera check timed out. Restart when you are ready.');
       return;
     }
-    if(phase==='setup'){
-      if(now-lastSeen.current>setupGraceMs){
+    if(phase==='setup' || phase==='align'){
+      if(countdown && now-lastSeen.current>setupGraceMs){
         setVisible(false);
-        setAligning(false);
-        if(drill)setAlignment('Waiting for a steady camera signal…');
+        setCountdown(0);
+        setSetupProgress(0);
+        setFraming('Waiting for a steady camera signal…');
       }
+      return;
     }
     if(!['rest','active','countdown'].includes(phase))return;
-    if((!practice || mock) && phase!=='active' && now-lastSeen.current>8000) {
-      fail('Tracking lost between stages. Keep one person in view during rests and countdowns.');return;
-    }
     if(privateDrill && phase==='active' && now-lastSeen.current>900){
       setVisible(false);
       setCurrent(0);
@@ -350,15 +401,11 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
     }
     const left=Math.max(0,Math.ceil((deadline.current-now)/1000));
     setSeconds(left);
-    if(!manual && phase!=='active' && now-lastSeen.current>900)setVisible(false);
     if(left>0)return;
     if(offer){bank();return;}
-    if(phase==='active') void finish(value);
-    else if(!manual && (!visible || now-lastSeen.current>900)) {
-      // Give players time to reposition before starting the scored clock.
-      if(now-deadline.current>=8000) fail('Could not see one full body. Adjust your camera and retry.');
-    }
-    else timer('active',240);
+    if(phase==='active')void finish(value);
+    else if(!manual)alignStage();
+    else if(phase==='countdown')timer('active',240);
   });
   useEffect(()=>{
     live.current=true;
@@ -378,30 +425,31 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
     return ()=>{cancelled=true;void lock?.release();};
   },[camera]);
   useEffect(()=>{
-    if(offer || (phase!=='rest' && phase!=='countdown') || seconds<1 || seconds>3)return;
+    const remaining=phase==='countdown'?seconds:phase==='align'||phase==='setup'?countdown:0;
+    if(remaining<1 || remaining>3)return;
     tone(440);
     const voice=window.speechSynthesis;
     if(!voice || typeof SpeechSynthesisUtterance==='undefined' || voice.speaking || voice.pending)return;
     try{
-      const cue=new SpeechSynthesisUtterance(String(seconds));
+      const cue=new SpeechSynthesisUtterance(String(remaining));
       cue.lang='en-US';
       let finished=false;
       cue.onend=cue.onerror=()=>{finished=true;};
       voice.speak(cue);
       return ()=>{if(!finished && (voice.speaking || voice.pending))voice.cancel();};
     }catch{ /* Countdown tones still work without a speech engine. */ }
-  },[offer,seconds,phase,tone]);
+  },[countdown,seconds,phase,tone]);
   const cameraError=useEffectEvent(()=>fail('Camera unavailable. Check permissions and lighting or use private practice.'));
-  const pushStage=useEffectEvent(()=>move==='push' && phase!=='presence' && (phase!=='setup'||drill||mock));
+  const pushStage=useEffectEvent(()=>move==='push' && phase!=='presence' && phase!=='setup');
   const includesPush=initial.movements.includes('push');
-  const cameraMove=useEffectEvent(()=>phase==='presence'||(phase==='setup' && !drill && !mock)?undefined:move);
+  const cameraMove=useEffectEvent(()=>phase==='presence'||phase==='setup'?undefined:move);
   useEffect(()=>{
     if(!camera || !video.current) return;
     const controller=new AbortController();
     const target=video.current;
     const problem=()=>{if(!controller.signal.aborted) cameraError();};
     void import('../arena/camera').then(({capture})=>{
-      if(!controller.signal.aborted) return capture(target,controller.signal,(f,height,hint)=>receive(f,height,hint),problem,overlay.current,
+      if(!controller.signal.aborted) return capture(target,controller.signal,(f,height,hint,ms)=>receive(f,height,hint,ms),problem,overlay.current,
         undefined,includesPush?()=>pushStage():undefined,()=>cameraMove(),{onRate:setRate});
     }).catch(problem);
     return ()=>controller.abort();
@@ -418,19 +466,22 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
   </>;
   const endStage=phase==='active' && <button className={s.secondary} disabled={(!manual && seconds>=239) || (benchmark && !value)}
     onClick={()=>void finish(value)}>{benchmark?'Save benchmark · ':'End stage with '}{value} {unit}</button>;
-  const stageLabel=(trial.mode==='survival'||trial.target==='Monarch'?'Round '+(1+Math.floor(index/3))+' · ':'')+'Stage '+(index+1)+' / '+trial.goals.length;
+  const stageLabel=(trial.mode==='survival'||(trial.mode==='rank' && trial.goals.length>3)?'Round '+(1+Math.floor(index/3))+' · ':'')+'Stage '+(index+1)+' / '+trial.goals.length;
   if(camera){
-    const setup=phase==='setup',presence=phase==='presence',active=phase==='active';
-    const preparing=phase==='rest'||phase==='countdown';
-    const standing=presence || (setup && !drill && !mock);
-    const aligned=visible || (setup && aligning);
-    const warning=phase==='error' || (!aligned && !checking && (!!framing || !setup));
+    const setup=phase==='setup'||phase==='align',presence=phase==='presence',active=phase==='active';
+    const standing=presence || phase==='setup';
+    const resting=phase==='rest';
+    const warning=phase==='error' || !!setupError || (!visible && !checking && !resting && (!!framing || active));
     const label=benchmark?'Benchmark':drill?'Private practice':mock?'Mock exam':titleOf(trial);
     const hud:Partial<CameraProps>={};
     if(setup){
-      hud.hint=drill?alignment:visible?'Body detected':framing;
-      hud.detail=handsFree?'Hold still for 2 seconds to start automatically.':standing?
-        'Stand side-on with your wrists and ankles visible for the hand check.':move==='push'?'Front or side view. Keep both hands in frame.':'Front or side view. Show your whole body.';
+      const waiting=connecting && setupProgress===100;
+      hud.hint=setupError?'Connection needed':waiting?'Preparing… Keep holding.':framing ||
+        (standing?'Stand upright for the hand check.':move==='push'?'Start at the top with your arms extended.':
+          move==='plank'?'Set up on your forearms.':'Stand tall with your knees and hips extended.');
+      hud.countdown=waiting || setupError?0:countdown;
+      hud.detail=standing?'Stand side-on with wrists and ankles visible for 3 seconds.':
+        visible?'Hold until the countdown ends.':'Hold the starting position for 3 seconds to begin.';
       hud.progress={label:'Starting pose progress',percent:setupProgress};
     }else if(presence){
       hud.hint=step===3?'Checking…':cueText[run.current!.cues![step]];
@@ -438,30 +489,30 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       hud.clock={label:'Time left',seconds};
       hud.progress={label:'Hand checks',percent:100*step/3};
     }else if(checking){
-      hud.hint=phase==='saving'?'Checking stage… Stay in view.':'Stay in view while you retry.';
-    }else{
-      hud.clock={label:active?'Remaining':phase==='rest'?'Rest':'Get ready',seconds};
-      hud.hint=active?(visible?prompt||cue:framing||'Tracking interrupted · move into frame'):
-        !seconds?'Return to frame to begin. Hold still for a moment.':!visible?framing||'Return to view':cue;
-      if(active){
-        hud.metric={value:displayed,unit,goal:benchmark?undefined:goal};
-        hud.detail=liveHold?'Best hold · '+value+'s':benchmark?'Personal best · '+(best[0]||'–')+' '+unit:undefined;
-        hud.progress=benchmark?undefined:{label:'Stage progress',percent:100*displayed/goal};
-      }else if(!practice && !visible)hud.detail='Return within eight seconds to keep your trial active.';
-      else if(!benchmark)hud.detail='Target · '+goal+' '+unit;
+      hud.hint=phase==='saving'?'Checking stage… You can rest.':'Your stage is ready to retry.';
+    }else if(resting){
+      hud.clock={label:'Rest',seconds};
+      hud.hint='Next · '+goal+' '+unit;
+      hud.detail='Rest now. After the timer, hold the next starting position for 3 seconds.';
+    }else if(active){
+      hud.clock={label:'Remaining',seconds};
+      hud.hint=visible?prompt||cue:framing||'Tracking interrupted · move into frame';
+      hud.metric={value:displayed,unit,goal:benchmark?undefined:goal};
+      hud.detail=liveHold?'Best hold · '+value+'s':benchmark?'Personal best · '+(best[0]||'–')+' '+unit:undefined;
+      hud.progress=benchmark?undefined:{label:'Stage progress',percent:100*displayed/goal};
     }
-    const status=phase==='error'?'Retry':checking?'Saving':warning?'Adjust':active?'Live':presence?'Hand check':
-      phase==='rest'?'Rest':aligned?'Aligned':'Setup';
+    const status=phase==='error'?'Retry':checking?'Saving':resting?'Rest':warning?'Adjust':active?'Live':presence?'Hand check':
+      visible?'Aligned':'Setup';
     return <CameraStage video={video} canvas={overlay} rate={rate} label={presence?'Camera check · '+Math.min(step+1,3)+' / 3':drill?label:label+' · '+stageLabel}
-      name={name} status={status} tone={warning?'warning':aligned?'tracking':'waiting'}
-      image={setup||preparing?'/arena/pose-'+(standing?0:{squat:0,push:3,plank:5}[move])+'.webp':undefined}
-      detail={hud.detail} progress={hud.progress} metric={hud.metric} clock={hud.clock} hint={hud.hint||'Opening camera…'}>
-      {setup && <button className={s.action} disabled={!visible} onClick={()=>void start()}>
-        {benchmark?'Start benchmark':mock?'Start mock exam':drill?'Start practice countdown':'Start camera check'}
-      </button>}
+      name={standing?'Camera check':name} status={status} tone={warning?'warning':visible && !checking?'tracking':'waiting'}
+      image={setup||resting?'/arena/pose-'+(standing?0:{squat:0,push:3,plank:5}[move])+'.webp':undefined}
+      detail={hud.detail} progress={hud.progress} metric={hud.metric} clock={hud.clock} countdown={hud.countdown} hint={hud.hint||'Opening camera…'}>
+      {setupError && <><p role="alert" className={s.danger}>{setupError}</p>
+        <button className={s.action} onClick={()=>{setSetupError('');alignStage();}}>Retry connection</button>
+      </>}
       {phase==='error' && <><p role="alert" className={s.danger}>{message}</p>
         <button className={s.action} onClick={()=>void finish(value)}>Retry submission</button>
-        {!practice && <Link className={s.secondary} to={'/exam/active?mode='+trial.mode+'&practice=1'}>Switch to private practice</Link>}
+        {!practice && trial.mode!=='rank' && <Link className={s.secondary} to={'/exam/active?mode='+trial.mode+'&practice=1'}>Switch to private practice</Link>}
       </>}
       {roundChoice}
       {endStage}
@@ -482,20 +533,26 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       {boss && !practice && <p><strong>{boss.ability}</strong> · {boss.detail} Clear all {trial.goals.length} stages for 2 personal damage, 40 Gold, one Token and 2 Iron Fragments. Each phase adds clan damage once. Finish before midnight UTC+8 in the same clan.</p>}
       {!manual && <CameraPlacement move={drill||mock?move:'squat'}/>}
       <p>Warm up before you begin. Set your device on a stable surface. Stop if you feel unwell.</p>
-      <p>Up to four minutes per stage. Rest for 45 seconds between movements. Stay in view and keep this screen active.</p>
+      <p>Up to four minutes per stage. Keep this screen active.{!drill && ' Rest for 45 seconds between movements.'}</p>
+      {!manual && <p>Hold the starting position for 3 seconds to begin each exercise. After rest, the timer waits until you’re back in position.</p>}
       {benchmark ? <p>We send timestamps and joint angles for scoring. Your private result, active time and a recording fingerprint are saved. Video stays on your device. A saved check adds 6 fatigue points and earns no rewards.</p> :
       mock ? <p>Rehearse the full rank sequence on camera. Results stay on this device for this attempt only. No qualification, rewards or promotion.</p> :
       drill ? <p>Practice with live form cues. Video and movement samples stay on your device. No rewards, rank changes or saved attempts.</p> : practice ? <p>Log each stage yourself. Practice results stay here and cannot change your rank.</p> :
-      <p>Video stays on this device. Follow three short hand prompts before the countdown. We send wrist heights, timestamps and joint angles for scoring. We keep trial results and a fingerprint of each cleared stage to detect duplicates. Keep one person in view throughout the trial. You have up to eight seconds to reposition during breaks.</p>}
-      {!manual && <label><input type="checkbox" checked={handsFree} onChange={e=>setHandsFree(e.target.checked)}/> Hands-free start after 2 seconds in view</label>}
+      <p>Video stays on this device. Stand side-on for three hand prompts, then get into position. Keep one person in frame during scoring. We send wrist heights, timestamps and joint angles for scoring. We keep trial results and a fingerprint of each cleared stage to detect duplicates.</p>}
       {rule && <p>{rule.brief}</p>}
       {trial.mode==='survival' && <p>{practice?'Rehearse the first nine stages.':'Clear nine stages to secure the daily result.'} Choose each bonus round during the rest. Your best stage count survives a miss.</p>}
-      {locked?<Link className={s.action} to="/arena?mode=rank">View exam qualifications</Link>:<button className={s.action} onClick={()=>{enableAudio();if(manual)void start();else setPhase('setup');}}>
+      {locked?<Link className={s.action} to="/arena?mode=rank">View exam qualifications</Link>:<button className={s.action} onClick={()=>{
+        enableAudio();
+        if(manual)timer('countdown',5);
+        else if(practice)alignStage();
+        else setPhase('setup');
+      }}>
         {manual?'Begin practice':<><Camera/>Enable camera</>}</button>}
     </section>}
     {manual && ['rest','countdown','active'].includes(phase) && <section className={s.card}>
       <div className={s.head}><span className={s.label}>{stageLabel}</span>
-        <strong>{phase==='active'?'Remaining':phase==='rest'?'Rest':'Get ready'} · {seconds}s</strong></div>
+        <strong>{phase==='rest' && !seconds?'Ready when you are':
+          (phase==='active'?'Remaining':phase==='rest'?'Rest':'Get ready')+' · '+seconds+'s'}</strong></div>
       <h2>{name}</h2>
       {phase==='rest' && <img src={'/arena/pose-'+({squat:1,push:3,plank:5}[move])+'.webp'} width="105" style={{borderRadius:12,margin:'auto'}} alt={name+' setup'}/>}
       <p>{cue}</p>
@@ -548,14 +605,14 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
         <span className={s.label}>Sequence review · {sequence.cleared} / {trial.goals.length} cleared</span>
         {sequence.focus?<><p>Stage {sequence.cleared+1} · {MOVES[sequence.focus].name} · {results[sequence.cleared]??0} / {trial.goals[sequence.cleared]} {MOVES[sequence.focus].unit}</p>
           {sequence.repeat && <small>You cleared this movement earlier. Rehearse the later set in sequence.</small>}
-          <Link className={s.secondary} to="/session/focus" state={prepState(sequence.focus)}>Train {MOVES[sequence.focus].name.toLowerCase()}</Link></>
+          {legacyTrainingEnabled && <Link className={s.secondary} to="/session/focus" state={prepState(sequence.focus)}>Train {MOVES[sequence.focus].name.toLowerCase()}</Link>}</>
           :<p>All stages cleared in order. A scored rank exam is required for promotion.</p>}
         <small>This practice summary ends when you leave.</small>
       </div>}
-      {!passed && !practice && trial.mode==='rank' && <Link className={s.secondary} to="/arena?mode=rank">Review exam preparation</Link>}
+      {legacyTrainingEnabled && !passed && !practice && trial.mode==='rank' && <Link className={s.secondary} to="/arena?mode=rank">Review exam preparation</Link>}
       {!passed && !practice && <Link className={s.secondary} to={'/exam/active?practice=camera&move='+move}>Practice {name.toLowerCase()} privately</Link>}
       {!practice && record && results.map((n,i)=>n>best[i] && n===Math.max(...results.map((x,j)=>trial.movements[i]===trial.movements[j]?x:0)) && <strong key={i}>Personal best · {MOVES[trial.movements[i]].name} · {n} {MOVES[trial.movements[i]].unit}</strong>)}
-      {!passed && !mock && <p>Next focus · {name}. {practice?'Try this movement in your next session.':'Review your next training day for practice options.'}</p>}
+      {!passed && !mock && <p>Next focus · {name}. Try this movement in Practice grounds.</p>}
       {passed && !practice && (trial.mode==='rank' || readProgression().rank!=='E') &&
         <Link className={s.secondary} to="/feed" state={{achievement:runId,draft:boss?'I contributed to the fight against '+boss.name+' in our clan raid!':'I cleared the '+titleOf(trial)+'!'}}>Post to News</Link>}
       {passed && !practice && trial.mode==='rank' && <Link className={s.secondary} to="/social/share">Share rank card</Link>}
@@ -566,12 +623,16 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       {drill && <button className={s.secondary} onClick={repeat}>Practice again</button>}
       {trial.mode==='survival' && <p>{cleared} stages cleared{!practice && cleared>(record?.stats?.survivalBest??0)?' · New survival best':''}</p>}
       {trial.mode==='raid' && passed && !practice && <Link className={s.secondary} to={back}>View raid · +2 personal credit</Link>}
-      <Link className={s.action} to={drill?back:!passed?'/missions':practice?practiceHome:'/profile?tab=record'}>{drill?'Practice grounds':!passed?'View training plan':practice?'Return to Arena':'View hunter record'}</Link>
+      {drill?<Link className={s.action} to={back}>Practice grounds</Link>:
+        !passed && legacyTrainingEnabled?<Link className={s.action} to="/missions">View training plan</Link>:
+        !passed?<Link className={s.action} to={back}>{trial.mode==='rank'?'Back to rank exam':'Back to trial'}</Link>:
+        practice?<Link className={s.action} to={practiceHome}>Return to Arena</Link>:
+        <Link className={s.action} to="/profile?tab=record">View hunter record</Link>}
     </section>}
     {phase==='error' && <section className={s.card}><p role="alert" className={s.danger}>{message}</p>
       {failedSave && <button className={s.action} onClick={()=>void finish(value)}>Retry submission</button>}
       {!failedSave && <button className={s.action} onClick={()=>window.location.reload()}>Restart trial</button>}
-      {!practice && <Link className={s.secondary} to={'/exam/active?mode='+trial.mode+'&practice=1'}>Switch to private practice</Link>}
+      {!practice && trial.mode!=='rank' && <Link className={s.secondary} to={'/exam/active?mode='+trial.mode+'&practice=1'}>Switch to private practice</Link>}
       <Link className={s.secondary} to={back}>Back to Arena</Link></section>}
   </main>;
 }

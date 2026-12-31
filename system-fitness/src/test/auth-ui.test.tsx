@@ -1,6 +1,7 @@
 import { act, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { legacyTrainingEnabled } from '../lib/legacyTraining';
 
 if (import.meta.env.MODE === 'demo') {
   // This suite crosses an HTTP server and a real local DB on every screen.
@@ -132,12 +133,23 @@ if (import.meta.env.MODE === 'demo') {
     const picker=await screen.findByRole('navigation',{name:'Arena modes'});
     fireEvent.click(within(picker).getAllByRole('link')[0]);
     await waitFor(()=>expect(router.state.location.pathname).toBe('/arena'),{timeout:5000});
-    await screen.findByRole('link',{name:'Practice without camera'});
+    expect(await screen.findByRole('button',{name:'Take Rank B exam'})).toBeDisabled();
+    await screen.findByText('To unlock this exam');
+    expect(screen.queryByText(/Review Hunter Assessment|Practice without camera/)).toBeNull();
     expect(screen.getByRole('heading',{name:'Rank B exam'})).toBeInTheDocument();
+    const ladder=screen.getByText('All rank exams');
+    fireEvent.click(ladder);
+    const plans=within(screen.getByRole('table',{name:'Rank exam requirements'}));
+    expect(plans.getByText('Next').parentElement).toHaveTextContent('B');
+    expect(plans.getByText('150s')).toBeVisible();
+    expect(plans.getByText('285')).toBeVisible();
+    fireEvent.click(ladder);
     expect(document.documentElement.scrollTop).toBe(0);
+    fireEvent.click(screen.getByRole('link',{name:'Back to Arena'}));
+    fireEvent.click(await screen.findByRole('link',{name:/Weekly trial/}));
     fireEvent.click(await screen.findByRole('link',{name:'Practice without camera'}));
     fireEvent.click(await screen.findByRole('button',{name:'Begin practice'}));
-    for(let i=0;i<6;i++){
+    for(let i=0;i<3;i++){
       fireEvent.click(await screen.findByRole('button',{name:'Start now'}));
       fireEvent.click(await screen.findByRole('button',{name:'Target reached'}));
     }
@@ -154,7 +166,7 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(survival);
     await screen.findByText('Survival · Endless rounds');
     expect(document.documentElement.scrollTop).toBe(0);
-    fireEvent.click(screen.getByRole('link',{name:'Training'}));
+    fireEvent.click(screen.getByRole('link',{name:'Back to Arena'}));
     fireEvent.click(await screen.findByRole('link',{name:'Dungeons'}));
     expect(await screen.findByRole('link',{name:/Dungeon Gates/})).toHaveAttribute('href','/arena/dungeon');
     fireEvent.click(screen.getByRole('link',{name:/Boss raids/}));
@@ -178,7 +190,7 @@ if (import.meta.env.MODE === 'demo') {
     await screen.findByRole('heading',{name:'Season Pass'});
     await screen.findByRole('heading',{name:'Season standings'});
     fireEvent.click(screen.getByRole('link',{name:'Season'}));
-    fireEvent.click(await screen.findByRole('link',{name:'Training'}));
+    fireEvent.click(await screen.findByRole('link',{name:'Trials'}));
     fireEvent.click(await screen.findByRole('link',{name:/Practice grounds/}));
     await screen.findByRole('heading',{name:'Practice grounds'});
     await screen.findByRole('heading',{name:'Movement lab'});
@@ -186,48 +198,62 @@ if (import.meta.env.MODE === 'demo') {
     expect(screen.getByRole('heading',{name:'Calf raises'})).toBeInTheDocument();
     expect(screen.getByRole('button',{name:'Calibrate camera'})).toBeEnabled();
     fireEvent.click(await screen.findByRole('link',{name:'Assessment'}));
-    fireEvent.click(await screen.findByRole('link',{name:/Previous training/}));
-    fireEvent.click(await screen.findByRole('link',{name:'Upper body'}));
-    await screen.findByRole('heading',{name:'Upper body'});
-    const unlock=screen.queryByRole('button',{name:'Got it'});
-    if(unlock)fireEvent.click(unlock);
-    expect(screen.getByRole('button',{name:/Chest & triceps/})).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button',{name:'5 min'}));
-    expect(screen.getByRole('button',{name:'5 min'})).toHaveAttribute('aria-pressed','true');
-    fireEvent.click(screen.getByRole('link',{name:'Assessment'}));
-    fireEvent.click(await screen.findByRole('link',{name:/Previous training/}));
-    fireEvent.click(await screen.findByRole('link',{name:/Start mission/}));
-    expect(await screen.findByRole('heading',{name:'Exercises'})).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button',{name:'Edit equipment'}));
-    const choices=within(screen.getByRole('dialog',{name:'Mission equipment'})).getAllByRole('button');
-    const item=choices.find(node=>node.hasAttribute('aria-pressed') && !node.hasAttribute('disabled'));
-    if(item){
-      const original=item.getAttribute('aria-pressed');
-      const label=item.textContent;
-      fireEvent.click(item);
-      expect(item.getAttribute('aria-pressed')).not.toBe(original);
-      fireEvent.click(screen.getByRole('button',{name:'Close dialog'}));
+    if(legacyTrainingEnabled){
+      fireEvent.click(await screen.findByRole('link',{name:/Previous training/}));
+      fireEvent.click(await screen.findByRole('link',{name:'Upper body'}));
+      await screen.findByRole('heading',{name:'Upper body'});
+      const unlock=screen.queryByRole('button',{name:'Got it'});
+      if(unlock)fireEvent.click(unlock);
+      expect(screen.getByRole('button',{name:/Chest & triceps/})).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:'5 min'}));
+      expect(screen.getByRole('button',{name:'5 min'})).toHaveAttribute('aria-pressed','true');
+      fireEvent.click(screen.getByRole('link',{name:'Assessment'}));
+      fireEvent.click(await screen.findByRole('link',{name:/Previous training/}));
+      fireEvent.click(await screen.findByRole('link',{name:/Start mission/}));
+      expect(await screen.findByRole('heading',{name:'Exercises'})).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button',{name:'Edit equipment'}));
-      const reopened=within(screen.getByRole('dialog',{name:'Mission equipment'})).getAllByRole('button');
-      expect(reopened.find(node=>node.textContent===label)).toHaveAttribute('aria-pressed',original);
+      const choices=within(screen.getByRole('dialog',{name:'Mission equipment'})).getAllByRole('button');
+      const item=choices.find(node=>node.hasAttribute('aria-pressed') && !node.hasAttribute('disabled'));
+      if(item){
+        const original=item.getAttribute('aria-pressed');
+        const label=item.textContent;
+        fireEvent.click(item);
+        expect(item.getAttribute('aria-pressed')).not.toBe(original);
+        fireEvent.click(screen.getByRole('button',{name:'Close dialog'}));
+        fireEvent.click(screen.getByRole('button',{name:'Edit equipment'}));
+        const reopened=within(screen.getByRole('dialog',{name:'Mission equipment'})).getAllByRole('button');
+        expect(reopened.find(node=>node.textContent===label)).toHaveAttribute('aria-pressed',original);
+      }
+      fireEvent.click(screen.getByRole('button',{name:'Close dialog'}));
+      fireEvent.click(screen.getByRole('button',{name:'Start session'}));
+      const {useSessionStore}=await import('../stores/useSessionStore');
+      await waitFor(()=>expect(useSessionStore.getState().sessionV3?.phase).toBe('block-active'),{timeout:4000});
+      const streak=readProgression().streakDays;
+      fireEvent.click(await screen.findByRole('button',{name:'Pause'}));
+      fireEvent.click(await screen.findByRole('button',{name:'End session early'}));
+      fireEvent.click(await screen.findByRole('button',{name:/Confirm end/}));
+      await screen.findByText('Partial workout',{},{timeout:5000});
+      expect(readProgression().streakDays).toBe(streak);
+      expect(useSessionStore.getState().sessionV3).toBeNull();
+      await act(()=>router.navigate('/missions'));
+      fireEvent.click(await screen.findByRole('button',{name:'Activity'}));
+      expect(await screen.findByText('1160 XP')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Minutes' }));
+      expect(screen.getByText('208 min')).toBeInTheDocument();
+      expect(await screen.findByText('5 / 5 blocks · 36 min')).toBeInTheDocument();
+    }else{
+      await screen.findByRole('heading',{name:'Assessment'});
+      expect(screen.queryByText(/Previous training/)).toBeNull();
+      for(const path of ['/missions','/missions?tab=activity','/missions/old','/session/focus','/session/general-training']){
+        await act(()=>router.navigate(path));
+        await screen.findByRole('heading',{name:'Arena'});
+        expect(router.state.location.pathname).toBe('/arena');
+      }
+      await act(()=>router.navigate('/exam/intro'));
+      await screen.findByRole('heading',{name:'Rank B exam'});
+      fireEvent.click(screen.getByRole('link',{name:'Assessment'}));
+      await screen.findByRole('link',{name:'Movement restrictions'});
     }
-    fireEvent.click(screen.getByRole('button',{name:'Close dialog'}));
-    fireEvent.click(screen.getByRole('button',{name:'Start session'}));
-    const {useSessionStore}=await import('../stores/useSessionStore');
-    await waitFor(()=>expect(useSessionStore.getState().sessionV3?.phase).toBe('block-active'),{timeout:4000});
-    const streak=readProgression().streakDays;
-    fireEvent.click(await screen.findByRole('button',{name:'Pause'}));
-    fireEvent.click(await screen.findByRole('button',{name:'End session early'}));
-    fireEvent.click(await screen.findByRole('button',{name:/Confirm end/}));
-    await screen.findByText('Partial workout',{},{timeout:5000});
-    expect(readProgression().streakDays).toBe(streak);
-    expect(useSessionStore.getState().sessionV3).toBeNull();
-    await act(()=>router.navigate('/missions'));
-    fireEvent.click(await screen.findByRole('button',{name:'Activity'}));
-    expect(await screen.findByText('1160 XP')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Minutes' }));
-    expect(screen.getByText('208 min')).toBeInTheDocument();
-    expect(await screen.findByText('5 / 5 blocks · 36 min')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link',{name:'Movement restrictions'}));
     fireEvent.click(await screen.findByRole('button',{name:'Add Upper body restriction'}));
     await screen.findByText('Upper body restriction added.',{}, {timeout:3000});
@@ -249,15 +275,17 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(await screen.findByRole('button',{name:/7 to 9 hours/}));
     fireEvent.click(screen.getByRole('button',{name:'Save sleep'}));
     await screen.findByText('8 h',{}, {timeout:3000});
-    await act(()=>router.navigate('/missions'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Setup' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Gym' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save preferences' }));
-    await screen.findByText('Training preferences saved.');
-    expect(readProgression().preferredMissionLoadoutItemIds).toContain('barbell');
-    fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
-    expect(await screen.findByText('Weekly missions')).toBeInTheDocument();
-    expect(screen.queryByText('Daily mission')).toBeNull();
+    if(legacyTrainingEnabled){
+      await act(()=>router.navigate('/missions'));
+      fireEvent.click(await screen.findByRole('button', { name: 'Setup' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Gym' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save preferences' }));
+      await screen.findByText('Training preferences saved.');
+      expect(readProgression().preferredMissionLoadoutItemIds).toContain('barbell');
+      fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
+      expect(await screen.findByText('Weekly missions')).toBeInTheDocument();
+      expect(screen.queryByText('Daily mission')).toBeNull();
+    }
     fireEvent.click(screen.getByRole('link',{name:'Hunter store'}));
     await screen.findByText('Hunter store');
     fireEvent.click(screen.getByRole('button',{name:'Emotes'}));

@@ -6,7 +6,7 @@ import {ArenaActivity, HunterStats, ProfileLinks} from '../screens/profile/Hunte
 import {HunterAssessment} from '../screens/arena/HunterAssessment';
 import {AssessmentPage} from '../screens/arena/AssessmentHub';
 import {TrainingRewards} from '../screens/missions/TrainingRewards';
-import {recommendation,type Assessment} from '../services/hunterAssessment';
+import {ratingChange,recommendation,type Assessment} from '../services/hunterAssessment';
 
 const fake=vi.hoisted(()=>({capture:vi.fn(),rpc:vi.fn(),limits:vi.fn()}));
 vi.mock('../screens/arena/camera',()=>({capture:fake.capture}));
@@ -17,7 +17,7 @@ vi.mock('../services/useMissionDay',()=>({useMissionDay:()=> '2026-12-28'}));
 vi.mock('../services/sessionPersistence',()=>({readActiveRestrictions:()=>[],getSafeSubstituteForRestrictions:()=>({restricted:false}),readProgression:()=>({rank:'E'})}));
 vi.mock('../services/trainingRestrictions',()=>({restrictedMoves:fake.limits}));
 const initial:Assessment={serverTime:new Date().toISOString(),next:null,stage:null,history:[],mastery:{},buff:null,reward:null,
-  discipline:0,gate:{target:'D',requirements:{strength:10,speed:10,agility:10,endurance:10,stamina:10},qualified:false}};
+  discipline:0,gate:{target:'D',requirements:{strength:15,speed:15,agility:15,endurance:15,stamina:15},qualified:false}};
 
 afterEach(()=>{cleanup();vi.useRealTimers();vi.resetAllMocks();});
 
@@ -25,8 +25,11 @@ it('offers immediate play with five starter ratings and no completed tests',asyn
   fake.rpc.mockResolvedValue({data:{...initial,records:{}}});
   render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
   expect(await screen.findByText('0/5 measured')).toBeVisible();
-  expect(screen.getAllByRole('link',{name:/5 starter$/})).toHaveLength(5);
+  expect(screen.getAllByRole('link',{name:/5 starter · minimum 15$/})).toHaveLength(5);
   expect(screen.getByRole('link',{name:/Play Dungeon Gates/})).toHaveAttribute('href','/arena/dungeon');
+  expect(screen.getByRole('link',{name:/View exams/})).toHaveAttribute('href','/arena?mode=rank');
+  expect(screen.getByRole('link',{name:'Movement restrictions'})).toHaveAttribute('href','/fatigue/injury');
+  expect(document.querySelector('a[href^="/missions"],a[href^="/session/"]')).toBeNull();
 });
 
 it('shows a measured zero alongside the remaining four starter stats',async()=>{
@@ -36,6 +39,16 @@ it('shows a measured zero alongside the remaining four starter stats',async()=>{
   expect(await screen.findByText('Provisional · 1/5 measured')).toBeVisible();
   expect(screen.getAllByText('5')).toHaveLength(4);
   expect(screen.getByText('0')).toBeVisible();
+});
+
+it('scales measured ratings past 100 and skips differences across scoring scales',async()=>{
+  const recent=[{at:initial.serverTime,raw:250,rating:250,cap:300,rules:4},{at:'2026-02-01',raw:270,rating:90,cap:100,rules:4}];
+  fake.rpc.mockResolvedValue({data:{...initial,ratingCap:300,records:{speed:{finished:initial.serverTime,recent}}}});
+  render(<MemoryRouter><HunterStats/></MemoryRouter>);
+  expect(await screen.findByText(/Max 300/)).toBeVisible();
+  const bar=screen.getByText('250').querySelector('i')!;
+  expect(parseFloat(bar.style.width)).toBeCloseTo(100*250/300);
+  expect(ratingChange({finished:initial.serverTime,next:initial.serverTime,best:270,count:2,recent})).toBeNull();
 });
 
 it('opens individual tests in any order and protects a completed daily result',async()=>{
@@ -103,13 +116,16 @@ it.each([true,false])('ends shadow boxing after three misses with practice=%s',a
   await act(async()=>{await vi.dynamicImportSettled();});
   const [,signal,,,,inspect]=fake.capture.mock.calls[0];
   const {p,w}=boxer();
-  // Match the camera's integer timestamps at the exact 2s guard boundary.
+  // Match the camera's integer timestamps at the exact 3s guard boundary.
   const start=Math.round(performance.now());
-  await act(async()=>{for(let i=0;i<=20;i++)inspect([p],480,640,start+i*100,[w]);});
-  await act(async()=>{inspect([p],480,640,start+2100,[w]);});
+  await act(async()=>{for(let i=0;i<30;i++)inspect([p],480,640,start+i*100,[w]);});
+  expect(screen.queryByText('Survived')).toBeNull();
+  expect(fake.rpc.mock.calls.map(([,arg])=>arg.payload.action)).toEqual(['view']);
+  await act(async()=>{inspect([p],480,640,start+3000,[w]);});
+  await act(async()=>{inspect([p],480,640,start+3100,[w]);});
   expect(screen.getByText('Survived')).toBeVisible();
   if(!practice)expect(screen.getByRole('status')).toHaveTextContent('Punch left');
-  await act(async()=>{for(let i=22;i<=95;i++)inspect([p],480,640,start+i*100,[w]);});
+  await act(async()=>{for(let i=32;i<=105;i++)inspect([p],480,640,start+i*100,[w]);});
   expect(signal.aborted).toBe(true);
   expect(screen.getByLabelText('Run result')).toHaveTextContent('Misses3');
   expect(fake.rpc.mock.calls.map(([,arg])=>arg.payload.action)).toEqual(practice?['view']:['view','begin','submit']);
@@ -133,7 +149,7 @@ it.each([false,true])('keeps the camera open through duck occlusion and resumes 
       inspect(move==='lost'?[]:[p],480,640,performance.now(),[w]);
     }});
   }
-  await sample('Guard',21);
+  await sample('Guard',31);
   await sample('Guard',3);
   await sample('Duck',12);
   expect(signal.aborted).toBe(false);
@@ -163,7 +179,7 @@ it('checks each move without a timer or an official attempt, and never counts a 
   const [,signal,,,,inspect]=fake.capture.mock.calls[0];
   await act(async()=>{
     let ms=0;
-    for(const move of [...Array(21).fill('Guard'),'Left','Left','Guard','Duck','Guard','Right']){
+    for(const move of [...Array(31).fill('Guard'),'Left','Left','Guard','Duck','Guard','Right']){
       const {p,w}=boxer(move);
       inspect([p],480,640,ms,[w]);
       ms+=100;
@@ -187,14 +203,14 @@ it('keeps old Agility points separate until the server supports boxing',async()=
 
 it('defaults to outdoor Speed and warns before using the lower cap for camera squats',async()=>{
   fake.limits.mockReturnValue([]);
-  fake.rpc.mockResolvedValue({data:{...initial,speedSeconds:45,speedTarget:20,
+  fake.rpc.mockResolvedValue({data:{...initial,ratingCap:300,speedSeconds:45,speedTarget:20,
     speedRun:{seconds:60,meters:300,squatCap:20},records:{}}});
   render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
   fireEvent.click(await screen.findByText('Speed · 60s'));
   expect(await screen.findByRole('button',{name:'Start outdoor run'})).toBeEnabled();
   expect(screen.queryByText(/Enable camera/)).toBeNull();
   fireEvent.click(screen.getByRole('link',{name:/Use squats instead/}));
-  expect(await screen.findByText(/capped at 20\/100/)).toBeVisible();
+  expect(await screen.findByText(/capped at 20\/300/)).toBeVisible();
   expect(screen.queryByText(/squats score 100/)).toBeNull();
 });
 
@@ -486,7 +502,7 @@ it('recommends the biggest exam gap and offers a mutually exclusive daily reward
   const scores={strength:20,speed:4,agility:9,stamina:30,endurance:33,discipline:0};
   const data={...initial,history:[{scores,measured:scores,results:[],finished:initial.serverTime}],
     reward:{run:'one',choice:null,kind:'lower-body'}};
-  expect(recommendation(data)).toEqual({kind:'lower-body',key:'speed',gap:6});
+  expect(recommendation(data)).toEqual({kind:'lower-body',key:'speed',gap:11});
   const request=vi.fn().mockResolvedValue(data);
   render(<MemoryRouter><TrainingRewards assessment={{request,data,error:''}} canSuggest/></MemoryRouter>);
   expect(screen.getByText(/Ground Breaker/,{selector:'button'})).toBeInTheDocument();

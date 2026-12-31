@@ -27,6 +27,9 @@
 .body {padding:13px clamp(12px,4vw,20px) 10px}
 .body p,.guide p,.log {font-size:13px;line-height:1.5;color:#c1d3ea}
 .body small {color:#aec2df}
+.speedTest {display:flex;gap:4px;align-items:center;min-height:44px;color:#64d8ff;font-size:13px;font-weight:700}
+.speedTest span {flex:1;color:#ffd190;line-height:1.4}
+.speedTest svg {flex-shrink:0}
 .guide b,.log b {color:#ffe19b}
 .status .bar div {background:linear-gradient(90deg,#13a490,#58f7c1)}
 .log{text-align:center;min-height:39px;display:block;text-wrap:balance}

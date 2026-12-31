@@ -1,3 +1,4 @@
+import {ratingPercent} from '../../lib/starterStats';
 import {effectiveRating,useAssessment,type Attribute} from '../../services/hunterAssessment';
 import { useNavigate } from 'react-router-dom';
 import { OrnateCard } from '../../components';
@@ -8,12 +9,12 @@ import type { Rank } from '../../domain/types';
 import styles from './StatsScreen.module.css';
 
 const radarAngles=Array.from({length:5},(_,i)=>-90+72*i);
-function radarPoints(values: number[]): string {
+function radarPoints(values: number[],max:number): string {
   const cx = 80;
   const cy = 80;
   const r = 60;
   return values.map((v, i) => {
-    const pct = Math.min(1,v / 100);
+    const pct = ratingPercent(v,max)/100;
     const rad = (radarAngles[i] * Math.PI) / 180;
     return `${cx + r * pct * Math.cos(rad)},${cy + r * pct * Math.sin(rad)}`;
   }).join(' ');
@@ -44,12 +45,13 @@ export function StatsScreen() {
     nightSessionCount: prog.nightSessionCount ?? 0,
   }).some((skill) => skill.skillId === 'analyst' && skill.isUnlocked);
 
+  const max=data.ratingCap??100;
   const STATS = [
-    { key: 'strength', label: 'Strength', value: rating('strength'), max: 100, color: '#00b8ff' },
-    { key: 'stamina', label: 'Stamina', value: rating('stamina'), max: 100, color: '#00ff88' },
-    { key: 'speed', label: 'Speed', value: rating('speed'), max: 100, color: '#ffc040' },
-    { key: 'agility', label: 'Agility', value:rating('agility'),max:100,color:'#cf94ff' },
-    { key: 'endurance',label:'Endurance',value:rating('endurance'),max:100,color:'#58d7f3' },
+    { key: 'strength', label: 'Strength', value: rating('strength'), max, color: '#00b8ff' },
+    { key: 'stamina', label: 'Stamina', value: rating('stamina'), max, color: '#00ff88' },
+    { key: 'speed', label: 'Speed', value: rating('speed'), max, color: '#ffc040' },
+    { key: 'agility', label: 'Agility', value:rating('agility'),max,color:'#cf94ff' },
+    { key: 'endurance',label:'Endurance',value:rating('endurance'),max,color:'#58d7f3' },
   ] as const;
 
   const vals = STATS.map(s => s.value);
@@ -66,7 +68,7 @@ export function StatsScreen() {
       </div>
 
       <div style={{ fontSize: 12, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.16em', color, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-        <span style={{ opacity: 0.5 }}>■</span> Radar profile
+        <span style={{ opacity: 0.5 }}>■</span> Radar profile · Max {max}
       </div>
       <button className={styles.back} onClick={()=>navigate('/recalibration')}>{measured?'Review assessment history':'Provisional · Take Hunter Assessment'}</button>
       <OrnateCard accent={color}>
@@ -75,7 +77,7 @@ export function StatsScreen() {
             {[0.25, 0.5, 0.75, 1].map(r => (
               <polygon
                 key={r}
-                points={radarPoints(STATS.map(()=>100*r))}
+                points={radarPoints(STATS.map(()=>max*r),max)}
                 fill="none"
                 stroke="var(--color-b1)"
                 strokeWidth="0.5"
@@ -96,7 +98,7 @@ export function StatsScreen() {
               );
             })}
             <polygon
-              points={radarPoints(vals)}
+              points={radarPoints(vals,max)}
               fill="rgba(0, 184, 255,0.15)"
               stroke={color}
               strokeWidth="1"
@@ -127,7 +129,7 @@ export function StatsScreen() {
                 <span className={styles.statValue} style={{ color: s.color }}>{s.value}</span>
               </div>
               <div className={styles.statTrack}>
-                <div className={styles.statFill} style={{ width: `${s.value}%`, background: s.color }} />
+                <div className={styles.statFill} style={{ width: ratingPercent(s.value,s.max)+'%', background: s.color }} />
               </div>
             </div>
           </OrnateCard>

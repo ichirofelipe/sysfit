@@ -56,7 +56,7 @@ test('the server replays live shadow boxing, rejects early finishes and preserve
     await expect(db.exec("select boxing_segment('{}','[]')")).rejects.toThrow(/permission denied/)
     const begin=await rpc('begin',{stage:2,agilityMode:'boxing'})
     expect(begin.boxingMotion).toBe(true)
-    expect(begin).toMatchObject({agilityTarget:44,speedTarget:20,speedSeconds:45})
+    expect(begin).toMatchObject({agilityTarget:60,ratingCap:300,speedTarget:20,speedSeconds:45})
     expect(begin.agilityMode).toBe('boxing')
     const {nonce,seed}=begin.stage
     const play=boxingRun(seed)
@@ -95,7 +95,7 @@ test('the server replays live shadow boxing, rejects early finishes and preserve
     expect(s.hits).toBe(21)
     expect(s.misses).toBe(3)
     const raw=Math.floor(s.elapsed/1000)
-    expect(finished.records.agility).toMatchObject({best:raw,count:1,legacy:false,recent:[{raw,rating:48,rules:2}]})
+    expect(finished.records.agility).toMatchObject({best:raw,count:1,legacy:false,recent:[{raw,rating:105,rules:2,cap:300}]})
     expect(finished.history[0].scores.speed).toBe(75)
     expect(finished.stage).toBeNull()
     await expect(rpc('begin',{stage:2,agilityMode:'boxing'})).rejects.toThrow(/today/)

@@ -2,6 +2,30 @@
 
 System Fitness is a React, TypeScript and Capacitor training app backed by Supabase. The review uses [the v7 design](../sysfit/SystemFitness_GDD_v7.md) and the existing application rules. The main release risk was disagreement between local workout results and saved player progress.
 
+## Rank exams and hunter stats
+
+After phase 88, apply [phase 89](supabase/migrations/20270211_phase89_rank_progression.sql) and [phase 90](supabase/migrations/20270212_phase90_rank_exams.sql) in order, then release the matching client. **Arena → Rank exam → All rank exams** shows the full progression. Each circuit runs in the order shown. Each stat in a group must meet the indicated minimum. All five assessments must be less than 60 days old. Daily and weekly clears count across distinct UTC+8 periods.
+
+| Rank | Squats / push-ups / plank by circuit | STR, STA, END | SPD, AGI | Other clears | Scout / elite / boss Speed |
+| --- | --- | ---: | ---: | --- | --- |
+| E | Starting rank | — | — | None | 6 / 7 / 8 |
+| D | 10 / 5 / 15s | 15 | 15 | None | 15 / 17 / 19 |
+| C | 15 / 10 / 25s | 35 | 20 | 1 daily | 20 / 23 / 25 |
+| B | 25 / 15 / 40s | 65 | 55 | 2 daily | 55 / 62 / 69 |
+| A | 35 / 22 / 60s | 110 | 90 | 3 daily | 90 / 101 / 112 |
+| S | 35 / 25 / 60s → 45 / 30 / 90s | 180 | 140 | 4 daily, 1 weekly | 140 / 157 / 174 |
+| SS | 40 / 30 / 75s → 55 / 40 / 105s | 220 | 180 | 2 weekly | 180 / 202 / 224 |
+| SSS | 30 / 22 / 60s → 45 / 33 / 90s → 60 / 45 / 120s | 255 | 225 | 3 weekly | 225 / 252 / 279 |
+| Monarch | 40 / 25 / 75s → 55 / 40 / 105s → 70 / 55 / 150s | 285 | 280 | 3 weekly, 9 Survival stages | 280 / 314 / 348 |
+
+The 300-point test targets are 45 push-ups in 45 seconds for Strength, 50 squats in 60 seconds for Stamina, a 55-second plank within 60 seconds for Endurance, 60 correct shadow boxing moves for Agility and 300 metres in 60 seconds for Speed. Each completed test scores proportionally up to 300. The first result on the new scale starts a new average for that test. Earlier records and earned ranks stay intact. These are game balance settings awaiting playtesting.
+
+Hunter Speed and Agility cap at 300 including gear and skill bonuses. Dungeon scouts match the rank’s Speed requirement from D onward. Elites add 12% and bosses add 24% to the scout value, rounded up. Monster Speed can exceed 300. The preview shows the Speed needed to prevent enemy combos when you are below that threshold.
+
+## Camera starts and rest
+
+Apply [phase 88](supabase/migrations/20270210_phase88_camera_stage_setup.sql) after phase 87 before releasing this client. For a camera trial, enable the camera, follow the hand prompts if shown, and hold the starting position for 3 seconds. A tone signals the start. The 45-second rest ends in a fresh pose check for the next exercise. You can sit, change position or step out of frame during rest and setup. Keep the app open and the camera running. In workouts without camera tracking, tap **Start next set** when ready.
+
 ## News, Voice Rooms and profiles
 
 **News** opens on Latest. **Voice Rooms** sits beside it in the main navigation. Open **My posts** from News or Profile to publish updates, read replies or delete your posts. Tap a name or picture in News to see that hunter's public posts. The same likes and discussions appear in both places.
@@ -12,20 +36,22 @@ Apply [phase 87](supabase/migrations/20270209_phase87_hunter_posts.sql) after ph
 
 Apply [phases 85 and 86](supabase/README.md) after Hunter Rooms. The in-app header opens your profile from the selected photo, hunter icon or badge.
 
-**Assessment → Speed** defaults to a 60-second outdoor run. A clear GPS signal starts the clock. Each 3 metres earns one game point up to 100 at 300 m. The camera alternative earns one point per full squat in 45 seconds, capped at 20. This reaches the Speed requirement for ranks D and C. Rank B needs 30. Both methods share one official daily result. Saving a lower result can reduce your rating. Only tests using the same scoring rules are averaged. Earlier records remain available. Choose the private practice link for an unscored minute.
+**Assessment → Speed** defaults to a 60-second outdoor run. A clear GPS signal starts the clock. Each metre earns one game point up to 300 at 300 m. The camera alternative earns one point per full squat in 45 seconds, capped at 20. This reaches the Speed requirement for ranks D and C. Rank B needs 55. Both methods share one official daily result. Saving a lower result can reduce your rating. Only tests using the same scoring rules are averaged. Earlier records remain available. Choose the private practice link for an unscored minute.
 
 **Profile → Skills** shows the combined bonuses from equipped skills. Each skill adds a perk to solo Dungeon Gates. Gear and skill bonuses stack at entry and remain fixed until that fight ends. Strength, Speed and Stamina skills add 12%, 18% or 25% base workout XP for a matching focus, or 5% for other focuses. The first qualifying workout of the day earns XP. Streak perks keep their existing conditions. Wanderer unlocks through five different workout types. Skills have no effect on measured ratings, championship results or Versus combat.
 
 ## Arena categories
 
-Arena opens on **Training**. Choose a category above the cards to switch modes. Each mode still has its own direct link, and its back arrow returns to the matching category.
+Arena opens on **Trials**. Select a rank exam to see the exercises and **Take Rank … exam**. When the exam is locked, the page lists the missing requirements. The back arrow returns to Arena. Other categories keep their own back links.
 
 | Category | Activities |
 | --- | --- |
-| Training | Rank exam, Daily trial, Weekly trial, Practice grounds, Survival and Hunter Assessment |
+| Trials | Rank exam, Daily trial, Weekly trial, Practice grounds, Survival and Hunter Assessment |
 | Versus | Hunter Clash, Fitness Duel, Battle Royale and Hunter duels |
 | Dungeons | Dungeon Gates, Boss raids and Rune Recall |
 | Season | Championships and Season Pass |
+
+The legacy Training board, missions, guided workouts and return workouts are hidden by default. Old mission and session bookmarks return to Arena. Assessment still provides access to movement restrictions. To build with the old workout screens, set `VITE_LEGACY_TRAINING=true` before starting Vite or building the app. The Training instructions below apply to that build. Changing this setting does not delete workout records.
 
 ## Voice Rooms
 
@@ -86,7 +112,7 @@ The Arc Katana and Warden Greatsword now add 3 and 6 weapon damage. Warden Senti
 
 Install [phase 67](supabase/migrations/20270120_phase67_waves.sql) after phase 66 and update the client. A new gate has three enemies. Beat the scout and elite to reach the boss. Between waves you recover up to 15% max HP and keep your energy and cooldowns. Only a boss win grants loot. The previous solo fights can still finish, with three-wave records tracked separately.
 
-Hunters can enter one gate above their rank. Its enemies gain 35% HP and 20% damage. Damage from training still starts at 15 plus 1 per 10 Strength, capped at 25 base attack before equipment, crits, abilities and timing. Fitness exams remain the only way to increase rank.
+Hunters can enter one gate above their rank. Its enemies gain 35% HP and 20% damage. Damage from training still starts at 15 plus 1 per 10 Strength, capped at 45 base attack before equipment, crits, abilities and timing. Fitness exams remain the only way to increase rank.
 
 Both meters can hesitate and reverse. Watch the actual marker. A fast enemy with at least twice your Speed splits its damage across two hits. Tap Defend separately for each blade. The follow-up comes from the opposite side. Either perfect parry primes the next counter. Crush penalties apply at most once per pair. A full shield covers both hits. The new balance is provisional pending device and player testing.
 
@@ -197,25 +223,17 @@ For an existing phase 41 database apply [phase 42 training](supabase/migrations/
 
 ## Arena and training
 
-- News opens after login. Profile shows the hunter banner, next exam and today's priorities. Tap the picture icon on the banner to change hunters. The three social counts open Followers, Following and Likes. Training has the weekly plan, activity calendar, missions, available days and free equipment choices. Profile holds the hunter record and shareable card. The store sells cosmetics.
-- New players start at E. Existing ranks remain visible as previous ranks until a promotion is recorded. Only a passed camera exam can promote a player. Monarch is the final rank. Practice Grounds offers single-movement camera drills, and each trial can be rehearsed manually. Both stay on the device and pay no rewards.
+- News opens after login. Profile shows the hunter banner, next exam and today's priorities. Tap the picture icon on the banner to change hunters. The three social counts open Followers, Following and Likes. Profile holds the hunter record and shareable card. The store sells cosmetics.
+- New players start at E. Existing ranks remain visible as previous ranks until a promotion is recorded. Only a passed camera exam can promote a player. Monarch is the final rank. Practice grounds offers single-movement camera drills. Rank exams offer a camera mock exam, and other trials can be rehearsed manually. These practice attempts stay on the device and pay no rewards.
 - Each exam has up to four minutes per movement with 45 seconds between stages. Initial targets are game settings for testing. Validate the thresholds, timing and accessibility with real participants before release.
 
-| Target rank | Squats | Push-ups | Forearm plank (seconds) |
-| --- | ---: | ---: | ---: |
-| D | 6 | 3 | 10 |
-| C | 10 | 6 | 20 |
-| B | 15 | 10 | 30 |
-| A | 20 | 15 | 40 |
-| S | 25 | 20 | 50 |
-| SS | 30 | 25 | 60 |
-| SSS | 35 | 30 | 75 |
+See the [current rank requirements](#rank-exams-and-hunter-stats) for all stages and stat thresholds.
 
 The camera requires a secure context such as HTTPS or loopback. SYSFIT loads [Google's Pose Landmarker Lite model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) and MediaPipe locally. Trial stages send time offsets and joint angles for rescoring. The database retains trial summaries. Frames and raw video stay on the device. Keep request bodies out of logs. Client evidence can be fabricated or replayed. Motion checks cannot establish identity or guarantee fair play.
 
 ## Phases 38D through 41
 
-- Camera trials offer optional spoken countdowns on browsers with speech synthesis. Framing prompts use local landmark visibility, position and size. New cleared stages and saved benchmarks also store a fingerprint relative to the first sample. This detects an identical recording with shifted timestamps. It cannot establish identity, detect every replay or validate a new exercise.
+- Camera trials speak the three-second pose countdown on browsers with speech synthesis. Framing prompts use local landmark visibility, position and size. New cleared stages and saved benchmarks also store a fingerprint relative to the first sample. This detects an identical recording with shifted timestamps. It cannot establish identity, detect every replay or validate a new exercise.
 - Hunter duels match the closest available rating in a 24-hour queue. Both players start together at the next midnight UTC+8. A player starts at 1,000 and gains or loses 16 per ranked decision. Draws award zero. Either participant opening the duel screen settles finished results once. Rematches require both players to opt in and are unrated, as are invitation matches.
 - Store → Inventory shows owned cosmetics, emotes and earned trophies. Pin up to three in order. The first sets a title and animated frame. Clearing all pins restores the normal title. Profiles only share pins with eligible viewers under the existing card visibility rules. Trophies award no gameplay advantages.
 - Earn trophies through promotions, boss victories, ranked duel wins, Survival milestones, monthly podiums and championship totals of 4, 8 and 12 points. Three seasons at 12+ earn Eternal. Three daily clears during days 1–7 of a single month earn First Light. Season history counts division titles by hunter identity and respects current sharing and block settings.
@@ -253,20 +271,7 @@ The camera requires a secure context such as HTTPS or loopback. SYSFIT loads [Go
 
 ### Arena rules
 
-The table above shows the main targets. Exam qualification counts successful daily and weekly trials from distinct UTC+8 periods across the hunter’s history. The database issues and checks the stages. Practice stays available while qualifying.
-
-| Promotion | Qualification after the previous rank | Format |
-| --- | --- | --- |
-| D | Completed calibration | Squat, push-up and plank |
-| C | One daily | Push-up, plank and squat |
-| B | Two dailies | Two circuits with 7 then 8 squats, 5 push-ups and a 15-second hold each |
-| A | Three dailies | Two 20-second holds surrounding the squat and push-up stages |
-| S | Four dailies and one weekly | 10 push-ups, plank, squats, 10 push-ups |
-| SS | Two weeklies | Six opening squats, then plank, squats and push-ups |
-| SSS | Three weeklies | Three push-ups and ten seconds of plank before the main three stages |
-| Monarch | Three weeklies and a banked nine-stage Survival clear | Awakening followed by the SSS main circuit |
-
-- Monarch requires SSS, clears in three different weekly periods and a banked nine-stage Survival clear. The six-stage exam pairs the D and SSS target rows in order, with no extra opener.
+The database checks [exam qualifications and stage targets](#rank-exams-and-hunter-stats). Practice stays available while qualifying.
 - Daily Trials shuffle nine two- or three-stage combinations in nine-day cycles with a common order for every hunter. A personal record counts consecutive cleared stages on that combination. Weekly Trials rotate Iron ascent, Storm front and Still water on Mondays. Clearing a themed week awards its relic once for that period. View the collection under Profile → Record.
 - Survival rotates Mirror, Carousel and Reversal stage orders across days with a shared sequence for all hunters. Milestone trophies unlock at 9, 12 and 18 cleared stages in one run. Survival banks 20 coins and a single clear at nine stages once per day. Choose to continue during each round break. A timeout, exit or miss preserves the banked clear. Further rounds increase by two squats, one push-up and five seconds of plank up to 35, 30 and 75 seconds, respectively. Rounds continue at those caps without additional rewards.
 - Boss Raids alternate weekly between the Iron Warden and Night Sovereign. The opening phase has three stages. Guard and core split the Warden’s squats or Sovereign’s plank across the first and last stages, with the longer set first for guard and last for core. A phase clear earns 10 coins and two personal damage once per hunter per day. Finish on the same day in the same clan. The clan earns two damage once per phase in order, from armor through guard to core. Hunters who start a phase together all receive personal credit. A win requires all three phases and at least two hunters.
@@ -277,7 +282,7 @@ Practice Grounds checks each drill’s starting position and reports tracked fra
 
 Before enabling additional scored movements or releasing the new targets, compare counts against independently observed repetitions and timed holds across participants, devices and lighting conditions. Record missed and extra reps, timing errors, tracking interruptions, clear rates and participant feedback by stage. Review the targets and rest intervals before rollout. Automated frame fixtures only test scorer behavior.
 
-Camera trials offer hands-free start after two seconds in view, optional audio cues and a live pose overlay. If tracking is missing when the countdown or rest ends, the player gets up to eight seconds to get back into frame. A tracking gap over 900 ms during a scored stage still ends the attempt.
+Camera trials start after a three-second hold of the correct pose. Brief camera flicker pauses setup. Losing the pose resets the hold without restarting the trial. A tracking gap over 900 ms during a scored stage still ends the attempt.
 
 Unrelated workouts and private drills leave the exam recommendation intact. Custom sessions offer estimated 5, 15 and 30 minute options plus the full session. Warm-up, cooldown and rest can push a short session past the estimate. Under Training → Setup, download the recurring calendar reminder and import it into a calendar. Later edits require updating that calendar separately.
 
@@ -289,7 +294,7 @@ Standings are opt-in and reset each month. The weekly spotlight highlights the m
 
 - Begin a workout while online. The server checks the chosen workout type, tier and block targets against the training catalog, recent difficulty tuning and active movement restrictions. It retains the exact plan and permitted swaps until a successful save. A time budget can shorten an optional workout. A missed trial can grant a smaller first target based on the recorded result until that movement has been practiced in a full workout.
 - The server checks the registered targets, set amounts and timed effort before awarding credit. It recalculates the quality score from completion, ratings and rest. Tier selection, equipment, ratings and manual repetitions still rely on the player’s device. A registered workout can finish offline and retry on reconnect. A partial workout can earn XP but cannot extend the training streak.
-- Attempts stopped by the player or interrupted by tracking loss retain confirmed stages in Arena history. They award no clear and leave the previous scored attempt in place for training recommendations. If the device disconnects, the next successful trial start closes any unfinished attempt. During rests and countdowns the camera allows eight seconds to reposition.
+- Attempts stopped by the player or interrupted by tracking loss retain confirmed stages in Arena history. They award no clear and leave the previous scored attempt in place for training recommendations. If the device disconnects, the next successful trial start closes any unfinished attempt. After a rest, the next scored clock waits for a new three-second hold.
 - Before installing phase 32, finish and sync workouts from older builds, including pending saves. Old receipts are still retrievable. A workout without a registered plan cannot earn new credit after rollout. Deploy the updated client and database together. Future exercise changes must update the server catalog and alternatives in a new migration. Run the generator comparison in `supabase/tests/gameplay.test.mjs` after changing either side.
 
 ## Workout recovery and history

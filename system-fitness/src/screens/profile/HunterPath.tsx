@@ -7,6 +7,7 @@ import {useMissionDay} from '../../services/useMissionDay';
 import {syncSupabasePlayerCompatibilityState} from '../../services/supabasePlayerState';
 import {MOVES,type Move} from '../../lib/trials';
 import {benchmarkLink} from '../../lib/examProgress';
+import {legacyTrainingEnabled} from '../../lib/legacyTraining';
 import s from '../arena/Arena.module.css';
 
 const chapters:Record<string,[string,string,string,number]>={
@@ -89,7 +90,9 @@ function PathPanel({owner,mode}:{owner:string;mode:Mode}){
     })}
   </section>;
   if(!path)return <small role="status">Checking progress…</small>;
-  const steps=path.tasks.filter(t=>mode==='journey'?!!chapters[t.id]:t.id.startsWith(mode+'-'));
+  const steps=path.tasks.filter(t=>mode==='journey'?!!chapters[t.id]:t.id.startsWith(mode+'-'))
+    .filter(t=>legacyTrainingEnabled || (t.id!=='first' && mode!=='hall') || t.claimed || t.count>=t.goal);
+  if(!steps.length)return null;
   const done=steps.filter(t=>t.claimed).length;
   const first=steps.find(t=>!t.claimed && t.count>=t.goal)??steps.find(t=>!t.claimed);
   function row(t:Step){

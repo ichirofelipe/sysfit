@@ -23,7 +23,7 @@ export function FatigueDetailScreen(){
   const [detail,log]=result??[];
   const peak=Math.max(1,...(detail?.weeklyHistory??[]).map(h=>h.level));
   return <div className={s.stack}>
-    <div className={s.head}><Link className={s.back} to="/missions"><ChevronLeft/>Training</Link><span className={s.label}>Recovery</span></div>
+    <div className={s.head}><Link className={s.back} to="/arena"><ChevronLeft/>Arena</Link><span className={s.label}>Recovery</span></div>
     <h1>Fatigue status</h1>
     {detail && log?<>
       <section className={s.card}>

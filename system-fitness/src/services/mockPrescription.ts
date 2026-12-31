@@ -2,6 +2,7 @@
 // Mock Prescription Engine (v3)
 // ──────────────────────────────────────────────
 
+import { ratingPercent } from '../lib/starterStats';
 import type { PrescriptionEngine } from '../domain/contracts';
 import type {
   EquipmentInventory,
@@ -673,7 +674,7 @@ export function computeLiveScoreFromSignals({
 }: LivePrescriptionSignals): PrescriptionScore {
   const safeAdaptation = adaptation ?? defaultAdaptationProfile();
   const fatigueModifierVal = fatigueToModifier(fatigueValue);
-  const currentStatComposite = Math.round((stats.strength + stats.stamina + stats.speed) / 3);
+  const currentStatComposite = Math.round(ratingPercent((stats.strength + stats.stamina + stats.speed) / 3));
   const ratios = safeAdaptation.recentCompletionRatios;
   const fallbackSessionCount = Math.max(totalSessionsCompleted, feedbackState?.totalSessions ?? 0);
   const recentCompletionScore = ratios.length > 0
@@ -870,9 +871,9 @@ export const mockPrescriptionEngine: PrescriptionEngine = {
 
     const fatigueModifierVal = fatigueToModifier(fat.value);
 
-    // CurrentStatComposite from real stored stats (avg of primary stats, 0–100)
+    // The prescription engine expects a percentage, even for 300-point ratings.
     const { strength, stamina, speed } = prog.stats;
-    const currentStatComposite = Math.round((strength + stamina + speed) / 3);
+    const currentStatComposite = Math.round(ratingPercent((strength + stamina + speed) / 3));
 
     // RecentCompletionScore: driven by stored completion ratios in adaptation profile
     const ratios = adaptation.recentCompletionRatios;

@@ -32,7 +32,7 @@ it('handles the dismiss button, native cancel and backdrop without closing on a 
   expect(onClose).toHaveBeenCalledTimes(3);
 });
 
-it.each([['ev-return','/fatigue/return'],['ev-recal','/recalibration']])('routes %s to the relevant screen', (id,href) => {
+it.each([['ev-return','/fatigue'],['ev-recal','/recalibration'],['ev-mission','/arena']])('routes %s to the relevant screen', (id,href) => {
   const {popup} = openEvent(id);
   expect(within(popup).getByRole('link')).toHaveAttribute('href',href);
 });

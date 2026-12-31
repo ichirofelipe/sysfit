@@ -34,11 +34,11 @@ export function InjuryModeScreen(){
   }
 
   return <div className={s.stack}>
-    <div className={s.head}><Link className={s.back} to="/missions"><ChevronLeft/>Training</Link>
+    <div className={s.head}><Link className={s.back} to="/arena"><ChevronLeft/>Arena</Link>
       <span className={s.tag}><ShieldCheck size={16}/>{active.length} active</span></div>
     <h1>Movement restrictions</h1>
     <section className={s.card}>
-      <p>Training filters matching exercises. Arena pauses trials and practice drills that require those movements. Other activities remain available.</p>
+      <p>Arena and Assessment pause tests and drills that require restricted movements. Other activities remain available.</p>
       <small>Restrictions expire after 14 days. You can remove them here.</small>
       {areas.map(([area,title,desc])=>{
         const limit=active.find(r=>r.area===area);

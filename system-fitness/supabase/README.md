@@ -2,6 +2,30 @@
 
 This folder is the home for Sysfit's Supabase rollout.
 
+## Rank progression after phase 88
+
+Apply [phase 89](migrations/20270211_phase89_rank_progression.sql) once after phase 88, followed by [phase 90](migrations/20270212_phase90_rank_exams.sql). Release the matching client so previews agree with the server. Phase 90 updates the targets for new rank exams and dungeon waves. Rank D requires 15 in each of the five stats and starts with 10 squats, 5 push-ups and a 15-second plank. Existing exams retain their issued stages. Existing assessments finish on their original scale. Completed scores and ranks stay in place until the hunter retests or earns a promotion. New measurements on the 300-point scale average only with the last matching test and method. The Speed squat alternative stays at 20.
+
+Check the [exam and dungeon table](../README.md#rank-exams-and-hunter-stats) in Arena. A hunter with 5 Speed should face one attack per turn in the E gate. At the Monarch gate, the boss has 348 Speed. Use `npm run test:run -- supabase/tests/rank-progression.test.mjs supabase/tests/gameplay.test.mjs` for local checks.
+
+### Retrying a failed phase 89
+
+If the full phase 89 script returned `P0001 Unexpected rank exam format` or `P0001 Unexpected rating calculation`, the transaction failed. Open a new SQL Editor query and paste the complete [corrected phase 89 file](migrations/20270211_phase89_rank_progression.sql) from this workspace. The corrected file contains `CREATE OR REPLACE FUNCTION public.hunter_assessment_78` and has no `Unexpected rating calculation` check. Run the entire file, then run [phase 90](migrations/20270212_phase90_rank_exams.sql) separately. Skip phase 89 if it already committed successfully.
+
+Phase 89 installs the project definitions for `measurement_records`, `hunter_assessment_78`, `dungeon_gate` and `pvp_room`. If your deployment has custom edits to these functions, review those differences before applying the migration.
+
+After phase 90, run this read-only check as the migration owner. The expected result is `15`, `15`, and `{10,5,15}`.
+
+```sql
+select physical, quick, goals from public.rank_exam_plan('D');
+```
+
+## Camera setup after phase 87
+
+Apply [phase 88](migrations/20270210_phase88_camera_stage_setup.sql) before releasing this client. The camera calls `prepare_arena_stage` during the starting hold after the hand check and after each rest. This sets a server timestamp for the expected stage. It requires a verified attempt and an expired rest. A prolonged setup can refresh the timestamp before scoring begins. Scoring still checks the four-minute trace, timing, gaps and duplicates. Benchmark timing now includes the pose check in the existing upload allowance.
+
+On a phone, complete stage one, leave the frame during rest, then return after more than a minute. Confirm the next clock waits for a three-second hold and that only the new exercise counts. Check both a standing and a floor exercise.
+
 ## Profile posts after phase 86
 
 Apply [phase 87](migrations/20270209_phase87_hunter_posts.sql) before releasing the updated client. The existing `feed_page` function accepts a new `author` filter and an `author_id`. It uses the caller's permissions and excludes clan posts. It works independently of the game stats directory. The original filters and cursor format still work.

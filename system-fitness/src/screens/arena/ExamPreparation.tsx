@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Camera, ChevronRight, Check, LockKeyhole } from 'lucide-react';
 import { benchmarkLink, examProgress, prepState, rehearsal } from '../../lib/examProgress';
+import { legacyTrainingEnabled } from '../../lib/legacyTraining';
 import { MOVES, type Trial } from '../../lib/trials';
 import type { Journal } from '../../services/arena';
 import { readActiveRestrictions, readFatigue } from '../../services/sessionPersistence';
@@ -58,9 +59,9 @@ export function ExamPreparation({trial,stats}:{trial:Trial;stats:Journal}){
     {tired && <p>High fatigue · Review recovery before another attempt.</p>}
     {focus && <>
       <Link className={s.secondary} to={benchmarkLink(focus.move)}><Camera/>Check {MOVES[focus.move].name.toLowerCase()}</Link>
-      <Link className={s.back} to="/session/focus" state={prepState(focus.move)}>
+      {legacyTrainingEnabled && <Link className={s.back} to="/session/focus" state={prepState(focus.move)}>
         Train {MOVES[focus.move].name.toLowerCase()} first <ChevronRight size={15}/>
-      </Link>
+      </Link>}
     </>}
     {!blocked.length && <Link className={s.secondary} to="/exam/active?mode=rank&practice=mock">Mock exam · Camera</Link>}
     <small>Single sets don’t demonstrate the full sequence. Rehearse repeated stages in order. Only a scored exam can award a rank.</small>

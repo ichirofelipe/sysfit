@@ -5,9 +5,9 @@ import {HunterPath} from '../profile/HunterPath';
 import { pinned, trophies } from '../../lib/trophies';
 import { restrictedMoves } from '../../services/trainingRestrictions';
 import { exams,gate } from '../../lib/hunterArt';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Castle, ChevronLeft, Camera, Coins, Crown, Dumbbell, Swords, Trophy } from 'lucide-react';
+import { ArrowRight, Castle, ChevronLeft, Camera, Coins, Crown, Dumbbell, LockKeyhole, Swords, Trophy } from 'lucide-react';
 import { ExercisePreview } from '../../components/ExercisePostureCard/ExercisePostureCard';
 import { Hub } from '../../components/Hub/Hub';
 import { getLocalMissionDayKey, getLocalMissionWeekKey, readActiveRestrictions, readPendingCalibration, readProgression } from '../../services/sessionPersistence';
@@ -155,7 +155,7 @@ function Standings({publish,reload,stats}:{publish:boolean;reload:()=>void;stats
 }
 
 const categories=[
-  {id:'training',name:'Training',icon:Dumbbell,events:[
+  {id:'training',name:'Trials',icon:Dumbbell,events:[
     ['daily','Daily trial','Daily',0],
     ['weekly','Weekly trial','Weekly',4],
     ['practice','Practice grounds','D',3],
@@ -192,7 +192,7 @@ function ArenaModes({category,exam,today,stats,selected}:{category:Category;exam
     championship:'4 ranked events',practice:'Camera coaching',recall:'Up to 30 Gold',
   };
   return <nav className={s.events} data-group={category.id} aria-label="Arena modes">
-    {category.id==='training' && <Link to="/arena?mode=rank" aria-current={selected==='rank'?'page':undefined} className={s.feature+' '+s.exam}
+    {category.id==='training' && selected!=='rank' && <Link to="/arena?mode=rank" className={s.feature+' '+s.exam}
       style={{backgroundImage:'linear-gradient(95deg,#06152bf7,#0a1b3cbd 48%,#0811261c),url('+gate(target)+')'}}>
       <span><small>{exam?'Next promotion':'Highest rank'}</small><b>{exam?titleOf(exam):'Monarch achieved'}</b>{status} <ArrowRight size={14}/></span>
       <RankBadgeImg rankKey={target} size={76} glowIntensity={0.45}/>
@@ -302,7 +302,7 @@ export function StagePlan({trial}:{trial:Trial}) {
         {n}{move==='plank'?'s':''}<small>{move==='squat'?'Squats':move==='push'?'Push-ups':'Plank'}</small></b>];
     })}
   </div>;
-  if(trial.target==='Monarch')return <div className={s.rounds}>
+  if(trial.mode==='rank')return <div className={s.rounds}>
     <small>Round</small><small>Squats</small><small>Push-ups</small><small>Plank</small>
     {trial.goals.flatMap((n,i)=>[...(i%3===0?[<span key={'r'+i}>{String(1+i/3).padStart(2,'0')}</span>]:[]),<b key={i}>{n}{i%3===2?'s':''}</b>])}
   </div>;
@@ -311,11 +311,65 @@ export function StagePlan({trial}:{trial:Trial}) {
   </div>)}</div>;
 }
 
+function RankExamEntry({trial,stats,assessment,unavailable,blocker}:{
+  trial:Trial;stats?:Journal;assessment:ReturnType<typeof useAssessment>;unavailable:boolean;blocker:ReactNode;
+}){
+  const rule=rankRules[trial.target];
+  const gate=assessment.data?.gate;
+  const label='Take '+titleOf(trial);
+  const pending=!stats || !assessment.data;
+  const failed=unavailable || assessment.error || (assessment.data && gate?.target!==trial.target);
+  const daily=stats && stats.daily<rule.daily;
+  const weekly=stats && stats.weekly<rule.weekly;
+  const survival=trial.target==='Monarch' && !stats?.collection?.banked;
+  if(!blocker && !failed && !pending && gate?.qualified && !daily && !weekly && !survival)return <>
+    <Link className={s.action} to="/exam/active?mode=rank"><Camera/>{label}<ArrowRight/></Link>
+    <p>Hold each starting pose for 3 seconds on camera to begin.</p>
+  </>;
+  return <>
+    <button className={s.action} disabled aria-describedby="exam-requirements"><LockKeyhole/>{label}</button>
+    <div id="exam-requirements" className={s.rows} role="status">
+      {blocker ?? (failed?<p>Couldn’t verify exam eligibility. Reload the page to try again.</p>:
+        pending?<p>Checking exam requirements…</p>:<>
+          <span className={s.label}>To unlock this exam</span>
+          {!gate?.qualified && <Link className={s.row} to="/recalibration">
+            <span>Meet all five stat targets<small>Measure each stat within 60 days.</small></span><b>View stats</b><ArrowRight size={16}/>
+          </Link>}
+          {daily && <Link className={s.row} to="/arena?mode=daily">Daily trials<b>{stats.daily} / {rule.daily} {rule.daily===1?'day':'days'}</b><ArrowRight size={16}/></Link>}
+          {weekly && <Link className={s.row} to="/arena?mode=weekly">Weekly trials<b>{stats.weekly} / {rule.weekly} {rule.weekly===1?'week':'weeks'}</b><ArrowRight size={16}/></Link>}
+          {survival && <Link className={s.row} to="/arena?mode=survival">Survival<b>Bank 9 stages</b><ArrowRight size={16}/></Link>}
+        </>)}
+    </div>
+  </>;
+}
+
+function RankExams({next}:{next?:string}){
+  return <details className={s.fold}>
+    <summary>All rank exams</summary>
+    <p>Read each row from left to right. Rest 45 seconds between stages, then hold the next starting pose for 3 seconds.</p>
+    <table className={s.exams} aria-label="Rank exam requirements">
+      <thead><tr><th>Rank</th><th>Squats</th><th>Push-ups</th><th>Plank</th></tr></thead>
+      {Object.entries(rankRules).map(([rank,r])=><tbody key={rank} data-next={next===rank}>
+        {r.goals.map((goal,i)=>i%3===0 && <tr key={i}>
+          {i===0 && <th rowSpan={r.goals.length/3} scope="rowgroup">{rank}{next===rank && <small>Next</small>}</th>}
+          <td>{goal}</td><td>{r.goals[i+1]}</td><td>{r.goals[i+2]}s</td>
+        </tr>)}
+        <tr><td colSpan={4}>
+          <span>STR, STA, END <b>{r.physical}</b></span><span>SPD, AGI <b>{r.quick}</b></span>
+          {(r.daily>0 || r.weekly>0) && <small>{[
+            r.daily && r.daily+' daily',r.weekly && r.weekly+' weekly',rank==='Monarch' && '9 Survival stages'
+          ].filter(Boolean).join(' · ')}</small>}
+        </td></tr>
+      </tbody>)}
+    </table>
+    <p>Each listed stat must meet its minimum. Measure all five within 60 days. Daily and weekly clears count on separate resets.</p>
+  </details>;
+}
+
 export function Arena() {
   const [params]=useSearchParams();
   const selected=params.get('mode');
   const assessment=useAssessment();
-  const eligible=assessment.data?.gate?.qualified;
   useLayoutEffect(()=>{
     (document.scrollingElement ?? document.documentElement).scrollTop=0;
   },[selected]);
@@ -335,14 +389,13 @@ export function Arena() {
     (mode!=='daily' || r.period===today || (r.movements.join()===trial?.movements.join() && r.goals.join()===trial.goals.join())));
   const cleared=mode!=='rank' && previous?.passed && previous.period===(mode==='weekly'?getLocalMissionWeekKey():today);
   const limited=restrictedMoves(trial?.movements??[],readActiveRestrictions());
+  const blocker=limited.length>0?<><p className={s.danger}>Paused by your movement restrictions · {limited.map(m=>MOVES[m].name).join(', ')}</p>
+    <Link className={s.secondary} to="/fatigue/injury">Review movement restrictions</Link>
+    <Link className={s.back} to="/arena?mode=practice">Browse practice drills</Link>
+  </>:readPendingCalibration()?<Link className={mode==='rank'?s.row:s.action} to="/recalibration">Finish calibration<ArrowRight size={16}/></Link>:null;
   const boss=raidBoss(today,stats?.raid.damage);
   const phase=raidPhase(stats?.raid.damage??0);
   const raidTrophy=trophies.find(t=>t.id===boss.trophy)!;
-  const rule=mode==='rank' && trial?rankRules[trial.target]:undefined;
-  const dailyLock=rule && (stats?.daily??0)<rule.daily;
-  const weeklyLock=rule && (stats?.weekly??0)<rule.weekly;
-  const needsSurvival=trial?.target==='Monarch' && !stats?.collection?.banked;
-  const locked=dailyLock || weeklyLock || needsSurvival;
   const theme=weeklyTheme(today);
   const raidLocked=mode==='raid' && !stats?.raid.clan;
   const name=mode==='raid'?boss.name:trial?titleOf(trial):'';
@@ -352,7 +405,7 @@ export function Arena() {
     <div className={s.layout} data-picker={picker}>
       <div className={s.stack}>
         <div className={s.head}>
-          {picker?<h1>Arena</h1>:<Link className={s.back} to={categoryPath(category)}><ChevronLeft/>{category.name}</Link>}
+          {picker?<h1>Arena</h1>:<Link className={s.back} to={categoryPath(category)} aria-label={category.id==='training'?'Back to Arena':undefined}><ChevronLeft/>{category.id==='training'?'Arena':category.name}</Link>}
           <Link className={s.back} to="/profile?tab=record"><Trophy/>My record</Link>
         </div>
         {picker && <nav className={s.categories} aria-label="Arena categories">
@@ -388,27 +441,16 @@ export function Arena() {
               <div><span className={s.label}>Weekly collectible</span><h2>{theme.name}</h2>
               <small>{cleared?'Claimed this week':'Clear every stage to collect'} · Owned × {stats?.collectibles?.[themes.indexOf(theme)]??0}</small></div>
             </div>}
-            {locked?<details><summary>Exam plan · {trial.goals.length} stages</summary><StagePlan trial={trial}/></details>:<StagePlan trial={trial}/>}
+            <StagePlan trial={trial}/>
             {mode==='daily' && <div className={s.row}>Best on this combination<b>{stats?.dailyBest??0} / {trial.goals.length} stages</b></div>}
             {mode==='survival'?<p>Bank 50 Gold and one Token after nine stages. Then choose whether to continue each round for a personal record. Targets rise up to 35 squats, 30 push-ups and 75 seconds. Best so far · {stats?.survivalBest??0} stages.</p>:
-              rule?<><p>{rule.brief}</p>
-                <Link className={s.row} to="/recalibration">Hunter Assessment<b>{eligible?'Passed':assessment.error?'Unavailable':'Review targets'}</b></Link>
-                {rule.daily>0 && <div className={s.row}>Daily trials<b>{Math.min(stats?.daily??0,rule.daily)} / {rule.daily} days</b></div>}
-                {rule.weekly>0 && <div className={s.row}>Weekly trials<b>{Math.min(stats?.weekly??0,rule.weekly)} / {rule.weekly} weeks</b></div>}
-                {trial.target==='Monarch' && <Link className={s.secondary} to="/arena?mode=survival">Survival · {needsSurvival?'Bank 9 stages':'Qualified'}</Link>}
-                {locked && <small>Complete the qualifying trials on separate resets. Private practice is always available.</small>}</>:
               mode==='raid'?<p><strong>{boss.ability}</strong> · {boss.detail}</p>:
-              <p>Clear on camera for one reward per {mode==='weekly'?'week':'day'}.</p>}
+              mode!=='rank' && <p>Clear on camera for one reward per {mode==='weekly'?'week':'day'}.</p>}
             {mode==='weekly' && getLocalMissionWeekKey().slice(0,7)!==today.slice(0,7) &&
               <small>This trial opened last month. It still earns Gold and a relic. Season Pass scoring resumes next Monday for weekly trials.</small>}
-            {limited.length>0?<><p className={s.danger}>Paused by your movement restrictions · {limited.map(m=>MOVES[m].name).join(', ')}</p>
-              <Link className={s.secondary} to="/fatigue/injury">Review movement restrictions</Link>
-              <Link className={s.back} to="/arena?mode=practice">Browse practice drills</Link>
-            </>:readPendingCalibration()?<Link className={s.action} to="/recalibration">Finish calibration</Link>:<>
+            {mode==='rank'?<RankExamEntry trial={trial} stats={stats} assessment={assessment} unavailable={!!error || !!record?.legacy} blocker={blocker}/>:
+              blocker ?? <>
               {!stats?<button className={s.action} disabled>{error||record?.legacy?'Camera trial unavailable':'Checking progress…'}</button>:
-                rule && !eligible?<Link className={s.action} to="/recalibration">Review Hunter Assessment<ArrowRight/></Link>:
-                locked && (dailyLock || weeklyLock)?<Link className={s.action} to={'/arena?mode='+(dailyLock?'daily':'weekly')}>View {dailyLock?'daily':'weekly'} trial<ArrowRight/></Link>:
-                needsSurvival?<Link className={s.action} to="/arena?mode=survival">View Survival<ArrowRight/></Link>:
                 raidLocked?<Link className={s.action} to={rank==='E'?'/arena?mode=rank':'/social/clans'}>{rank==='E'?'Earn Rank D to join a clan':'Find a clan'}<ArrowRight/></Link>:
                 cleared?<strong>Challenge cleared</strong>:<Link className={s.action} to={'/exam/active?mode='+mode}><Camera/>Camera trial<ArrowRight/></Link>}
               <Link className={s.secondary} to={'/exam/active?mode='+mode+'&practice=1'}><Swords/>Practice without camera</Link>
@@ -431,12 +473,13 @@ export function Arena() {
               <Link to="/store/forge?tab=craft">View Warden gear requirements <ArrowRight size={15}/></Link>
             </div>}
             <details><summary>Rules &amp; movement guide</summary>
-              <p>Follow three hand prompts before the countdown. You have four minutes per stage, with 45 seconds between stages. Stand side-on for the hand check. Use a front or side view for the exercises. Stop if you feel pain or dizziness.</p>
+              <p>Stand side-on for three hand prompts. Each stage starts after you hold its starting position for 3 seconds. You have four minutes per stage and 45 seconds of rest. After rest, the camera waits for you. Use a front or side view for the exercises. Stop if you feel pain or dizziness.</p>
               <Targets trial={trial}/>
               <p>Camera checks assess motion only. Practice is private and earns no promotions or Gold.</p>
             </details>
           </div>
         </section>:<section className={s.card}><h2>Monarch achieved</h2><p>All rank exams cleared. Take on the rotating challenges.</p></section>}
+        {selected==='rank' && <RankExams next={trial?.target}/>}
         {selected==='rank' && trial && stats && <ExamPreparation trial={trial} stats={stats}/>}
         {previous && selected===mode && <details className={s.fold}><summary>Last matching attempt · {previous.passed?'Cleared':'Incomplete'}</summary>
           <Targets trial={previous} results={previous.results}/></details>}
@@ -444,7 +487,7 @@ export function Arena() {
       </div>
       <aside className={s.stack}>
         <ArenaModes category={category} exam={exam} today={today} stats={stats} selected={selected}/>
-        {category.id==='training' && <Link className={s.secondary} to="/recalibration"><Camera/>Hunter Assessment · {assessment.data?.history.length?'Review stats':'Set stats'}</Link>}
+        {category.id==='training' && selected!=='rank' && <Link className={s.secondary} to="/recalibration"><Camera/>Hunter Assessment · {assessment.data?.history.length?'Review stats':'Set stats'}</Link>}
       </aside>
     </div>
   </Hub>;

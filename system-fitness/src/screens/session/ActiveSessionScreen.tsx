@@ -263,19 +263,6 @@ export function ActiveSessionScreen() {
     };
   }, [sv3?.phase, sv3?.startTime, sv3?.currentBlockIndex, sv3?.timerRunning, blocked, choosingSession, tickWorkout, setTimerRunning]);
 
-  // When rest hits 0, go back to block-active
-  useEffect(() => {
-    const restBlock = sv3?.blocks[sv3.currentBlockIndex];
-    if (
-      sv3?.phase === 'resting'
-      && !sv3.weightLogPending && sv3.restSecondsRemaining <= 0
-      && restBlock
-      && restBlock.completedSets < restBlock.targetSets
-    ) {
-      skipRest();
-    }
-  }, [skipRest, sv3]);
-
   const currentBlock = sv3?.blocks[sv3.currentBlockIndex];
   const currentTemplateBlock = sv3?.templateBlocks[sv3.currentBlockIndex];
   const totalBlocks = sv3?.totalBlocks ?? 0;
@@ -955,7 +942,7 @@ export function ActiveSessionScreen() {
 
           {/* Rest timer */}
           <div className={styles.restTimerArea}>
-            <p className={styles.restLabel}>Rest</p>
+            <p className={styles.restLabel}>{sv3.restSecondsRemaining?'Rest':'Ready when you are'}</p>
             <div className={styles.restTimer}>{formatRestTime(sv3.restSecondsRemaining)}</div>
             <p className={styles.restPrescribed}>{currentBlock.restTaken?.[currentBlock.completedSets-1] ?? 0} / {currentBlock.restSeconds}s prescribed rest</p>
           </div>
@@ -976,7 +963,7 @@ export function ActiveSessionScreen() {
 
           <button className={styles.skipRestBtn} onClick={useSessionStore.getState().addRest}>Add 30 seconds</button>
           <button className={styles.skipRestBtn} onClick={skipRest}>
-            Skip rest - start set now
+            {sv3.restSecondsRemaining?'Skip rest - start set now':'Start next set'}
           </button>
         </div>
       </div>

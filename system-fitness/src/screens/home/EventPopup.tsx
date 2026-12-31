@@ -4,6 +4,7 @@ import { Popup } from '../../components/Popup/Popup';
 import { weeklyTheme, getTrial, MOVES, TRIAL_COINS } from '../../lib/trials';
 import { getLocalMissionDayKey, getLocalMissionWeekKey, readProgression } from '../../services/sessionPersistence';
 import { useRecord } from '../arena/useRecord';
+import { legacyTrainingEnabled } from '../../lib/legacyTraining';
 import styles from './EventPopup.module.css';
 
 type FeedEvent = { id:string; title:string; type:string; body:string };
@@ -52,6 +53,10 @@ export function EventPopup({ event, onClose }: {event:FeedEvent;onClose:()=>void
     <Popup title={event.title} eyebrow={event.type} artwork={arena ? '/arena-portal.webp' : undefined} onClose={onClose}>
       <p className={styles.description}>{event.body}</p>
       {arena ? <ChallengeLinks /> :
+        !legacyTrainingEnabled && !assessment ?
+        <Link className={styles.action} to={returning?'/fatigue':'/arena'}>
+          {returning?'Review recovery':'Open Arena'} <ArrowRight size={18}/>
+        </Link> :
         <Link className={styles.action} to={assessment ? '/recalibration' : returning ? '/fatigue/return' : '/missions'}>
           {assessment ? 'Review assessment' : returning ? 'Preview return workout' : 'View training plan'} <ArrowRight size={18} />
         </Link>}

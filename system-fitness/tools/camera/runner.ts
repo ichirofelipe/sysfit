@@ -2,7 +2,7 @@ import {cameraDetector} from '../../src/lib/cameraDetector';
 import {boxingReader,checkBoxingMoves} from '../../src/lib/shadowBoxing';
 import {cameraOptions,poseReader,samplingInterval} from '../../src/lib/posePipeline';
 import {counter,MOVES,type Move} from '../../src/lib/trials';
-import {poseStart} from '../../src/lib/poseStart';
+import {cameraStartMs,poseStart} from '../../src/lib/poseStart';
 import {cameraEvidence,fastIntervalMs} from '../../src/lib/cameraSampling';
 import {experiments,labCounter,labReader,type Experiment} from '../../src/lib/movementLab';
 
@@ -12,14 +12,14 @@ export function interval(move:string){
   return Object.hasOwn(experiments,move)?samplingInterval(false,true):fastIntervalMs;
 }
 export async function run(move:Move|Experiment|'boxing',times:number[],mixed=false,diagnostics=false,lite=false,practiceMode=false){
-  const boxing=boxingReader(true,practiceMode),check=checkBoxingMoves();
+  const boxing=boxingReader(true,practiceMode,cameraStartMs),check=checkBoxingMoves();
   const actions:{ms:number;action:string}[]=[];
   const push=move==='push',lab=Object.hasOwn(experiments,move);
   const options=cameraOptions(push,!lite && (push||mixed));
   const detector=await cameraDetector({wasmLoaderPath:'/loader.js',wasmBinaryPath:'/binary.wasm'},options,push && !mixed,practiceMode);
-  const read=poseReader(push,move as Move),align=poseStart(move as Move,3000,push && !mixed);
+  const read=poseReader(push,move as Move),align=poseStart(move as Move,cameraStartMs,push && !mixed);
   const forward=cameraEvidence();
-  const count=counter(move as Move),practice=labCounter(move as Experiment);
+  const count=counter(move as Move),practice=labCounter(move as Experiment,cameraStartMs);
   const inspect=labReader(move as Experiment);
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')!;
   let score=0,ready:number|null=null,last:number|null=null,maxGap=0,valid=0,missing=0,multiple=0,live=0,firstLoss:number|null=null;
