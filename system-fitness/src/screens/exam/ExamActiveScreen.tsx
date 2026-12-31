@@ -472,7 +472,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
     const standing=presence || phase==='setup';
     const resting=phase==='rest';
     const warning=phase==='error' || !!setupError || (!visible && !checking && !resting && (!!framing || active));
-    const label=benchmark?'Benchmark':drill?'Private practice':mock?'Mock exam':titleOf(trial);
+    const label=benchmark?'Practice check':drill?'Private practice':mock?'Mock exam':titleOf(trial);
     const hud:Partial<CameraProps>={};
     if(setup){
       const waiting=connecting && setupProgress===100;
@@ -523,10 +523,12 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
 
   return <main data-hub="" className={s.stage}>
     <div className={s.head}><Link className={s.back} to={back}><ChevronLeft/>Arena</Link>
-      <span className={s.tag}>{benchmark?'Saved benchmark':mock?'Mock exam':practice?'Private practice':'Camera trial'}</span></div>
-    <h1>{benchmark?name+' benchmark':boss?.name??titleOf(trial)}</h1>
+      <span className={s.tag}>{benchmark||mock?'Practice only':practice?'Private practice':trial.mode==='rank'?'Official exam':'Camera trial'}</span></div>
+    <h1>{benchmark?name+' benchmark':mock?'Rank '+trial.target+' mock exam':boss?.name??titleOf(trial)}</h1>
     {phase==='intro' && <section className={s.card}>
-      <span className={s.label}>{exams[trial.target]??'Bodyweight challenge'}</span>
+      {mock?<p>Rehearse the full sequence on camera. This mock exam won’t count toward promotion or earn rewards. Results disappear when you leave.</p>:
+        benchmark?<p>This check tracks your personal progress. It won’t count toward your rank exam.</p>:
+        <span className={s.label}>{exams[trial.target]??'Bodyweight challenge'}</span>}
       {benchmark?<p>{cue} Keep counting beyond exam targets. End the check when you choose. We save {move==='plank'?'your longest continuous hold':'your completed reps'}.</p>:trial.goals.length>3?<><StagePlan trial={trial}/>
         <details><summary>Movement guide</summary><Targets trial={trial}/></details>
       </>:<Targets trial={trial}/>}
@@ -535,10 +537,10 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       <p>Warm up before you begin. Set your device on a stable surface. Stop if you feel unwell.</p>
       <p>Up to four minutes per stage. Keep this screen active.{!drill && ' Rest for 45 seconds between movements.'}</p>
       {!manual && <p>Hold the starting position for 3 seconds to begin each exercise. After rest, the timer waits until you’re back in position.</p>}
-      {benchmark ? <p>We send timestamps and joint angles for scoring. Your private result, active time and a recording fingerprint are saved. Video stays on your device. A saved check adds 6 fatigue points and earns no rewards.</p> :
-      mock ? <p>Rehearse the full rank sequence on camera. Results stay on this device for this attempt only. No qualification, rewards or promotion.</p> :
-      drill ? <p>Practice with live form cues. Video and movement samples stay on your device. No rewards, rank changes or saved attempts.</p> : practice ? <p>Log each stage yourself. Practice results stay here and cannot change your rank.</p> :
-      <p>Video stays on this device. Stand side-on for three hand prompts, then get into position. Keep one person in frame during scoring. We send wrist heights, timestamps and joint angles for scoring. We keep trial results and a fingerprint of each cleared stage to detect duplicates.</p>}
+      {benchmark && <p>We send timestamps and joint angles for scoring. Your private result, active time and a recording fingerprint are saved. Video stays on your device. A saved check adds 6 fatigue points and earns no rewards.</p>}
+      {drill && !benchmark && <p>Practice with live form cues. Video and movement samples stay on your device. No rewards, rank changes or saved attempts.</p>}
+      {manual && <p>Log each stage yourself. Practice results stay here and cannot change your rank.</p>}
+      {!practice && <p>Video stays on this device. Stand side-on for three hand prompts, then get into position. Keep one person in frame during scoring. We send wrist heights, timestamps and joint angles for scoring. We keep trial results and a fingerprint of each cleared stage to detect duplicates.</p>}
       {rule && <p>{rule.brief}</p>}
       {trial.mode==='survival' && <p>{practice?'Rehearse the first nine stages.':'Clear nine stages to secure the daily result.'} Choose each bonus round during the rest. Your best stage count survives a miss.</p>}
       {locked?<Link className={s.action} to="/arena?mode=rank">View exam qualifications</Link>:<button className={s.action} onClick={()=>{
@@ -573,8 +575,8 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       <span className={s.label}>Camera benchmark saved</span>
       <div className={s.count}>{results[0]} <small>{unit}</small></div>
       <strong>{results[0]>best[0]?'New personal best':'Personal best · '+best[0]+' '+unit}</strong>
-      <p>Previous best · {best[0]||'–'} {unit}. Your activity and exam preparation have been updated.</p>
-      <Link className={s.action} to="/arena?mode=rank">View exam preparation</Link>
+      <p>Previous best · {best[0]||'–'} {unit}. This practice result doesn’t count toward your rank exam.</p>
+      <Link className={s.action} to="/arena?mode=rank">View rank exams</Link>
       <Link className={s.secondary} to={back}>Practice grounds</Link>
     </section>}
     {phase==='result' && !benchmark && <section className={s.card}>
@@ -586,9 +588,10 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
         <Link className={s.secondary} to="/profile/achievements?view=trophies">Equip {pinned(['rank-'+trial.target])[0]?.title} title &amp; frame</Link>
         <span className={s.tag}>All {cleared} stages cleared · {trialReward(trial)}</span>
       </div>}
-      <h2>{!passed?'Trial incomplete':practice?'Practice complete':trial.mode==='rank'?'Promoted to Rank '+trial.target:'Challenge cleared'}</h2>
+      <h2>{mock?(passed?'Mock exam complete':'Mock exam incomplete'):!passed?'Trial incomplete':practice?'Practice complete':trial.mode==='rank'?'Promoted to Rank '+trial.target:'Challenge cleared'}</h2>
       {passed && !practice && trial.mode!=='rank' && <strong>{trialReward(trial)}</strong>}
       </div>
+      {mock && <p>Your rank hasn’t changed. Pass the official exam to earn Rank {trial.target}.</p>}
       {passed && !practice && trial.mode==='rank' && <Link className={s.spotlight} to="/profile?choose=picture">
         <span style={{display:'flex'}}>{variants.map(variant=><img key={variant} alt="" width={41} height={41}
           style={{borderRadius:'50%',border:'2px solid #193b5e',marginRight:-7}}
@@ -606,7 +609,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
         {sequence.focus?<><p>Stage {sequence.cleared+1} · {MOVES[sequence.focus].name} · {results[sequence.cleared]??0} / {trial.goals[sequence.cleared]} {MOVES[sequence.focus].unit}</p>
           {sequence.repeat && <small>You cleared this movement earlier. Rehearse the later set in sequence.</small>}
           {legacyTrainingEnabled && <Link className={s.secondary} to="/session/focus" state={prepState(sequence.focus)}>Train {MOVES[sequence.focus].name.toLowerCase()}</Link>}</>
-          :<p>All stages cleared in order. A scored rank exam is required for promotion.</p>}
+          :<p>All practice stages cleared in order.</p>}
         <small>This practice summary ends when you leave.</small>
       </div>}
       {legacyTrainingEnabled && !passed && !practice && trial.mode==='rank' && <Link className={s.secondary} to="/arena?mode=rank">Review exam preparation</Link>}
@@ -624,6 +627,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       {trial.mode==='survival' && <p>{cleared} stages cleared{!practice && cleared>(record?.stats?.survivalBest??0)?' · New survival best':''}</p>}
       {trial.mode==='raid' && passed && !practice && <Link className={s.secondary} to={back}>View raid · +2 personal credit</Link>}
       {drill?<Link className={s.action} to={back}>Practice grounds</Link>:
+        mock?<Link className={s.action} to={back}>View official exam</Link>:
         !passed && legacyTrainingEnabled?<Link className={s.action} to="/missions">View training plan</Link>:
         !passed?<Link className={s.action} to={back}>{trial.mode==='rank'?'Back to rank exam':'Back to trial'}</Link>:
         practice?<Link className={s.action} to={practiceHome}>Return to Arena</Link>:

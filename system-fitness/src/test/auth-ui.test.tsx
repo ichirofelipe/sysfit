@@ -137,13 +137,13 @@ if (import.meta.env.MODE === 'demo') {
     await screen.findByText('To unlock this exam');
     expect(screen.queryByText(/Review Hunter Assessment|Practice without camera/)).toBeNull();
     expect(screen.getByRole('heading',{name:'Rank B exam'})).toBeInTheDocument();
-    const ladder=screen.getByText('All rank exams');
-    fireEvent.click(ladder);
-    const plans=within(screen.getByRole('table',{name:'Rank exam requirements'}));
+    fireEvent.click(screen.getByRole('button',{name:'All rank exams'}));
+    const guide=within(screen.getByRole('dialog',{name:'All rank exams'}));
+    const plans=within(guide.getByRole('table',{name:'Rank exam requirements'}));
     expect(plans.getByText('Next').parentElement).toHaveTextContent('B');
     expect(plans.getByText('150s')).toBeVisible();
     expect(plans.getByText('285')).toBeVisible();
-    fireEvent.click(ladder);
+    fireEvent.click(guide.getByRole('button',{name:'Close dialog'}));
     expect(document.documentElement.scrollTop).toBe(0);
     fireEvent.click(screen.getByRole('link',{name:'Back to Arena'}));
     fireEvent.click(await screen.findByRole('link',{name:/Weekly trial/}));
@@ -258,7 +258,8 @@ if (import.meta.env.MODE === 'demo') {
     fireEvent.click(await screen.findByRole('button',{name:'Add Upper body restriction'}));
     await screen.findByText('Upper body restriction added.',{}, {timeout:3000});
     fireEvent.click(screen.getByRole('link',{name:'Practice grounds'}));
-    await screen.findByRole('link',{name:/Push-ups.*Restricted/});
+    const privateDrills=within(await screen.findByRole('region',{name:'Practice grounds'}));
+    expect(privateDrills.getByRole('link',{name:/Push-ups.*Restricted/})).toHaveAttribute('href','/fatigue/injury');
     expect(screen.getByRole('link',{name:/Squats.*6 reps/})).toHaveAttribute('href','/exam/active?practice=camera&move=squat');
     await act(()=>router.navigate('/exam/active?practice=camera&move=push'));
     await screen.findByText('Trial paused');
@@ -361,6 +362,8 @@ if (import.meta.env.MODE === 'demo') {
     await screen.findByRole('img',{name:'Female hunter'},{timeout:5000});
     fireEvent.click(screen.getByRole('button',{name:'Record'}));
     await screen.findByText('Hunter record');
+    const personalRecords=within(await screen.findByRole('region',{name:'Personal records'}));
+    expect(personalRecords.getByRole('link',{name:/Forearm plank/})).toHaveAttribute('href','/exam/active?practice=benchmark&move=plank');
     expect(screen.getByRole('heading',{name:'Rank progression'})).toBeTruthy();
     expect(screen.getByText('Rank tiers')).toBeTruthy();
     await act(()=>router.navigate('/profile/achievements'));

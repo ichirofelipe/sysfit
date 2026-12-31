@@ -464,6 +464,17 @@ it('releases the lab stream on a hidden page and on unmount, even during calibra
   expect(fake.start).not.toHaveBeenCalled();
 });
 
+it.each([
+  ['mode=rank','Official exam','Rank D exam'],
+  ['mode=rank&practice=mock','Practice only','Rank D mock exam'],
+  ['practice=benchmark&move=squat','Practice only','Squats benchmark'],
+])('identifies %s before the camera is enabled',(params,label,heading)=>{
+  render(<MemoryRouter initialEntries={['/exam/active?'+params]}><ExamActiveScreen/></MemoryRouter>);
+  expect(screen.getByText(label)).toBeVisible();
+  expect(screen.getByRole('heading',{name:heading})).toBeVisible();
+  expect(fake.capture).not.toHaveBeenCalled();
+});
+
 it('allows a saved benchmark to continue beyond the drill target and uses only the benchmark endpoint',async()=>{
   const {send,signal}=await setup('benchmark');
   fake.benchmark.mockResolvedValue('check');
@@ -481,6 +492,7 @@ it('allows a saved benchmark to continue beyond the drill target and uses only t
   await act(async()=>{fireEvent.click(screen.getByRole('button',{name:/Save benchmark · 7 reps/}));});
   expect(fake.saveBenchmark).toHaveBeenCalledWith('check',expect.any(Array));
   expect(screen.getByText('Camera benchmark saved')).toBeVisible();
+  expect(screen.getByText(/practice result doesn’t count toward your rank exam/)).toBeVisible();
   expect(screen.getByRole('status')).toHaveTextContent('Result saved.');
   await act(async()=>fireEvent.click(screen.getByRole('button',{name:'Refresh profile'})));
   expect(fake.saveBenchmark).toHaveBeenCalledOnce();
@@ -496,7 +508,8 @@ it('returns from an incomplete mock to the rank exam without opening guided work
   await send(13);
   await send(12);
   fireEvent.click(screen.getByRole('button',{name:/End stage with/}));
-  expect(await screen.findByRole('link',{name:'Back to rank exam'})).toHaveAttribute('href','/arena?mode=rank');
+  expect(await screen.findByRole('link',{name:'View official exam'})).toHaveAttribute('href','/arena?mode=rank');
+  expect(screen.getByRole('heading',{name:'Mock exam incomplete'})).toBeVisible();
   expect(document.querySelector('a[href^="/missions"],a[href^="/session/"]')).toBeNull();
 });
 
@@ -525,7 +538,9 @@ it('rehearses all rank stages on camera locally without promoting or saving scor
   await send(plankSeconds*4-1,bent);
   expect(screen.getByText('Forearm plank')).toBeInTheDocument();
   await send(1,bent);
-  expect(screen.getByText('Practice complete')).toBeVisible();
+  expect(screen.getByRole('heading',{name:'Mock exam complete'})).toBeVisible();
+  expect(screen.getByText(/Your rank hasn’t changed/)).toBeVisible();
+  expect(screen.getByRole('link',{name:'View official exam'})).toHaveAttribute('href','/arena?mode=rank');
   expect(signal.aborted).toBe(true);
   expect(fake.start).not.toHaveBeenCalled();
   expect(fake.submit).not.toHaveBeenCalled();

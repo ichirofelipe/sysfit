@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {CheckCircle2,ChevronRight} from 'lucide-react';
+import {Camera,CheckCircle2,ChevronRight} from 'lucide-react';
 import {getSupabaseBrowserClient} from '../../lib/supabase';
 import {useAuthStore} from '../../stores/useAuthStore';
 import {useMissionDay} from '../../services/useMissionDay';
@@ -8,6 +8,7 @@ import {syncSupabasePlayerCompatibilityState} from '../../services/supabasePlaye
 import {MOVES,type Move} from '../../lib/trials';
 import {benchmarkLink} from '../../lib/examProgress';
 import {legacyTrainingEnabled} from '../../lib/legacyTraining';
+import {MovementCard,MovementLink} from '../arena/MovementCard';
 import s from '../arena/Arena.module.css';
 
 const chapters:Record<string,[string,string,string,number]>={
@@ -74,21 +75,20 @@ function PathPanel({owner,mode}:{owner:string;mode:Mode}){
     return ready?<strong>{ready} {ready===1?'reward':'rewards'} ready</strong>:null;
   }
   if(failure)return <button type="button" className={s.secondary} onClick={()=>{setFailure('');setRetry(n=>n+1);}}>{failure} Retry</button>;
-  if(records)return <section className={s.card}>
-    <span className={s.label}>Performance · Camera benchmarks</span>
-    <h2>Personal records</h2>
-    <small>Single movement checks only. Trial targets cap your score, so they are tracked separately.</small>
+  if(records)return <MovementCard title="Personal records" meta={<><Camera aria-hidden/>Benchmarks</>}
+    note="Trial results are tracked separately.">
     {(['push','squat','plank'] as Move[]).map(move=>{
       const r=records[move], delta=r?r.latest-r.baseline:0;
-      return <Link className={s.row} key={move} to={benchmarkLink(move)}>
-        <span>{MOVES[move].name}
-          {r?<><small>First {r.baseline} → latest {r.latest} ({delta>0?'+':''}{delta}) · {r.checks} checks</small>
-            <small>Monthly best · {r.previous_best??'—'} last month → {r.month_best??'—'} this month</small></>:<small>Set a baseline</small>}
-        </span>
-        <b>{r?'Best '+r.best+' '+MOVES[move].unit:'Check'}</b><ChevronRight size={16}/>
-      </Link>;
+      return <MovementLink move={move} key={move} to={benchmarkLink(move)}
+        value={r?'Best '+r.best+' '+MOVES[move].unit:'Set record'}>
+        {r && r.checks>1 && <small>First {r.baseline} → latest {r.latest} ({delta>0?'+':''}{delta})</small>}
+        {r && <small>{r.checks} {r.checks===1?'check':'checks'}
+          {r.checks>1 && (r.previous_best!=null || r.month_best!=null) &&
+            <span title="Best last month → this month"> · Monthly best {r.previous_best??'—'} → {r.month_best??'—'}</span>}
+        </small>}
+      </MovementLink>;
     })}
-  </section>;
+  </MovementCard>;
   if(!path)return <small role="status">Checking progress…</small>;
   const steps=path.tasks.filter(t=>mode==='journey'?!!chapters[t.id]:t.id.startsWith(mode+'-'))
     .filter(t=>legacyTrainingEnabled || (t.id!=='first' && mode!=='hall') || t.claimed || t.count>=t.goal);

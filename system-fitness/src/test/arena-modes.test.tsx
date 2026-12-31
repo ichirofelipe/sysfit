@@ -60,6 +60,47 @@ function examRecord(daily:number,weekly=0){
   mocks.record.mockReturnValue({runs:[],stats:{daily,weekly,latest:[],raid:{damage:0}}});
 }
 
+it('keeps private drill targets and saved benchmark results in separate movement lists',()=>{
+  const records={squat:{checks:2,benchmark:18,latest:12},plank:{checks:1,benchmark:120,latest:120}};
+  mocks.record.mockReturnValue({runs:[],stats:{daily:0,weekly:0,latest:[],raid:{damage:0},records}});
+  openArena('/arena?mode=practice');
+  const practice=within(screen.getByRole('region',{name:'Practice grounds'}));
+  const benchmarks=within(screen.getByRole('region',{name:'Camera benchmarks'}));
+  expect(practice.getByText(/No scores saved/)).toBeVisible();
+  expect(practice.getAllByRole('link').map(link=>link.getAttribute('href'))).toEqual(
+    ['squat','push','plank'].map(move=>'/exam/active?practice=camera&move='+move));
+  expect(practice.getByRole('link',{name:'Squats 6 reps'})).toBeVisible();
+  expect(practice.getByRole('link',{name:'Push-ups 3 reps'})).toBeVisible();
+  expect(practice.getByRole('link',{name:'Forearm plank 10 sec'})).toBeVisible();
+  expect(benchmarks.getByRole('link',{name:'Squats Best 18 reps Last 12 reps'})).toHaveAttribute('href','/exam/active?practice=benchmark&move=squat');
+  expect(benchmarks.getByRole('link',{name:'Push-ups Set record'})).toHaveAttribute('href','/exam/active?practice=benchmark&move=push');
+  expect(benchmarks.getByRole('link',{name:/Forearm plank Best 120 sec/})).toHaveAttribute('href','/exam/active?practice=benchmark&move=plank');
+});
+
+it('provides a review link for restricted rows and keeps the other drills available',()=>{
+  persistRestriction('upper-body');
+  examRecord(0);
+  openArena('/arena?mode=practice');
+  for(const name of ['Practice grounds','Camera benchmarks']){
+    const list=within(screen.getByRole('region',{name}));
+    expect(list.getByRole('link',{name:/Push-ups Restricted/})).toHaveAttribute('href','/fatigue/injury');
+    expect(list.getByRole('link',{name:/Forearm plank Restricted/})).toHaveAttribute('href','/fatigue/injury');
+    expect(list.getByRole('link',{name:/Squats/})).toHaveAttribute('href',expect.stringMatching(/move=squat$/));
+  }
+  const lab=within(screen.getByRole('region',{name:'Movement lab'}));
+  expect(lab.getByRole('button',{name:/Jumping jacks/})).toBeDisabled();
+  fireEvent.click(lab.getByRole('button',{name:'Calf raises'}));
+  expect(lab.getByRole('button',{name:'Calf raises',pressed:true})).toBeVisible();
+});
+
+it('links the suggested exercise directly to its benchmark without a duplicate button',()=>{
+  examRecord(0);
+  openArena('/arena?mode=rank');
+  fireEvent.click(screen.getByText('Optional practice'));
+  expect(screen.getByRole('link',{name:/Squats.*Suggested practice/})).toHaveAttribute('href','/exam/active?practice=benchmark&move=squat');
+  expect(document.querySelectorAll('a[href*="practice=benchmark"]')).toHaveLength(3);
+});
+
 it('opens the scored exam directly and returns to the Arena picker',()=>{
   examRecord(0);
   mocks.assessment.mockReturnValue({data:{history:[],gate:{target:'D',qualified:true}}});
@@ -70,6 +111,41 @@ it('opens the scored exam directly and returns to the Arena picker',()=>{
   expect(document.querySelector('a[href^="/missions"],a[href^="/session/"],a[href*="practice=1"]')).toBeNull();
   fireEvent.click(screen.getByRole('link',{name:'Back to Arena'}));
   expect(screen.getByRole('link',{name:'Trials',current:'page'})).toBeVisible();
+});
+
+it('opens the rank guide beside My record and closes it without leaving the exam',()=>{
+  examRecord(0);
+  mocks.assessment.mockReturnValue({data:{history:[],gate:{target:'D',qualified:true}}});
+  openArena('/arena?mode=rank');
+  const shortcut=screen.getByRole('button',{name:'All rank exams'});
+  expect(shortcut).toHaveAttribute('aria-haspopup','dialog');
+  expect(screen.getByRole('link',{name:'My record'})).toHaveAttribute('href','/profile?tab=record');
+  expect(screen.queryByRole('table',{name:'Rank exam requirements'})).toBeNull();
+  fireEvent.click(shortcut);
+  const guide=screen.getByRole('dialog',{name:'All rank exams'});
+  const table=within(guide).getByRole('table',{name:'Rank exam requirements'});
+  expect(within(table).getByText('Next').parentElement).toHaveTextContent('D');
+  expect(within(table).getByText('Monarch')).toBeVisible();
+  fireEvent.click(within(guide).getByRole('button',{name:'Close dialog'}));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('link',{name:'Take Rank D exam'})).toBeVisible();
+  fireEvent.click(screen.getByRole('link',{name:'Back to Arena'}));
+  expect(screen.queryByRole('button',{name:'All rank exams'})).toBeNull();
+});
+
+it('separates optional practice from the official exam even when every practice goal is met',()=>{
+  const records={squat:{recent:10,best:10},push:{recent:5,best:5},plank:{recent:15,best:15}};
+  mocks.record.mockReturnValue({runs:[],stats:{daily:0,weekly:0,latest:[],raid:{damage:0},records}});
+  mocks.assessment.mockReturnValue({data:{history:[],gate:{target:'D',qualified:false}}});
+  openArena('/arena?mode=rank');
+  const summary=screen.getByText('Optional practice');
+  expect(summary.closest('details')).not.toHaveAttribute('open');
+  expect(summary).toHaveTextContent(/Only passing the official exam earns you Rank D/);
+  fireEvent.click(summary);
+  expect(screen.getByText('3 / 3 met')).toBeVisible();
+  expect(screen.getByRole('link',{name:'Try a mock exam'})).toHaveAttribute('href','/exam/active?mode=rank&practice=mock');
+  expect(screen.getByRole('link',{name:/Squats.*Practice goal met/})).toHaveAttribute('href','/exam/active?practice=benchmark&move=squat');
+  expect(screen.getByRole('button',{name:'Take Rank D exam'})).toBeDisabled();
 });
 
 it('keeps the exam visible with links to only the missing requirements',()=>{

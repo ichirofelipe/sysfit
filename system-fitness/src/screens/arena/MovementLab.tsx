@@ -1,6 +1,7 @@
 import {detectionReview,type ObserverCheck} from '../../lib/detectionReview';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, Download, LockKeyhole, RotateCcw, Square, Target } from 'lucide-react';
+import { Camera, Check, Download, FlaskConical, LockKeyhole, RotateCcw, Square, Target } from 'lucide-react';
+import { MovementCard } from './MovementCard';
 import { cameraStartMs } from '../../lib/poseStart';
 import { detectorVersion, experiments, labCounter, labReader, type Experiment, type LabResult } from '../../lib/movementLab';
 import {edgeCue} from '../../lib/posePipeline';
@@ -128,20 +129,7 @@ export function MovementLab({timedExercise}:{timedExercise?:Experiment}={}){
     elapsedMs:result.elapsed,incrementTimesMs:result.events,
   }:null;
 
-  return <section className={s.card}>
-    {!active && !timedExercise && <>
-      <div className={s.head}><h2>Movement lab</h2><span className={s.tag}>Practice only</span></div>
-      <p>Choose a private camera drill. These experimental counts never change your rank, rewards or training record.</p>
-      <div className={p.grid}>{keys.map(key=>{
-        const locked=restricted(key);
-        return <button key={key} aria-pressed={selected===key} disabled={locked}
-          onClick={()=>{if(key!==selected){select(key);setGoal(0);reset();}}}>
-          <img src={artwork(key)} alt="" loading="lazy"/>
-          <span>{experiments[key][0]}{locked && <small>Restricted</small>}</span>
-          {locked?<LockKeyhole/>:selected===key?<Check/>:null}
-        </button>;
-      })}</div>
-    </>}
+  const controls=<>
     <div ref={panel} className={p.panel}>
       <div className={s.head}><h2>{name}</h2><span className={s.tag}>{view}</span></div>
       {disabled?<p>Choose a movement that matches your current restrictions.</p>:active?<>
@@ -204,5 +192,19 @@ export function MovementLab({timedExercise}:{timedExercise?:Experiment}={}){
       {!active && <small>Video and landmarks stay on this device. Comparisons include drill details, counts and relative timings only.</small>}
     </div>
     {!active && !!checks.length && <SessionChecks rows={checks} clear={()=>{setChecks([]);setAdded(false);}}/>}
-  </section>;
+  </>;
+  if(active || timedExercise)return <section className={s.card}>{controls}</section>;
+  return <MovementCard title="Movement lab" meta={<><FlaskConical aria-hidden/>Practice only</>}
+    note="Experimental counts stay off your record.">
+    <div className={p.grid}>{keys.map(key=>{
+      const locked=restricted(key);
+      return <button key={key} aria-pressed={selected===key} disabled={locked}
+        onClick={()=>{if(key!==selected){select(key);setGoal(0);reset();}}}>
+        <img src={artwork(key)} alt="" loading="lazy"/>
+        <span>{experiments[key][0]}{locked && <small>Restricted</small>}</span>
+        {locked?<LockKeyhole/>:selected===key?<Check/>:null}
+      </button>;
+    })}</div>
+    {controls}
+  </MovementCard>;
 }

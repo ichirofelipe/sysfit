@@ -1,4 +1,4 @@
-import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
+import {act,cleanup,fireEvent,render,screen,within} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach,expect,it,vi} from 'vitest';
 import {boxer} from './boxingPoses';
@@ -30,6 +30,39 @@ it('offers immediate play with five starter ratings and no completed tests',asyn
   expect(screen.getByRole('link',{name:/View exams/})).toHaveAttribute('href','/arena?mode=rank');
   expect(screen.getByRole('link',{name:'Movement restrictions'})).toHaveAttribute('href','/fatigue/injury');
   expect(document.querySelector('a[href^="/missions"],a[href^="/session/"]')).toBeNull();
+});
+
+it('opens the ratings guide beside Hunter record without leaving the official tests',async()=>{
+  fake.rpc.mockResolvedValue({data:{...initial,records:{},ratingCap:300,agilityTarget:60,speedRun:{seconds:60,meters:300,squatCap:20}}});
+  render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
+  await screen.findByText(/0\/5 measured/);
+  const guide=screen.getByRole('button',{name:'How ratings work'});
+  expect(guide).toHaveAttribute('aria-haspopup','dialog');
+  expect(within(guide.parentElement!).getByRole('link',{name:'Hunter record'})).toHaveAttribute('href','/profile?tab=record');
+  expect(screen.queryByText('Official tests')).toBeNull();
+  fireEvent.click(guide);
+  const dialog=screen.getByRole('dialog',{name:'How ratings work'});
+  expect(dialog).toHaveTextContent('Full marks · 300 points');
+  expect(dialog).toHaveTextContent('300 m in 60s');
+  expect(dialog).toHaveTextContent('up to 20 Speed points');
+  expect(dialog).toHaveTextContent('Rank D minimums');
+  fireEvent.click(screen.getByRole('button',{name:'Close dialog'}));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('link',{name:'Official',current:'page'})).toBeVisible();
+  fireEvent.click(screen.getByRole('link',{name:'Practice'}));
+  expect(screen.queryByRole('button',{name:'How ratings work'})).toBeNull();
+});
+
+it('keeps the profile shortcut and shows the configured targets when Speed uses squats',async()=>{
+  fake.rpc.mockResolvedValue({data:{...initial,records:{},speedSeconds:45,speedTarget:35,agilityTarget:44}});
+  render(<MemoryRouter initialEntries={['/recalibration?from=profile']}><AssessmentPage/></MemoryRouter>);
+  await screen.findByText('0/5 measured');
+  const guide=screen.getByRole('button',{name:'How ratings work'});
+  expect(within(guide.parentElement!).getByRole('link',{name:'Profile'})).toHaveAttribute('href','/profile');
+  fireEvent.click(guide);
+  const dialog=screen.getByRole('dialog',{name:'How ratings work'});
+  expect(dialog).toHaveTextContent('35 squats in 45s');
+  expect(dialog).toHaveTextContent('44 correct moves');
 });
 
 it('shows a measured zero alongside the remaining four starter stats',async()=>{
@@ -206,7 +239,11 @@ it('defaults to outdoor Speed and warns before using the lower cap for camera sq
   fake.rpc.mockResolvedValue({data:{...initial,ratingCap:300,speedSeconds:45,speedTarget:20,
     speedRun:{seconds:60,meters:300,squatCap:20},records:{}}});
   render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
-  fireEvent.click(await screen.findByText('Speed · 60s'));
+  const run=await screen.findByRole('link',{name:/Outdoor run/});
+  expect(run).toHaveTextContent('Speed · 60s');
+  expect(run.querySelector('img')).toHaveAttribute('src','/arena/pose-run.webp');
+  expect(screen.getByRole('link',{name:/Shadow boxing/}).querySelector('img')).toHaveAttribute('src','/arena/pose-boxing.webp');
+  fireEvent.click(run);
   expect(await screen.findByRole('button',{name:'Start outdoor run'})).toBeEnabled();
   expect(screen.queryByText(/Enable camera/)).toBeNull();
   fireEvent.click(screen.getByRole('link',{name:/Use squats instead/}));
@@ -220,7 +257,10 @@ it('labels Speed records by duration and keeps the old best separate after the u
     recent:[{at:initial.serverTime,raw:20,rating:57,rules:2},{at:'2026-02-01',raw:13,rating:72,rules:1}]};
   fake.rpc.mockResolvedValue({data:{...initial,speedSeconds:45,speedTarget:35,agilityTarget:44,records:{speed}}});
   render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
-  fireEvent.click(await screen.findByText('Speed · 45s'));
+  const speedTest=await screen.findByRole('link',{name:/Squat cadence/});
+  expect(speedTest).toHaveTextContent('Speed · 45s');
+  expect(speedTest.querySelector('img')).toHaveAttribute('src','/arena/pose-1.webp');
+  fireEvent.click(speedTest);
   expect(await screen.findByText(/35 full squats/)).toBeVisible();
   expect(screen.getByText(/Previous best · 30s/).parentElement).toHaveTextContent('13 reps');
   expect(screen.getByText(/Personal best · 45s/).parentElement).toHaveTextContent('20 reps');

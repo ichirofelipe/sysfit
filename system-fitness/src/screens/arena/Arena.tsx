@@ -10,13 +10,15 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Castle, ChevronLeft, Camera, Coins, Crown, Dumbbell, LockKeyhole, Swords, Trophy } from 'lucide-react';
 import { ExercisePreview } from '../../components/ExercisePostureCard/ExercisePostureCard';
 import { Hub } from '../../components/Hub/Hub';
+import { GuideButton } from './GuideButton';
 import { getLocalMissionDayKey, getLocalMissionWeekKey, readActiveRestrictions, readPendingCalibration, readProgression } from '../../services/sessionPersistence';
-import { survivalPattern, themes, weeklyTheme, rankRules, raidPhase, bossPhases, raidBoss, trialReward, practiceTrial, MOVES, getTrial, titleOf, type Mode, type Trial } from '../../lib/trials';
+import { survivalPattern, themes, weeklyTheme, rankRules, raidPhase, bossPhases, raidBoss, trialReward, MOVES, getTrial, titleOf, type Mode, type Trial } from '../../lib/trials';
 import { earlierAttempts, type Journal, restartDemo, loadStandings, savePreferences, type Standing } from '../../services/arena';
 import { RankBadgeImg } from '../../components/RankBadgeImg/RankBadgeImg';
 import type { Rank } from '../../domain/types';
 import { mastery } from '../../lib/examProgress';
-import { Benchmarks, ExamPreparation } from './ExamPreparation';
+import { ExamPreparation } from './ExamPreparation';
+import { PracticeGrounds } from './PracticeGrounds';
 import { MovementLab } from './MovementLab';
 import { DuelCard, Duels } from './Duels';
 import { useRecord } from './useRecord';
@@ -217,26 +219,6 @@ function ArenaModes({category,exam,today,stats,selected}:{category:Category;exam
   </nav>;
 }
 
-function PracticeGrounds() {
-  return <section className={s.card}>
-    <span className={s.label}>Private · On this device</span>
-    <h2>Practice grounds</h2>
-    <p>Pick a movement and calibrate your starting position. Practice with live feedback without changing your record.</p>
-    {(['squat','push','plank'] as const).map(move=>{
-      const drill=practiceTrial(move);
-      if(restrictedMoves([move],readActiveRestrictions()).length)return <Link key={move} className={s.drill} to="/fatigue/injury">
-        <img src={'/arena/pose-'+({squat:1,push:3,plank:5}[move])+'.webp'} alt=""/>
-        <span>{MOVES[move].name}<small>Restricted · Review settings</small></span>
-      </Link>;
-      return <Link key={move} className={s.drill} to={'/exam/active?practice=camera&move='+move}>
-        <img src={'/arena/pose-'+({squat:1,push:3,plank:5}[move])+'.webp'} alt=""/>
-        <span>{MOVES[move].name}<small>{drill.goals[0]} {MOVES[move].unit}</small></span>
-        <Camera size={20}/>
-      </Link>;
-    })}
-  </section>;
-}
-
 function RaidProgress({raid,reload}:{raid:Journal['raid'];reload:()=>void}) {
   if(!raid.clan)return <p>Join a clan to challenge this week’s boss together.</p>;
   const phase=raidPhase(raid.damage);
@@ -344,9 +326,7 @@ function RankExamEntry({trial,stats,assessment,unavailable,blocker}:{
 }
 
 function RankExams({next}:{next?:string}){
-  return <details className={s.fold}>
-    <summary>All rank exams</summary>
-    <p>Read each row from left to right. Rest 45 seconds between stages, then hold the next starting pose for 3 seconds.</p>
+  return <GuideButton title="All rank exams" bodyClassName={s.examGuide}>
     <table className={s.exams} aria-label="Rank exam requirements">
       <thead><tr><th>Rank</th><th>Squats</th><th>Push-ups</th><th>Plank</th></tr></thead>
       {Object.entries(rankRules).map(([rank,r])=><tbody key={rank} data-next={next===rank}>
@@ -362,8 +342,9 @@ function RankExams({next}:{next?:string}){
         </td></tr>
       </tbody>)}
     </table>
+    <p>Complete each row from left to right. Rest 45 seconds between stages, then hold the next starting pose for 3 seconds.</p>
     <p>Each listed stat must meet its minimum. Measure all five within 60 days. Daily and weekly clears count on separate resets.</p>
-  </details>;
+  </GuideButton>;
 }
 
 export function Arena() {
@@ -406,7 +387,10 @@ export function Arena() {
       <div className={s.stack}>
         <div className={s.head}>
           {picker?<h1>Arena</h1>:<Link className={s.back} to={categoryPath(category)} aria-label={category.id==='training'?'Back to Arena':undefined}><ChevronLeft/>{category.id==='training'?'Arena':category.name}</Link>}
-          <Link className={s.back} to="/profile?tab=record"><Trophy/>My record</Link>
+          <div className={s.shortcuts}>
+            {selected==='rank' && <RankExams next={trial?.target}/>}
+            <Link className={s.back} to="/profile?tab=record"><Trophy/>My record</Link>
+          </div>
         </div>
         {picker && <nav className={s.categories} aria-label="Arena categories">
           {categories.map(group=><Link key={group.id} replace to={categoryPath(group)}
@@ -419,7 +403,7 @@ export function Arena() {
         {showRankedReminder &&
           <Link to="/recalibration" className={s.secondary}>Refresh ratings for ranked duels and championships <ArrowRight/></Link>}
         {!picker && <>
-        {selected==='practice'?<><PracticeGrounds/><MovementLab/>{stats && <Benchmarks stats={stats}/>}</>:selected==='duel'?<Duels/>:selected==='championship'?<Championships/>:selected==='season'?<>
+        {selected==='practice'?<><PracticeGrounds stats={stats}/><MovementLab/></>:selected==='duel'?<Duels/>:selected==='championship'?<Championships/>:selected==='season'?<>
           <h1>Season Pass</h1>
           <p>Clear Daily and Weekly Trials on camera for one point each. Collect crests and unlock permanent rewards this month.</p>
           <HunterPath mode="season"/>
@@ -479,7 +463,6 @@ export function Arena() {
             </details>
           </div>
         </section>:<section className={s.card}><h2>Monarch achieved</h2><p>All rank exams cleared. Take on the rotating challenges.</p></section>}
-        {selected==='rank' && <RankExams next={trial?.target}/>}
         {selected==='rank' && trial && stats && <ExamPreparation trial={trial} stats={stats}/>}
         {previous && selected===mode && <details className={s.fold}><summary>Last matching attempt · {previous.passed?'Cleared':'Incomplete'}</summary>
           <Targets trial={previous} results={previous.results}/></details>}

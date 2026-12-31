@@ -20,6 +20,13 @@
 .action,.secondary,.back {justify-content:center;cursor:pointer;font:700 14px var(--font-ui);padding:12px 14px;border-radius:9px;color:white;min-height:45px;background:var(--primary);border:1px solid #5aafff66}
 .secondary {color:#baddff;background:#132542;border-color:#335278}
 .back {color:var(--sky);background:none;border:none;padding:5px 0;min-height:35px}
+.shortcuts {display:flex;align-items:center;gap:clamp(14px,4vw,24px)}
+.shortcuts .back {gap:6px;min-height:42px}
+.shortcuts .back:hover {color:white}
+@media(max-width:374px){
+  .shortcuts {gap:12px}
+  .shortcuts .back {font-size:13px;gap:4px}
+}
 .action:hover,.secondary:hover {filter:brightness(1.15)}
 .action:disabled,.secondary:disabled {opacity:.48;cursor:default}
 .action svg,.secondary svg,.back svg {width:18px;height:18px}
@@ -86,9 +93,12 @@
 .brief summary,.fold summary {cursor:pointer;font-size:14px;font-weight:700;color:#bcdafa;padding:12px 0}
 .fold {padding:2px 16px}
 .fold[open] {padding-bottom:15px}
-.exams {width:100%;border-collapse:collapse;table-layout:fixed;margin-block:12px;text-align:center;font:700 16px var(--font-num)}
+.layout .examGuide {padding-top:0}
+.examGuide p+p {margin-top:10px}
+.exams {width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:12px;text-align:center;font:700 16px var(--font-num)}
 .exams thead th,.exams tbody th,.exams td[colspan] {font:600 12px var(--font-ui)}
 .exams th,.exams td {padding:4px 0}
+.exams thead th {position:sticky;top:0;padding-block:12px;background:#132744;box-shadow:inset 0 -1px #335278}
 .exams thead,.exams td[colspan] {color:#a9bedc;border-bottom:1px solid #273856}
 .exams tbody tr:first-child>* {padding-top:12px}
 .exams td[colspan] {padding:4px 0 12px}
@@ -110,11 +120,6 @@
 @media(prefers-reduced-motion:no-preference){.promotion>svg{animation:reveal .65s ease-out both}}
 @keyframes reveal{from{opacity:0;transform:scale(.58);filter:brightness(3)}to{opacity:1;transform:scale(1)}}
 
-.drill{display:flex;align-items:center;gap:10px;border:1px solid #31557b;border-radius:14px;padding:14px;color:#f4f8ff;font:700 15px/1.25 var(--font-ui);background-color:#112443;background-size:cover;background-position:center}
-.drill:hover{border-color:#53caff;box-shadow:inset 0 0 21px #1889f635}
-.drill small{display:block;margin-top:4px;color:#a7c9ee;font-size:12px;font-weight:600}
-.drill img{width:65px;height:56px;object-fit:contain;background:#071429;border-radius:8px}
-.drill svg{margin-left:auto;color:var(--sky)}
 .rounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 4px;text-align:center;align-items:center;font:700 18px var(--font-num);padding:8px 0}
 .rounds b small{display:block;margin-top:4px;font-weight:500}
 .rounds span,.rounds small{color:#8ecdfd;font-size:12px}
@@ -129,7 +134,7 @@
 .payouts a {display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #335277;background:#123252;color:#92defe;min-height:42px;font-size:13px;font-weight:700;padding:8px 13px}
 .raid{display:grid;gap:10px;padding-bottom:14px;border-bottom:1px solid #375174}
 .raid .head b{overflow-wrap:anywhere}
-@media(max-width:375px){.drill{padding:10px}.portal h2{font-size:23px}}
+@media(max-width:375px){.portal h2{font-size:23px}}
 
 .relics,.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .relics div,.phases span{border:1px solid #274364;border-radius:11px;padding:11px 4px;text-align:center;background:#08172e;color:#a2b8d2;font-size:12px}
