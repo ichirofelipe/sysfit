@@ -65,6 +65,7 @@ type ClanMemberRow = {
   hunter_rank: string;
   sessions: number;
   is_leader: boolean;
+  is_vice_president: boolean;
 };
 
 type ProfileRow = {
@@ -206,6 +207,7 @@ function mapClanProfile(row: ClanRow, members: ClanMemberRow[]): ClanProfile {
       rank: normalizeRank(member.hunter_rank),
       sessions: member.sessions,
       isLeader: member.is_leader,
+      isVicePresident: member.is_vice_president,
     })),
     weekRank: row.week_rank,
     clanRank: buildClanRank(row),
@@ -273,7 +275,7 @@ async function readClanRows(team?: string) {
       .order('week_rank', { ascending: true });
   const members = supabase
       .from('clan_members')
-      .select('clan_id, user_id, display_name, hunter_rank, sessions, is_leader, contribution_week')
+      .select('clan_id, user_id, display_name, hunter_rank, sessions, is_leader, is_vice_president, contribution_week')
       .order('sessions', { ascending: false });
   if (team) {
     clans.eq('id',team);

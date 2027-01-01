@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { RankSigil } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
+import { useHunterStart } from './useHunterStart';
 import styles from './RankAssignmentScreen.module.css';
 
 const RANK_TITLES: Record<string, string> = {
@@ -17,20 +18,20 @@ export function RankAssignmentScreen() {
   const assessmentResult = useOnboardingStore(s => s.assessmentResult);
   const setRankState = useOnboardingStore(s => s.setRankState);
 
-  const rank = assessmentResult?.assignedRank ?? 'E';
+  const {rank,gold} = useHunterStart();
   const color = getRankTheme(rank).c;
   const title = RANK_TITLES[rank] ?? 'Hunter';
 
   useEffect(() => {
     if (!assessmentResult) return;
     setRankState({
-      currentRank: assessmentResult.assignedRank,
+      currentRank: rank,
       level: 1,
       xp: 0,
       xpToNext: 100,
-      title: RANK_TITLES[assessmentResult.assignedRank] ?? 'Hunter',
+      title,
     });
-  }, [assessmentResult, setRankState]);
+  }, [assessmentResult, rank, title, setRankState]);
 
   return (
     <div className={styles.screen}>
@@ -46,7 +47,7 @@ export function RankAssignmentScreen() {
       </svg>
 
       <div className={styles.content}>
-        <p className={styles.sysTag}>Everyone starts at E • Earn promotions in the Arena</p>
+        <p className={styles.sysTag}>{gold>0?`Beta start · ${gold.toLocaleString('en-US')} Gold`:'Earn promotions in the Arena'}</p>
 
         {/* Big hex sigil */}
         <div className={styles.hexWrap}>

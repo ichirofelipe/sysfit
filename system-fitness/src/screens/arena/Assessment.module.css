@@ -13,6 +13,7 @@
 .ratingsGuide dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0}
 .ratingsGuide dt,.ratingsGuide b{font-weight:700;color:#f4f8ff}
 .ratingsGuide dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.ratingsGuide dt{display:flex;align-items:center;gap:7px}
 .intro h1{font-size:clamp(24px,6vw,34px)}
 .intro p,.line svg,.page small,.page details{color:#a8c5e3;font-size:13px;line-height:1.6}
 .intro p{margin-top:5px}
@@ -46,14 +47,8 @@
 .tabs,.filters{display:flex;gap:5px;padding:4px;border:1px solid #233f64;border-radius:12px;background:#08142c}
 .tabs a,.filters button{flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;gap:5px;color:#a7bfde;font-weight:700;font-size:13px;border-radius:8px}
 .tabs [aria-current],.filters [aria-pressed=true]{color:white;background:linear-gradient(115deg,#235cff,#078aca);box-shadow:0 3px 14px #1675eb30}
-.overview,.gps,.record{display:grid;gap:14px;padding:16px;border-radius:16px;border:1px solid #31649a;background:radial-gradient(ellipse at top right,#0a547777,transparent 68%),linear-gradient(115deg,#142d53,#0b1831)}
-.scores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.scores a{display:grid;align-content:start;gap:5px;text-align:center;font:700 11px var(--font-num);color:#60daff}
-.starter{font:500 10px var(--font-body,sans-serif);color:#aac2dd}
-.scores a+a{border-left:1px solid #30507c}
-.minimum{font:600 11px var(--font-num);color:#ffce80}
-.minimum[data-met=true]{color:#55e1c2}
-.scores b,.gps b{color:white;font:800 26px var(--font-num)}
+.gps,.record{display:grid;gap:14px;padding:16px;border-radius:16px;border:1px solid #31649a;background:radial-gradient(ellipse at top right,#0a547777,transparent 68%),linear-gradient(115deg,#142d53,#0b1831)}
+.gps b{color:white;font:800 26px var(--font-num)}
 .tests{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .tests>a{display:flex;flex-direction:column;overflow:hidden;min-height:164px;border:1px solid #2a507a;border-radius:13px}
 .tests>a:is(:hover,:focus-visible){border-color:var(--sky)}
@@ -73,7 +68,7 @@
 .lab span{background:#071b35e8;border:1px solid #2c517b;padding:4px 6px;border-radius:6px}
 .lab b{margin-top:auto;padding-top:55px}
 .lab small{margin-top:4px}
-.test [data-alert=true],.overview strong{color:#ffce7a;font-size:12px}
+.test [data-alert=true]{color:#ffce7a;font-size:12px}
 .record em{font-style:normal;color:var(--mint)}
 .record [data-down=true]{color:#ff9bad}
 .trend{height:46px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid #41648b;background:linear-gradient(transparent 49%,#5fb7ff21 50%,transparent 52%)}

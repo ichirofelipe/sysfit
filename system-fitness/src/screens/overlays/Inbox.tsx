@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ArrowLeft, Award, Bell, Dumbbell, Flame, HeartPulse, Sparkles, X } from 'lucide-react';
 import type { useInbox } from './useInbox';
 import type { SystemNotification } from '../../domain/types';
+import { useDemoSkills } from '../../lib/demoHunter';
 import { PopupEmpty } from '../../components/Popup/PopupContent';
 import a from '../arena/Arena.module.css';
 import s from './Inbox.module.css';
@@ -11,6 +12,7 @@ const title=(n:SystemNotification)=>n.title ?? n.type.charAt(0).toUpperCase()+n.
 const icons={mission:Dumbbell,rank:Award,badge:Award,achievement:Award,skill:Sparkles,fatigue:HeartPulse,streak:Flame};
 
 export function Inbox({inbox}:{inbox:ReturnType<typeof useInbox>}) {
+  const showSkills=useDemoSkills();
   const {items,busy,error,update,reload}=inbox;
   const [selected,setSelected]=useState<string>();
   const [unread,setUnread]=useState(false);
@@ -22,9 +24,9 @@ export function Inbox({inbox}:{inbox:ReturnType<typeof useInbox>}) {
   const destinations:Record<string,[string,string]>={
     mission:['/arena','Open Arena'],rank:['/arena?mode=rank','View exam'],badge:['/profile/achievements','View badges'],
     achievement:['/profile/achievements','View achievements'],skill:['/skills','View skills'],fatigue:['/fatigue','Review recovery'],
-    streak:['/profile?tab=record','View hunter record'],
+    streak:['/profile/achievements?view=arena','View Arena achievements'],
   };
-  const target=entry && destinations[entry.type];
+  const target=entry && (entry.type!=='skill' || showSkills) && destinations[entry.type];
   if(entry)return <section className={a.stack}>
     <button className={a.back} onClick={()=>setSelected(undefined)}><ArrowLeft/>All notifications</button>
     <span className={a.label}>{entry.type} · {entry.timestamp}</span>

@@ -298,7 +298,19 @@ export async function readSupabaseUserProfile(user: User): Promise<UserProfile> 
     return mapMetadataUser(user);
   }
 
-  return {...mapProfileRowToUser(user, data),hunterIcon:preferences.data?.hunter_icon??undefined};
+  const profile=mapProfileRowToUser(user, data);
+  profile.hunterIcon=preferences.data?.hunter_icon??undefined;
+  // Setup runs before the gameplay cache is hydrated. Read the server's
+  // actual starting values so pre-beta and beta signups can coexist.
+  if (!profile.onboardingComplete) {
+    const start=await supabase.from('progression_state').select('rank,strength,coins')
+      .eq('user_id',user.id).maybeSingle<Pick<ProgressionStateRow,'rank'|'strength'|'coins'>>();
+    if (start.error) throw new Error(start.error.message);
+    if (start.data) profile.starter={
+      rank:normalizeRank(start.data.rank),rating:start.data.strength,gold:start.data.coins,
+    };
+  }
+  return profile;
 }
 
 export async function syncSupabasePlayerCompatibilityState(userId: string): Promise<void> {
@@ -561,13 +573,13 @@ export async function markSRankPreviewSeen(userId: string): Promise<void> {
 
 /**
  * Update editable profile fields in Supabase.
- * Fields: name, height_cm, weight_kg, fitness_goal, bio, pronoun, preferred_focus.
  * Non-destructive: only provided fields are updated.
  */
 export async function updateProfileFields(
   userId: string,
   fields: {
     name?: string;
+    sex?: UserProfile['sex'];
     heightCm?: number;
     weightKg?: number;
     fitnessGoal?: string;
@@ -584,6 +596,7 @@ export async function updateProfileFields(
   const updatePayload: Record<string, unknown> = {};
 
   if (fields.name !== undefined) updatePayload.name = fields.name.trim() || 'Hunter';
+  if (fields.sex !== undefined) updatePayload.sex = fields.sex;
   if (fields.heightCm !== undefined) updatePayload.height_cm = fields.heightCm;
   if (fields.weightKg !== undefined) updatePayload.weight_kg = fields.weightKg;
   if (fields.fitnessGoal !== undefined) updatePayload.fitness_goal = fields.fitnessGoal;

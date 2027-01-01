@@ -9,7 +9,7 @@ const uid = '00000000-0000-4000-8000-000000000001'
 const row = async (sql, params) => (await db.query(sql, params)).rows[0]
 
 before(async () => {
-  db = await createLocalDatabase()
+  db = await createLocalDatabase({betaSignups:false})
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [uid])
   await db.query('insert into auth.users(id,email) values ($1,$2)', [uid, 'test@example.org'])
 }, 30000)
@@ -388,6 +388,8 @@ test('duels are private, single use and count only challenge clears within the m
   await assert.rejects(act('create'),/already/)
   await switchTo(friend)
   await assert.rejects(act('join',first.code),/expired/)
+  await assert.rejects(act('join',invite.code),/same PvP rank/)
+  await db.exec(`reset role; update progression_state set rank=pvp_rank('${uid}') where user_id='${friend}'; set role authenticated`)
   const joined = await act('join',invite.code)
   assert.equal(joined.state,'scheduled')
   assert.equal(Date.parse(joined.until)-Date.parse(joined.startsAt),7*86400000)
@@ -690,6 +692,8 @@ test('survival escalates, and a raid requires a clan and contributions from mult
   const raid=await startMode('raid')
   assert.equal(raid.raid_clan,'test-clan')
   await clearScoredRun(raid,40)
+  assert.deepEqual((await row('select weekly_tokens() receipts')).receipts,{raid:raid.id})
+  assert.equal((await profile()).hunter_tokens,1)
   assert.equal((await journal()).raid.damage,2)
   assert.equal((await journal()).raid.log[0].phase,0)
   await assert.rejects(startMode('raid'),/Already cleared/)
@@ -914,6 +918,7 @@ test('blocking hides standings in both directions, cancels a duel and prevents j
   const block=action=>row('select moderate_content($1)',[{action,id:rival}])
   await db.exec(`reset role;
     update arena_duels set cancelled=true;
+    update progression_state set rank=pvp_rank('${uid}') where user_id='${rival}';
     insert into arena_runs(user_id,mode,target,movements,goals,period,passed,finished_at)
       select id,'daily','Daily','{push}','{3}',timezone('Asia/Manila',now())::date,true,now()
       from profiles where id in ('${uid}','${rival}') on conflict do nothing;
@@ -1660,7 +1665,7 @@ test('companions require full unique workouts, checked clears and a subsequent m
   assert.equal((await pet()).ascended,null)
   await clearScoredRun(await startMode('daily'),25,178)
   assert.ok((await pet()).ascended)
-  assert.equal((await profile()).hunter_tokens,4)
+  assert.equal((await profile()).hunter_tokens,0)
 })
 
 test('Rune Recall rejects replay, pays each length once, preserves best and expires at reset',async()=>{

@@ -6,6 +6,10 @@ import s from './MovementCard.module.css';
 
 const poses={squat:1,push:3,plank:5};
 
+export function MovementArt({move}:{move:Move}){
+  return <img src={'/arena/pose-'+poses[move]+'.webp'} alt=""/>;
+}
+
 export function MovementCard({title,meta,note,children}:{
   title:string;meta:ReactNode;note:string;children:ReactNode;
 }){
@@ -24,7 +28,7 @@ export function MovementLink({move,to,value,blocked,met,children}:{
   move:Move;to:string;value:ReactNode;blocked?:boolean;met?:boolean;children?:ReactNode;
 }){
   return <Link className={s.row} data-blocked={blocked} data-met={met && !blocked} to={blocked?'/fatigue/injury':to}>
-    <img src={'/arena/pose-'+poses[move]+'.webp'} alt=""/>
+    <MovementArt move={move}/>
     <span className={s.info}>
       <span className={s.line}>
         <b>{MOVES[move].name}</b>{' '}

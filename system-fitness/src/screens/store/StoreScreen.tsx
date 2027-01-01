@@ -1,6 +1,7 @@
 import { ItemArt as ForgeArt } from '../../components/HunterKit';
 import fs from './ForgeScreen.module.css';
 import { EquipmentInventory } from './ForgeScreen';
+import { WalletBadges } from '../../components/HunterTokens';
 import { MessageBody } from '../../components/Stickers';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -39,7 +40,7 @@ function ItemArt({item,name}: {item:StoreItem;name:string}) {
 }
 
 export function MyGearScreen(){
-  return <Subpage title="My gear" back="/profile"><StoreContent personal/></Subpage>;
+  return <Subpage title="Equipment" back="/profile"><StoreContent personal/></Subpage>;
 }
 
 export function StoreScreen(){
@@ -61,7 +62,7 @@ function StoreContent({personal}:{personal:boolean}) {
     params.get('variant')==='male'?'male':variantFor(undefined,user?.sex));
   const [purchasePendingId, setPurchasePendingId] = useState<string | null>(null);
   const [storeMessage, setStoreMessage] = useState('');
-  const [storeState, setStoreState] = useState<{coins:number}>(() => {
+  const [storeState, setStoreState] = useState<{coins:number;hunter_tokens?:number}>(() => {
     const progression = readProgression();
     return {
       coins: progression.coins ?? 0,
@@ -184,11 +185,7 @@ function StoreContent({personal}:{personal:boolean}) {
           {!personal && <>
           <div className={styles.headerRow}>
             <h1 className={styles.heading}>Hunter store</h1>
-            <div className={styles.coinBadge}>
-              <Coins size={17} color="var(--amber)" aria-hidden/>
-              <span className={styles.coinValue}>{coins}</span>
-              <span className={styles.coinLabel}>GOLD</span>
-            </div>
+            <WalletBadges gold={coins} tokens={storeState.hunter_tokens}/>
           </div>
           {tab!=='inventory' && <>
           <Link className={fs.portal} to="/store/forge?tab=gear">

@@ -22,8 +22,3 @@
 .actions svg {flex:none;color:var(--sky)}
 .actions button,.actions button svg {color:#ff91ac}
 .actions :is(a,button):hover {border-color:#56baff}
-
-.medals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.medals div{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;font-size:13px;border-radius:13px;padding:12px 4px;background:radial-gradient(ellipse at top,#244b7399,#07142a);border:1px solid #31537a}
-.medals [data-earned=false] img{filter:grayscale(.9);opacity:.52}
-.medals [data-earned=true] small{color:var(--mint)}

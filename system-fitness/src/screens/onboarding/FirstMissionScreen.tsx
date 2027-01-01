@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { STARTER_RATING } from '../../lib/starterStats';
+import { useHunterStart } from './useHunterStart';
 import { legacyTrainingEnabled } from '../../lib/legacyTraining';
 import { AppShell } from '../../components';
 import type { FitnessGoal, WorkoutPrescription } from '../../domain/types';
@@ -31,6 +31,7 @@ const WORKOUT_TYPE_LABEL: Record<string, string> = {
 
 export function FirstMissionScreen() {
   const navigate = useNavigate();
+  const {rank,rating} = useHunterStart();
   const profileInput = useOnboardingStore((state) => state.profileInput);
   const trainingHistory = useOnboardingStore((state) => state.trainingHistory);
   const restrictions = useOnboardingStore((state) => state.restrictions);
@@ -133,9 +134,9 @@ export function FirstMissionScreen() {
     };
     return <AppShell>
       <div className={styles.screen}>
-        <p className={styles.sysTag}>Rank E · Level 1</p>
+        <p className={styles.sysTag}>Rank {rank} · Level 1</p>
         <h1 className={styles.heading}>Choose your first activity</h1>
-        <p className={styles.sub}>All five stats start at {STARTER_RATING}. You can play now and assess later.</p>
+        <p className={styles.sub}>All five stats start at {rating}. You can play now and assess later.</p>
         {firstActivities.map(([path, label, description, art]) =>
           <button key={path} className={styles.activity} disabled={activating} onClick={() => void enter(path)}>
             <img src={art} alt="" />

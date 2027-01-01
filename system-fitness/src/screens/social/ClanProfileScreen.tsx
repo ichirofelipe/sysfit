@@ -76,7 +76,7 @@ function ProfileView() {
                 <div>
                   <p style={{ fontSize: 17, fontWeight: 500, color: '#7ec8e8' }}>{clan.name}</p>
                   <p style={{ fontSize: 13, color: 'var(--color-text-muted)', marginTop: 2 }}>Founded {clan.foundedDate} - {clan.focus}</p>
-                  <p style={{ fontSize: 13, color, marginTop: 2 }}>{clan.leaderId?'Leader · '+clan.leader.name+' · '+clan.leader.rank:'Community clan'}</p>
+                  <p style={{ fontSize: 13, color, marginTop: 2 }}>{clan.leaderId?'President · '+clan.leader.name+' · '+clan.leader.rank:'Community clan'}</p>
                 </div>
               </div>
               <div className={styles.statsGrid3}>
@@ -124,7 +124,7 @@ function ProfileView() {
                         animated={false}
                         alt={`${m.name} avatar`}
                       />
-                      <span className={styles.memberName}>{m.name}</span>
+                      <span className={styles.memberName}>{m.name}{m.isVicePresident?' · VP':''}</span>
                       <span className={styles.memberBadge} style={{ background: `${memberColor}18`, border: `0.5px solid ${memberColor}`, color: memberColor }}>
                         {m.rank}
                       </span>

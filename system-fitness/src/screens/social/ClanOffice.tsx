@@ -9,7 +9,7 @@ import {AudioLines} from 'lucide-react';
 import a from '../arena/Arena.module.css';
 
 const thresholds=[0,10,30,60];
-type Office={style:number;lifetime:number;pending:string|null; requests:{id:string;name:string;rank:string}[];days:number;hunters:number;mine:number};
+type Office={style:number;lifetime:number;pending:string|null;vicePresident:string|null; requests:{id:string;name:string;rank:string}[];days:number;hunters:number;mine:number};
 async function office(team:string,action:string,target?:string,confirm?:string){
   const {data,error}=await getSupabaseBrowserClient().rpc('clan_office',{payload:{team,action,target,confirm,style:action==='decorate'?Number(confirm):undefined}});
   if(error)throw new Error(error.message);
@@ -26,6 +26,7 @@ export function ClanOffice({clan,publicView=false,refresh}:{clan:ClanProfile;pub
   const [reload,setReload]=useState(0);
   const [busy,setBusy]=useState(false);
   const [target,setTarget]=useState('');
+  const [vpCandidate,setVpCandidate]=useState('');
   const [tag,setTag]=useState('');
   const [confirm,setConfirm]=useState('');
   useEffect(()=>{
@@ -39,13 +40,15 @@ export function ClanOffice({clan,publicView=false,refresh}:{clan:ClanProfile;pub
       const next=await office(clan.id,action,hunter,style===undefined?tag:String(style));
       if(action==='leave'||action==='disband'){navigate('/social/clans',{replace:true});return;}
       if(next)setData(next);
-      if(action==='approve'||action==='transfer')refresh?.();
+      if(['approve','transfer','appointVP','dismissVP'].includes(action))refresh?.();
+      setVpCandidate('');
       setConfirm('');setTarget('');
     }catch(e){setFailure(e instanceof Error?e.message:'Clan action failed. Please retry.');}
     finally{setBusy(false);}
   }
   if(publicView && member)return <Link className={a.action} to="/social/my-clan">Open headquarters</Link>;
   const others=clan.topMembers.filter(m=>m.userId && m.userId!==id);
+  const vp=data?.vicePresident && clan.topMembers.find(m=>m.userId===data.vicePresident);
   return <section className={a.card}>
     <span className={a.label}>{publicView?'Recruitment':'Clan headquarters'}</span>
     {!publicView && <button type="button" disabled={busy} className={a.back} onClick={()=>{setFailure('');setReload(n=>n+1);}}>Refresh headquarters</button>}
@@ -61,6 +64,22 @@ export function ClanOffice({clan,publicView=false,refresh}:{clan:ClanProfile;pub
         <small>Permanent styles unlock at 10, 30 and 60 combined training days.</small>
         <Link className={a.action} to="/rooms/clan"><AudioLines/>Enter clan room</Link>
       </div>
+      {leader && <details>
+        <summary>Vice president · {vp?vp.name:'Unassigned'}</summary>
+        <div className={a.rows}>
+          <p>The VP has a reserved seat in the clan room. Room moderation is assigned separately.</p>
+          {data.vicePresident?<button className={a.secondary} disabled={busy}
+            onClick={()=>act('dismissVP',data.vicePresident!)}>Remove VP role</button>:
+            others.length?<><select aria-label="Vice president" className={a.secondary} value={vpCandidate}
+              disabled={busy} onChange={e=>setVpCandidate(e.target.value)}>
+              <option value="">Select a member</option>
+              {others.map(m=><option key={m.userId} value={m.userId}>{m.name} · {m.userId?.slice(0,6)}</option>)}
+            </select>
+            <button className={a.action} disabled={!vpCandidate || busy}
+              onClick={()=>act('appointVP',vpCandidate)}>Appoint vice president</button></>:
+            <small>Invite a member to appoint a vice president.</small>}
+        </div>
+      </details>}
       {leader && <div className={a.choices}>{halls.map((name,i)=><button key={name} disabled={busy || thresholds[i]>data.lifetime}
         aria-pressed={data.style===i} onClick={()=>act('decorate',undefined,i)}>{name}{thresholds[i]>data.lifetime?' · '+thresholds[i]:''}</button>)}</div>}
       <h2>Weekly rally</h2>
@@ -76,7 +95,7 @@ export function ClanOffice({clan,publicView=false,refresh}:{clan:ClanProfile;pub
           <button disabled={busy} className={a.secondary} onClick={()=>act('approve',r.id)}>Approve</button>
           <button disabled={busy} className={a.back} onClick={()=>act('decline',r.id)}>Decline</button>
         </div>)}
-        {others.length>0 && <label>New leader
+        {others.length>0 && <label>New president
           <select className={a.secondary} value={target} onChange={e=>{setTarget(e.target.value);setConfirm('');}}>
             <option value="">Select member</option>
             {others.map(m=><option key={m.userId} value={m.userId}>{m.name} · {m.userId?.slice(0,6)}</option>)}

@@ -7,6 +7,6 @@ export function ratingPercent(value:number,cap=HUNTER_RATING_CAP){
   return Math.min(100,Math.max(0,100*value/cap));
 }
 
-export function starterProgressionStats() {
-  return { strength: STARTER_RATING, speed: STARTER_RATING, stamina: STARTER_RATING, discipline: 0 };
+export function starterProgressionStats(rating=STARTER_RATING) {
+  return { strength: rating, speed: rating, stamina: rating, discipline: 0 };
 }

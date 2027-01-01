@@ -1,11 +1,14 @@
 // Standalone loopback server for disposable test data. Never loaded by the web build.
 import { randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { createLocalDatabase } from './database.mjs'
 import { voiceRequest } from '../functions/hunter-voice/voice.mjs'
 
 const host = '127.0.0.1'
-const port = Number(process.env.SYSFIT_DEMO_PORT ?? 5180)
+const browserRooms = process.argv.includes('--rooms')
+const roomDemo = browserRooms || process.env.SYSFIT_ROOM_DEMO === '1'
+const port = Number(process.env.SYSFIT_DEMO_PORT ?? (browserRooms ? 5181 : 5180))
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid local demo port')
 const origin = `http://${host}:${port}`
 const email = 'demo@example.test'
@@ -13,7 +16,6 @@ const password = 'Hunter123!'
 const db = await createLocalDatabase()
 const users = new Map()
 const sessions = new Map()
-const roomDemo = process.env.SYSFIT_ROOM_DEMO === '1'
 
 async function register(email, name) {
   const user = { id: randomUUID(), email, role: 'authenticated', aud: 'authenticated',
@@ -35,7 +37,6 @@ const hunter = await register(email, 'Demo Hunter')
 await asUser(hunter, tx => tx.query('select complete_hunter_onboarding($1)', [{
   name: 'Demo Hunter', age: 26, heightCm: 170, weightKg: 68, sex: 'other',
   bodyProfile: 'balanced', fitnessGoal: 'general', restrictions: [],
-  stats: { strength: 62, speed: 58, stamina: 60 },
 }]))
 // Fictional activity belongs only to the seeded demo. Signups still start empty.
 await db.query(`insert into session_runs(user_id,mission_id,mission_title,workout_type,tier,
@@ -51,23 +52,50 @@ await db.query(`insert into session_runs(user_id,mission_id,mission_title,workou
     (1,'Upper body','upper-body',27,140,90),
     (0,'Full body','full-body',36,210,88)
   ) as demo(days_ago,label,workout,minutes,points,quality)`, [hunter.id])
-await db.query(`update progression_state set rank='C',level=8, xp=165, coins=1000, streak_days=7,
+// Five fictional tests from yesterday leave today's attempts available. Use the
+// same rating scale, per-test records and cumulative snapshots as the app.
+await db.query(`with tests as (
+    select idx, raw, stat, hunter_rating(idx,coalesce(hits,raw),idx=4) as rating,
+      hits, now()-interval '1 day'-(5-idx)*interval '3 minutes' as completed
+    from (values
+      (1,'strength',6,null), (2,'agility',12,5), (3,'endurance',15,null),
+      (4,'speed',72,null), (5,'stamina',10,null)
+    ) as demo(idx,stat,raw,hits)
+  ), snapshots as (
+    select *,jsonb_object_agg(stat,rating) over (order by idx) as ratings from tests
+  )
+  insert into hunter_assessments(hunter,opened,ready,finished,test_index,results,
+    rating_version,rating_cap,boxing,measured,scores)
+  select $1,completed-interval '1 minute',completed-interval '1 minute',completed,idx,
+    array(select case when n=idx then raw end from generate_series(1,5) n),
+    case when idx=4 then 4 else 2 end,300,
+    case when idx=2 then jsonb_build_object('hits',hits,'misses',3,'ended',raw*1000) end,
+    ratings,ratings||jsonb_build_object('discipline',hunter_discipline($1))
+  from snapshots`, [hunter.id])
+await db.query(`update progression_state set rank='D',level=8, xp=165, coins=1500, streak_days=7,
+  strength=(latest.scores->>'strength')::int,speed=(latest.scores->>'speed')::int,
+  stamina=(latest.scores->>'stamina')::int,last_calibration_date=latest.finished,
+  stat_history=jsonb_build_array(latest.scores||jsonb_build_object('recordedAt',latest.finished)),
   discipline=42, total_sessions_completed=7, last_session_date=timezone('Asia/Manila',now())::date,
   sessions_by_type='{"upper-body":2,"lower-body":1,"core-stability":1,"full-body":2,"cardio-endurance":1}',
   recent_session_sqs='[85,89,83,91,86,90,88]', high_sqs_session_count=6,
   sqs_history=(select jsonb_agg(jsonb_build_object('sqs',sqs,'recordedAt',created_at) order by created_at)
-    from session_runs where user_id=$1) where user_id=$1`, [hunter.id])
+    from session_runs where user_id=$1)
+  from (select scores,finished from hunter_assessments where hunter=$1 order by finished desc limit 1) latest
+  where user_id=$1`, [hunter.id])
 
 // Opt-in disposable accounts for multi-browser voice tests only.
 if (roomDemo) {
   const peer = await register('mira@example.test', 'Mira')
   await db.query("update profiles set name='Mira',sex='female',onboarding_completed_at=now() where id=$1", [peer.id])
-  await db.query("update progression_state set rank='C' where user_id=$1", [peer.id])
+  await db.query("update progression_state set rank='C',coins=1000 where user_id=$1", [peer.id])
   for (const member of [hunter, peer]) {
     await db.query("update profiles set share_game_stats=true where id=$1", [member.id])
     await asUser(member, tx => tx.query("select join_clan_checked('c1'), set_showcase(true)"))
   }
-  await db.query("insert into hunter_room_staff(space,hunter) values ('public',$1),('clan-c1',$1)", [hunter.id])
+  // The rooms demo starts with both officer seats available to test.
+  await db.query("update clans set leader_user_id=$1,leader_name='Demo Hunter',leader_rank='D' where id='c1'",[hunter.id])
+  await db.query("update clan_members set is_leader=(user_id=$1),is_vice_president=(user_id=$2) where clan_id='c1'",[hunter.id,peer.id])
 }
 
 // Keep this adapter restricted to the app's demo flows. All queries run under player RLS.
@@ -82,7 +110,7 @@ const calls = new Map([
   ['hunter_standings',['period_key']], ['performance_record',[]], ['hunter_path',['claim_key']],
   ['clan_training_total',['team_id']], ['clan_office',['payload']], ['chat_history',['payload']], ['join_clan_checked',['p_clan_id']],
   ['create_clan_with_cost',['p_name','p_tag','p_description','p_membership']],
-  ['pvp_room',['payload']], ['hunter_room',['payload']],
+  ['pvp_room',['payload']], ['hunter_room',['payload']], ['weekly_tokens',[]],
   ['championship',['payload']], ['dungeon_gate',['payload']], ['forge_hub',['payload']], ['rune_recall',['payload']],
   ['log_recovery',['payload']], ['recovery_today',[]],
   ['set_movement_limit',['area_key','enabled']],
@@ -118,6 +146,8 @@ async function rest(tx, url, method, body) {
   const bind = value => '$' + params.push(value)
   const where = []
   for (const [key, value] of url.searchParams) {
+    // Supabase sends column metadata with bulk inserts such as the demo notifications.
+    if (method === 'POST' && key === 'columns') continue
     if (['select','limit','order','offset'].includes(key)) continue
     if (value.startsWith('eq.')) where.push(column(key)+'='+bind(value.slice(3)))
     else if (value.startsWith('gte.')) where.push(column(key)+'>='+bind(value.slice(4)))
@@ -151,6 +181,31 @@ async function rest(tx, url, method, body) {
     return added
   }
   throw Error('This action is unavailable in the local demo.')
+}
+
+// Only the two seeded browsers can exchange WebRTC descriptions. The database
+// validates both sessions on each exchange. Audio stays between the browsers.
+const signals = new Map()
+async function browserVoice(user, body, access) {
+  if (![email,'mira@example.test'].includes(user.email)) return { unavailable: true }
+  const { action, scope, owner, session, peer, description } = body
+  const grant = await access({ action:'voice', scope, owner, session })
+  if (action === 'connect') {
+    signals.delete(user.id)
+    return { url:origin, token:grant.identity }
+  }
+  if (action === 'publish') {
+    if (!grant.seat) throw Error('Take a seat first')
+    return { ok:true }
+  }
+  if (action !== 'exchange') throw Error('Unknown voice action')
+  if (!Object.hasOwn(grant.participants, peer) || peer === session) return { left:true }
+  if (description && (!['offer','answer'].includes(description.type) || typeof description.sdp !== 'string')) {
+    throw Error('Invalid audio description')
+  }
+  signals.set(user.id, { session:grant.identity, peer, description, mic:!!grant.seat && body.mic === true })
+  const other = [...signals.values()].find(item => item.session === peer && item.peer === grant.identity)
+  return { description:other?.description, mic:grant.participants[peer] && !!other?.mic, seated:!!grant.seat }
 }
 
 async function api(req, res, next) {
@@ -192,6 +247,7 @@ async function api(req, res, next) {
     if (voice) {
       const access = payload => asUser(user, async tx =>
         (await tx.query('select hunter_room($1) as result', [payload])).rows[0].result)
+      if (browserRooms) return send(200, await browserVoice(user,body,access))
       return send(200, await voiceRequest(body,access,roomDemo
         ? { url: 'ws://127.0.0.1:7880', apiKey: 'devkey', secret: 'secret' } : {}))
     }
@@ -211,6 +267,10 @@ async function api(req, res, next) {
 
 const server = await createServer({
   envDir: false,
+  ...(browserRooms && {
+    cacheDir:'node_modules/.vite-demo-rooms-'+port,
+    resolve:{ alias:{ '../../services/roomAudio':fileURLToPath(new URL('./browserRoomAudio.mjs',import.meta.url)) } },
+  }),
   define: {
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(origin),
     'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify('local-demo'),

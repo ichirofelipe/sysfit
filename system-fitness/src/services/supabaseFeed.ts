@@ -113,7 +113,7 @@ async function attachCommentIdentities(comments: PersistedFeedComment[]): Promis
 }
 
 export type Cursor={created_at:string;id:string};
-export type FeedScope='following'|'clan'|'mine'|'public'|'all'|{authorId:string};
+export type FeedScope='following'|'clan'|'mine'|'all'|{authorId:string};
 function nextCursor(rows:Cursor[],size:number) {
   const last=rows[size-1];
   return rows.length>size ? {created_at:last.created_at,id:last.id} : undefined;
@@ -123,7 +123,6 @@ export async function readSupabaseFeedPosts(userId:string,filter:FeedScope,curso
     const posts=readFeedPosts().filter(p=>{
       if(typeof filter==='object')return p.userId===filter.authorId && !p.isClan;
       if(filter==='mine')return p.userId===userId;
-      if(filter==='public')return !p.isClan && p.userId!==userId;
       return filter==='clan'?p.isClan:filter==='all';
     });
     return {items:posts,liked:{},next:undefined};

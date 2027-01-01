@@ -54,7 +54,9 @@ it('uses available art for earned pins and the first title on the card',()=>{
 
 it('keeps the rim outside the portrait and sigil separate from the picture',()=>{
   const outfit=['frame-solar','bg-shrine','sigil-drake','name-frost'];
-  const {container}=render(<HunterBanner preview name="Hunter" title="Scout" art="portrait-lion-female" outfit={outfit}/>);
+  const {container,queryByRole}=render(<HunterBanner preview name="Hunter" title="Scout" art="portrait-lion-female" outfit={outfit}/>);
+  // The shop's portrait selection alone cannot establish the hunter's gender.
+  expect(queryByRole('img',{name:/^Gender/})).toBeNull();
   const card=container.querySelector('section')!;
   const asset=(id:string)=>container.querySelector('img[src="'+shopImage(id)+'"]');
   expect(card.parentElement).toContainElement(asset('frame-solar'));

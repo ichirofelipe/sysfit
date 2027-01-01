@@ -10,6 +10,8 @@ import { readSupabaseStoreState } from '../../services/supabaseStore';
 import { useAuthStore } from '../../stores/useAuthStore';
 import styles from './Social.module.css';
 
+const price = CLAN_CREATION_COIN_COST.toLocaleString('en-US') + ' Gold';
+
 export function ClanCreationScreen() {
   const navigate = useNavigate();
   const [name, setName] = useState('');
@@ -66,7 +68,7 @@ export function ClanCreationScreen() {
     }
 
     if (coins < CLAN_CREATION_COIN_COST) {
-      setError(`Insufficient Gold. Clan creation costs ${CLAN_CREATION_COIN_COST} Gold.`);
+      setError(`Insufficient Gold. Clan creation costs ${price}.`);
       return;
     }
 
@@ -93,7 +95,7 @@ export function ClanCreationScreen() {
       <div className={styles.screen}>
         <div className={styles.content}>
           <button className={styles.backLink} onClick={() => navigate('/social/clans')}>← Clans</button>
-          <p className={styles.sysTag} style={{ color: '#ff3a5c' }}>Premium — create clan</p>
+          <p className={styles.sysTag} style={{ color: '#ff3a5c' }}>Rank A · Clan headquarters</p>
           <h1 className={styles.title}>Create a clan</h1>
 
           {!socialUnlocks.canCreateClan && (
@@ -142,7 +144,7 @@ export function ClanCreationScreen() {
               fontFamily: 'var(--font-mono)',
               letterSpacing: '0.04em',
             }}>
-              Clan creation costs {CLAN_CREATION_COIN_COST} Gold. Current balance: {coins}.
+              Clan creation costs {price}. You have {coins} Gold.
             </div>
           )}
 
@@ -170,20 +172,15 @@ export function ClanCreationScreen() {
               </div>
               <div className={`${styles.membershipOption} ${membership === 'invite-only' ? styles.membershipOptionActive : ''}`} onClick={() => setMembership('invite-only')}>
                 <p className={styles.membershipTitle} style={{ color: membership === 'invite-only' ? '#ff3a5c' : '#091828' }}>Invite only</p>
-                <p className={styles.membershipDesc} style={{ color: membership === 'invite-only' ? '#b4c9e6' : '#b4c9e6' }}>Leader approves</p>
+                <p className={styles.membershipDesc} style={{ color: '#b4c9e6' }}>President approves</p>
               </div>
             </div>
-          </div>
-
-          <div className={styles.premiumNote} style={{ display: 'none' }}>
-            <p className={styles.premiumNoteTag}>Premium — clan creation</p>
-            <p className={styles.premiumNoteText}>Creating a clan is a one-time purchase. Joining any clan is always free.</p>
           </div>
 
           <div className={styles.premiumNote}>
             <p className={styles.premiumNoteTag}>Clan creation cost</p>
             <p className={styles.premiumNoteText}>
-              Creating a clan costs {CLAN_CREATION_COIN_COST} Gold.{coins!==null && coins>=CLAN_CREATION_COIN_COST && ' You’ll have '+(coins-CLAN_CREATION_COIN_COST)+' Gold left.'}
+              Creating a clan costs {price}.{coins!==null && coins>=CLAN_CREATION_COIN_COST && ' You’ll have '+(coins-CLAN_CREATION_COIN_COST).toLocaleString('en-US')+' Gold left.'}
             </p>
           </div>
 
@@ -205,10 +202,9 @@ export function ClanCreationScreen() {
             className={styles.ctaPremium}
             onClick={handleCreate}
             disabled={!canCreate || creating}
-            style={{ opacity: canCreate && !creating ? 1 : 0.5, fontSize: 0 }}
+            style={{ opacity: canCreate && !creating ? 1 : 0.5 }}
           >
-            <span style={{ fontSize: 13 }}>{creating ? 'Creating...' : `Create for ${CLAN_CREATION_COIN_COST} Gold`}</span>
-            {creating ? 'Creating...' : 'Create for ₱299'}
+            <span style={{ fontSize: 13 }}>{creating ? 'Creating...' : `Create for ${price}`}</span>
             <div className={styles.shimmer} />
           </button>
           <button className={styles.secondaryBtn} onClick={() => navigate(-1)}>Cancel</button>

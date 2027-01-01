@@ -2,6 +2,52 @@
 
 This folder is the home for Sysfit's Supabase rollout.
 
+## Achievement rewards (phase 97)
+
+After phase 96, run [phase 97](migrations/20270219_phase97_achievement_rewards.sql) in the SQL Editor and release the updated client. It replaces the existing `hunter_path(text)` function and keeps the original milestone receipts. Already collected chapters stay collected. Previously earned trophies qualify for their new one-time rewards. A beta hunter who skipped the Rank D exam has no Rank D trophy objective unless they earned that trophy.
+
+Each claim uses the signed-in hunter's verified progress. **Claim all** covers permanent achievements across all filters. Monthly crests and weekly clan chests remain separate. Rewards are recorded in the Forge wallet. Applying phase 97 again preserves claims and the beta switch.
+
+## Beta signups (phase 96)
+
+Run [phase 96](migrations/20270218_phase96_beta_starters.sql) in the Supabase SQL Editor after phase 95 and deploy the matching client. Accounts created from then on start at Rank D with 1,500 Gold and 15 each in Strength, Agility, Endurance, Speed and Stamina. Each first assessment replaces that stat's starting value. No assessments or exams are marked complete. Existing accounts, including those still in setup, keep their progress.
+
+The beta stays active until explicitly disabled. **Only at the end of beta**, run the following command to restore the standard Rank E start for future accounts. Beta hunters keep their progress and remaining Gold.
+
+```sql
+alter table public.progression_state disable trigger sysfit_beta_signup;
+```
+
+## Voice Rooms and PvP after phase 90
+
+Apply [phase 91](migrations/20270213_phase91_personal_voice_rooms.sql) for [personal Voice Rooms](HUNTER_ROOMS.md), then [phase 92](migrations/20270214_phase92_pvp_rank_and_rewards.sql) for PvP and Arena rewards. Phase 92 expires old waiting rooms. Hunters in active matches keep their original stats, entry fees and settlement.
+
+Next apply [phase 93](migrations/20270215_phase93_voice_room_seats.sql) for reserved seats, seat mutes and session admins. The migration seats any unseated hosts and preserves existing seat choices. Muted occupants retain their seats and receive listener-only audio permissions. The existing voice function consumes the updated grant.
+
+If the SQL Editor showed `42P01 relation "public.hunter_personal_rooms" does not exist` after Phase 92 succeeded, run the complete updated Phase 93 script in a new query. It includes the missing Phase 91 room setup and can be retried without resetting purchases, PINs or live seats. Skip Phase 91 after this repair because it installs an older version of the room function. Leave an already successful Phase 92 in place.
+
+Apply [phase 94](migrations/20270216_phase94_hunter_tokens.sql) before releasing the matching client. Existing Token balances and gear prices stay unchanged. Unclaimed milestone rewards switch from Tokens to 50 Gold per Token. Rank exams and ordinary trials retain their Gold rewards. The first qualifying Dungeon Gate, clan raid and public PvP win each award one Token per week. The weekly receipts are private and available through `weekly_tokens()`. Check the [wallet rules](../README.md) for eligibility.
+
+Apply [phase 95](migrations/20270217_phase95_clan_voice_room.sql) after Phase 94 and release the matching client. New clans cost 1,000 Gold. Existing clans keep their members and president, and start without a VP. Clan rooms have ten speaker seats. Leadership and VP changes release reserved seats automatically. Phase 95 replaces the Phase 93 room function.
+
+The server uses the higher of the hunter's earned rank and the rank reached by their five-stat total. Each threshold equals the sum of that exam's five minimums. Unmeasured stats use the same starting values as combat. This keeps strong hunters in their equivalent bracket even when they postpone an exam. Their profile rank stays unchanged.
+
+| PvP rank | Stat total | Entry in Gold | 1v1 prize | 8-player prize |
+| --- | ---: | ---: | ---: | ---: |
+| E | 0 | 10 | 20 | 80 |
+| D | 75 | 15 | 30 | 120 |
+| C | 145 | 20 | 40 | 160 |
+| B | 305 | 30 | 60 | 240 |
+| A | 510 | 40 | 80 | 320 |
+| S | 820 | 60 | 120 | 480 |
+| SS | 1,020 | 80 | 160 | 640 |
+| SSS | 1,215 | 100 | 200 | 800 |
+| Monarch | 1,415 | 150 | 300 | 1,200 |
+
+Live matches, private codes and seven-day duels require matching PvP ranks. Live rooms recheck ranks before charging. Public matchmaking offers PvP ranks E through C free AI practice after 20 seconds alone. Accepting ends the search and cancels any intended stake. AI opponents use simulated timing and rank-based stats in Hunter mode, fixed stats in Equal mode and a preselected rep target in Fitness Duel. Only human games can transfer Gold.
+
+Arena coin icons mark remaining Gold opportunities. Trial rewards follow the daily and weekly reset windows. Rune Recall and Dungeon Gates use the remaining amounts returned by the journal. Run `npm run test:run -- supabase/tests/pvp-ranks.test.mjs supabase/tests/multiplayer.test.mjs` to check the database rules.
+
 ## Rank progression after phase 88
 
 Apply [phase 89](migrations/20270211_phase89_rank_progression.sql) once after phase 88, followed by [phase 90](migrations/20270212_phase90_rank_exams.sql). Release the matching client so previews agree with the server. Phase 90 updates the targets for new rank exams and dungeon waves. Rank D requires 15 in each of the five stats and starts with 10 squats, 5 push-ups and a 15-second plank. Existing exams retain their issued stages. Existing assessments finish on their original scale. Completed scores and ranks stay in place until the hunter retests or earns a promotion. New measurements on the 300-point scale average only with the last matching test and method. The Speed squat alternative stays at 20.
@@ -48,7 +94,7 @@ Apply [phase 82](migrations/20270204_phase82_multiplayer.sql) once in Supabase S
 * Public matches pair hunters by game, rules and entry fee. Private rooms use a ten-character code and are always free. One active room per account. Open any multiplayer mode to resume.
 * Both players have five seconds to strike and five seconds to defend per exchange. The server uses arrival time, with the client estimating latency. Ten exchanges per fight, with two consecutive idle exchanges counting as a forfeit. Battle Royale runs four simultaneous opening fights, then two semifinals and a final. HP resets between rounds. Higher remaining HP percentage wins, then total timing accuracy. Exact ties eliminate both hunters in a bracket.
 * Fitness Duel gives each player 75 seconds to begin, then 60 seconds of squats or push-ups with a camera checkpoint. Only motion samples go to the server. The scores remain hidden from the opponent until settlement.
-* Gold entry is optional in public matches. All seats must be ready and funded before the transaction debits 10 Gold each. The winner takes 20 or 80 Gold. Draws, no winner or fewer than two participants playing refund the entries. Check wallet events for PvP entry, PvP victory and PvP entry refund.
+* Gold entry is optional in public matches. All seats must be ready and funded before the transaction debits the displayed fee. The winner takes the full pool. Draws, no winner or fewer than two participants playing refund the entries. Check wallet events for PvP entry, PvP victory and PvP entry refund.
 * The room RPC advances timers on requests. Participants poll while visible. After a total disconnect, returning to the room advances it, and other lobby traffic also settles overdue games. No scheduler is required. The app uses server timestamps and snapshots rather than continuous WebSocket connections.
 
 Before public rollout, test free matches on two devices using different networks, then run a full eight-device bracket. Inspect server timing, camera permission flow, reconnects and wallet history before enabling broad use of paid games. Camera checks cannot verify identity.

@@ -14,15 +14,13 @@ import { usePostPage } from './usePostPage';
 import { PostComposer } from './PostComposer';
 import styles from './HomeScreen.module.css';
 
-type FeedFilter = 'following' | 'all' | 'events' | 'clan' | 'public';
-
-const FEED_FILTERS: Array<{ id: FeedFilter; label: string }> = [
+const FEED_FILTERS = [
   { id: 'all', label: 'Latest' },
   { id: 'following', label: 'Following' },
   { id: 'clan', label: 'Clan' },
-  { id: 'public', label: 'Hunters' },
   { id: 'events', label: 'Events' },
-];
+] as const;
+type FeedFilter = typeof FEED_FILTERS[number]['id'];
 
 function buildEvents(recalibrationDue: boolean) {
   const events = [];
@@ -31,7 +29,7 @@ function buildEvents(recalibrationDue: boolean) {
     events.push({ id: 'ev-recal', type: 'SYSTEM UPDATE', accent: '#00b8ff', title: 'Hunter Assessment available', sub: 'Camera check', body: 'A rating is at least 30 days old. Retest it to keep your record current. Your hunter rank stays the same.', badge: 'DUE', badgeColor: '#00b8ff', art: '\u2B21' });
   }
   if (events.length === 0) {
-    events.push({ id: 'ev-static', type: 'SYSTEM UPDATE', accent: '#00b8ff', title: 'Arena challenges', sub: 'Daily and weekly trials', body: 'Clear a camera-checked trial to earn Gold and Tokens. Share your results to join the monthly standings.', badge: 'NEW', badgeColor: '#00ff88', art: '\u2B21' });
+    events.push({ id: 'ev-static', type: 'SYSTEM UPDATE', accent: '#00b8ff', title: 'Arena challenges', sub: 'Daily and weekly trials', body: 'Clear a camera-checked trial to earn Gold. Share your results to join the monthly standings.', badge: 'NEW', badgeColor: '#00ff88', art: '\u2B21' });
   }
   return events;
 }
@@ -62,7 +60,7 @@ export function HomeScreen() {
             <Plus size={18} aria-hidden/>Post
           </button>
         </div>
-        <div className={styles.filterRow} aria-label="Feed filters">
+        <div className={styles.filterRow} role="group" aria-label="Feed filters">
           {FEED_FILTERS.filter(filter=>canJoinClan || filter.id!=='clan').map((filter) => {
             const active = feedFilter === filter.id;
             return (

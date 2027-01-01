@@ -2,7 +2,7 @@
 .wallet{flex-wrap:wrap;gap:7px;padding:12px;background:#11213a;border:1px solid #2b4970;border-radius:13px}
 .wallet span,.top,.steps b,.action,.secondary{display:flex;align-items:center;justify-content:center;gap:5px}
 .wallet span{color:#ffcb68;font:700 clamp(12px,3vw,15px) var(--font-num)}
-.wallet span:nth-child(2){color:#b8a7ff}
+.wallet button{display:flex;align-items:center;gap:4px;padding:10px 0;margin:-10px 0;border:none;background:none;color:#c6baff;font:700 clamp(12px,3vw,15px) var(--font-num)}
 .wallet span:nth-child(3){color:#63e2ff}
 .tabs{background:#081429;border:1px solid #243e61;border-radius:13px;gap:3px;padding:4px}
 .tabs button{background:transparent;border:0;display:grid;justify-items:center;gap:4px;color:#abbfdc;font-size:12px;font-weight:700;flex:1;min-height:53px;border-radius:9px;padding:6px}
@@ -24,6 +24,7 @@
 .top{font-size:11px;letter-spacing:.02em;color:#a5d7fc;min-height:18px}
 .tile[data-equipped=true] .top{color:#49e5c6}
 .list,.steps{display:grid;gap:13px;min-width:0}
+.preview{width:min(52%,170px);margin-inline:auto;background:radial-gradient(ellipse,#24487977,transparent 70%)}
 .steps{padding:12px;background:#0a1426;border-radius:12px;gap:8px}
 .steps b{flex:none;white-space:nowrap;font:700 13px var(--font-num);color:#b8cbf2}
 .steps span,.entry>div:last-child{text-align:right}

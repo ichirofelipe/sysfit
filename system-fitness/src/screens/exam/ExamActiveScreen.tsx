@@ -1,4 +1,5 @@
 import { ReceiptSync } from '../../components/ReceiptSync';
+import { TokenIcon, TokenReward } from '../../components/HunterTokens';
 import {useCameraTones} from '../arena/useCameraTones';
 import {CameraPlacement} from '../arena/CameraPlacement';
 import { poseStart, setupGraceMs } from '../../lib/poseStart';
@@ -532,7 +533,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       {benchmark?<p>{cue} Keep counting beyond exam targets. End the check when you choose. We save {move==='plank'?'your longest continuous hold':'your completed reps'}.</p>:trial.goals.length>3?<><StagePlan trial={trial}/>
         <details><summary>Movement guide</summary><Targets trial={trial}/></details>
       </>:<Targets trial={trial}/>}
-      {boss && !practice && <p><strong>{boss.ability}</strong> · {boss.detail} Clear all {trial.goals.length} stages for 2 personal damage, 40 Gold, one Token and 2 Iron Fragments. Each phase adds clan damage once. Finish before midnight UTC+8 in the same clan.</p>}
+      {boss && !practice && <p><strong>{boss.ability}</strong> · {boss.detail} Clear all {trial.goals.length} stages for 2 personal damage, 40 Gold and 2 Iron Fragments. Your first clear each week also earns <TokenIcon size={15}/> 1 Hunter Token. Each phase adds clan damage once. Finish before midnight UTC+8 in the same clan.</p>}
       {!manual && <CameraPlacement move={drill||mock?move:'squat'}/>}
       <p>Warm up before you begin. Set your device on a stable surface. Stop if you feel unwell.</p>
       <p>Up to four minutes per stage. Keep this screen active.{!drill && ' Rest for 45 seconds between movements.'}</p>
@@ -590,6 +591,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
       </div>}
       <h2>{mock?(passed?'Mock exam complete':'Mock exam incomplete'):!passed?'Trial incomplete':practice?'Practice complete':trial.mode==='rank'?'Promoted to Rank '+trial.target:'Challenge cleared'}</h2>
       {passed && !practice && trial.mode!=='rank' && <strong>{trialReward(trial)}</strong>}
+      {passed && !practice && trial.mode==='raid' && <TokenReward source="raid" eventId={runId}/>}
       </div>
       {mock && <p>Your rank hasn’t changed. Pass the official exam to earn Rank {trial.target}.</p>}
       {passed && !practice && trial.mode==='rank' && <Link className={s.spotlight} to="/profile?choose=picture">
@@ -631,7 +633,7 @@ function Attempt({initial,today,record,practice,drill,benchmark,mock,boss,repeat
         !passed && legacyTrainingEnabled?<Link className={s.action} to="/missions">View training plan</Link>:
         !passed?<Link className={s.action} to={back}>{trial.mode==='rank'?'Back to rank exam':'Back to trial'}</Link>:
         practice?<Link className={s.action} to={practiceHome}>Return to Arena</Link>:
-        <Link className={s.action} to="/profile?tab=record">View hunter record</Link>}
+        <Link className={s.action} to="/profile/achievements">View achievements</Link>}
     </section>}
     {phase==='error' && <section className={s.card}><p role="alert" className={s.danger}>{message}</p>
       {failedSave && <button className={s.action} onClick={()=>void finish(value)}>Retry submission</button>}

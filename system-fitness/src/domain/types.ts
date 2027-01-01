@@ -34,6 +34,7 @@ export interface UserProfile {
   bodyProfile: BodyProfile;
   createdAt: string;
   onboardingComplete?: boolean;
+  starter?: { rank: Rank; rating: number; gold: number };
   hasSeenSRankPreview?: boolean;
 }
 
@@ -214,6 +215,7 @@ export interface ClanProfile extends ClanSummary {
     avatarUrl?: string;
     displayMode?: 'rank' | 'avatar';
     isLeader?: boolean;
+    isVicePresident?: boolean;
   }[];
   weekRank: number;
   clanRank?: ClanRank;

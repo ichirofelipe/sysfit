@@ -85,7 +85,7 @@ export function PostList({feed,onWrite}:Props) {
   const filteredPosts:FeedPostItem[]=SHOW_DEMO_FEED && feedFilter==='all'?[...feedPosts,...STATIC_POSTS]:feedPosts;
   const showPosts = posts.status==='ready' || feedPosts.length>0 || posts.hasMore;
   const postSectionLabel = feedFilter==='following'?'Following':
-    feedFilter==='clan'?'Clan posts':feedFilter==='public'?'Public hunter posts':null;
+    feedFilter==='clan'?'Clan posts':null;
 
   function openPost(post:FeedPostItem) {
     setSelectedPost(post);

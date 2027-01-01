@@ -4,7 +4,7 @@ import {createLocalDatabase} from '../local/database.mjs'
 import {gatePerks,skillStats} from '../../src/lib/mechanicalSkills'
 
 test('skill previews match gate scouting and fights keep their original skill snapshot',async()=>{
-  const db=await createLocalDatabase()
+  const db=await createLocalDatabase({betaSignups:false})
   const owner='00000000-0000-4000-8000-000000000001'
   const row=async(sql,...params)=>(await db.query(sql,params)).rows[0]
   const equip=(skill,enabled=true)=>row('select set_skill_equipped($1,$2)',skill,enabled)

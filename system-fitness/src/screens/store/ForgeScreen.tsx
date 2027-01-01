@@ -1,11 +1,12 @@
-import { gearStats, perk } from '../../lib/dungeon';
+import { perk } from '../../lib/dungeon';
 import { GearLoadout } from '../profile/GearLoadout';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, ChevronRight, Coins, Hammer, History, LockKeyhole, PawPrint, Shield, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, Coins, Hammer, History, LockKeyhole, PawPrint, Shield } from 'lucide-react';
 import { Subpage } from '../../components/Hub/Hub';
 import { Popup } from '../../components/Popup/Popup';
-import { CombatBonuses, ItemArt, Loadout, Provenance } from '../../components/HunterKit';
+import { Rewards, TokenGuide, TokenIcon } from '../../components/HunterTokens';
+import { ItemArt, Loadout, Provenance } from '../../components/HunterKit';
 import { forge, historyPage, cost, victoryGoal, evolution, requirement, shortfall, type Entry, type Forge, type Item } from '../../services/forge';
 import { useAuthStore } from '../../stores/useAuthStore';
 import s from './ForgeScreen.module.css';
@@ -40,7 +41,7 @@ function Wallet({owner}:{owner:string}){
       <div><strong>{e.reason}</strong><small>{new Date(e.recorded_at).toLocaleString()}</small></div>
       <div data-spend={e.gold<0 || e.tokens<0 || e.iron<0}>
         {!!e.gold && <b>{signed(e.gold)} Gold</b>}
-        {!!e.tokens && <b>{signed(e.tokens)} Tokens</b>}
+        {!!e.tokens && <b><TokenIcon size={16}/> {signed(e.tokens)} Tokens</b>}
         {!!e.iron && <b>{signed(e.iron)} Iron</b>}
         <small>{e.balance} Gold left</small>
       </div>
@@ -85,6 +86,7 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
   const tab=tabs.find(([id])=>id===params.get('tab'))?.[0]??'companions';
   const [state,setState]=useState<Forge>();
   const [selection,select]=useState('');
+  const [tokens,showTokens]=useState(false);
   const [slot,filterSlot]=useState('All');
   const [tier,filterTier]=useState('All tiers');
   const [saving,setSaving]=useState(false);
@@ -132,15 +134,15 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
     {personal?<GearLoadout owned={owned} inspect={select}/>:<>
       <div className={s.wallet}>
         <span><Coins size={16}/>{state.gold} Gold</span>
-        <span><Sparkles size={16}/>{state.tokens} Tokens</span>
+        <button onClick={()=>showTokens(true)} aria-label={state.tokens+' Tokens, view weekly rewards'}><TokenIcon/>{state.tokens} Tokens <ChevronRight size={13}/></button>
         <span><Hammer size={16}/>{state.iron} Iron</span>
       </div>
+      {tokens && <TokenGuide close={()=>showTokens(false)}/>}
       <nav className={s.tabs} aria-label="Forge sections">
         {tabs.map(([id,name,Icon])=><button key={id} aria-pressed={tab===id}
           onClick={()=>{setParams({tab:id},{replace:true});setNotice('');}}><Icon size={18}/>{name}</button>)}
       </nav>
       {tab==='history'?<Wallet owner={owner}/>:<>
-        {tab!=='craft' && <Loadout items={worn}/>}
         <div className={s.head}><h2>{tab==='craft'?'Iron Warden set':tab==='gear'?'Hunter equipment':'Companions'}</h2>
           {tab!=='craft' && <span>{shown.filter(i=>i.owned).length} / {shown.length}</span>}</div>
         {tab==='craft'?<>
@@ -152,7 +154,6 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
           <p className={s.note}>Earn 2 Iron fragments per daily raid clear. Craft all three pieces to claim the aura.</p>
         </>:
           tab==='gear'?<>
-            <CombatBonuses stats={gearStats(worn)}/>
             <p className={s.note}>{relics?'Equip one piece per slot. Relics boost Dungeon Gates and Hunter Stats matches. Your fitness scores stay unchanged.':'Classic gear and companions give perks in Dungeon Gates and workouts.'}</p>
             <div className={s.filters}>
               <select aria-label="Equipment slot" value={slot} onChange={e=>filterSlot(e.target.value)}>
@@ -175,13 +176,13 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
               {i.rarity && <span className={s.tier}>{i.rarity} · {i.slot}</span>}
               <strong>{i.label}</strong>
               <span className={s.perk}>{perk(i)}</span>
-              {(!i.owned||!i.rarity) && <small>{i.owned?i.slot==='Companion'?evolution(i):i.slot:cost(i)}</small>}
+              {(!i.owned||!i.rarity) && <small>{i.owned?i.slot==='Companion'?evolution(i):i.slot:i.tokens?<Rewards value={i}/>:cost(i)}</small>}
             </button>;
           })}
         </div>
         <Link className={s.secondary} to={tab==='craft'?'/arena?mode=raid':'/arena'}>{tab==='craft'?'Enter boss raids':'Earn Gold and Tokens in Arena'}<ChevronRight size={16}/></Link>
         <details className={s.help}><summary>Currency and visibility</summary>
-          <p>Rank exams give 5 Tokens, weekly trials give 3, and other rewarded camera clears give 1. Your first camera-checked raid clear of the day also gives 2 Iron fragments. A weekly win counts when you contribute and your clan clears all three phases with at least two hunters.</p>
+          <p>Tap your Token balance for weekly challenges. Your first camera-checked raid clear of the day gives 2 Iron fragments. A weekly win counts when you contribute and your clan clears all three phases with at least two hunters.</p>
           <p>Enable Show hunter card and game stats sharing in Profile to show equipped items. Stealth and blocks still apply. Wallet activity stays private.</p>
         </details>
       </>}
@@ -192,13 +193,15 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
         {notice && <p className={s.notice} role="status">{notice}</p>}
         {!selected.owned && state.wins<victoryGoal(selected)?
           <Link className={s.secondary} to="/arena?mode=raid">Enter boss raids<ChevronRight size={16}/></Link>:
-          !selected.owned && (lock || need)?<p className={s.warn}>{lock||'Still needed · '+need}</p>:
+          !selected.owned && (lock || need)?<p className={s.warn}>{!lock && selected.tokens>state.tokens && <TokenIcon/>} {lock||'Still needed · '+need}</p>:
           <button className={s.action} disabled={saving} onClick={()=>void change(selected)}>
-            {saving?'Confirming…':selected.owned?selected.worn?'Unequip':'Equip':(selected.iron?'Craft · ':selected.gold?'Buy · ':'Claim · ')+cost(selected)}
+            {saving?'Confirming…':selected.owned?selected.worn?'Unequip':'Equip':selected.tokens?
+              <>Buy · <Rewards value={selected}/></>:(selected.iron?'Craft · ':selected.gold?'Buy · ':'Claim · ')+cost(selected)}
           </button>}
       </>}>
       <div className={s.list}>
-        <Loadout items={[...worn.filter(i=>i.slot!==selected.slot),selected]}/>
+        {personal?<Loadout items={[...worn.filter(i=>i.slot!==selected.slot),selected]}/>:
+          <div className={s.preview}><ItemArt piece={selected}/></div>}
         {replaced && <p>Equipping {selected.label} returns {replaced.label} to your backpack.</p>}
         {replaced && (!!selected.bonus||!!replaced.bonus) && <div className={s.compare}>
           <span>Current<b>{perk(replaced)}</b></span><ChevronRight size={18}/><span>Preview<b>{perk(selected)}</b></span>
@@ -209,7 +212,7 @@ function Workshop({owner,personal}:{owner:string;personal:boolean}){
           <div data-done={state.iron>=selected.iron}><b>Iron fragments</b><span>{state.iron} / {selected.iron}</span></div>
           <div data-done={state.gold>=selected.gold}><b>Gold</b><span>{state.gold} / {selected.gold}</span></div>
         </div>}
-        {!selected.owned && !selected.iron && <p>{cost(selected)}{!lock && !need && selected.gold>0?' · '+(state.gold-selected.gold)+' Gold remaining after purchase':''}</p>}
+        {!selected.owned && !selected.iron && <p>{selected.tokens?<Rewards value={selected}/>:cost(selected)}{!lock && !need && selected.gold>0?' · '+(state.gold-selected.gold)+' Gold remaining after purchase':''}</p>}
         {selected.mastery && <Evolution item={selected}/>}
       </div>
     </Popup>}

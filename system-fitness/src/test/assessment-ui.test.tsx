@@ -2,7 +2,7 @@ import {act,cleanup,fireEvent,render,screen,within} from '@testing-library/react
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach,expect,it,vi} from 'vitest';
 import {boxer} from './boxingPoses';
-import {ArenaActivity, HunterStats, ProfileLinks} from '../screens/profile/HunterOverview';
+import {HunterStats, ProfileLinks} from '../screens/profile/HunterOverview';
 import {HunterAssessment} from '../screens/arena/HunterAssessment';
 import {AssessmentPage} from '../screens/arena/AssessmentHub';
 import {TrainingRewards} from '../screens/missions/TrainingRewards';
@@ -27,21 +27,73 @@ it('offers immediate play with five starter ratings and no completed tests',asyn
   expect(await screen.findByText('0/5 measured')).toBeVisible();
   expect(screen.getAllByRole('link',{name:/5 starter · minimum 15$/})).toHaveLength(5);
   expect(screen.getByRole('link',{name:/Play Dungeon Gates/})).toHaveAttribute('href','/arena/dungeon');
-  expect(screen.getByRole('link',{name:/View exams/})).toHaveAttribute('href','/arena?mode=rank');
+  expect(screen.getByRole('link',{name:'Rank D exam'})).toHaveAttribute('href','/arena?mode=rank');
   expect(screen.getByRole('link',{name:'Movement restrictions'})).toHaveAttribute('href','/fatigue/injury');
   expect(document.querySelector('a[href^="/missions"],a[href^="/session/"]')).toBeNull();
 });
 
-it('opens the ratings guide beside Hunter record without leaving the official tests',async()=>{
+it('pairs the five radar axes with icon links, preserving starter values and real zero scores',async()=>{
+  const result=(rating:number)=>({finished:initial.serverTime,best:12,recent:[{rating,raw:12,at:initial.serverTime}]});
+  const records={strength:result(78),agility:result(0),endurance:result(56),speed:result(55)};
+  const gate={target:'B',requirements:{strength:65,agility:55,endurance:65,speed:55,stamina:65},qualified:false};
+  fake.rpc.mockResolvedValue({data:{...initial,records,gate,ratingCap:300}});
+  render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
+  const card=within(await screen.findByRole('region',{name:'Current stats'}));
+  expect(card.getByText('4/5 measured')).toBeVisible();
+  expect(card.queryByRole('link',{name:/Dungeon Gates/})).toBeNull();
+  expect(card.getByRole('link',{name:'Rank B exam'})).toHaveAttribute('href','/arena?mode=rank');
+  const stats=card.getAllByRole('link',{name:/minimum/});
+  expect(stats.map(link=>link.getAttribute('href'))).toEqual(
+    ['strength','agility','endurance','speed','stamina'].map(key=>'/recalibration?test='+key));
+  expect(stats.map(link=>link.getAttribute('data-met'))).toEqual(['true','false','false','true','false']);
+  expect(stats[0]).toHaveAccessibleName('Strength 78 · minimum 65');
+  expect(stats[1]).toHaveAccessibleName('Agility 0 · minimum 55');
+  expect(stats[4]).toHaveAccessibleName('Stamina 5 starter · minimum 65');
+  expect(stats[0].querySelector('i')).toHaveStyle({width:'100%'});
+  expect(stats[1].querySelector('i')).toHaveStyle({width:'0%'});
+  const radar=card.getByText('You').parentElement!.parentElement!.querySelector('svg')!;
+  expect(radar.querySelectorAll('circle')).toHaveLength(5);
+  expect(radar.querySelectorAll('svg')).toHaveLength(5);
+  expect(radar.querySelectorAll('polygon')).toHaveLength(6);
+  for(const link of stats){
+    expect(link.querySelector('svg')).toBeInTheDocument();
+    expect(link.textContent).not.toMatch(/[a-z]/i);
+  }
+});
+
+it('uses the rating cap for bars when there is no higher rank',async()=>{
+  const records={speed:{finished:initial.serverTime,best:150,recent:[{rating:150,raw:150,at:initial.serverTime}]}};
+  fake.rpc.mockResolvedValue({data:{...initial,records,gate:null,ratingCap:300}});
+  render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
+  const card=within(await screen.findByRole('region',{name:'Current stats'}));
+  const speed=card.getByRole('link',{name:'Speed 150 · maximum 300'});
+  expect(speed.querySelector('i')).toHaveStyle({width:'50%'});
+  expect(card.getAllByRole('link')).toHaveLength(5);
+  expect(card.queryByText(/goal/)).toBeNull();
+});
+
+it('keeps full ratings and Monarch thresholds visible after meeting the stat requirements',async()=>{
+  const keys=['strength','agility','endurance','speed','stamina'];
+  const records=Object.fromEntries(keys.map(key=>[key,{finished:initial.serverTime,best:300,recent:[{rating:300,raw:300,at:initial.serverTime}]}]));
+  const gate={target:'Monarch',requirements:{strength:260,agility:250,endurance:260,speed:250,stamina:260},qualified:true};
+  fake.rpc.mockResolvedValue({data:{...initial,records,gate,ratingCap:300}});
+  render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
+  const card=within(await screen.findByRole('region',{name:'Current stats'}));
+  expect(card.getByText('5/5 measured')).toBeVisible();
+  expect(card.getByRole('link',{name:'Stamina 300 · minimum 260'})).toHaveAttribute('data-met','true');
+  expect(card.getByRole('link',{name:/Monarch exam.*Stats met/})).toHaveAttribute('href','/arena?mode=rank');
+});
+
+it('opens the ratings guide without a Record shortcut or leaving the official tests',async()=>{
   fake.rpc.mockResolvedValue({data:{...initial,records:{},ratingCap:300,agilityTarget:60,speedRun:{seconds:60,meters:300,squatCap:20}}});
   render(<MemoryRouter initialEntries={['/recalibration']}><AssessmentPage/></MemoryRouter>);
   await screen.findByText(/0\/5 measured/);
-  const guide=screen.getByRole('button',{name:'How ratings work'});
+  const guide=screen.getByRole('button',{name:'How stats work'});
   expect(guide).toHaveAttribute('aria-haspopup','dialog');
-  expect(within(guide.parentElement!).getByRole('link',{name:'Hunter record'})).toHaveAttribute('href','/profile?tab=record');
+  expect(screen.queryByRole('link',{name:'Hunter record'})).toBeNull();
   expect(screen.queryByText('Official tests')).toBeNull();
   fireEvent.click(guide);
-  const dialog=screen.getByRole('dialog',{name:'How ratings work'});
+  const dialog=screen.getByRole('dialog',{name:'How stats work'});
   expect(dialog).toHaveTextContent('Full marks · 300 points');
   expect(dialog).toHaveTextContent('300 m in 60s');
   expect(dialog).toHaveTextContent('up to 20 Speed points');
@@ -50,17 +102,17 @@ it('opens the ratings guide beside Hunter record without leaving the official te
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('link',{name:'Official',current:'page'})).toBeVisible();
   fireEvent.click(screen.getByRole('link',{name:'Practice'}));
-  expect(screen.queryByRole('button',{name:'How ratings work'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'How stats work'})).toBeNull();
 });
 
 it('keeps the profile shortcut and shows the configured targets when Speed uses squats',async()=>{
   fake.rpc.mockResolvedValue({data:{...initial,records:{},speedSeconds:45,speedTarget:35,agilityTarget:44}});
   render(<MemoryRouter initialEntries={['/recalibration?from=profile']}><AssessmentPage/></MemoryRouter>);
   await screen.findByText('0/5 measured');
-  const guide=screen.getByRole('button',{name:'How ratings work'});
+  const guide=screen.getByRole('button',{name:'How stats work'});
   expect(within(guide.parentElement!).getByRole('link',{name:'Profile'})).toHaveAttribute('href','/profile');
   fireEvent.click(guide);
-  const dialog=screen.getByRole('dialog',{name:'How ratings work'});
+  const dialog=screen.getByRole('dialog',{name:'How stats work'});
   expect(dialog).toHaveTextContent('35 squats in 45s');
   expect(dialog).toHaveTextContent('44 correct moves');
 });
@@ -69,7 +121,7 @@ it('shows a measured zero alongside the remaining four starter stats',async()=>{
   const speed={finished:initial.serverTime,recent:[{at:initial.serverTime,raw:0,rating:0}]};
   fake.rpc.mockResolvedValue({data:{...initial,records:{speed},history:[{finished:initial.serverTime,scores:{speed:0}}]}});
   render(<MemoryRouter><HunterStats/></MemoryRouter>);
-  expect(await screen.findByText('Provisional · 1/5 measured')).toBeVisible();
+  expect(await screen.findByText('1/5 measured')).toBeVisible();
   expect(screen.getAllByText('5')).toHaveLength(4);
   expect(screen.getByText('0')).toBeVisible();
 });
@@ -79,8 +131,8 @@ it('scales measured ratings past 100 and skips differences across scoring scales
   fake.rpc.mockResolvedValue({data:{...initial,ratingCap:300,records:{speed:{finished:initial.serverTime,recent}}}});
   render(<MemoryRouter><HunterStats/></MemoryRouter>);
   expect(await screen.findByText(/Max 300/)).toBeVisible();
-  const bar=screen.getByText('250').querySelector('i')!;
-  expect(parseFloat(bar.style.width)).toBeCloseTo(100*250/300);
+  const bar=screen.getByRole('link',{name:/Speed 250/}).querySelector('i')!;
+  expect(bar.style.width).toBe('100%');
   expect(ratingChange({finished:initial.serverTime,next:initial.serverTime,best:270,count:2,recent})).toBeNull();
 });
 
@@ -355,12 +407,13 @@ it('shows provisional stats, routes to calibration and flags unclaimed Journey r
     {id:'awaken',count:1,goal:1,claimed:false},{id:'team',count:1,goal:1,claimed:true},
     {id:'first',count:0,goal:1,claimed:false},{id:'season-1',count:1,goal:1,claimed:false},
   ]}}));
-  render(<MemoryRouter><HunterStats/><ProfileLinks equipped={1} capacity={3} error="" reload={vi.fn()}/></MemoryRouter>);
+  render(<MemoryRouter><HunterStats/><ProfileLinks error="" reload={vi.fn()}/></MemoryRouter>);
   expect(await screen.findByText('Provisional stats')).toBeInTheDocument();
   expect(screen.getAllByText('5')).toHaveLength(5);
   expect(screen.getByRole('link',{name:'Calibrate'})).toHaveAttribute('href','/recalibration?from=profile');
-  expect(screen.getByRole('link',{name:/My gear/})).toHaveAttribute('href','/profile/gear');
-  expect(screen.getByRole('link',{name:/Skills/})).toHaveAttribute('href','/skills');
+  expect(screen.getByRole('link',{name:/Equipment/})).toHaveAttribute('href','/profile/gear');
+  expect(screen.getByRole('button',{name:'Skills In development'})).toBeDisabled();
+  expect(screen.queryByRole('link',{name:/Skills/})).toBeNull();
   expect(await screen.findByRole('link',{name:/Achievements.*1 reward ready/})).toHaveAttribute('href','/profile/achievements');
   expect(screen.queryByText(/Collect Awakening/)).toBeNull();
 });
@@ -369,14 +422,14 @@ it.each([
   [null,null,'Reassess'],
   ['2027-02-07T00:00:00Z',null,'View results'],
   [null,{expires:'2027-02-01T00:20:00Z'},'Resume'],
-])('separates physical ratings from Arena days for %s %s',async(next,stage,action)=>{
+])('keeps Arena activity out of the profile stats for %s %s',async(next,stage,action)=>{
   const scores={strength:64,speed:77,stamina:59,agility:46,endurance:68,discipline:50};
   fake.rpc.mockResolvedValue({data:{...initial,serverTime:'2027-02-01T00:00:00Z',next,stage,discipline:65,
     history:[{finished:'2027-01-26T00:00:00Z',scores}]}});
-  render(<MemoryRouter><HunterStats/><ArenaActivity/></MemoryRouter>);
+  render(<MemoryRouter><HunterStats/></MemoryRouter>);
   expect(await screen.findByRole('link',{name:action})).toHaveAttribute('href','/recalibration?from=profile');
   expect(screen.getByText('64')).toBeInTheDocument();
-  expect(screen.getByText('13 days · Last 30 days')).toBeInTheDocument();
+  expect(screen.queryByText(/Last 30 days/)).toBeNull();
   expect(screen.queryByText('Consistency')).toBeNull();
   expect(screen.queryByText('65')).toBeNull();
   expect(screen.queryByText('50')).toBeNull();

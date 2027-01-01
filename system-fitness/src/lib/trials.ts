@@ -9,11 +9,10 @@ export const MOVES = {
 export type Move = keyof typeof MOVES;
 export type Mode = 'rank' | 'daily' | 'weekly' | 'survival' | 'raid';
 export const TRIAL_COINS = {daily:25, weekly:150, survival:50, raid:40};
-const promotionGold:Record<string,number>={D:250,C:350,B:500,A:650,S:800,SS:1000,SSS:1200,Monarch:1500};
+export const promotionGold:Record<string,number>={D:250,C:350,B:500,A:650,S:800,SS:1000,SSS:1200,Monarch:1500};
 export function trialReward(trial: Trial) {
   const gold=trial.mode==='rank'?promotionGold[trial.target]:TRIAL_COINS[trial.mode];
-  const tokens=trial.mode==='rank'?5:trial.mode==='weekly'?3:1;
-  return `+${gold} Gold · ${tokens} ${tokens===1?'Token':'Tokens'}`+(trial.mode==='raid'?' · 2 Iron fragments':'');
+  return `+${gold} Gold`+(trial.mode==='raid'?' · 2 Iron fragments':'');
 }
 export interface Trial {
   mode: Mode;

@@ -37,7 +37,7 @@ function buildRoster(clan: ClanProfile, currentUserId: string | undefined): Rost
   return clan.topMembers.map((member) => ({
     name: member.name,
     rank: member.rank,
-    role: member.isLeader ? 'Leader' : 'Member',
+    role: member.isLeader ? 'President' : member.isVicePresident ? 'VP' : 'Member',
     sessions: member.sessions,
     userId: member.userId,
     avatarUrl: member.avatarUrl,

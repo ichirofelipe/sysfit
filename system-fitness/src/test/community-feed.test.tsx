@@ -5,19 +5,32 @@ import {HomeScreen} from '../screens/home/HomeScreen';
 import {ProfilePosts} from '../screens/home/ProfilePosts';
 import {OtherHunterProfileScreen} from '../screens/social/OtherHunterProfileScreen';
 
-const api=vi.hoisted(()=>({posts:vi.fn(),comments:vi.fn(),reply:vi.fn(),post:vi.fn(),like:vi.fn()}));
+const api=vi.hoisted(()=>({posts:vi.fn(),comments:vi.fn(),reply:vi.fn(),post:vi.fn(),like:vi.fn(),rank:'E'}));
 vi.mock('../services/supabaseFeed',()=>({
   readSupabaseFeedPosts:api.posts,readSupabaseFeedComments:api.comments,
   appendSupabaseFeedPost:api.post,appendSupabaseFeedComment:api.reply,toggleSupabaseFeedLike:api.like,
 }));
-vi.mock('../services/sessionPersistence',()=>({readProgression:()=>({rank:'E'})}));
+vi.mock('../services/sessionPersistence',()=>({readProgression:()=>({rank:api.rank})}));
 vi.mock('../services/hunterAssessment',()=>({useAssessment:()=>({})}));
 vi.mock('../stores/useAuthStore',()=>({useAuthStore:()=>({id:'new',name:'Rookie'})}));
 vi.mock('../screens/overlays/useInbox',()=>({useInbox:()=>({items:[]})}));
 vi.mock('../services/supabaseSocialGraph',()=>({readOtherHunterProfileData:async()=>null}));
-afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.resetAllMocks();});
+afterEach(()=>{api.rank='E';cleanup();vi.unstubAllGlobals();vi.resetAllMocks();});
 const first={id:'one',userId:'other',hunter:'Scout',rankKey:'D',time:'Just now',content:'My first clear!',likes:0,comments:0};
 const renderFeed=()=>render(<MemoryRouter initialEntries={['/feed']}><HomeScreen/></MemoryRouter>);
+
+it.each([
+  ['E',['Latest','Following','Events']],
+  ['D',['Latest','Following','Clan','Events']],
+] as const)('keeps public hunter posts in Latest with the Rank %s News filters',async(rank,labels)=>{
+  api.rank=rank;
+  api.posts.mockResolvedValue({items:[first]});
+  renderFeed();
+  expect(await screen.findByText(first.content)).toBeVisible();
+  const filters=within(screen.getByRole('group',{name:'Feed filters'}));
+  expect(filters.getAllByRole('button').map(button=>button.textContent)).toEqual(labels);
+  expect(filters.getByRole('button',{name:'Latest',pressed:true})).toBeVisible();
+});
 
 it('opens public posts from a hunter name even when game stats are private',async()=>{
   const next={id:'one',created_at:'2026-12-29'};

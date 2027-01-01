@@ -4,12 +4,12 @@ import { pinTrophies,type Collection } from '../../services/arena';
 import { TrophyTrim } from '../../components/TrophyTrim';
 import s from './StoreScreen.module.css';
 
-export function TrophyCase({collection,reload}:{collection:Collection;reload:()=>void}){
+export function TrophyCase({collection,reload,available}:{collection:Collection;reload:()=>void;available?:string[]}){
   const [pins,setPins]=useState(collection.pins);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const owned=trophies.filter(t=>collection.earned.includes(t.id));
-  const locked=trophies.filter(t=>!collection.earned.includes(t.id));
+  const locked=trophies.filter(t=>!collection.earned.includes(t.id) && (!available || available.includes(t.id)));
   async function save(){
     setBusy(true);
     try {await pinTrophies(pins);reload();}
@@ -17,7 +17,7 @@ export function TrophyCase({collection,reload}:{collection:Collection;reload:()=
     finally {setBusy(false);}
   }
   return <section className={s.collection}>
-    <h2>Trophies · {owned.length} / {trophies.length}</h2>
+    <h2>Trophies · {owned.length} / {owned.length+locked.length}</h2>
     <p>Pin up to three. Your first pin sets your title and animated frame. Manage who sees them in Profile → Manage.</p>
     <div className={s.previewPins}><TrophyTrim pins={pins}/>{pinned(pins)[0]?.title??'Default title'} · {pins.length}/3</div>
     {owned.map(t=>{

@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { createLocalDatabase } from '../local/database.mjs'
 
 test('multiplayer rooms, wallet settlement, combat, brackets and camera evidence',async()=>{
-  const db=await createLocalDatabase()
+  const db=await createLocalDatabase({betaSignups:false})
   const user=i=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0')
   const row=async(sql,params)=>(await db.query(sql,params)).rows[0]
   const admin=sql=>db.exec('reset role; '+sql+'; set role authenticated')

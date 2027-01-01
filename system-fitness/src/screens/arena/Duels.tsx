@@ -72,7 +72,7 @@ export function Duels() {
       <button className={s.back} disabled={busy} onClick={()=>void update('list')}><RefreshCw size={16}/>{!hub && error?'Retry':'Refresh'}</button>
     </div>
     {hub?.expires && <>
-      <strong role="status">{hub.rematch?'Waiting for your rival to accept':'Searching for the closest available rating'}</strong>
+      <strong role="status">{hub.rematch?'Waiting for your rival to accept':'Searching within PvP rank '+hub.tier}</strong>
       <small>Closes {new Date(hub.expires).toLocaleString()}. You can leave this page while waiting.</small>
       <button disabled={busy} className={s.secondary} onClick={()=>void update('leave')}>Cancel search</button>
     </>}
@@ -124,7 +124,7 @@ export function Duels() {
     {hub && !hub.expires && (!match || match.state==='finished') && <>
       <p>Compete for points in camera-checked daily and weekly trials. Your rival sees your hunter name and score for each trial.</p>
       <button className={s.action} disabled={busy} onClick={()=>void update('queue')}>Find ranked opponent</button>
-      <small>Search for up to 24 hours. You’ll automatically match with the closest available rating.</small>
+      <small>Search for up to 24 hours for the closest duel rating in PvP rank {hub.tier}. Invitations also require the same PvP rank.</small>
       <span className={s.label}>Private duel · Unrated</span>
       <button className={s.secondary} disabled={busy} onClick={()=>void update('create')}>Create invitation</button>
       <form className={s.rows} onSubmit={e=>{e.preventDefault();void update('join',code.trim());}}>

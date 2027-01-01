@@ -5,6 +5,7 @@ import { Brand } from '../../components/Hub/Hub';
 import { ArrowLeft } from 'lucide-react';
 import type { UserProfile } from '../../domain/types';
 import { localDemo } from '../../lib/supabase';
+import { demoHunterEmail } from '../../lib/demoHunter';
 import { services } from '../../services';
 import { useAuthStore } from '../../stores/useAuthStore';
 import styles from './AuthScreen.module.css';
@@ -18,7 +19,7 @@ export function LoginScreen() {
   const location = useLocation();
   const setUser = useAuthStore((state) => state.setUser);
 
-  const [email, setEmail] = useState(localDemo ? 'demo@example.test' : '');
+  const [email, setEmail] = useState(localDemo ? demoHunterEmail : '');
   const [password, setPassword] = useState(localDemo ? 'Hunter123!' : '');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);

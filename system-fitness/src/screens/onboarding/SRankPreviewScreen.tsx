@@ -6,11 +6,13 @@ import { HighTierStatsPanel, RankSigil } from '../../components';
 import { getRankTheme } from '../../lib/rankColors';
 import { markSRankPreviewSeen } from '../../services/supabasePlayerState';
 import { useAuthStore } from '../../stores/useAuthStore';
+import { useHunterStart } from './useHunterStart';
 import styles from './SRankPreviewScreen.module.css';
 
 export function SRankPreviewScreen() {
   const navigate = useNavigate();
   const currentUser = useAuthStore((state) => state.currentUser);
+  const {rank} = useHunterStart();
   const setUser = useAuthStore((state) => state.setUser);
   const [saving, setSaving] = useState(false);
 
@@ -58,7 +60,7 @@ export function SRankPreviewScreen() {
         </h1>
 
         <p className={styles.sub} style={{ color: sRank.c }}>
-          Start at Rank E. Play right away and measure your stats when you’re ready. Each promotion takes a camera-checked exam.
+          Start at Rank {rank}. Play right away and measure your stats when you’re ready. Each promotion takes a camera-checked exam.
         </p>
 
         <HighTierStatsPanel

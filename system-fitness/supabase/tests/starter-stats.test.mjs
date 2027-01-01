@@ -7,7 +7,7 @@ test('starter ratings unlock immediate play without creating assessment credit',
   const owner='00000000-0000-4000-8000-000000000002'
   const profile={name:'Starter',age:27,heightCm:165,weightKg:62,sex:'other',fitnessGoal:'strength',
     restrictions:[],stats:{strength:99,agility:99,speed:99,stamina:99,endurance:99}}
-  const db=await createLocalDatabase({beforeMigration:async(db,file)=>{
+  const db=await createLocalDatabase({betaSignups:false,beforeMigration:async(db,file)=>{
     if(!file.includes('phase81_'))return
     await db.query('insert into auth.users(id,email) values ($1,$2)',[old,'older@example.org'])
     await db.query("select set_config('request.jwt.claim.sub',$1,false)",[old])

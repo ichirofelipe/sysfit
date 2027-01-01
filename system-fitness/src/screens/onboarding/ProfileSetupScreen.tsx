@@ -1,9 +1,11 @@
 import { LogoutButton } from '../../components/LogoutButton';
 import { useState, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FieldInput, FieldSelect, OptionButton } from '../../components';
+import { FieldInput, OptionButton } from '../../components';
+import { HunterGender } from '../../components/HunterGender';
+import { useHunterStart } from './useHunterStart';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
-import type { FitnessGoal } from '../../domain/types';
+import type { FitnessGoal, UserProfile } from '../../domain/types';
 import styles from './ProfileSetupScreen.module.css';
 
 const GOAL_OPTIONS: { label: string; value: FitnessGoal }[] = [
@@ -15,17 +17,19 @@ const GOAL_OPTIONS: { label: string; value: FitnessGoal }[] = [
 
 export function ProfileSetupScreen() {
   const navigate = useNavigate();
+  const {rank} = useHunterStart();
   const setProfileInput = useOnboardingStore(s => s.setProfileInput);
+  const draft = useOnboardingStore(s => s.profileInput);
 
-  const [age, setAge] = useState('');
-  const [weightKg, setWeightKg] = useState('');
-  const [heightCm, setHeightCm] = useState('');
-  const [sex, setSex] = useState<'male' | 'female' | 'other'>('male');
-  const [goal, setGoal] = useState<FitnessGoal | ''>('');
+  const [age, setAge] = useState(String(draft?.age ?? ''));
+  const [weightKg, setWeightKg] = useState(String(draft?.weightKg ?? ''));
+  const [heightCm, setHeightCm] = useState(String(draft?.heightCm ?? ''));
+  const [sex, setSex] = useState<UserProfile['sex'] | undefined>(draft?.sex);
+  const [goal, setGoal] = useState<FitnessGoal | ''>(draft?.fitnessGoal ?? '');
 
   const canContinue = Number.isInteger(Number(age)) && Number(age) >= 13 && Number(age) <= 99
     && Number.isInteger(Number(heightCm)) && Number(heightCm) > 0 && Number(heightCm) <= 300
-    && Number(weightKg) > 0 && Number(weightKg) <= 1000 && goal !== '';
+    && Number(weightKg) > 0 && Number(weightKg) <= 1000 && goal !== '' && sex !== undefined;
 
   const handleContinue = () => {
     if (!canContinue) return;
@@ -34,7 +38,7 @@ export function ProfileSetupScreen() {
       weightKg: Number(weightKg),
       heightCm: Number(heightCm),
       sex,
-      fitnessGoal: goal as FitnessGoal,
+      fitnessGoal: goal,
     });
     navigate('/onboarding/training-history');
   };
@@ -54,16 +58,12 @@ export function ProfileSetupScreen() {
       </div>
 
       <h1 className={styles.heading}>Physical profile</h1>
-      <p className={styles.sub}>These details personalize your profile. Only camera assessments change your physical stats.</p>
+      <p className={styles.sub}>Gender sets your default hunter portrait. You can change your picture later in Edit profile.</p>
 
-      <div className={styles.grid2}>
+      <HunterGender rank={rank} value={sex} onChange={setSex}/>
+      <div className={styles.measurements}>
         <FieldInput label="Age" type="number" inputMode="numeric" value={age}
           onChange={e => setAge(e.target.value)} placeholder="25" min="13" max="99" />
-        <FieldSelect label="Sex" value={sex} onChange={e => setSex(e.target.value as typeof sex)}>
-          <option value="male">Male</option>
-          <option value="female">Female</option>
-          <option value="other">Other</option>
-        </FieldSelect>
         <FieldInput label="Weight (kg)" type="number" inputMode="decimal" value={weightKg}
           onChange={e => setWeightKg(e.target.value)} placeholder="70" />
         <FieldInput label="Height (cm)" type="number" inputMode="decimal" value={heightCm}

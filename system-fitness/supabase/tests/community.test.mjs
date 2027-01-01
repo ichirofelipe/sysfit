@@ -3,7 +3,7 @@ import {expect,test} from 'vitest'
 import {createLocalDatabase} from '../local/database.mjs'
 
 test('two Rank E hunters can share, react and discuss through the authenticated feed',async()=>{
-  const db=await createLocalDatabase()
+  const db=await createLocalDatabase({betaSignups:false})
   try{
     const row=async(sql,params)=>(await db.query(sql,params)).rows[0]
     const login=async id=>{

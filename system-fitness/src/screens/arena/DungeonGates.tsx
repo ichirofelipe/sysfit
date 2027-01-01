@@ -5,7 +5,9 @@ import { ArrowLeft, Backpack, ChevronRight, Crown, KeyRound, Lock, Shield, Sword
 import { Popup } from '../../components/Popup/Popup';
 import { gate, hunterRanks } from '../../lib/hunterArt';
 import { CombatBonuses } from '../../components/HunterKit';
+import { TokenIcon, TokenReward } from '../../components/HunterTokens';
 import { describePerks } from '../../lib/mechanicalSkills';
+import { useDemoSkills } from '../../lib/demoHunter';
 import { legacyTrainingEnabled } from '../../lib/legacyTraining';
 import { blockLabels, defensePosition, enemies, gates, meterPosition, powers, type Fight, type GateData } from '../../lib/dungeon';
 import { syncSupabasePlayerCompatibilityState } from '../../services/supabasePlayerState';
@@ -94,6 +96,7 @@ export function DungeonGates(){
 }
 
 function Dungeon({owner}:{owner:string}){
+  const showSkills=useDemoSkills();
   const [data,setData]=useState<Awaited<ReturnType<typeof request>>>();
   const [pick,setPick]=useState(0);
   const [busy,setBusy]=useState(false);
@@ -104,6 +107,7 @@ function Dungeon({owner}:{owner:string}){
   const pending=useRef(false);
   const nextTap=useRef(0);
   const fight=data?.fight;
+  const skillBonuses=data?.skills && describePerks(data.skills);
   const active=fight?.status==='active';
   const defense=fight?.defense;
   const [impact,setImpact]=useState<'miss'|'attack'|'parry'|'hurt'|'block'|'shield'|'dodge'>();
@@ -272,6 +276,7 @@ function Dungeon({owner}:{owner:string}){
           <div className={s.result} role="status">
             <Crown size={25}/><h2>{fight.status==='won'?'Gate cleared':'Defeated'}</h2>
             <b>{fight.turn-1} turns · {fight.loot?'+'+fight.loot+' Gold':fight.rewarded?'Key retained':'Practice'}</b>
+            {!!fight.loot && <TokenReward source="dungeon" eventId={fight.nonce}/>}
             <div className={s.counts}>
               <span><Shield size={15}/> Parries <b>{fight.parries??0}</b></span>
               <span>Dodges <b>{fight.dodges??0}</b></span>
@@ -305,12 +310,14 @@ function Dungeon({owner}:{owner:string}){
             <Link className={s.speedTest} to="/recalibration?test=speed">
               <span>Stop enemy combos at {singleHitSpeed} SPD</span>Test Speed <ChevronRight size={15}/>
             </Link>}
-          {data.skills && <Link to="/skills">{describePerks(data.skills)?'Skills · '+describePerks(data.skills):'Equip skills for dungeon bonuses'} <ChevronRight size={15}/></Link>}
+          {data.skills && showSkills?
+            <Link to="/skills">{skillBonuses?'Skills · '+skillBonuses:'Equip skills for dungeon bonuses'} <ChevronRight size={15}/></Link>:
+            skillBonuses && <p>Skills · {skillBonuses}</p>}
           <CombatBonuses stats={data.gear}/>
           {data.provisional && <Link to="/recalibration">Starter stats · Take the Hunter Assessment</Link>}
           {data.boost && !!data.remaining && <p>{boons[data.boost]} · {data.remaining} entries left</p>}
           <div className={s.row}>{(legacyTrainingEnabled || data.trained) && <small>{data.trained?'Workout key earned':'Workout key available'}</small>}
-            <Link to="/profile/gear"><Backpack size={16}/>My gear</Link></div>
+            <Link to="/profile/gear"><Backpack size={16}/>Equipment</Link></div>
         </div>}
       </section>}
       {leaving && <Popup title="Leave this battle?" onClose={()=>setLeaving(false)}
@@ -321,6 +328,7 @@ function Dungeon({owner}:{owner:string}){
         <div className={s.guide}>
           <p><b>{room.boss}.</b> {traits[tier]}</p>
           <p><b>Clear three waves.</b> Fight the scout, elite and boss. HP and companion cooldowns carry over. There’s no healing between waves. Only the boss pays Gold. Keys reset at midnight UTC+8.</p>
+          <p><b><TokenIcon size={16}/> Weekly Token.</b> Use a key to beat a boss at your rank or higher in a Rank D or higher gate.</p>
           <p><b>Speed.</b> Higher gates have faster enemies. The scout is slowest and the boss is fastest. At 2× your opponent’s Speed you attack twice, at 3× you attack three times, and so on. The same goes for enemies. Zero Speed counts as one for this comparison. Time each strike separately. A timeout forfeits your remaining strikes.</p>
           <p><b>Higher ranks.</b> Challenge one rank above yours for 35% more enemy health and 20% more damage. Only fitness exams grant ranks.</p>
           <p><b>Attack.</b> Gold deals full damage, blue deals half rounded up, and outside misses. Let the countdown expire and the enemy attacks. The timer keeps running when you leave.</p>
@@ -329,7 +337,7 @@ function Dungeon({owner}:{owner:string}){
           <p><b>Defend.</b> Blue dodges all damage. Gold parries and turns your next weapon attack into a Power attack. Land it on gold for double damage. One parry anywhere in a chain is enough. The bonus expires after your next action and never stacks. Missing or waiting too long takes the hit.</p>
           <p><b>Enrage.</b> The boss gets stronger at half health. Rank C and higher bosses summon a shade that absorbs 12 damage first.</p>
           <p><b>Warden set.</b> Equip the helmet, armor and sword together. A gold Power attack shields you from the next enemy combo.</p>
-          <p><b>Companion.</b> Your companion assists automatically on a successful hit, then rests for three attacks. Shields protect against every hit in the next enemy chain. Higher evolution adds damage. {companion??'Equip a companion from My gear before entering.'}</p>
+          <p><b>Companion.</b> Your companion assists automatically on a successful hit, then rests for three attacks. Shields protect against every hit in the next enemy chain. Higher evolution adds damage. {companion??'Choose a companion in Equipment before entering.'}</p>
           <p><b>Training.</b> Base attack starts at 15 and rises by 1 per 10 Strength up to 45. Stamina adds 1 HP per 2 points. The Katana adds 3 weapon damage and the Greatsword adds 6. Your stats and gear are fixed at entry.</p>
           {active && <><p>{fight.boost && boons[fight.boost]+' · '}Attack {fight.attack} · Agility {fight.agility}</p><CombatBonuses stats={fight.gear}/></>}
           {active && fight.skills && describePerks(fight.skills) && <p>Skills at entry · {describePerks(fight.skills)}</p>}

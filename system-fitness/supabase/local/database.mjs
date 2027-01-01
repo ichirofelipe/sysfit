@@ -1,8 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 
-export async function createLocalDatabase({beforeMigration, through} = {}) {
-  const db = new PGlite()
+export async function createLocalDatabase({beforeMigration, through, betaSignups=true} = {}) {
+  const db = new PGlite({extensions:{pgcrypto}})
   // Stand in for Supabase's managed schemas. The migrations and RPCs run in PostgreSQL.
   await db.exec(`
     create role authenticated;
@@ -25,9 +26,12 @@ export async function createLocalDatabase({beforeMigration, through} = {}) {
   for (const file of files) {
     await beforeMigration?.(db,file)
     const sql = await readFile(new URL(file, migrations), 'utf8')
-    // gen_random_uuid is built in to PostgreSQL.
-    try { await db.exec(sql.replace('create extension if not exists "pgcrypto";', '')) }
+    try { await db.exec(sql) }
     catch (error) { throw new Error(file + ' ' + error.message + ' ' + error.position) }
+    // Standard progression tests still exercise the post-beta signup path.
+    if (!betaSignups && file==='20270218_phase96_beta_starters.sql') {
+      await db.exec('alter table public.progression_state disable trigger sysfit_beta_signup')
+    }
     if (file === through) break
   }
   return db

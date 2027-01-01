@@ -4,6 +4,8 @@ System Fitness is a React, TypeScript and Capacitor training app backed by Supab
 
 ## Rank exams and hunter stats
 
+**Beta signups** start at Rank D with 15 in each physical stat and 1,500 Gold once [phase 96](supabase/README.md#beta-signups-phase-96) is installed. New hunters still need to measure all five stats and meet the usual requirements for Rank C. The table below shows the standard progression.
+
 After phase 88, apply [phase 89](supabase/migrations/20270211_phase89_rank_progression.sql) and [phase 90](supabase/migrations/20270212_phase90_rank_exams.sql) in order, then release the matching client. **Arena → Rank exam → All rank exams** shows the full progression. Each circuit runs in the order shown. Each stat in a group must meet the indicated minimum. All five assessments must be less than 60 days old. Daily and weekly clears count across distinct UTC+8 periods.
 
 | Rank | Squats / push-ups / plank by circuit | STR, STA, END | SPD, AGI | Other clears | Scout / elite / boss Speed |
@@ -38,7 +40,7 @@ Apply [phases 85 and 86](supabase/README.md) after Hunter Rooms. The in-app head
 
 **Assessment → Speed** defaults to a 60-second outdoor run. A clear GPS signal starts the clock. Each metre earns one game point up to 300 at 300 m. The camera alternative earns one point per full squat in 45 seconds, capped at 20. This reaches the Speed requirement for ranks D and C. Rank B needs 55. Both methods share one official daily result. Saving a lower result can reduce your rating. Only tests using the same scoring rules are averaged. Earlier records remain available. Choose the private practice link for an unscored minute.
 
-**Profile → Skills** shows the combined bonuses from equipped skills. Each skill adds a perk to solo Dungeon Gates. Gear and skill bonuses stack at entry and remain fixed until that fight ends. Strength, Speed and Stamina skills add 12%, 18% or 25% base workout XP for a matching focus, or 5% for other focuses. The first qualifying workout of the day earns XP. Streak perks keep their existing conditions. Wanderer unlocks through five different workout types. Skills have no effect on measured ratings, championship results or Versus combat.
+Only the built-in **Demo Hunter** (`demo@example.test` in the local demo) can open Skills during development. Other hunters see a locked card on their profile. Equipped skills retain their bonuses. Each skill adds a perk to solo Dungeon Gates. Gear and skill bonuses stack at entry and remain fixed until that fight ends. Strength, Speed and Stamina skills add 12%, 18% or 25% base workout XP for a matching focus, or 5% for other focuses. The first qualifying workout of the day earns XP. Streak perks keep their existing conditions. Wanderer unlocks through five different workout types. Skills have no effect on measured ratings, championship results or Versus combat.
 
 ## Arena categories
 
@@ -51,19 +53,21 @@ Arena opens on **Trials**. Select a rank exam to see the exercises and **Take Ra
 | Dungeons | Dungeon Gates, Boss raids and Rune Recall |
 | Season | Championships and Season Pass |
 
+The coin icon marks activities that still have Gold available. Apply [phase 92](supabase/migrations/20270214_phase92_pvp_rank_and_rewards.sql) after phase 91 for the updated journal, [PvP rank and stake rules](supabase/README.md#voice-rooms-and-pvp-after-phase-90) and AI practice. The Rank D demo hunter's stats put them in PvP rank C. In **Versus → Hunter Clash**, search for a match and choose **Play against AI** after 20 seconds alone.
+
 The legacy Training board, missions, guided workouts and return workouts are hidden by default. Old mission and session bookmarks return to Arena. Assessment still provides access to movement restrictions. To build with the old workout screens, set `VITE_LEGACY_TRAINING=true` before starting Vite or building the app. The Training instructions below apply to that build. Changing this setting does not delete workout records.
 
 ## Voice Rooms
 
-Open **Voice Rooms** at any rank. Rank E hunters see how to unlock rooms at Rank D. The public lounge and each clan hall have six speaker seats, room chat and a 30-person limit. Clan headquarters and Hunter chat also link directly to the rooms. Joining starts with the mic off.
+Open **Voice Rooms** at any rank. Rank E hunters see how to unlock rooms at Rank D. Joining is free. Buy one permanent personal room for 500 Gold to host public, PIN or invite-only sessions. Personal rooms have six regular seats and two main seats for the owner and one admin. Leaving as host ends the session. Each clan has a free, members-only room with eight regular seats and two reserved seats for the president and VP. Both room types hold 30 people and start with the mic off.
 
-Install [Phase 84 and the voice service](supabase/HUNTER_ROOMS.md) before rollout. The guide includes a two-browser demo and moderator setup.
+After phases 91 and 92, apply [phase 93](supabase/migrations/20270215_phase93_voice_room_seats.sql), [phase 94](supabase/migrations/20270216_phase94_hunter_tokens.sql) and [phase 95](supabase/migrations/20270217_phase95_clan_voice_room.sql) in order before releasing the updated client. The [Voice Rooms guide](supabase/HUNTER_ROOMS.md) includes voice service configuration, a two-browser demo and moderator setup.
 
 ## Release 1.0.43
 
 News opens on Latest at every rank. Hunters can post, comment and like updates immediately. Scrolling loads older posts with a manual fallback. Events have their own filter. Chat and clans still require Rank D. Find Awakening in Arena and Hunter Journey under Profile → Achievements.
 
-Profile shows five physical ratings. Profile → Record shows Arena activity separately, measured in days with a successful camera trial in the last 30 days. The existing bonus caps at 20 days and contributes to all-time and by-rank standings at assessment time.
+Profile → Overview shows the five physical stats. Arena activity counts days with a successful camera trial in the last 30 days. The existing bonus caps at 20 days and contributes to all-time and by-rank standings at assessment time.
 
 This client includes the [phase 80 assessment update](supabase/README.md). Apply the migrations in order through phase 80 to enable the 45-second Speed assessment and 44-hit Agility target. The profile updates in 1.0.43 use the phase 80 database.
 
@@ -86,7 +90,7 @@ The server checks timing, a live sample prefix, replay fingerprints, movement re
 
 Apply [phase 73](supabase/migrations/20270126_phase73_chains.sql) after phase 72 and use the matching client for Dungeon Gates. Version 5 of the combat protocol keeps the current fight, HP and any defense deadline during upgrade. An already issued split strike finishes with the original damage. Earlier clients must update to resume.
 
-Profile → Record shows the rank wheel and tier requirements. Exams stay in Arena.
+Arena → Rank exam → All rank exams shows the requirements for each tier.
 
 Attack and Defend are the only manual combat actions. Energy and Ultimate are retired. Companions automatically assist on the first successful hit when ready and rest for three hunter actions. Time Shift slows the marker and Bulwark reduces incoming damage. With the full Warden set, a parry followed by a gold attack shields the next enemy combo in that wave.
 
@@ -134,7 +138,7 @@ Open **Arena → Dungeon Gates** for a turn-based boss fight. Choose any gate up
 
 One key is free each day. Complete a full training session for a second. Each rewarded victory spends one key and pays 30 Gold, up to 60 Gold per day. Keys reset at midnight UTC+8. Defeat and retreat cost nothing. After spending your keys you can practice and improve your best turn count. Dungeon wins give no rank, raid progress or competitive points.
 
-**Profile → My gear** shows each item's effects. Gear and hunter stats are fixed when a battle starts. Strength adds attack, stamina adds health, speed improves critical hits and dodges, and discipline increases energy gain. The full Warden set unlocks Warden Burst, which also blocks the incoming attack.
+**Profile → Equipment** shows each item's effects. Gear and hunter stats are fixed when a battle starts. Strength adds attack, stamina adds health, speed improves critical hits and dodges, and discipline increases energy gain. The full Warden set unlocks Warden Burst, which also blocks the incoming attack.
 
 | Equipped item | Full workout or companion bonus |
 | --- | --- |
@@ -149,13 +153,13 @@ XP bonuses add together before rounding and exclude skill and mission XP. Gold b
 
 ## Release 1.0.10
 
-Open **Profile → My gear** to see all six slots and your backpack. Tap equipped items to inspect or remove them. Choose a backpack item to preview it, then equip it to replace the current item in that slot. Companion progress stays with the companion. This uses the existing Forge service and requires no database changes after phase 64.
+Open **Profile → Equipment** to see all six slots and your backpack. Tap equipped items to inspect or remove them. Choose a backpack item to preview it, then equip it to replace the current item in that slot. Companion progress stays with the companion. This uses the existing Forge service and requires no database changes after phase 64.
 
 ## Release 1.0.9
 
 Apply [phase 64](supabase/migrations/20270117_phase64_warden.sql) before releasing. The Warden Helmet, Armor and Greatsword require 1, 2 and 3 contributed weekly victories respectively, in addition to their existing Gold and Iron costs. Each winning week counts once, even across clans. A win requires all three phases and at least two hunters. A hunter must record a successful raid clear for that clan in that week to qualify. The weeks can be nonconsecutive and wins are never spent. Existing items remain usable.
 
-A hunter's first successful camera-checked raid clear each day still earns 40 Gold, 1 Token and 2 Iron fragments. Practice grants no loot. Void Signal and Monarch Seal have upgraded artwork for all owners.
+A hunter's first successful camera-checked raid clear each day earns 40 Gold and 2 Iron fragments. The first clear each week also pays 1 Hunter Token. Practice grants no loot. Void Signal and Monarch Seal have upgraded artwork for all owners.
 
 ## Release 1.0.8
 
@@ -175,7 +179,7 @@ Apply the [integrity migration](supabase/README.md) before installing the update
 
 Install the [database upgrade after phase 49](supabase/README.md) before using this release. Run npm ci and npm run build followed by npx cap sync android when building locally.
 
-- Profile → Overview lists Hunter Journey chapters. Profile → Record compares your first, latest and best independent camera checks as well as monthly bests. Lifetime standings use cumulative level XP plus attributes. The weekly and championship formulas are unchanged.
+- Profile → Overview → Achievements lists Hunter Journey goals. Assessment shows results for each measured stat. Lifetime standings use cumulative level XP plus attributes. The weekly and championship formulas are unchanged.
 - News → Clans lets a hunter request admission to a private clan. In My Clan, leaders review applications, pass leadership to another member, or disband an empty clan after confirming the tag. Disbanding removes chat and war records and does not refund Gold. Clan training days from Rank C onward unlock headquarters styles at 10, 30 and 60 days. Weekly rally rewards require six combined days, two hunters and a personal contribution.
 - Arena → Seasonal championships offers three monthly crests at 3, 8 and 16 points. Claim before the monthly reset at UTC+8. The highest crest of the latest collected season is visible on the shared card under existing privacy controls.
 - Training → Setup can schedule Android reminders at device local time. Save changes on each device. Sign-out cancels reminders. Test permission denial, notification taps, app restart and delivery on a physical phone. Calendar export is still available.
@@ -183,7 +187,9 @@ Install the [database upgrade after phase 49](supabase/README.md) before using t
 
 ## Local demo account
 
-After `npm ci`, run `npm run demo` from `system-fitness`. Open [the local login page](http://127.0.0.1:5180/auth/login) and click **Log in**. The prefilled account is `demo@example.test` with password `Hunter123!`. It starts at Rank C, level 8 with 1,000 Gold and completed onboarding.
+After `npm ci`, run `npm run demo` from `system-fitness`. Open [the local login page](http://127.0.0.1:5180/auth/login) and click **Log in**. The prefilled account is `demo@example.test` with password `Hunter123!`. It starts at Rank D, level 8 with 1,500 Gold and completed onboarding. Five sample assessments from yesterday leave today's attempts available.
+
+To try [Voice Rooms with a second hunter](supabase/HUNTER_ROOMS.md#local-checks), run `npm run demo:rooms` and open [the separate rooms demo](http://127.0.0.1:5181/auth/login).
 
 To test onboarding, log out in Settings and choose **New hunter**. Use a different address ending in `@example.test` with the same demo password. Use fictional data only. All local accounts use the same public password and reset when the server restarts. Run `npm run test:demo` in a second terminal while the demo is running to check the login and signup screens.
 
@@ -201,11 +207,18 @@ For a database already on phase 43, apply these migrations once in order on stag
 | --- | ---: | ---: | ---: |
 | First or daily mission | 40 | 0 | 0 |
 | Weekly mission | 120 | 0 | 0 |
-| Daily trial | 25 | 1 | 0 |
-| Weekly trial | 150 | 3 | 0 |
-| Raid phase | 40 | 1 | 2 |
-| Survival clear | 50 | 1 | 0 |
-| Promotion from D through Monarch | 250–1,500 | 5 | 0 |
+| Daily trial | 25 | 0 | 0 |
+| Weekly trial | 150 | 0 | 0 |
+| Raid phase | 40 | 1 per week | 2 |
+| Survival clear | 50 | 0 | 0 |
+| Promotion from D through Monarch | 250–1,500 | 0 | 0 |
+| Dungeon boss with a key | 30 | 1 per week at your rank or above, minimum D | 0 |
+| Public live PvP win | Depends on entry | 1 per week at earned Rank A or above | 0 |
+| Permanent achievement | 25–500 once per achievement | 1 for each of eight rare trophies | 2 for Recruitment |
+
+**Profile → Achievements** shows unlocked goals first. Collect individual rewards or use **Claim all** across categories. The Trophies tab lets you pin up to three titles independently of claiming rewards. The [phase 97 update](supabase/migrations/20270219_phase97_achievement_rewards.sql) awards one Token for each of the five exam trophies from A through Monarch, Limitless (18 Survival stages), Grand Champion and Eternal. These eight one-time rewards do not consume weekly awards.
+
+Tap **Tokens** in the Forge to check weekly progress. Each source resets Monday at midnight UTC+8. Public free and paid matches count when at least two human participants played and did not withdraw. AI matches, private rooms and seven-day duels have no Token rewards.
 
 Open **Hunter store → Hunter forge**. Equip a companion, complete 10 full workouts, then earn 15 camera-checked clears. Finish the companion's listed mastery challenge after awakening. Switching companions preserves each one's progress. Craft all three Iron Warden pieces to claim the aura. Contribute to ten winning raid weeks to claim the Sentinel. The forge credits qualifying raid history when opened.
 
@@ -223,7 +236,7 @@ For an existing phase 41 database apply [phase 42 training](supabase/migrations/
 
 ## Arena and training
 
-- News opens after login. Profile shows the hunter banner, next exam and today's priorities. Tap the picture icon on the banner to change hunters. The three social counts open Followers, Following and Likes. Profile holds the hunter record and shareable card. The store sells cosmetics.
+- News opens after login. Profile shows the hunter banner, next exam and today's priorities. Tap the picture icon on the banner to change hunters. The three social counts open Followers, Following and Likes. The profile has three tabs, Overview, My posts and Manage. Use Manage → Share rank card to share your progress. The store sells cosmetics.
 - New players start at E. Existing ranks remain visible as previous ranks until a promotion is recorded. Only a passed camera exam can promote a player. Monarch is the final rank. Practice grounds offers single-movement camera drills. Rank exams offer a camera mock exam, and other trials can be rehearsed manually. These practice attempts stay on the device and pay no rewards.
 - Each exam has up to four minutes per movement with 45 seconds between stages. Initial targets are game settings for testing. Validate the thresholds, timing and accessibility with real participants before release.
 
@@ -260,7 +273,7 @@ The camera requires a secure context such as HTTPS or loopback. SYSFIT loads [Go
 - Arena → Rank exam compares each movement against the highest single-stage target of the upcoming exam. A missed movement uses evidence since that exam. The lifetime best stays visible. Repeated stages are separate and must all be cleared in one official attempt.
 - Training suggests practice after a miss. A completed workout with that movement in a main block changes the suggestion to a camera recheck. A subsequent checked result meeting the missed target resolves the gap. The official exam remains available whenever its qualification rules are met.
 - Arena → Practice grounds offers local drills and separate saved benchmarks for squats, push-ups and forearm planks. A benchmark ends on request or at four minutes. It uses the camera counter and server timing checks, with the longest continuous hold used for planks. The server receives angle samples and stores a fingerprint, movement, time and score. It stores no video or raw pose trace. A positive saved result adds six game fatigue points and a private activity record. It earns no coins, XP, promotion, streak, clan or championship credit.
-- Profile → Record shows movement mastery. Each distinct rank-exam threshold reached in one set counts once. Mock exams run the target sequence locally, without saving a result or awarding credit. A camera result does not establish identity or guarantee exam success. Test devices and participants before relying on the counters or tuning values.
+- Each distinct rank-exam threshold reached in one set counts once. Mock exams run the target sequence locally, without saving a result or awarding credit. A camera result does not establish identity or guarantee exam success. Test devices and participants before relying on the counters or tuning values.
 
 ## Phase 34 gameplay and Arena rules
 
@@ -272,10 +285,10 @@ The camera requires a secure context such as HTTPS or loopback. SYSFIT loads [Go
 ### Arena rules
 
 The database checks [exam qualifications and stage targets](#rank-exams-and-hunter-stats). Practice stays available while qualifying.
-- Daily Trials shuffle nine two- or three-stage combinations in nine-day cycles with a common order for every hunter. A personal record counts consecutive cleared stages on that combination. Weekly Trials rotate Iron ascent, Storm front and Still water on Mondays. Clearing a themed week awards its relic once for that period. View the collection under Profile → Record.
+- Daily Trials shuffle nine two- or three-stage combinations in nine-day cycles with a common order for every hunter. A personal record counts consecutive cleared stages on that combination. Weekly Trials rotate Iron ascent, Storm front and Still water on Mondays. Clearing a themed week awards its relic once for that period.
 - Survival rotates Mirror, Carousel and Reversal stage orders across days with a shared sequence for all hunters. Milestone trophies unlock at 9, 12 and 18 cleared stages in one run. Survival banks 20 coins and a single clear at nine stages once per day. Choose to continue during each round break. A timeout, exit or miss preserves the banked clear. Further rounds increase by two squats, one push-up and five seconds of plank up to 35, 30 and 75 seconds, respectively. Rounds continue at those caps without additional rewards.
 - Boss Raids alternate weekly between the Iron Warden and Night Sovereign. The opening phase has three stages. Guard and core split the Warden’s squats or Sovereign’s plank across the first and last stages, with the longer set first for guard and last for core. A phase clear earns 10 coins and two personal damage once per hunter per day. Finish on the same day in the same clan. The clan earns two damage once per phase in order, from armor through guard to core. Hunters who start a phase together all receive personal credit. A win requires all three phases and at least two hunters.
-- Seasonal Championships award one point per shared daily or weekly trial cleared before its reset and within its opening month (UTC+8). All scored modes count toward the personal eight-clear crest in Profile → Record. The first championship point of the month fixes the division. Open covers E through B, Elite covers A and S, and Apex covers SS through Monarch. Hunters who share results at the end of the season compete for gold, silver and bronze profile medals. Ties share a place and skip the following places. Previous champions are shown while sharing stays on and Stealth is off. Blocking hides names without recalculating placements.
+- Seasonal Championships award one point per shared daily or weekly trial cleared before its reset and within its opening month (UTC+8). All scored modes count toward the personal eight-clear crest in Arena → Season → Season Pass. The first championship point of the month fixes the division. Open covers E through B, Elite covers A and S, and Apex covers SS through Monarch. Hunters who share results at the end of the season compete for gold, silver and bronze profile medals. Ties share a place and skip the following places. Previous champions are shown while sharing stays on and Stealth is off. Blocking hides names without recalculating placements.
 - Arena records use lifetime totals for promotions and best stages. History loads eight attempts at a time. News loads 12 posts at a time and opens discussions on demand in pages of 20 comments.
 
 Practice Grounds checks each drill’s starting position and reports tracked frames and detected movement range or hold breaks. Arena → Practice grounds → Movement lab offers eight illustrated camera drills with free practice, optional automatic targets and a local comparison download. Counts stay out of training history and competitive scoring. The separate [Movement Lab test guide](docs/movement-lab.md) covers the eight experimental movements. The competitive scorer remains limited to squats, push-ups and forearm planks.
@@ -286,7 +299,7 @@ Camera trials start after a three-second hold of the correct pose. Brief camera 
 
 Unrelated workouts and private drills leave the exam recommendation intact. Custom sessions offer estimated 5, 15 and 30 minute options plus the full session. Warm-up, cooldown and rest can push a short session past the estimate. Under Training → Setup, download the recurring calendar reminder and import it into a calendar. Later edits require updating that calendar separately.
 
-Choose one of four portraits on the Profile banner. Profile → Manage → Show hunter card is off by default. Other eligible players can see the selected artwork and cosmetics when game stats sharing is enabled and Stealth is inactive. Profile → Record tracks medals and rank history. Achievement posts open as drafts. The server checks the completed run before adding a milestone label. Owned emotes can be previewed, removed or sent as stickers in chat and comments. Clan leaders can select an emblem.
+Choose one of four portraits on the Profile banner. Profile → Manage → Show hunter card is off by default. Other eligible players can see the selected artwork and cosmetics when game stats sharing is enabled and Stealth is inactive. Profile → Overview → Achievements → Trophies shows earned titles. Achievement posts open as drafts. The server checks the completed run before adding a milestone label. Owned emotes can be previewed, removed or sent as stickers in chat and comments. Clan leaders can select an emblem.
 
 Standings are opt-in and reset each month. The weekly spotlight highlights the most championship points this week among the top 100 places in a division. Hunter Duels supports one private duel at a time. Invitations expire after 24 hours. New matches start at the first UTC+8 midnight after joining and last seven full days. Seven daily openings and the Monday weekly opening inside that window are eligible. Earlier clears never carry over. Matches already underway at rollout keep their original clock. The private scorecard shows both players’ names, scheduled movements and points per challenge. Only daily and weekly camera challenges begun and cleared during the duel score points. No message is sent automatically.
 
@@ -366,7 +379,7 @@ For interactive use, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in an 
 
 - Mission days and Monday resets use UTC+8. Daily, weekly, first-workout and successful exam rewards are 25, 60, 40 and 75 coins respectively. Daily and weekly Arena clears award 10 and 40 coins respectively.
 - Speed unlocks at levels 1, 6 and 13. The third tier gives 25% for its stat path. System Devotion unlocks at 30. Effort ratings from 1 to 5 adjust reps by +10%, +5%, 0%, −5% and −10%. The hardest rating also reduces a set and requests safer alternatives.
-- Clan creation retains the phase 21 Rank A coin cost. The design mentions premium creation. Paid billing, receipt verification and a decision on that requirement remain open. Review existing plan records before enabling real purchases.
+- Clan creation requires Rank A and costs 1,000 Gold. The president can appoint one VP in **My Clan → Vice president**.
 - Staff schedule wars by inserting paired clan IDs and start/end times in `clan_wars`. Avoid overlapping fixtures for the same clan. Matchmaking and prizes remain undecided. The Hall of Fame shows up to 20 players per category, with average quality calculated over runs with completed blocks.
 
 ## Checks before release

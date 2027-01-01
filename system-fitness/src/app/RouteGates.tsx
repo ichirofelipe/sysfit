@@ -3,6 +3,7 @@ import { useSessionStore } from '../stores/useSessionStore';
 import { useAuthStore } from '../stores/useAuthStore';
 import { readPendingCalibration, readProgression } from '../services/sessionPersistence';
 import { computeSocialUnlocks } from '../lib/formulas';
+import { useDemoSkills } from '../lib/demoHunter';
 
 function resolveAuthenticatedPath(
   onboardingComplete: boolean | undefined,
@@ -62,6 +63,10 @@ export function RequireAuthGate() {
   }
 
   return <Outlet />;
+}
+
+export function DemoSkillsGate() {
+  return useDemoSkills() ? <Outlet /> : <Navigate to="/profile" replace />;
 }
 
 export function RequireCompletedOnboardingGate() {

@@ -3,11 +3,11 @@
 .primary,.secondary {grid-template-columns:minmax(0,1fr);align-content:start}
 .secondary {gap:24px}
 .layout h2 {font-size:19px}
-.metrics a,.chart,.core,.calendar,.exam {
+.metrics a,.chart,.calendar,.exam {
   position:relative; isolation:isolate;clip-path:var(--cut);
   background:linear-gradient(225deg,#41cfff 0 1%,transparent 13%,transparent 88%,#327eff),var(--edge);
 }
-.metrics a::before,.chart::before,.core::before,.calendar::before,.exam::before {
+.metrics a::before,.chart::before,.calendar::before,.exam::before {
   content:'';position:absolute;inset:1px;clip-path:inherit;background:var(--panel);z-index:-1;
 }
 .titleRow,.total,.picker,.calendarLink,.calendarLink span,.log,.exam {display:flex;align-items:center}
@@ -28,7 +28,7 @@
   color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,transparent);
 }
 .metrics strong {overflow-wrap:anywhere;font:700 21px var(--font-num);margin-left:auto;color:white;letter-spacing:-.03em;}
-.chart,.calendar,.core {padding:18px}
+.chart,.calendar {padding:18px}
 .titleRow {justify-content:space-between;gap:8px}
 .picker {padding:3px;background:#0a1329;border-radius:8px}
 .picker button {font:600 12px var(--font-num);height:29px;min-width:40px;padding:0 9px}
@@ -67,17 +67,6 @@
 .log,.calendar p {margin:10px 0;padding:12px;background:#09132a;border-radius:8px;font-size:13px;gap:10px}
 .log svg {color:var(--mint)}
 .log b {margin-left:auto;color:var(--sky);white-space:nowrap}
-.core {text-align:center}
-.core::before {background:radial-gradient(ellipse at 50% 45%,#10355b,#0a162e 60%),var(--panel)}
-.core p {color:var(--color-text-1);font-size:13px;margin:8px 0 18px}
-.core a {display:inline-flex;align-items:center;gap:6px;color:var(--sky);font-weight:700}
-.orbit {position:relative;width:min(100%,380px);margin:auto}
-.orbit svg {width:100%}
-.orbit strong,.orbit span {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:700 34px var(--font-num);text-shadow:0 0 15px #7feeff}
-.orbit span {display:flex;align-items:center;justify-content:center;gap:2px;width:15%;aspect-ratio:1;clip-path:polygon(0 50%,25% 6%,75% 6%,100% 50%,75% 94%,25% 94%);background:#213556;color:#a3b3d1;font-size:12px;text-shadow:none}
-.orbit span svg {width:9px}
-.orbit [data-reached=true] {background:#1359ba;color:white}
-.orbit [data-current=true] {background:#54e7ff;color:#05132d}
 @media(max-width:460px) {
   .metrics a {gap:7px;font-size:11px;padding:12px 10px}
   .metrics a span {width:29px}

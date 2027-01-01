@@ -2,21 +2,22 @@ import { Championships } from './Championships';
 import { modes, type Game } from '../../services/multiplayer';
 import {useAssessment} from '../../services/hunterAssessment';
 import {HunterPath} from '../profile/HunterPath';
+import {TokenIcon} from '../../components/HunterTokens';
 import { pinned, trophies } from '../../lib/trophies';
 import { restrictedMoves } from '../../services/trainingRestrictions';
 import { exams,gate } from '../../lib/hunterArt';
+import { computeSocialUnlocks } from '../../lib/formulas';
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Castle, ChevronLeft, Camera, Coins, Crown, Dumbbell, LockKeyhole, Swords, Trophy } from 'lucide-react';
 import { ExercisePreview } from '../../components/ExercisePostureCard/ExercisePostureCard';
 import { Hub } from '../../components/Hub/Hub';
 import { GuideButton } from './GuideButton';
-import { getLocalMissionDayKey, getLocalMissionWeekKey, readActiveRestrictions, readPendingCalibration, readProgression } from '../../services/sessionPersistence';
-import { survivalPattern, themes, weeklyTheme, rankRules, raidPhase, bossPhases, raidBoss, trialReward, MOVES, getTrial, titleOf, type Mode, type Trial } from '../../lib/trials';
-import { earlierAttempts, type Journal, restartDemo, loadStandings, savePreferences, type Standing } from '../../services/arena';
+import { getLocalMissionWeekKey, readActiveRestrictions, readPendingCalibration, readProgression } from '../../services/sessionPersistence';
+import { survivalPattern, themes, weeklyTheme, rankRules, raidPhase, bossPhases, raidBoss, trialReward, promotionGold, TRIAL_COINS, MOVES, getTrial, titleOf, type Mode, type Trial } from '../../lib/trials';
+import { type Journal, restartDemo, loadStandings, savePreferences, type Standing } from '../../services/arena';
 import { RankBadgeImg } from '../../components/RankBadgeImg/RankBadgeImg';
 import type { Rank } from '../../domain/types';
-import { mastery } from '../../lib/examProgress';
 import { ExamPreparation } from './ExamPreparation';
 import { PracticeGrounds } from './PracticeGrounds';
 import { MovementLab } from './MovementLab';
@@ -30,74 +31,6 @@ export function Targets({trial,results}: {trial:Trial;results?:number[]}) {
     <span>{MOVES[move].name}<small>{MOVES[move].cue}</small></span>
     <b>{results && (results[i] ?? '–')+' / '}{trial.goals[i]} {MOVES[move].unit}</b>
   </div>)}</div>;
-}
-
-export function History({journal}:{journal?:Journal}) {
-  if(!journal)return <section className={s.card}>Waiting for your record…</section>;
-  return <AttemptList key={journal.recent[0]?.id??'none'} journal={journal}/>;
-}
-
-function Collection({stats}:{stats:Journal}) {
-  return <>
-    <h2>Weekly relics</h2>
-    <div className={s.relics}>
-      {themes.map(({name,icon},i)=>{
-        const earned=stats.collectibles?.[i]??0;
-        return <div key={name} data-owned={!!earned}><img src={'/arena/icon-'+icon+'.webp'} alt=""/>
-          <b>{name}</b><small>{earned?'× '+earned:'Locked'}</small></div>;
-      })}
-    </div>
-    {!!stats.seasonRecord?.podiums.length && <>
-      <h2>Season Pass medals</h2>
-      {stats.seasonRecord.podiums.map(p=><div className={s.row} key={p.month}>
-        <img width={44} src={'/arena/icon-'+[0,11,2,6][p.place]+'.webp'} alt=""/>
-        <span>{p.division} · {p.month}<small>{p.clears} pts</small></span><b>{['','Gold','Silver','Bronze'][p.place]}</b>
-      </div>)}
-    </>}
-  </>;
-}
-
-function AttemptList({journal}:{journal:Journal}) {
-  const [runs,setRuns]=useState(journal.recent.slice(0,8));
-  const [more,setMore]=useState(journal.recent.length>8);
-  const [state,setState]=useState<'idle'|'loading'|'error'>('idle');
-  async function load(){
-    if(state==='loading')return;
-    setState('loading');
-    try {
-      const next=await earlierAttempts(runs[runs.length-1]);
-      setRuns(list=>[...list,...next.slice(0,8)]);
-      setMore(next.length>8);setState('idle');
-    } catch {setState('error');}
-  }
-  return <section className={s.card}>
-    <h2>Personal records</h2>
-    <small>Movement mastery counts the distinct exam targets you’ve reached in a single set during trials or saved benchmarks.</small>
-    <div className={s.rows}>{(Object.keys(MOVES) as (keyof typeof MOVES)[]).map(m=>{
-      const best=journal.records?.[m]?.best??journal.best[m]??0;
-      const {earned,total,next}=mastery(m,best);
-      return <div key={m} className={s.row}>
-        <span>{MOVES[m].name}<small>{earned} / {total} marks · {next?'Next '+next+' '+MOVES[m].unit:'All targets met'}</small></span>
-        <b>{best||'–'} {MOVES[m].unit}</b>
-      </div>;
-    })}
-      <div className={s.row}>Survival<b>{journal.survivalBest} stages</b></div>
-      <div className={s.row}>Lifetime raid damage<b>{journal.raidDamage??0}</b></div>
-    </div>
-    <Link className={s.secondary} to="/arena?mode=practice">Open camera benchmarks</Link>
-    <Collection stats={journal}/>
-    <h2>Attempt history</h2>
-    {!runs.length && <p>Finish your first camera trial to start your record.</p>}
-    {runs.map(r=><details key={r.id}>
-      <summary>{titleOf(r)} · {r.interrupted?'Interrupted':r.passed?'Cleared':'Incomplete'} · {getLocalMissionDayKey(new Date(r.finished_at!))}</summary>
-      {r.mode==='weekly' && r.theme!=null && <strong>{themes[r.theme]?.name} · {r.passed?'Relic earned':'Weekly trial'}</strong>}
-      {r.mode==='raid' && r.boss_phase!=null && <strong>{bossPhases[r.boss_phase]} · {r.passed?2:0} damage</strong>}
-      <Targets trial={r} results={r.results}/>
-    </details>)}
-    {more && <button className={s.secondary} disabled={state==='loading'} onClick={()=>void load()}>
-      {state==='error'?'Couldn’t load attempts. Retry':state==='loading'?'Loading…':'Older attempts'}
-    </button>}
-  </section>;
 }
 
 function Standings({publish,reload,stats}:{publish:boolean;reload:()=>void;stats:Journal}) {
@@ -118,7 +51,11 @@ function Standings({publish,reload,stats}:{publish:boolean;reload:()=>void;stats
   const me=rows?.find(r=>r.me);
   const scores=[...new Set(rows?.map(r=>r.clears))];
   return <section className={s.card}>
-    <div className={s.head}><h2>Season standings</h2><Crown color="#ffbe55"/></div>
+    <div className={s.head}><h2>Season standings</h2>
+      {computeSocialUnlocks(readProgression().rank).canAccessLeaderboard?
+        <Link className={s.back} to="/social/leaderboard"><Trophy size={16}/>Hunter rankings</Link>:
+        <Crown color="#ffbe55"/>}
+    </div>
     <p>Clear each trial before its reset and in the month it opens (UTC+8).</p>
     <p>Your first point sets your division. Open covers E–B, Elite covers A–S and Apex covers SS–Monarch.</p>
     <div className={s.tabs}>{['Open','Elite','Apex'].map(d=><button key={d} aria-pressed={division===d}
@@ -176,6 +113,12 @@ const categories=[
 type Category=typeof categories[number];
 const categoryPath=(category:Category)=>category.id==='training'?'/arena':'/arena?group='+category.id;
 
+function GoldAvailable({amount}:{amount?:number}){
+  if(!amount)return null;
+  const label=amount+' Gold available';
+  return <span className={s.goldLeft} role="img" aria-label={label} title={label}><Coins size={15} aria-hidden/></span>;
+}
+
 function ArenaModes({category,exam,today,stats,selected}:{category:Category;exam:Trial|null;today:string;stats?:Journal;selected:string|null}) {
   const target=(exam?.target??'Monarch') as Rank;
   const rule=rankRules[target];
@@ -187,33 +130,44 @@ function ArenaModes({category,exam,today,stats,selected}:{category:Category;exam
     :restrictedMoves(exam.movements,readActiveRestrictions()).length?'Review restrictions'
     :readPendingCalibration()?'Finish calibration':'Check eligibility · '+exam.goals.length+' stages';
   const cleared=(mode:Mode,period:string)=>stats?.latest.some(run=>run.mode===mode && run.period===period && run.passed);
+  const rewards:Record<string,number|undefined>=stats?{
+    daily:!cleared('daily',today)?TRIAL_COINS.daily:0,
+    weekly:!cleared('weekly',getLocalMissionWeekKey())?TRIAL_COINS.weekly:0,
+    survival:!cleared('survival',today)?TRIAL_COINS.survival:0,
+    raid:stats.raid.clan && !cleared('raid',today)?TRIAL_COINS.raid:0,
+    recall:stats.goldLeft?.recall,
+  }:{};
   const captions={
     daily:cleared('daily',today)?'Cleared today':getTrial(target,'daily',today)!.goals.length+' stages',
     weekly:cleared('weekly',getLocalMissionWeekKey())?'Cleared this week':weeklyTheme(today).name,
-    raid:'Clan co-op',survival:'Endless rounds',season:stats?stats.seasonPoints+' pts · Monthly rewards':'Monthly rewards',
-    championship:'4 ranked events',practice:'Camera coaching',recall:'Up to 30 Gold',
+    raid:cleared('raid',today)?'Cleared today':'Clan co-op',survival:cleared('survival',today)?'Cleared today':'Endless rounds',season:stats?stats.seasonPoints+' pts · Monthly rewards':'Monthly rewards',
+    championship:'4 ranked events',practice:'Camera coaching',recall:rewards.recall===0?'Gold earned today':rewards.recall?rewards.recall+' Gold left':'Up to 30 Gold',
   };
   return <nav className={s.events} data-group={category.id} aria-label="Arena modes">
-    {category.id==='training' && selected!=='rank' && <Link to="/arena?mode=rank" className={s.feature+' '+s.exam}
-      style={{backgroundImage:'linear-gradient(95deg,#06152bf7,#0a1b3cbd 48%,#0811261c),url('+gate(target)+')'}}>
+    {category.id==='training' && selected!=='rank' && <Link to="/arena?mode=rank" className={s.feature+' '+s.exam}>
+      <img className={s.scene} src={gate(target)} alt=""/>
       <span><small>{exam?'Next promotion':'Highest rank'}</small><b>{exam?titleOf(exam):'Monarch achieved'}</b>{status} <ArrowRight size={14}/></span>
       <RankBadgeImg rankKey={target} size={76} glowIntensity={0.45}/>
+      {stats && exam && <GoldAvailable amount={promotionGold[exam.target]}/>}
     </Link>}
     {category.id==='dungeons' && <Link className={s.feature+' '+s.gates} to="/arena/dungeon">
+      <img className={s.scene} src={gate('B')} alt=""/>
       <span><small>Hunter arcade</small><b>Dungeon Gates</b>Timed boss battles <ArrowRight size={14}/></span>
-      <img src="/gates/4.webp" alt=""/>
+      <img className={s.boss} src="/gates/4.webp" alt=""/>
+      <GoldAvailable amount={stats?.goldLeft?.gates}/>
     </Link>}
     {category.id==='versus' && (Object.keys(modes) as Game[]).map((key,i)=><Link key={key} className={s.tile}
-      to={'/arena/multiplayer?game='+key}
-      style={{backgroundImage:'linear-gradient(115deg,#091628de,#14163933),linear-gradient(0deg,#081128f2,transparent),url('+gate(modes[key].art)+')'}}>
-      <img src={'/arena/icon-'+[6,1,11][i]+'.webp'} width="34" height="34" alt=""/>
+      data-mode={key} to={'/arena/multiplayer?game='+key}>
+      <img className={s.scene} src={gate(modes[key].art)} alt=""/>
+      <img className={s.emblem} src={'/arena/icon-'+[6,1,11][i]+'.webp'} width="34" height="34" alt=""/>
       <span>{modes[key].name}<small>{modes[key].caption}</small></span>
     </Link>)}
     {category.events.map(([key,label,scene,icon])=>key==='duel'?<DuelCard key={key} current={selected===key}/>:
-      <Link className={s.tile} key={key} to={key==='recall'?'/arcade':'/arena?mode='+key}
-        aria-current={selected===key?'page':undefined}
-        style={{backgroundImage:'linear-gradient(105deg,#0c1c38e8 5%,#0a16327d 72%,#10294222),linear-gradient(0deg,#061125da,transparent 80%),url('+(key==='raid'?raidBoss(today,stats?.raid.damage).art:gate(scene))+')'}}>
-        <img src={'/arena/icon-'+icon+'.webp'} width="34" height="34" alt=""/>
+      <Link className={s.tile} key={key} data-mode={key} to={key==='recall'?'/arcade':'/arena?mode='+key}
+        aria-current={selected===key?'page':undefined}>
+        <img className={s.scene} src={key==='raid'?raidBoss(today,stats?.raid.damage).art:gate(scene)} alt=""/>
+        <img className={s.emblem} src={'/arena/icon-'+icon+'.webp'} width="34" height="34" alt=""/>
+        <GoldAvailable amount={rewards[key]}/>
         <span>{label}<small>{captions[key]}</small></span>
       </Link>)}
   </nav>;
@@ -387,13 +341,10 @@ export function Arena() {
       <div className={s.stack}>
         <div className={s.head}>
           {picker?<h1>Arena</h1>:<Link className={s.back} to={categoryPath(category)} aria-label={category.id==='training'?'Back to Arena':undefined}><ChevronLeft/>{category.id==='training'?'Arena':category.name}</Link>}
-          <div className={s.shortcuts}>
-            {selected==='rank' && <RankExams next={trial?.target}/>}
-            <Link className={s.back} to="/profile?tab=record"><Trophy/>My record</Link>
-          </div>
+          {selected==='rank' && <div className={s.shortcuts}><RankExams next={trial?.target}/></div>}
         </div>
         {picker && <nav className={s.categories} aria-label="Arena categories">
-          {categories.map(group=><Link key={group.id} replace to={categoryPath(group)}
+          {categories.map(group=><Link key={group.id} data-group={group.id} replace to={categoryPath(group)}
             aria-current={category===group?'page':undefined}>
             <group.icon size={19} aria-hidden/>{group.name}
           </Link>)}
@@ -427,7 +378,7 @@ export function Arena() {
             </div>}
             <StagePlan trial={trial}/>
             {mode==='daily' && <div className={s.row}>Best on this combination<b>{stats?.dailyBest??0} / {trial.goals.length} stages</b></div>}
-            {mode==='survival'?<p>Bank 50 Gold and one Token after nine stages. Then choose whether to continue each round for a personal record. Targets rise up to 35 squats, 30 push-ups and 75 seconds. Best so far · {stats?.survivalBest??0} stages.</p>:
+            {mode==='survival'?<p>Bank 50 Gold after nine stages. Then choose whether to continue each round for a personal record. Targets rise up to 35 squats, 30 push-ups and 75 seconds. Best so far · {stats?.survivalBest??0} stages.</p>:
               mode==='raid'?<p><strong>{boss.ability}</strong> · {boss.detail}</p>:
               mode!=='rank' && <p>Clear on camera for one reward per {mode==='weekly'?'week':'day'}.</p>}
             {mode==='weekly' && getLocalMissionWeekKey().slice(0,7)!==today.slice(0,7) &&
@@ -444,7 +395,7 @@ export function Arena() {
                 <Coins size={22} aria-hidden/>
                 <div><span>{cleared?'Claimed today':'Daily · Your camera clear'}</span>
                   <b>{trialReward(trial)}</b>
-                  <small>Clear all {trial.goals.length} stages for 2 personal damage. You earn Iron even if the boss survives.</small>
+                  <small>Clear all {trial.goals.length} stages for 2 personal damage. Your first clear each week also earns <TokenIcon size={15}/> 1 Hunter Token.</small>
                 </div>
               </div>
               <div>

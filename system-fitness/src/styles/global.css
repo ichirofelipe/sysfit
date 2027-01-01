@@ -35,7 +35,8 @@ body {
   background: var(--night) fixed;
   line-height: 1.5;
   min-height: 100dvh;
-  overflow-x: hidden;
+  /* Keep the document as the only vertical scroller while a modal locks it. */
+  overflow-x: clip;
 }
 
 #root {

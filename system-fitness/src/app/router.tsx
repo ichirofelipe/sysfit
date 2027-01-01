@@ -3,7 +3,7 @@ import { SplashScreen } from '../screens/splash/SplashScreen';
 import { WelcomeScreen } from '../screens/welcome/WelcomeScreen';
 import { MainAppLayout } from './MainAppLayout';
 import { legacyTrainingEnabled } from '../lib/legacyTraining';
-import { PublicOnlyGate, RequireAuthGate, RequireCompletedOnboardingGate } from './RouteGates';
+import { DemoSkillsGate, PublicOnlyGate, RequireAuthGate, RequireCompletedOnboardingGate } from './RouteGates';
 
 export const router = createBrowserRouter([
   { path: '/', element: <SplashScreen /> },
@@ -77,10 +77,16 @@ export const router = createBrowserRouter([
           { path: '/profile/title-modifiers', lazy: async () => ({ Component: (await import('../screens/profile/TitleModifierScreen')).TitleModifierScreen }) },
           { path: '/profile/edit', lazy: async () => ({ Component: (await import('../screens/profile/EditProfileScreen')).EditProfileScreen }) },
           { path: '/settings', lazy: async () => ({ Component: (await import('../screens/settings/SettingsScreen')).SettingsScreen }) },
-          { path: '/skill-tree', lazy: async () => ({ Component: (await import('../screens/skills/SkillTreeScreen')).SkillTreeScreen }) },
-          { path: '/skills', lazy: async () => ({ Component: (await import('../screens/skills/SkillTreeScreen')).SkillTreeScreen }) },
-          { path: '/skills/identity/:skillId', lazy: async () => ({ Component: (await import('../screens/skills/IdentitySkillDetailScreen')).IdentitySkillDetailScreen }) },
-          { path: '/skills/:id', lazy: async () => ({ Component: (await import('../screens/skills/SkillDetailScreen')).SkillDetailScreen }) },
+          {
+            element: <DemoSkillsGate />,
+            children: [
+              { path: '/skill-tree', lazy: async () => ({ Component: (await import('../screens/skills/SkillTreeScreen')).SkillTreeScreen }) },
+              { path: '/skills', lazy: async () => ({ Component: (await import('../screens/skills/SkillTreeScreen')).SkillTreeScreen }) },
+              { path: '/skills/identity/:skillId', lazy: async () => ({ Component: (await import('../screens/skills/IdentitySkillDetailScreen')).IdentitySkillDetailScreen }) },
+              { path: '/skills/:id', lazy: async () => ({ Component: (await import('../screens/skills/SkillDetailScreen')).SkillDetailScreen }) },
+              { path: '/achievement', lazy: async () => ({ Component: (await import('../screens/overlays/AchievementUnlockScreen')).AchievementUnlockScreen }) },
+            ],
+          },
           { path: '/exam/intro', element: <Navigate to="/arena?mode=rank" replace /> },
           { path: '/exam/active', lazy: async () => ({ Component: (await import('../screens/exam/ExamActiveScreen')).ExamActiveScreen }) },
           { path: '/exam/pass', element: <Navigate to="/arena" replace /> },
@@ -110,7 +116,6 @@ export const router = createBrowserRouter([
           { path: '/premium/store', lazy: async () => ({ Component: (await import('../screens/premium/CosmeticsStoreScreen')).CosmeticsStoreScreen }) },
           { path: '/premium/confirm/:planId', lazy: async () => ({ Component: (await import('../screens/premium/PurchaseConfirmScreen')).PurchaseConfirmScreen }) },
           { path: '/trust-badge', lazy: async () => ({ Component: (await import('../screens/overlays/TrustBadgeScreen')).TrustBadgeScreen }) },
-          { path: '/achievement', lazy: async () => ({ Component: (await import('../screens/overlays/AchievementUnlockScreen')).AchievementUnlockScreen }) },
           { path: '/empty', lazy: async () => ({ Component: (await import('../screens/overlays/EmptyStateScreen')).EmptyStateScreen }) },
           { path: '/error', lazy: async () => ({ Component: (await import('../screens/overlays/ErrorOfflineScreen')).ErrorOfflineScreen }) },
           { path: '/notifications', lazy: async () => ({ Component: (await import('../screens/overlays/NotificationCenterScreen')).NotificationCenterScreen }) },

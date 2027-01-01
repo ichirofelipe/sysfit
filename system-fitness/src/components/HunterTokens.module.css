@@ -1,0 +1,17 @@
+.token {display:inline-block;vertical-align:-.21em;flex:none;filter:drop-shadow(0 0 4px #9258ff50)}
+.wallet,.wallet>span,.wallet>button,.rewards,.rewards>span {display:inline-flex;align-items:center;gap:5px}
+.wallet {flex-wrap:wrap;justify-content:flex-end;font:700 14px var(--font-num);font-variant-numeric:tabular-nums}
+.wallet>span,.wallet>button {min-height:36px;border:1px solid #87602e99;border-radius:10px;background:#51331354;color:#ffd479;padding:6px 9px;white-space:nowrap}
+.wallet>button {background:#291e52;border-color:#6849a0;color:#e1ccff;font:inherit}
+.wallet>button:hover {border-color:#c5a6ff}
+.rewards {justify-content:center;flex-wrap:wrap;gap:3px 7px;font:700 13px var(--font-num);color:#ffd173}
+.rewards>span {gap:3px}
+.violet {color:#d7beff}
+.iron {color:#9adfff}
+.once {display:grid;gap:6px;margin-top:16px;padding:13px;border-radius:12px;background:#201d43;border:1px solid #493d77;font-size:14px}
+.once strong {color:#e1ccff}
+@media(max-width:420px){
+  .wallet{font-size:12px}
+  .wallet>span,.wallet>button{padding-inline:6px;gap:3px}
+  .rewards{font-size:12px;column-gap:5px}
+}

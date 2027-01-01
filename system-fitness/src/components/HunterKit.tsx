@@ -1,5 +1,6 @@
 import { perk, statLabels, type GearStats } from '../lib/dungeon';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { statDisplay } from './statDisplay';
 import { Popup } from './Popup/Popup';
 import { useAuthStore } from '../stores/useAuthStore';
 import { evolution, origin, ownership, type Piece } from '../services/forge';
@@ -12,11 +13,27 @@ export function ItemArt({piece}:{piece:Pick<Piece,'art'>}){
     style={{backgroundPosition:(100*x/3)+'% '+(100*y/(relic?4:3))+'%'}}/>;
 }
 
-export function CombatBonuses({stats}:{stats?:GearStats|null}){
-  if(!stats||!Object.values(stats).some(Boolean))return null;
-  return <div className={s.bonuses} aria-label="Relic bonuses">
-    {(Object.keys(statLabels) as (keyof GearStats)[]).map(key=>
-      <span key={key} data-active={stats[key]>0}><b>+{stats[key]}{key==='guard'?'%':''}</b>{statLabels[key]}</span>)}
+// Follow the hunter stats order, but retain each bonus's combat name and unit.
+const combatDisplay={
+  attack:'strength', agility:'agility', guard:'endurance', speed:'speed', hp:'stamina',
+} as const satisfies Record<keyof GearStats,keyof typeof statDisplay>;
+
+export function CombatBonuses({stats,showEmpty=false,gateAttack=0}:{
+  stats?:GearStats|null;showEmpty?:boolean;gateAttack?:number;
+}){
+  if(!stats||(!showEmpty&&!gateAttack&&!Object.values(stats).some(Boolean)))return null;
+  return <div className={s.bonuses} role="group" aria-label="Equipment stats">
+    {(Object.keys(combatDisplay) as (keyof GearStats)[]).map(key=>{
+      const {Icon,color}=statDisplay[combatDisplay[key]];
+      const gateOnly=key==='attack' && gateAttack>0;
+      const amount=gateOnly?gateAttack:stats[key];
+      const value='+'+amount+(key==='guard'?'%':'');
+      const label=statLabels[key]+' '+value+(gateOnly?' in Dungeon Gates only':'');
+      return <span key={key} data-active={amount>0} aria-label={label} title={label} role="img">
+        <b><Icon size={17} color={amount?color:undefined} aria-hidden/>{value}</b>
+        {gateOnly?'Gate ATK':statLabels[key]}
+      </span>;
+    })}
   </div>;
 }
 
@@ -26,10 +43,9 @@ export function KitIcons({items}:{items:Piece[]}){
   </span>)}</span>;
 }
 
-export function Loadout({items}:{items:Piece[]}){
+function LoadoutArt({items}:{items:Piece[]}){
   const gradient=useId();
-  const pet=items.find(i=>i.slot==='Companion');
-  return <div className={s.showcase} role="img" aria-label={items.map(i=>i.label).join(', ')||'Empty equipment display'}>
+  return <div className={s.figure} role="img" aria-label={items.map(i=>i.label).join(', ')||'Empty equipment display'}>
     <div className={s.halo}/>
     <svg className={s.form} viewBox="0 0 160 180" aria-hidden="true">
       <defs><linearGradient id={gradient} x2="100%" y2="100%">
@@ -43,10 +59,17 @@ export function Loadout({items}:{items:Piece[]}){
         <path d="M80 93 90 108 80 122 70 108Z" fill="#74c5ff"/>
       </g>
     </svg>
-    {items.map(i=><div key={i.item} className={s.layer} data-slot={i.slot} data-stage={evolution(i)}>
+    {items.map(i=><div key={i.item} className={s.layer} data-slot={i.slot} data-item={i.item} data-stage={evolution(i)}>
       <ItemArt piece={i}/>
     </div>)}
-    {pet && <span className={s.pet}>{pet.label} · {evolution(pet)}</span>}
+  </div>;
+}
+
+export function Loadout({items,children}:{items:Piece[];children?:ReactNode}){
+  const pet=items.find(i=>i.slot==='Companion');
+  return <div className={s.showcase} data-interactive={!!children}>
+    <LoadoutArt items={items}/>
+    {children || (pet && <span className={s.pet}>{pet.label} · {evolution(pet)}</span>)}
   </div>;
 }
 

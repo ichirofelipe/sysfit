@@ -32,6 +32,7 @@ export interface Collection {
 }
 export const pinTrophies=(items:string[])=>call<void>('pin_trophies',{payload:{items}});
 export interface Journal {
+  goldLeft?:{recall:number;gates:number};
   kit?:import('./forge').Piece[];
   collection?:Collection;
   records?:MovementRecords;
@@ -74,6 +75,7 @@ export type Duel = { state:'waiting'; until:string; code:string } |
   { state:'scheduled'|'active'|'finished'; startsAt:string; sharedResets:boolean;
     slots:{date:string;mine:boolean;theirs:boolean}[];dailyDone:boolean; weeklyDone:boolean; weeklyAt:string; weeklyOpen:boolean; nextReset:string; until:string; opponent:string; mine:number; theirs:number };
 export type RivalHub={
+  tier?:import('../domain/types').Rank;
   rating:number;ranked:boolean;expires:string|null;rematch:string|null;match:Duel|null;
   history:{id:string;name:string;mine:number;theirs:number;delta:number;ends_at:string;ranked:boolean;meetings:number;wins:number;losses:number;requested:boolean}[];
 };

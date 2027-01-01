@@ -21,7 +21,7 @@ vi.mock('livekit-client',()=>({
     disconnect=mock.disconnect
   },
 }))
-const link={owner:'user',session:'one',scope:'public'} as const
+const link={owner:'user',session:'one',scope:'personal'} as const
 const me={session:'one',id:'user',seat:1} as RoomMember
 const listener={...me,seat:null}
 const mic=()=>({stop:vi.fn(),mediaStreamTrack:{onended:null}})

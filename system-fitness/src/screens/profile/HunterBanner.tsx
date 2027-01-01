@@ -3,7 +3,7 @@ import cardStyle from '../../components/CardFrame.module.css';
 import { TrophyTrim } from '../../components/TrophyTrim';
 import { pinned } from '../../lib/trophies';
 import { useState } from 'react';
-import { Heart, Images, Pencil, UserCheck, Users } from 'lucide-react';
+import { Heart, Images, Mars, Pencil, UserCheck, UserRound, Users, Venus } from 'lucide-react';
 import { RankBadgeImg } from '../../components/RankBadgeImg/RankBadgeImg';
 import { HunterIdentityBadge } from '../../components/HunterIdentityBadge/HunterIdentityBadge';
 import { shopImage } from '../../lib/premiumCatalog';
@@ -20,6 +20,12 @@ import { portraits,hunterNames,iconPath,resolveArt,type IconChoice,type ArtChoic
 const counters=[
   ['followers','Followers',Users],['following','Following',UserCheck],['likes','Likes',Heart],
 ] as const;
+
+const genderIcons={
+  male:{Icon:Mars,label:'Male',color:'#73d9ff'},
+  female:{Icon:Venus,label:'Female',color:'#ff94bf'},
+  other:{Icon:UserRound,label:'Other',color:'#c5bfef'},
+};
 
 type BannerData = {
   pins?:string[];
@@ -45,6 +51,7 @@ export function HunterBanner(props:Props) {
   const slot=(key:string)=>outfit.find(id=>id.startsWith(key+'-'));
   const sigil=slot('sigil'), frame=slot('frame'), background=slot('bg'), effect=slot('name');
   const user=useAuthStore(state=>state.currentUser);
+  const gender=user?.sex && genderIcons[user.sex];
   const {rank,level,xp}=readProgression();
   const threshold=xpForLevel(level);
   const [choosing,setChoosing]=useState<'banner'|'icon'|undefined>(props.openPicture?'icon':undefined);
@@ -104,7 +111,11 @@ export function HunterBanner(props:Props) {
               </button>}
             {sigil && <img className={s.sigil} src={shopImage(sigil)} alt="" />}
           </div>
-          <h1 title={name} data-effect={effect}>{effect && <img className={s.effect} alt="" src={shopImage(effect)} />}{name}</h1>
+          <div className={s.nameRow}>
+            <h1 title={name} data-effect={effect}>{effect && <img className={s.effect} alt="" src={shopImage(effect)} />}{name}</h1>
+            {gender && <gender.Icon className={s.gender} color={gender.color} strokeWidth={2.5}
+              role="img" aria-label={'Gender · '+gender.label}><title>{gender.label}</title></gender.Icon>}
+          </div>
           <div className={s.title} title={title}>{title}</div>
         </div>
         {!props.preview ? <div className={s.stats}>

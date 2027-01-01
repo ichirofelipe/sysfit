@@ -1,7 +1,8 @@
 import {Link,useSearchParams} from 'react-router-dom';
 import {ArrowLeft,Camera,ChevronRight,MapPin,ScanLine} from 'lucide-react';
 import {Hub} from '../../components/Hub/Hub';
-import {assessmentCheck,checks,checkKeys,effectiveRating,freshness,useAssessment,type Assessment} from '../../services/hunterAssessment';
+import {assessmentCheck,checks,checkKeys,freshness,useAssessment,type Assessment,type Attribute} from '../../services/hunterAssessment';
+import {statDisplay} from '../../components/statDisplay';
 import {STARTER_RATING} from '../../lib/starterStats';
 import {legacyTrainingEnabled} from '../../lib/legacyTraining';
 import {experiments,type Experiment} from '../../lib/movementLab';
@@ -9,6 +10,7 @@ import {MovementLab} from './MovementLab';
 import {artwork,units,labSeconds} from './measurementDisplay';
 import {HunterAssessment} from './HunterAssessment';
 import {GuideButton} from './GuideButton';
+import {RatingsOverview} from './RatingsOverview';
 import {OutdoorTest} from './OutdoorTest';
 import s from './Arena.module.css';
 import a from './Assessment.module.css';
@@ -19,34 +21,38 @@ const exercises=Object.keys(experiments) as Experiment[];
 const modes=[['official','Official',ScanLine],['practice','Practice',Camera],['outdoor','Outdoor',MapPin]] as const;
 const base='/recalibration';
 
+function StatName({stat}:{stat:Attribute}){
+  const {Icon,color,label}=statDisplay[stat];
+  return <dt><Icon size={16} color={color} aria-hidden/>{label}</dt>;
+}
+
 function RatingsGuide({data}:{data?:Assessment}){
   const run=data?.speedRun;
   const gate=data?.gate;
-  return <GuideButton title="How ratings work" bodyClassName={a.ratingsGuide}>
+  return <GuideButton title="How stats work" bodyClassName={a.ratingsGuide}>
     <section>
       <h3>Official tests</h3>
-      <p>Each stat starts at {STARTER_RATING}. Your first official test replaces the starter rating for that stat. After that, your rating uses your last two results under the same rules.</p>
-      <p>Lower scores and zeros count. Interrupted tests leave your rating unchanged. Tests reset daily at midnight UTC+8.</p>
+      <p>Each stat starts at {data?.baseStats?.strength??STARTER_RATING}. Your first official test replaces the starting value. After that, your stat uses your last two results under the same rules.</p>
+      <p>Lower scores and zeros count. Interrupted tests leave your stats unchanged. Tests reset daily at midnight UTC+8.</p>
     </section>
     {data && (data.ratingCap || run || data.speedTarget) && <section>
       <h3>Full marks · {data.ratingCap??100} points</h3>
       <dl>
-        {data.ratingCap && <>
-          <dt>Strength</dt><dd>45 push-ups in 45s</dd>
-          <dt>Stamina</dt><dd>50 squats in 60s</dd>
-          <dt>Endurance</dt><dd>55s plank in 60s</dd>
-        </>}
-        {data.agilityTarget && <><dt>Agility</dt><dd>{data.agilityTarget} correct moves</dd></>}
-        {run?<><dt>Speed</dt><dd>{run.meters} m in {run.seconds}s</dd></>:
-          data.speedTarget && <><dt>Speed</dt><dd>{data.speedTarget} squats in {data.speedSeconds??30}s</dd></>}
+        {data.ratingCap && <><StatName stat="strength"/><dd>45 push-ups in 45s</dd></>}
+        {data.agilityTarget && <><StatName stat="agility"/><dd>{data.agilityTarget} correct moves</dd></>}
+        {data.ratingCap && <><StatName stat="endurance"/><dd>55s plank in 60s</dd></>}
+        {run?<><StatName stat="speed"/><dd>{run.meters} m in {run.seconds}s</dd></>:
+          data.speedTarget && <><StatName stat="speed"/><dd>{data.speedTarget} squats in {data.speedSeconds??30}s</dd></>}
+        {data.ratingCap && <><StatName stat="stamina"/><dd>50 squats in 60s</dd></>}
       </dl>
       {run && <p>Camera squats earn up to {run.squatCap} Speed points. Running and squats share one daily attempt but have separate averages.</p>}
-      <p>Your first score under new rules replaces your previous rating for that stat.</p>
+      <p>Your first score under new rules replaces the previous value for that stat.</p>
     </section>}
     <section>
       <h3>Rank eligibility</h3>
-      <p>After 30 days, ratings show as outdated. Inactivity never lowers your score.</p>
-      <p>Rank exams require all five ratings from the last 60 days. After your first 60 days, this also applies to ranked duels and championships.</p>
+      {gate && <p>The blue shape shows your stats. The dashed outline marks the next rank’s minimums. Tap a bar to open its test.</p>}
+      <p>After 30 days, stats show as outdated. Inactivity never lowers your score.</p>
+      <p>Rank exams require all five stats from the last 60 days. After your first 60 days, this also applies to ranked duels and championships.</p>
       {gate && <p><b>Rank {gate.target} minimums</b><br/>{checkKeys.map((k,i)=>checks[i].name+' '+gate.requirements[k]).join(' · ')}</p>}
     </section>
   </GuideButton>;
@@ -69,14 +75,12 @@ function Picker({mode,profile,minute}:{mode:string;profile:boolean;minute:boolea
   const now=Date.parse(data?.serverTime??'');
   const practice=mode==='practice';
   const records=data?.records;
-  const total=Object.keys(records??{}).length;
-  const gate=data?.gate;
   const legacy=data && !records;
   return <Hub><div className={a.page}>
     <div className={s.head+' '+a.heading}><h1>Assessment</h1>
       <div className={s.shortcuts}>
         {mode==='official' && <RatingsGuide data={data}/>}
-        <Link className={s.back} to={profile?'/profile':'/profile?tab=record'}>{profile?'Profile':'Hunter record'}<ChevronRight/></Link>
+        {profile && <Link className={s.back} to="/profile">Profile<ChevronRight/></Link>}
       </div>
     </div>
     <div className={a.tabs}>{modes.map(([value,label,Icon])=>
@@ -85,27 +89,12 @@ function Picker({mode,profile,minute}:{mode:string;profile:boolean;minute:boolea
       {data?.speedRun && <Link className={s.secondary} to={base+'?test=speed'}>Official Speed · 60s run<ChevronRight/></Link>}
       <OutdoorTest key={String(minute)} minute={minute}/>
     </>:<>
-      {practice?<p className={a.tip}>Unlimited timed tests. Practice never changes your ratings or uses an official attempt.</p>:<>
+      {practice?<p className={a.tip}>Unlimited timed tests. Practice never changes your stats or uses an official attempt.</p>:<>
         {error && <button className={s.secondary} onClick={()=>void request().catch(()=>{})}>{error} · Retry</button>}
-        {!data && !error && <p role="status">Checking your ratings…</p>}
+        {!data && !error && <p role="status">Checking your stats…</p>}
         {legacy && <section className={s.card}><p>{data.stage?'Finish your existing assessment before switching to individual tests.':'Individual ratings need the phase 75 database update. Practice and outdoor tests are available.'}</p>
           <Link className={s.secondary} to={base+'?mode=legacy'}>Open five-check assessment</Link></section>}
-        {records && <section className={a.overview}>
-          <div className={s.head}><span className={s.label}>Current ratings</span><small>{total}/5 measured{data.ratingCap && ' · Max '+data.ratingCap}</small></div>
-          <div className={a.scores}>{checkKeys.map((key,i)=>{
-            const r=records[key];
-            const rating=effectiveRating(data,key);
-            return <Link key={key} to={base+'?test='+key} aria-label={checks[i].name+' '+rating+(r?'':' starter')+(gate?' · minimum '+gate.requirements[key]:'')}>
-              <b>{rating}</b>{['STR','AGI','END','SPD','STA'][i]}
-              {gate && <span className={a.minimum} data-met={!!r && rating>=gate.requirements[key]}>Min {gate.requirements[key]}</span>}
-              {!r && <span className={a.starter}>Starter</span>}
-            </Link>;
-          })}</div>
-          <small>{total<5?'Each test replaces one starter stat. Your rating can rise or fall.':'Your last two results under the same rules set each rating. It can rise or fall.'}</small>
-          {total===0 && <Link className={s.back} to="/arena/dungeon">Play Dungeon Gates with starter stats<ChevronRight/></Link>}
-          {data.competitive===false && <strong>Refresh all unmeasured or expired ratings to enter ranked duels and championships.</strong>}
-          {gate && <Link className={s.back} to="/arena?mode=rank">{gate.qualified?'Ready for Rank '+gate.target:'Rank '+gate.target+' minimums · View exams'}<ChevronRight/></Link>}
-        </section>}
+        {records && <RatingsOverview data={data}/>}
         {records && data.stage && <Link to={base+'?test='+checkKeys[data.stage.index-1]} className={s.secondary}>Review interrupted {checks[data.stage.index-1].name} test</Link>}
       </>}
       {(practice || records) && <>

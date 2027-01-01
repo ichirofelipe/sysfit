@@ -65,7 +65,7 @@ export function ShareCardScreen() {
     if(!card || !record || typeof Image.prototype.decode!=='function')return;
     let live=true;
     void makeImage(card).then(result=>{if(live)setFile(result);},()=>{
-      if(live)setNotice('Image export unavailable. You can still share your record as text.');
+      if(live)setNotice('Image export unavailable. You can still share your rank card as text.');
     });
     return ()=>{live=false;};
   },[record,text,level,portrait]);
@@ -77,7 +77,7 @@ export function ShareCardScreen() {
         await navigator.share(files.length && navigator.canShare?.({files})?{text,files}:{text});
       } else {
         await navigator.clipboard.writeText(text);
-        setNotice('Record copied.');
+        setNotice('Rank card copied.');
       }
     } catch(e) {
       if(!(e instanceof DOMException && e.name==='AbortError'))setNotice(text);
@@ -93,11 +93,11 @@ export function ShareCardScreen() {
   }
   return <main data-hub="" className={s.stage} style={{maxWidth:432}}>
     <div className={s.head}>
-      <Link className={s.back} to="/profile?tab=record"><ChevronLeft/>Record</Link>
-      <h2>Hunter card</h2>
+      <Link className={s.back} to="/profile?tab=manage"><ChevronLeft/>Profile</Link>
+      <h2>Rank card</h2>
     </div>
     {error && <button className={s.secondary} onClick={reload}>{error} Retry</button>}
-    {!record && !error && <p role="status">Loading record…</p>}
+    {!record && !error && <p role="status">Loading rank card…</p>}
     {record && <>
       <svg ref={svg} role="img" aria-label={text} xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 432 540" width="432" height="540" style={{width:'min(100%,432px)',height:'auto',margin:'auto'}}
@@ -138,7 +138,7 @@ export function ShareCardScreen() {
         <text x="302" y="490" fontSize="17">{clears} trial {clears===1?'clear':'clears'}</text>
       </svg>
       <div className={s.split}>
-        <button className={s.action} onClick={()=>void share()}><Share2/>{typeof navigator.share==='function'?'Share record':'Copy record'}</button>
+        <button className={s.action} onClick={()=>void share()}><Share2/>{typeof navigator.share==='function'?'Share rank card':'Copy rank card'}</button>
         {file && <button className={s.secondary} onClick={download}><Download/>Save PNG</button>}
       </div>
       {notice && <p role="status">{notice}</p>}

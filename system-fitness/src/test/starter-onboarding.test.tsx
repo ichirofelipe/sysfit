@@ -9,7 +9,10 @@ const fake = vi.hoisted(() => ({ save: vi.fn(), compute: vi.fn(), setUser: vi.fn
 vi.mock('../services/supabasePlayerState', () => ({ completeSupabaseOnboarding: fake.save }));
 vi.mock('../services', () => ({ services: { prescription: { computeInitialScore: fake.compute } } }));
 vi.mock('../services/sessionPersistence', () => ({ readTrustBadge: () => ({}), readProgression: () => ({}) }));
-vi.mock('../components', () => ({ AppShell: ({children}: {children: React.ReactNode}) => children }));
+vi.mock('../components', async () => ({
+  RankSigil: (await import('../components/RankSigil/RankSigil')).RankSigil,
+  AppShell: ({children}: {children: React.ReactNode}) => children,
+}));
 vi.mock('../stores/useAuthStore', () => {
   const state = { currentUser: { id: 'rookie', name: 'Rookie' }, setUser: fake.setUser };
   return { useAuthStore: (select: (s: typeof state) => unknown) => select(state) };
@@ -41,6 +44,9 @@ it.each([
       <Route path="*" element={<Destination/>}/>
     </Routes>
   </MemoryRouter>);
+  expect(screen.getByRole('img',{name:'Rank E badge'})).toBeVisible();
+  expect(screen.getByText(/All five stats start at 5/)).toBeVisible();
+  expect(screen.queryByText(/1,500 Gold/)).toBeNull();
   fireEvent.click(screen.getByText('Continue to hunter setup'));
   fireEvent.click(screen.getByRole('button',{name:new RegExp(label)}));
   expect(await screen.findByText(path)).toBeVisible();

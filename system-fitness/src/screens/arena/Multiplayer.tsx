@@ -1,12 +1,13 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
-import {Camera,ChevronLeft,Coins,Copy,Crown,Shield,Swords,Users} from 'lucide-react';
+import {Bot,Camera,ChevronLeft,Coins,Copy,Crown,Shield,Swords,Users} from 'lucide-react';
 import {Hub} from '../../components/Hub/Hub';
 import {CombatBonuses} from '../../components/HunterKit';
+import {TokenIcon,TokenReward} from '../../components/HunterTokens';
 import {gate} from '../../lib/hunterArt';
 import {meterPosition} from '../../lib/dungeon';
 import {useAuthStore} from '../../stores/useAuthStore';
-import {multiplayer,modes,rules,type Game,type Action,type Lobby,type Room,type Rule} from '../../services/multiplayer';
+import {multiplayer,modes,rules,type Game,type Action,type Lobby,type MatchOptions,type Room,type Rule} from '../../services/multiplayer';
 import {syncSupabasePlayerCompatibilityState} from '../../services/supabasePlayerState';
 import type {Stage,Competition} from '../../services/championship';
 import {ChampionshipCamera} from './ChampionshipCamera';
@@ -19,7 +20,8 @@ type Send=(action:Action,params?:Record<string,unknown>)=>void;
 const rounds=['Quarterfinals','Semifinals','Final'];
 const label=(room:Room,seat:number)=>seat===room.me?'You':room.players.find(p=>p.seat===seat)?.name??'Hunter';
 
-function Pick({game,balance,busy,send,relics}:{game:Game;balance:number;busy:boolean;send:Send;relics:boolean}){
+function Pick({game,options:match,busy,send}:{game:Game;options:MatchOptions;busy:boolean;send:Send}){
+  const {balance,relics,tier,stake}=match;
   const fitness=game==='fitness';
   const options:Rule[]=fitness?['squat','push']:['hunter','equal'];
   const [rule,setRule]=useState<Rule>(options[0]);
@@ -29,6 +31,7 @@ function Pick({game,balance,busy,send,relics}:{game:Game;balance:number;busy:boo
   return <>
     <section className={s.card}>
       <div className={s.head}><h2>Find a match</h2><span className={s.label}>{seats} players</span></div>
+      <small>Only PvP rank {tier} opponents. Your five stats can raise your matchmaking rank above your exam rank.</small>
       <div className={s.tabs}>{options.map(v=><button key={v} disabled={busy} aria-pressed={rule===v} onClick={()=>setRule(v)}>{rules[v]}</button>)}</div>
       <p>{fitness?'One camera attempt each. Most full reps in 60 seconds wins. Both hunters perform the same exercise.':
         rule==='hunter'?'Your stats set power, HP, resistance, speed and timing zones. '+(relics?'Equipped relics apply. Companions stay out.':'Gear and companions sit out.'):
@@ -36,10 +39,10 @@ function Pick({game,balance,busy,send,relics}:{game:Game;balance:number;busy:boo
       {rule==='hunter' && relics && <Link className={s.back} to="/profile/gear">Review equipped relics →</Link>}
       {fitness && <details><summary>Check your camera setup</summary><CameraPlacement move={rule==='push'?'push':'squat'}/></details>}
       <div className={s.tabs}><button disabled={busy} aria-pressed={!paid} onClick={()=>pay(false)}>Free</button>
-        <button disabled={busy} aria-pressed={paid} onClick={()=>pay(true)}>10 Gold entry</button></div>
-      {paid && <div className={m.pool}><Coins size={22}/><span>Winner takes {seats*10} Gold<small>Net win +{seats*10-10} · Loss −10 · Draw refunded</small></span></div>}
-      <button className={s.action} disabled={busy||(paid&&balance<10)} onClick={()=>send('find',{mode:game,rules:rule,paid})}>
-        <Users/>{paid && balance<10?'Need 10 Gold':paid?'Find a 10 Gold match':'Find a free match'}</button>
+        <button disabled={busy} aria-pressed={paid} onClick={()=>pay(true)}>{stake} Gold entry</button></div>
+      {paid && <div className={m.pool}><Coins size={22}/><span>Winner takes {seats*stake} Gold<small>Net win +{(seats-1)*stake} · Loss −{stake} · Draw refunded</small></span></div>}
+      <button className={s.action} disabled={busy||(paid&&balance<stake)} onClick={()=>send('find',{mode:game,rules:rule,paid})}>
+        <Users/>{paid && balance<stake?'Need '+stake+' Gold':paid?'Find a '+stake+' Gold match':'Find a free match'}</button>
       {paid && <small>Charged when everyone is ready. Leaving during play can cost your entry. In-game Gold only.</small>}
     </section>
     <section className={s.card}><h2>Play with friends</h2>
@@ -48,7 +51,7 @@ function Pick({game,balance,busy,send,relics}:{game:Game;balance:number;busy:boo
         <input aria-label="Room code" placeholder="Room code" value={code} onChange={e=>invite(e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,10))}/>
         <button disabled={busy||code.length!==10} className={s.secondary}>Join</button>
       </form>
-      <small>Your hunter name and match results are visible to the room. All matches are unrated.</small>
+      <small>Friends need PvP rank {tier}. Your name and match results are visible to the room. All matches are unrated.</small>
     </section>
   </>;
 }
@@ -152,7 +155,10 @@ function Rules({game}:{game:Game}){
     <><p>Both hunters attack for five seconds, then defend for five. Tap once per window. Gold attacks deal full damage, blue deals half. Gold defense parries an incoming hit and doubles your next gold strike. Blue dodges. Two idle exchanges forfeit the fight.</p>
     <p>After ten exchanges the higher HP percentage wins. Accuracy breaks ties. Timing uses server arrival, so a stable connection helps.</p>
     {game==='royale'&&<p>Adjacent seeds face off in four simultaneous fights. Winners recover full HP for the next round. Exact ties eliminate both and can give the next opponent a bye.</p>}</>}
-    <p>Paid matches deduct 10 Gold per hunter at the start. The winner gets the entire pool. Draws and matches with fewer than two participants playing refund entries. Disconnects after starting can count as forfeits.</p>
+    <p>Your PvP rank is the higher of your exam rank and the rank your combined stats qualify for. Each tier uses the total of its five exam minimums. This doesn’t promote your hunter.</p>
+    <p>Paid matches deduct the displayed entry at the start. The winner gets the entire pool. Draws and matches with fewer than two participants playing refund entries. Disconnects after starting can count as forfeits.</p>
+    <p>After passing the Rank A exam, your first public win each week against another active hunter earns <TokenIcon size={15}/> 1 Hunter Token. AI and private rooms are excluded.</p>
+    <p>Ranks E through C can switch to AI practice after 20 seconds alone in a public queue. Practice has no entry fee or Gold prize.</p>
   </details>;
 }
 
@@ -234,6 +240,7 @@ function LiveRoom({owner,selected}:{owner:string;selected:string|null}){
   const finished=room?.status==='finished';
   const canExit=!active||mine?.out||mine?.withdrawn;
   const pool=(room?.fee??0)*(room?.seats??0);
+  const aiWait=room?.aiAt?Math.max(0,Math.ceil((Date.parse(room.aiAt)-now)/1000)):null;
   const move=room?.rules==='push'?'push':'squat';
   if(camera&&room)return <ChampionshipCamera owner={owner} stage={camera} duelId={room.id}
     setupDeadline={Date.parse(room.starts)+75000-state!.offset} tone={tone} done={done}/>;
@@ -241,23 +248,27 @@ function LiveRoom({owner,selected}:{owner:string;selected:string|null}){
     <div className={s.head}><Link className={s.back} to="/arena?group=versus"><ChevronLeft/>Versus</Link>
       {state && <span className={m.gold}><Coins size={16}/>{state.data.balance} Gold</span>}</div>
     {(!active||game==='fitness') && <header className={m.hero} style={{backgroundImage:'linear-gradient(95deg,#07132afc,#0a1b3760),url('+gate(modes[game].art)+')'}}>
-      <span className={s.label}>Multiplayer · {room?rules[room.rules]:modes[game].caption}</span>
+      <span className={s.label}>{room?.players.some(p=>p.bot)?'AI practice':'Multiplayer'} · {room?rules[room.rules]:modes[game].caption}{state?.data.tier && ' · PvP '+state.data.tier}</span>
       <h1>{modes[game].name}</h1>
       {room && <b>{pool?room.fee+' Gold entry · '+pool+' Gold prize':'Free match'}</b>}
     </header>}
     {error && <button className={s.secondary} role="alert" onClick={()=>{fail('');void load();}}>{error} · Refresh</button>}
     {notice && <p role="status">{notice}</p>}
     {!state&&!error&&<p role="status">Looking for your room…</p>}
-    {state&&!room&&<Pick key={game} game={game} balance={state.data.balance} busy={busy} send={send} relics={!!('relics' in state.data && state.data.relics)}/>}
+    {state && 'stake' in state.data && <Pick key={game} game={game} options={state.data} busy={busy} send={send}/>}
     {room&&mine&&<>
       {waiting && <section className={s.card}>
         <span className={s.label}>{room.code?'Private room':'Public matchmaking'} · {Math.max(0,Math.ceil((Date.parse(room.expires)-now)/1000))}s left</span>
         <p>{room.players.length<room.seats?'Waiting for more hunters. Keep this screen open.':'The match starts when everyone is ready.'}</p>
         {room.gear && <><small>Relic bonuses lock in when everyone is ready.</small><CombatBonuses stats={room.gear}/></>}
         {game==='fitness' && <details><summary>Camera setup · 75s to align after ready</summary><CameraPlacement move={move}/></details>}
-        {pool>0 && <div className={m.pool}><Coins/><span>Winner takes {pool} Gold<small>Entry charged at start · Draw refunded · Forfeit risks 10 Gold</small></span></div>}
+        {pool>0 && <div className={m.pool}><Coins/><span>Winner takes {pool} Gold<small>Entry charged at start · Draw refunded · Forfeit risks {room.fee} Gold</small></span></div>}
         <button className={mine.ready?s.secondary:s.action} disabled={busy} onClick={()=>send('ready',{ready:!mine.ready,fee:room.fee})}>
-          {mine.ready?'Cancel ready':pool?'Ready · Pay 10 Gold at start':'Ready up'}</button>
+          {mine.ready?'Cancel ready':pool?'Ready · Pay '+room.fee+' Gold at start':'Ready up'}</button>
+        {aiWait!==null && (aiWait>0?<small>AI practice available in {aiWait}s if you’re still alone.</small>:<>
+          <button className={s.secondary} disabled={busy} onClick={()=>send('ai',{fee:0})}><Bot size={18}/>Play against AI</button>
+          <small>Leave matchmaking for a free practice match. No Gold won or lost.</small>
+        </>)}
       </section>}
       {active && game!=='fitness' && (room.meter?<Combat key={room.starts} room={room} offset={state!.offset} busy={busy} send={send}/>:
         <p role="status">{mine.out||mine.withdrawn?'You’re out. Watch the remaining fights or leave.':'Waiting for the other fights to finish…'}</p>)}
@@ -273,13 +284,14 @@ function LiveRoom({owner,selected}:{owner:string;selected:string|null}){
       {finished && <section className={s.card}>
         <span className={s.label}>Match complete</span>
         <h2><Crown size={22}/> {room.champion===room.me?'Victory':room.champion?label(room,room.champion)+' wins':'No winner'}</h2>
-        {pool>0 && <strong>{room.champion===null?'10 Gold refunded':room.credit?room.credit+' Gold paid · Net +'+(room.credit-room.fee):'Entry spent · −10 Gold'}</strong>}
+        {room.champion===room.me && <TokenReward source="pvp" eventId={room.id}/>}
+        {pool>0 && <strong>{room.champion===null?room.fee+' Gold refunded':room.credit?room.credit+' Gold paid · Net +'+(room.credit-room.fee):'Entry spent · −'+room.fee+' Gold'}</strong>}
       </section>}
       {room.status==='expired' && <p>Room expired. No Gold charged.</p>}
       {(!active||game==='fitness'||game==='royale')&&<Board room={room}/>}
       {canExit?<button className={s.secondary} disabled={busy} onClick={()=>send('leave')}>{finished?'Play again':'Leave room'}</button>:
         !mine.done && (confirm?<div className={s.tabs}>
-          <button onClick={()=>ask(false)}>Stay</button><button className={s.danger} disabled={busy} onClick={()=>send('leave',{forfeit:true})}>Confirm forfeit{pool?' · −10 Gold':''}</button>
+          <button onClick={()=>ask(false)}>Stay</button><button className={s.danger} disabled={busy} onClick={()=>send('leave',{forfeit:true})}>Confirm forfeit{pool?' · −'+room.fee+' Gold':''}</button>
         </div>:<button className={s.back} onClick={()=>ask(true)}>Forfeit match</button>)}
     </>}
     <Rules game={game}/>

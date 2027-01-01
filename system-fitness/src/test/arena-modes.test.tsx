@@ -6,6 +6,10 @@ import {persistRestriction,readProgression,setPendingCalibration,writeProgressio
 
 const mocks=vi.hoisted(()=>({record:vi.fn(),assessment:vi.fn()}));
 vi.mock('../screens/arena/useRecord',()=>({useRecord:()=>({today:'2026-12-28',record:mocks.record()})}));
+vi.mock('../services/arena',async importOriginal=>({
+  ...await importOriginal<typeof import('../services/arena')>(),
+  loadStandings:async()=>[],
+}));
 vi.mock('../services/hunterAssessment',()=>({useAssessment:()=>mocks.assessment()??{data:{competitive:false,history:[]}}}));
 
 afterEach(()=>{cleanup();localStorage.clear();vi.resetAllMocks();});
@@ -60,6 +64,32 @@ function examRecord(daily:number,weekly=0){
   mocks.record.mockReturnValue({runs:[],stats:{daily,weekly,latest:[],raid:{damage:0}}});
 }
 
+it.each(['D','B'] as const)('preserves leaderboard access from Season standings for rank %s',async rank=>{
+  writeProgressionSnapshot({...readProgression(),rank});
+  mocks.record.mockReturnValue({runs:[],stats:{seasonClears:0,latest:[],raid:{damage:0}}});
+  openArena('/arena?mode=season');
+  await screen.findByText('No published results yet.');
+  const rankings=screen.queryByRole('link',{name:'Hunter rankings'});
+  if(rank==='B')expect(rankings).toHaveAttribute('href','/social/leaderboard');
+  else expect(rankings).toBeNull();
+});
+
+it('marks remaining Gold on trial and dungeon cards, skipping practice and claimed rewards',()=>{
+  mocks.record.mockReturnValue({runs:[],stats:{daily:1,weekly:0,latest:[
+    {mode:'daily',period:'2026-12-28',passed:true},{mode:'survival',period:'2026-12-28',passed:false},
+  ],raid:{damage:0,clan:null},goldLeft:{recall:15,gates:0}}});
+  openArena();
+  const card=(label:RegExp)=>within(screen.getByRole('link',{name:label}));
+  expect(card(/Daily trial Cleared/).queryByRole('img',{name:/Gold available/})).toBeNull();
+  expect(card(/Weekly trial/).getByRole('img',{name:'150 Gold available'})).toBeVisible();
+  expect(card(/Survival/).getByRole('img',{name:'50 Gold available'})).toBeVisible();
+  expect(card(/Practice grounds/).queryByRole('img',{name:/Gold available/})).toBeNull();
+  fireEvent.click(screen.getByRole('link',{name:'Dungeons'}));
+  expect(card(/Rune Recall/).getByRole('img',{name:'15 Gold available'})).toBeVisible();
+  expect(card(/Dungeon Gates/).queryByRole('img',{name:/Gold available/})).toBeNull();
+  expect(card(/Boss raids/).queryByRole('img',{name:/Gold available/})).toBeNull();
+});
+
 it('keeps private drill targets and saved benchmark results in separate movement lists',()=>{
   const records={squat:{checks:2,benchmark:18,latest:12},plank:{checks:1,benchmark:120,latest:120}};
   mocks.record.mockReturnValue({runs:[],stats:{daily:0,weekly:0,latest:[],raid:{damage:0},records}});
@@ -69,7 +99,7 @@ it('keeps private drill targets and saved benchmark results in separate movement
   expect(practice.getByText(/No scores saved/)).toBeVisible();
   expect(practice.getAllByRole('link').map(link=>link.getAttribute('href'))).toEqual(
     ['squat','push','plank'].map(move=>'/exam/active?practice=camera&move='+move));
-  expect(practice.getByRole('link',{name:'Squats 6 reps'})).toBeVisible();
+  expect(practice.getByRole('link',{name:'Squats 6 reps'})).toHaveAccessibleDescription(/Private camera practice/);
   expect(practice.getByRole('link',{name:'Push-ups 3 reps'})).toBeVisible();
   expect(practice.getByRole('link',{name:'Forearm plank 10 sec'})).toBeVisible();
   expect(benchmarks.getByRole('link',{name:'Squats Best 18 reps Last 12 reps'})).toHaveAttribute('href','/exam/active?practice=benchmark&move=squat');
@@ -87,6 +117,8 @@ it('provides a review link for restricted rows and keeps the other drills availa
     expect(list.getByRole('link',{name:/Forearm plank Restricted/})).toHaveAttribute('href','/fatigue/injury');
     expect(list.getByRole('link',{name:/Squats/})).toHaveAttribute('href',expect.stringMatching(/move=squat$/));
   }
+  const practice=within(screen.getByRole('region',{name:'Practice grounds'}));
+  expect(practice.getByRole('link',{name:'Push-ups Restricted'})).toHaveAccessibleDescription('Review movement restrictions');
   const lab=within(screen.getByRole('region',{name:'Movement lab'}));
   expect(lab.getByRole('button',{name:/Jumping jacks/})).toBeDisabled();
   fireEvent.click(lab.getByRole('button',{name:'Calf raises'}));
@@ -113,13 +145,13 @@ it('opens the scored exam directly and returns to the Arena picker',()=>{
   expect(screen.getByRole('link',{name:'Trials',current:'page'})).toBeVisible();
 });
 
-it('opens the rank guide beside My record and closes it without leaving the exam',()=>{
+it('opens the rank guide without a Record shortcut and closes it without leaving the exam',()=>{
   examRecord(0);
   mocks.assessment.mockReturnValue({data:{history:[],gate:{target:'D',qualified:true}}});
   openArena('/arena?mode=rank');
   const shortcut=screen.getByRole('button',{name:'All rank exams'});
   expect(shortcut).toHaveAttribute('aria-haspopup','dialog');
-  expect(screen.getByRole('link',{name:'My record'})).toHaveAttribute('href','/profile?tab=record');
+  expect(screen.queryByRole('link',{name:'My record'})).toBeNull();
   expect(screen.queryByRole('table',{name:'Rank exam requirements'})).toBeNull();
   fireEvent.click(shortcut);
   const guide=screen.getByRole('dialog',{name:'All rank exams'});

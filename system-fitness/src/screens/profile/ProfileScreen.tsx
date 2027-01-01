@@ -1,30 +1,23 @@
 import { ProfilePosts } from '../home/ProfilePosts';
-import { RankCore } from '../home/Dashboard';
-import { exams } from '../../lib/hunterArt';
-import { RankBadgeImg } from '../../components/RankBadgeImg/RankBadgeImg';
-import {HunterPath} from '../profile/HunterPath';
-import {computeSocialUnlocks} from '../../lib/formulas';
 import { LogoutButton } from '../../components/LogoutButton';
-import { ArenaActivity, HunterStats, ProfileLinks } from './HunterOverview';
+import { HunterStats, ProfileLinks } from './HunterOverview';
 import { BlockedHunters } from '../../components/Moderation';
 import { getSupabaseBrowserClient } from '../../lib/supabase';
 import { useEffect, useState } from 'react';
 import { Hub } from '../../components/Hub/Hub';
-import { Share2, ShoppingBag, Pencil, Settings, ShieldCheck, Users, UserRound, RefreshCw } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Share2, ShoppingBag, Pencil, Settings, Users, UserRound, RefreshCw } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { SocialSheet } from '../../components';
 import { HunterBanner } from './HunterBanner';
 import d from '../home/Dashboard.module.css';
 import type { ClanSummary, HunterProfileCard, Rank, RankState } from '../../domain/types';
 import { EMPTY_SOCIAL_DATA, type ProfileSocialData, type SocialTab } from '../../lib/socialTypes';
-import { History } from '../arena/Arena';
 import { useRecord } from '../arena/useRecord';
 import a from '../arena/Arena.module.css';
 import { services } from '../../services';
 import { readDisplayName, readProgression } from '../../services/sessionPersistence';
 import { readProfileSocialData } from '../../services/supabaseSocialGraph';
 import { useAuthStore } from '../../stores/useAuthStore';
-import { SKILL_CAPACITY } from '../../lib/mechanicalSkills';
 import styles from './ProfileScreen.module.css';
 import banner from './HunterBanner.module.css';
 
@@ -42,10 +35,9 @@ export function ProfileScreen() {
 }
 
 function ProfileContent({userId,sharing}:{userId:string;sharing:boolean}) {
-  const navigate = useNavigate();
   const [params,setParams]=useSearchParams();
   const view=params.get('tab');
-  const tab=view==='record' || view==='posts' || view==='manage'?view:'overview';
+  const tab=view==='posts' || view==='manage'?view:'overview';
 
   const [changing,setChanging]=useState(false);
   const [notice,setNotice]=useState('');
@@ -99,8 +91,6 @@ function ProfileContent({userId,sharing}:{userId:string;sharing:boolean}) {
   const displayTitle = [progression.equippedTitleModifier, rankState?.title ?? 'Unranked Hunter'].filter(Boolean).join(' ');
   const rank = (profile?.rank ?? progression.rank ?? 'E') as Rank;
   const stats=record?.stats;
-  const promotions=stats?.promotions??[];
-  const checked=promotions.includes(rank);
   if (!profile && profileError) {
     return (
       <Hub>
@@ -123,8 +113,8 @@ function ProfileContent({userId,sharing}:{userId:string;sharing:boolean}) {
           {profile?<HunterBanner openPicture={params.get('choose')==='picture'} pins={stats?.collection?.pins} name={readDisplayName() ?? profile.name} title={displayTitle}
             outfit={record?.outfit} art={record?.art} icon={record?.icon} showcase={record?.showcase} reload={reload}
             counts={socialData.counts} onSocial={setSocialSheet}/>:<LoadingBanner/>}
-          <div className={a.tabs} aria-label="Profile sections">
-            {Object.entries({overview:'Overview',posts:'My posts',record:'Record',manage:'Manage'}).map(([id,label])=>
+          <div className={a.tabs} role="group" aria-label="Profile sections">
+            {Object.entries({overview:'Overview',posts:'My posts',manage:'Manage'}).map(([id,label])=>
               <button key={id} aria-pressed={tab===id} onClick={()=>setParams({tab:id},{replace:true})}>{label}</button>)}
           </div>
           {!profile && tab!=='overview' && <div aria-hidden className={a.card+' '+styles.lines}><i/><i/><i/></div>}
@@ -133,37 +123,6 @@ function ProfileContent({userId,sharing}:{userId:string;sharing:boolean}) {
             <LogoutButton/>
           </section>}
           {tab==='overview' && <HunterStats/>}
-          {profile && tab==='record' && <>
-            <RankCore/>
-            <details className={a.fold}><summary>Rank tiers</summary>
-              {Object.entries(exams).map(([key,label])=><div className={a.row} key={key}>
-                <RankBadgeImg rankKey={key as Rank} size={34}/><span>{label}<small>Rank {key}</small></span>
-                {promotions.includes(key)&&<b>Cleared</b>}
-              </div>)}
-              <p>Monarch requires SSS, three weekly clears, nine banked Survival stages and a six-stage camera exam.</p>
-            </details>
-            <HunterPath mode="performance"/>
-          </>}
-          {profile && tab==='record' && (
-          <section className={a.card}>
-            <div className={a.head}><h2>Hunter record</h2>
-              {checked && <span className={a.tag}><ShieldCheck size={16}/>Checked</span>}
-            </div>
-            <button className={a.secondary} onClick={()=>navigate('/social/share')}><Share2/>Share record</button>
-            <div className={a.rows}>
-              <div className={a.row}>Workouts<b>{progression.totalSessionsCompleted}</b></div>
-              <div className={a.row}>Camera trials cleared<b>{stats?.clears??0}</b></div>
-              <div className={a.row}>Rank exams passed<b>{promotions.length}</b></div>
-            </div>
-            <ArenaActivity/>
-            {computeSocialUnlocks(rank).canAccessLeaderboard?<Link className={a.secondary} to="/social/leaderboard">Hunter rankings</Link>:
-              <small>Hunter rankings unlock at Rank B</small>}
-            <h2>Rank history</h2>
-            <p>{promotions.length?promotions.join(' → '):'No camera-checked promotions yet.'}</p>
-            {stats && rank!=='E' && !checked && <small>Previous rank · No camera record for this tier</small>}
-            {error && <button className={a.secondary} onClick={reload}>{error} Retry</button>}
-          </section>
-          )}
           {profile && tab==='manage' && <section className={a.card}>
             <h2>Hunter card visibility</h2>
             <p>Show your portrait, equipped gear, companion, cosmetics and trophies on posts and your public profile. Visitors can inspect acquisition and evolution dates. Requires game stats sharing and Rank D or higher for both hunters. Stealth hides the card.</p>
@@ -180,11 +139,12 @@ function ProfileContent({userId,sharing}:{userId:string;sharing:boolean}) {
             {notice && <p role="alert">{notice}</p>}
           </section>}
         </div>
-        {tab==='overview'?<ProfileLinks stats={stats} equipped={progression.equippedSkillIds.length} capacity={SKILL_CAPACITY[rank]} error={error} reload={reload}/>:!profile?null:tab==='posts'?<ProfilePosts/>:tab==='record'?<History journal={stats}/>:
+        {tab==='overview'?<ProfileLinks stats={stats} error={error} reload={reload}/>:!profile?null:tab==='posts'?<ProfilePosts/>:
           <section className={styles.actions}>
             {([
               ['Edit profile', Pencil, '/profile/edit'],
               ['Customize', ShoppingBag, '/store'],
+              ['Share rank card', Share2, '/social/share'],
             ] as const).map(([label,Icon,path])=><Link key={path} to={path}><Icon size={19}/>{label}</Link>)}
             {rank!=='E' && <Link to={userClan?'/social/my-clan':'/social/clans'}><Users size={19}/>{userClan?.name ?? 'Browse clans'}</Link>}
             <BlockedHunters/>

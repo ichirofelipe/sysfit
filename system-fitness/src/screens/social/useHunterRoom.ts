@@ -4,7 +4,7 @@ import type { AudioState, RoomAudio } from '../../services/roomAudio'
 
 const initial: AudioState = { status:'connecting',speaking:[],open:[],needsTap:false,busy:false }
 
-export function useHunterRoom(owner: string, scope: Scope) {
+export function useHunterRoom(owner: string, scope: Scope, personalSession?: string) {
   const [view,setView] = useState<RoomView>()
   const [ended,setEnded] = useState('')
   const [error,setError] = useState('')
@@ -13,6 +13,7 @@ export function useHunterRoom(owner: string, scope: Scope) {
   const [retry,reset] = useState(0)
   const [muted,setMuted] = useState(new Set<string>())
   const audio = useRef<RoomAudio | null>(null)
+  const exit = useRef<() => Promise<void>>(async()=>{})
   const revision = useRef(0)
   const writing = useRef(false)
   const last = useRef(0)
@@ -23,17 +24,16 @@ export function useHunterRoom(owner: string, scope: Scope) {
     let current: string | undefined
     let reading = false
     last.current = performance.now()
-    const leave = (session: string) => {
-      void hunterRoom({owner,session,action:'leave'}).catch(()=>{})
-    }
-    function stop(reason?: string) {
+    const leave = (session: string) => hunterRoom({owner,session,action:'leave'}).catch(()=>{})
+    async function stop(reason?: string) {
       if (!active) return
       active = false
       revision.current++
       audio.current?.close()
-      if (current) leave(current)
       if (reason) { setEnded(reason); setView(undefined) }
+      if (current) await leave(current)
     }
+    exit.current=stop
     async function refresh() {
       if (!active || writing.current || reading) return
       const request = ++revision.current
@@ -50,7 +50,11 @@ export function useHunterRoom(owner: string, scope: Scope) {
       } finally { reading = false }
     }
     // Deferring the join avoids a duplicate session on React's development remount.
-    void Promise.resolve().then(refresh)
+    void Promise.resolve().then(()=>{
+      if(!active) return
+      current = personalSession
+      return refresh()
+    })
     const timer = window.setInterval(()=>{
       if (!active) return
       if (performance.now()-last.current>24000) {
@@ -70,7 +74,7 @@ export function useHunterRoom(owner: string, scope: Scope) {
       window.removeEventListener('sysfit:blocks',block)
       document.removeEventListener('visibilitychange',background)
     }
-  },[owner,scope])
+  },[owner,scope,personalSession])
 
   useEffect(()=>{
     if (!session) return
@@ -102,14 +106,18 @@ export function useHunterRoom(owner: string, scope: Scope) {
   },[owner,scope,session,retry])
 
   useEffect(()=>{
-    if (view && sound.status==='ready') audio.current?.update(view.members,muted)
+    if (!view || sound.status!=='ready') return
+    // The stage still shows the occupant. For both LiveKit and the local
+    // audio adapter a muted seat has exactly the permissions of a listener.
+    audio.current?.update(view.members.map(m=>m.seat && view.mutedSeats.includes(m.seat)
+      ? {...m,seat:null} : m),muted)
   },[view,muted,sound.status])
 
   const act = useCallback(async (action: RoomAction, params: {
-    seat?:number; text?:string; target?:string; message?:string; reason?:string
+    seat?:number; text?:string; target?:string; message?:string; reason?:string; pin?:string
   }={}) => {
     if (!session || writing.current) return false
-    if (action==='step' || action==='seat') audio.current?.mute()
+    if (action==='step' || (action==='seat' && sound.busy)) audio.current?.mute()
     const request = ++revision.current
     writing.current=true
     setBusy(true)
@@ -119,7 +127,7 @@ export function useHunterRoom(owner: string, scope: Scope) {
       if (request!==revision.current) return false
       last.current = performance.now()
       setView(next)
-      if (action==='remove'||action==='silence'||action==='step') audio.current?.reconcile()
+      if (action==='remove'||action==='silence'||action==='step'||action==='muteSeat'||action==='dismiss') audio.current?.reconcile()
       return true
     } catch(e) {
       if(request===revision.current)setError((e as Error).message)
@@ -128,7 +136,7 @@ export function useHunterRoom(owner: string, scope: Scope) {
       writing.current=false
       setBusy(false)
     }
-  },[owner,scope,session])
+  },[owner,scope,session,sound.busy])
 
   const mic = async () => {
     const controller=audio.current
@@ -144,7 +152,7 @@ export function useHunterRoom(owner: string, scope: Scope) {
     return next
   })
   return {
-    view,ended,error,setError,busy,act,sound,muted,toggleMute,mic,
+    view,ended,error,setError,busy,act,sound,muted,toggleMute,mic,leave:()=>exit.current(),
     retryAudio:()=>{setSound(initial);reset(n=>n+1)},
     play:()=>void audio.current?.startPlayback().catch(()=>setError('Tap to enable audio again.')),
   }

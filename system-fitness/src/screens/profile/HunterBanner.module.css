@@ -16,7 +16,9 @@
   background:var(--overlay,linear-gradient(transparent,transparent)),linear-gradient(0deg,#040f24ed,transparent 41%),var(--tint);
 }
 .identity {width:56%;min-width:0}
-.identity h1 {font-size:clamp(21px,5.8vw,34px);margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nameRow {display:flex;align-items:center;gap:4px;margin:6px 0 2px}
+.identity h1 {min-width:0;font-size:clamp(21px,5.8vw,34px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gender {flex:none;width:clamp(14px,4.6cqw,20px);height:auto;transform:translateY(-20%);filter:drop-shadow(0 1px 3px #041020)}
 .identity h1:not([data-effect]) {text-shadow:0 2px 12px #041020}
 .title {color:#bdcee9;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank,.stats,.xp div,.stats button,.change {display:flex;align-items:center}

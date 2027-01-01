@@ -4,7 +4,7 @@ import { createLocalDatabase } from '../local/database.mjs'
 import { PREMIUM_STORE_COSMETICS, PREMIUM_STORE_EMOTES } from '../../src/lib/premiumCatalog'
 
 test('relic wallet, slot replacement, combat snapshots and equal matches',async()=>{
-  const db=await createLocalDatabase()
+  const db=await createLocalDatabase({betaSignups:false})
   const player='00000000-0000-4000-8000-000000000001'
   const other='00000000-0000-4000-8000-000000000002'
   const row=async(sql,...params)=>(await db.query(sql,params)).rows[0]

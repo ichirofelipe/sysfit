@@ -46,13 +46,16 @@ export function gearStats(worn:import('../services/forge').Item[]):GearStats {
   return stats;
 }
 
+// These weapons add damage on dungeon hits only. PvP uses the relic stats above.
+export const gateWeaponDamage:Partial<Record<string,number>>={arc:3,blade:6};
+
 export const powers:Record<string,string>={
-  arc:'+5% workout XP · Arc Slash (+3 attack)',
+  arc:`+5% workout XP · Arc Slash (+${gateWeaponDamage.arc} attack in Dungeon Gates)`,
   veil:'+5% training Gold',
   solar:'+10% companion progress',
   helm:'+5% workout XP',
   plate:'+10% training Gold',
-  blade:'+10% workout XP · Great Cleave (+6 attack)',
+  blade:`+10% workout XP · Great Cleave (+${gateWeaponDamage.blade} attack in Dungeon Gates)`,
   aura:'Warden aura · Visual effect',
   ember:'Fang · Extra strike damage',
   frost:'Frostbite · Block and slow the marker for two turns',

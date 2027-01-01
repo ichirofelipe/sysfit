@@ -1,9 +1,15 @@
 .form {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .form label {font-size:14px;font-weight:700;min-width:0}
+.preference {display:grid;gap:7px;font-size:14px;font-weight:700}
 .form input,.form textarea {width:100%;min-width:0;display:block;margin-top:7px;background:#08172e;color:white;border:1px solid #35557c;border-radius:11px;font-size:16px;padding:12px;resize:vertical}
 .form :is(input,textarea):focus {outline:2px solid var(--sky)}
-.identity,.metrics,.photo {display:flex;gap:14px;align-items:center}
-.metrics label {flex:1}
+.identity,.photo {display:flex;gap:14px;align-items:center}
+.identity {padding:0;background:none;border:0;color:inherit;cursor:pointer;text-align:left;border-radius:12px}
+.caption {flex:1;font-size:18px;font-weight:700;letter-spacing:-.03em}
+.identity .caption small {display:flex;align-items:center;gap:6px;margin-top:5px;color:var(--sky);font-size:13px;font-weight:600;letter-spacing:0}
+.identity>svg:last-child {color:var(--sky)}
+.identity:hover small {color:white}
+.identity:focus-visible {outline:2px solid var(--sky);outline-offset:5px}
 .photo {position:relative;cursor:pointer;color:var(--sky);padding:8px}
 .photo input {position:absolute;inset:0;opacity:0;cursor:pointer}
 .photo:focus-within {outline:1px solid var(--sky)}

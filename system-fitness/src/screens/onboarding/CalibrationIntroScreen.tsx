@@ -1,22 +1,29 @@
 import { useNavigate } from 'react-router-dom';
-import { ScanLine } from 'lucide-react';
-import { STARTER_RATING, starterProgressionStats } from '../../lib/starterStats';
+import { RankSigil } from '../../components';
+import { starterProgressionStats } from '../../lib/starterStats';
+import { useHunterStart } from './useHunterStart';
 import { useOnboardingStore } from '../../stores/useOnboardingStore';
 import s from '../arena/Arena.module.css';
 import a from '../arena/Assessment.module.css';
 
 export function CalibrationIntroScreen(){
   const navigate=useNavigate();
+  const {rank,rating,gold}=useHunterStart();
   const assign=useOnboardingStore(s=>s.setAssessmentResult);
   return <main className={a.page} style={{padding:'max(24px,env(safe-area-inset-top)) 16px 80px'}}>
-    <section className={a.hero}><ScanLine/><h1>Your hunter starts at E</h1>
-      <p>All five stats start at {STARTER_RATING}. You can play Dungeon Gates or try a daily trial right away.</p></section>
+    <section className={a.hero}>
+      <div className={a.intro}>
+        <h1 style={{textWrap:'balance'}}>Your hunter starts at Rank {rank}</h1>
+        <p>All five stats start at {rating}. {gold>0 ? `Your beta account includes ${gold.toLocaleString('en-US')} Gold.` : 'You can play Dungeon Gates or try a daily trial right away.'}</p>
+      </div>
+      <RankSigil rank={rank} size={84} animated={false}/>
+    </section>
     <section className={s.card}><span className={s.label}>Hunter Assessment</span>
-      <h2>Earn your first exam</h2>
-      <p>Measure push-ups, squats, your longest plank and shadow boxing reactions. You can practice privately before you start.</p>
-      <p>Take the tests in any order. Each result replaces one starter stat and can raise or lower it. Meet all five targets to unlock your rank exam.</p>
+      <h2>Unlock your next rank exam</h2>
+      <p>Take the five assessments in any order. Each result replaces one starting stat and can raise or lower it.</p>
+      <p>Meet all five stat targets and complete the required trials to unlock your exam.</p>
       <button className={s.action} onClick={()=>{
-        assign({stats:starterProgressionStats(),bodyProfile:'light',assignedRank:'E',recoveryEstimate:50});
+        assign({stats:starterProgressionStats(rating),bodyProfile:'light',assignedRank:rank,recoveryEstimate:50});
         navigate('/onboarding/rank');
       }}>Continue to hunter setup</button>
     </section>
